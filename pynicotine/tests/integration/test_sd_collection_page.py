@@ -136,6 +136,9 @@ class CollectionPageTest(TestCase):
                          {("Someone", "Not mine"), ("Someone", "Another")})
         self.assertEqual(artist["songs"], ["/none/loose.flac"])
         self.assertEqual(artist["played"], [[1, "/none/loose.flac"], [301, None]])
+        self.assertEqual(results["favorites"], [
+            [False, 0, False], [True, 1, True], [True, 5, True], [True, 7, True], [False, 0, False]])
+        self.assertEqual(results["favorites_list"], ["Favorites", 7])
 
         for width, height in artist["covers"]:
             self.assertGreater(width, 100)

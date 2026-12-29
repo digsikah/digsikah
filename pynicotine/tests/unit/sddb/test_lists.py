@@ -14,6 +14,7 @@ from unittest.mock import patch
 from pynicotine.sdcollectionitems import CollectionItem
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sddb import SouldiggerDatabase
+from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import SongLists
 from pynicotine.sdlists import get_file_name
 from pynicotine.sdlists import write_m3u
@@ -69,6 +70,38 @@ class SongListsTest(TestCase):
         # An empty one has no file, and isn't a compilation
         self.assertEqual(self.lists.get_items()[0].file_path, "")
         self.assertEqual(find_items(self.lists.get_items(), "va"), [])
+
+    def test_favorites(self):
+
+        path = self.songs[1].file_path
+        self.assertFalse(self.lists.is_favorite(path))
+        self.lists.create("Ambient", self.songs[:1])
+        undo = self.lists.add_favorite(self.songs[1])
+        self.assertTrue(self.lists.is_favorite(path))
+        self.assertFalse(self.lists.is_favorite(self.songs[0].file_path))
+        self.lists.add_favorite(self.songs[3])
+
+        # Always the first one, and no other can have its name
+        self.assertEqual([item.title for item in self.lists.get_items()], ["Favorites", "Ambient"])
+        self.assertEqual(self.lists.find_name("favorites"), FAVORITES)
+        self.assertEqual(self.get_titles(FAVORITES), ["Song 1", "Song 3"])
+
+        # Before the collection is read, as the player asks
+        lists = SongLists(lambda: self.db)
+        self.assertTrue(lists.is_favorite(path))
+        undo_remove = lists.remove_favorite(path)
+        self.assertFalse(lists.is_favorite(path))
+        self.assertTrue(undo_remove())
+        self.assertTrue(lists.is_favorite(path))
+
+        # In another folder now, it's still one
+        moved = create_song("other/1.mp3", "Song 1")
+        self.lists.set_songs([moved])
+        self.assertTrue(self.lists.is_favorite(moved.file_path))
+        self.lists.remove_favorite(moved.file_path)
+        self.assertFalse(self.lists.is_favorite(moved.file_path))
+        self.assertTrue(undo())
+        self.assertIsNone(self.lists.get_item(FAVORITES))
 
     def test_move(self):
 

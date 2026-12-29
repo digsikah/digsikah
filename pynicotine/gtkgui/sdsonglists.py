@@ -5,6 +5,8 @@
 
 import os
 
+from typing import NamedTuple
+
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
@@ -20,6 +22,7 @@ from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import MAX_NAME_LENGTH
 from pynicotine.sdlists import SongLists
 from pynicotine.sdlists import get_file_name
@@ -30,6 +33,14 @@ SONG, ALBUM = "song", "album"  # what is added
 EDGE_HEIGHT = 48               # from the edge of the page, where a dragged song makes it scroll
 EDGE_SPEED = 900
 UP, DOWN, START, END = "up", "down", "start", "end"
+
+
+class FavoriteSong(NamedTuple):
+    """The song in the player."""
+
+    file_path: str
+    artist: str
+    title: str
 
 
 def escape_menu_text(text):
@@ -78,7 +89,12 @@ class ListActions:
         menu.append_item(item)
 
     def append_add_menu(self, menu, kind, file_path, except_id=None):
-        """"Add to a list ›": a new one, or one of yours. An album goes by the path of its first song."""
+        """The heart, for a song, and "Add to a list ›": a new one, or one of yours. An album goes by the path of its
+        first song."""
+
+        if kind == SONG:
+            self._append(menu, _("Remove from favorites") if self.lists.is_favorite(file_path)
+                         else _("Add to favorites"), "sdcollection.favorite", GLib.Variant("s", file_path))
 
         submenu = Gio.Menu()
         first = Gio.Menu()
@@ -88,7 +104,7 @@ class ListActions:
         others = Gio.Menu()
 
         for item in self.get_items():
-            if item.name != except_id:
+            if item.name not in {except_id, FAVORITES}:
                 self._append(others, escape_menu_text(shorten(item.title, MAX_NOTE_LETTERS)),
                              "sdcollection.add-to-list", GLib.Variant("(xss)", (item.name, kind, file_path)))
 
@@ -103,12 +119,16 @@ class ListActions:
         """What is done with a whole list."""
 
         target = GLib.Variant("x", item.name)
-        self._append(menu, _("_Rename…"), "sdcollection.rename-list", target)
+        is_own = item.name != FAVORITES
+
+        if is_own:
+            self._append(menu, _("_Rename…"), "sdcollection.rename-list", target)
 
         if item.songs:
             self._append(menu, _("Save as M3U…"), "sdcollection.save-list", target)
 
-        self._append(menu, _("Delete the list"), "sdcollection.remove-list", target)
+        if is_own:
+            self._append(menu, _("Delete the list"), "sdcollection.remove-list", target)
 
     def append_song_items(self, menu, item, file_path):
         """What is done with a song because it's in this list."""
@@ -137,9 +157,13 @@ class ListActions:
             menu_item.set_icon(Gio.ThemedIcon.new(get_menu_icon(_("Move"))))
             section.append_item(menu_item)
 
-        self._append(section, _("Remove from list"), "sdcollection.remove-from-list",
-                     GLib.Variant("(xs)", (item.name, file_path)))
-        menu.append_section(None, section)
+        if item.name != FAVORITES:
+            # There, the heart is what does it
+            self._append(section, _("Remove from list"), "sdcollection.remove-from-list",
+                         GLib.Variant("(xs)", (item.name, file_path)))
+
+        if section.get_n_items():
+            menu.append_section(None, section)
 
     def create_menu_button(self, item):
         """"···" beside Play and Shuffle, in the page of a list."""
@@ -156,7 +180,8 @@ class ListActions:
         for name, callback, parameter_type in (
             ("add-to-list", self.on_add, "(xss)"), ("rename-list", self.on_rename, "x"),
             ("save-list", self.on_save, "x"), ("remove-list", self.on_remove, "x"),
-            ("move-in-list", self.on_move, "(xss)"), ("remove-from-list", self.on_remove_song, "(xs)")
+            ("move-in-list", self.on_move, "(xss)"), ("remove-from-list", self.on_remove_song, "(xs)"),
+            ("favorite", self.toggle_favorite, "s")
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type))
             action.connect("activate", lambda _action, parameter, callback=callback: callback(parameter.unpack()))
@@ -308,6 +333,23 @@ class ListActions:
         if song is not None:
             self._tell(self.lists.remove_song(list_id, file_path), _("Removed from the list: %s") % shorten(
                 song.title, MAX_NOTE_LETTERS))
+
+    def toggle_favorite(self, file_path, info=None):
+        """The heart of a song. info: what its file says, from the player, when the collection may not be read yet."""
+
+        song = next(iter(self._find_songs([file_path])), None)
+        title = info.title if song is None and info is not None else song.title if song is not None else ""
+
+        if self.lists.is_favorite(file_path):
+            self._tell(self.lists.remove_favorite(file_path),
+                       _("Removed from favorites: %s") % shorten(title, MAX_NOTE_LETTERS))
+
+        elif song is not None:
+            # The heart says it
+            self._tell(self.lists.add_favorite(song))
+
+        elif info is not None:
+            self._tell(self.lists.add_favorite(FavoriteSong(file_path, info.artist, info.title)))
 
     def remove_missing(self, list_id):
 

@@ -31,6 +31,7 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
+from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.logfacility import log
@@ -407,6 +408,13 @@ class MiniPlayer:
         add_css_class(self.title_button, "sd-player-song")
         self.title_button.connect("clicked", self.on_show_song)
 
+        # Beside what it marks, and not at the end of its column
+        self.heart = HeartButton(self.on_heart_clicked, is_in_row=False)
+        self.heart.set_visible(False)
+        title_box = Gtk.Box()
+        title_box.append(self.title_button)
+        title_box.append(self.heart)
+
         # The times next to the bar, and the line between the song and its controls: with a long title, it and the
         # time looked like one text
         title_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
@@ -484,7 +492,7 @@ class MiniPlayer:
         self.content = Gtk.Box(spacing=12 - TITLE_PADDING, margin_start=4, margin_end=4)
         self.content.append(buttons)
         self.content.append(self.cover_button)
-        self.content.append(TitleRow(self.title_button, controls))
+        self.content.append(TitleRow(title_box, controls))
         self.player_bar.append(AdaptiveWidth(self.content, MIN_WIDTH, self.on_width))
 
         self._status_bar = status_bar
@@ -673,6 +681,18 @@ class MiniPlayer:
         self.title_button.set_can_target(is_shared)
         self.title_button.set_focusable(is_shared)
         self.title_button.set_tooltip_text(_("Show in your collection") if is_shared else None)
+        self.heart.set_visible(is_shared)
+        self.update_heart()
+
+    def _get_lists(self):
+        return self.window.sd_users.own_profile.collection_page.lists
+
+    def update_heart(self):
+        if self.file_path is not None and self.heart.get_visible():
+            self.heart.set_on(self._get_lists().lists.is_favorite(self.file_path))
+
+    def on_heart_clicked(self):
+        self._get_lists().toggle_favorite(self.file_path, self.info)
 
     # Media keys #
 

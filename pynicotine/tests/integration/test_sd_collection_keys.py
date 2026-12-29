@@ -48,8 +48,10 @@ class CollectionKeysTest(TestCase):
             "tab": [True, 0], "letters": [False, True], "suggested": "album", "num_suggested": True,
             "genre": [True, True],
             "menus": {
-                "pile": ["play-pile", "shuffle-pile"], "song": ["play", "lists", "artist", "show"],
-                "found_song": ["play", "lists", "artist", "album", "show"],
+                "pile": ["play-pile", "shuffle-pile"], "song": ["play", "favorite", "lists", "artist", "show"],
+                "found_song": ["play", "favorite", "lists", "artist", "album", "show"],
                 "album": ["play-album", "lists", "artist", "show", "embed-cover"],
                 "album_of_artist": ["play-album", "lists", "show", "embed-cover"]},
-            "arrows": [True, False], "space": [True, 0]})
+            "arrows": [True, False], "space": [True, 0],
+            # On a song it stays, and where there's nothing it goes
+            "empty_click": {"album": [True, True], "artist": [True, True], "loose": [True, True]}})

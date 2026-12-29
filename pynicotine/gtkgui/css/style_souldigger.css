@@ -696,6 +696,8 @@ popover.menu modelbutton > arrow { color: var(--sd-t2); opacity: 1; }
 popover.menu modelbutton.sd-mi-fl-save { background-image: -gtk-icontheme("sd-fl-save-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-text-bullet-list { background-image: -gtk-icontheme("sd-fl-text-bullet-list-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-sort { background-image: -gtk-icontheme("sd-fl-arrow-sort-symbolic"); }
+popover.menu modelbutton.sd-mi-heart { background-image: -gtk-icontheme("sd-heart-symbolic"); }
+popover.menu modelbutton.sd-mi-heart-filled { background-image: -gtk-icontheme("sd-heart-filled-symbolic"); }
 popover.menu modelbutton.sd-mi-shuffle { background-image: -gtk-icontheme("sd-shuffle-symbolic"); }
 popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-symbolic"); }
 
@@ -4247,6 +4249,14 @@ button.sd-song-tile.sd-playing.sd-found label, button.sd-song-tile.sd-playing.sd
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
 list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-height: 51px; }
+/* The heart of a favorite song. The empty one, only when you're about to click it */
+button.sd-heart.sd-on, button.sd-heart.sd-on:hover { color: var(--sd-accent); }
+button.sd-row-heart { min-width: 24px; min-height: 24px; padding: 0; border: none; border-radius: 4px; background: none;
+    box-shadow: none; color: var(--sd-t2); }
+button.sd-row-heart:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
+button.sd-row-heart:active { background-color: var(--sd-press); }
+list.sd-album-songs > row:not(:hover):not(:selected):not(:focus-visible) button.sd-row-heart:not(.sd-on),
+button.sd-song-tile:not(:hover):not(.sd-current):not(:focus-visible) button.sd-row-heart:not(.sd-on) { opacity: 0; }
 /* A loose song by date or in a search: 8 px around it, that light up */
 button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-radius: 4px; background: none; box-shadow: none;
     font-weight: normal; }

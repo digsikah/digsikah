@@ -42,6 +42,7 @@ def main():
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import create_artist_items  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdlists import FAVORITES  # pylint: disable=import-outside-toplevel
     from pynicotine.sdmissing import MissingAlbum  # pylint: disable=import-outside-toplevel
     from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
 
@@ -389,6 +390,36 @@ def main():
         artist_page.on_play_clicked()
         yield 1500
         results["artist"]["played"] = [(len(file_paths), first_path) for file_paths, first_path in played]
+
+        # The hearts: a loose song and six of the albums. With more than five, the rest are one click away
+        def get_favorites():
+            song_list = artist_page.favorites_list
+            return [artist_page.favorites_box.get_visible(),
+                    0 if song_list is None else len(song_list.song_rows),
+                    artist_page.song_rows["/none/loose.flac"].sd_heart.is_on]
+
+        results["favorites"] = favorites = [get_favorites()]
+        artist_page.song_rows["/none/loose.flac"].sd_heart.emit("clicked")
+        yield 300
+        favorites.append(get_favorites())
+        album_paths = [file_path for album in artist_page.albums for file_path in album.file_paths][:6]
+
+        for file_path in album_paths:
+            page.lists.toggle_favorite(file_path)
+
+        yield 300
+        favorites.append(get_favorites())
+        artist_page.on_show_favorites()
+        favorites.append(get_favorites())
+        first_list = page.lists.get_items()[0]
+        results["favorites_list"] = [first_list.title, len(first_list.songs)]
+
+        for file_path in ("/none/loose.flac", *album_paths):
+            page.lists.toggle_favorite(file_path)
+
+        yield 300
+        favorites.append(get_favorites())
+        page.lists.lists.remove(FAVORITES)
         profile.show("collection")
         yield 300
         page.show_album(page.rows[0][0])
