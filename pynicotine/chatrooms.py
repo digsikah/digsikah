@@ -130,6 +130,10 @@ class ChatRooms:
         autojoin = config.sections["server"]["autojoin"]
         pinned_rooms = config.sections.get("souldigger", {}).get("pinned_rooms") or []
 
+        # Digsikah doesn't offer the feed of all public rooms: it may come from an older version or from Nicotine+
+        if self.GLOBAL_ROOM_NAME in autojoin:
+            autojoin.remove(self.GLOBAL_ROOM_NAME)
+
         for room_name in list(autojoin) + [name for name in pinned_rooms if name not in autojoin]:
             if isinstance(room_name, str):
                 self.show_room(

@@ -153,7 +153,6 @@ OPTION_ICONS = {
     "Message for users below the minimum": "sd-fl-chat-warning-symbolic",
     'Message when someone tries to download a locked file': "sd-lock-symbolic",
     'Message when you give access': "sd-lock-open-symbolic",
-    'Let other Digsikah users find me': "sd-fl-people-search-symbolic",
     'Download folder': "sd-folder-symbolic",
     'Also share what you download': "sd-fl-share-symbolic",
     'Where single songs go': "sd-fl-document-arrow-right-symbolic",
@@ -208,7 +207,6 @@ OPTION_ICONS = {
     'Hide junk in rooms': "sd-fl-shield-dismiss-symbolic",
     'Send pasted text line by line': "sd-fl-clipboard-paste-symbolic",
     'Accept invitations to private rooms': "sd-fl-chat-add-symbolic",
-    'Read all public rooms at once': "sd-fl-chat-multiple-symbolic",
     'Soulseek is not encrypted': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
@@ -426,22 +424,6 @@ def _get_default_kind(kind):
 def _get_default_language():
     """The one of the first time: the language of Windows if it's offered."""
     return match_offered_language(get_system_language())
-
-
-def _get_public_feed():
-    return core.chatrooms.GLOBAL_ROOM_NAME in core.chatrooms.joined_rooms
-
-
-def _set_public_feed(value):
-
-    room_name = core.chatrooms.GLOBAL_ROOM_NAME
-
-    if value:
-        if room_name not in core.chatrooms.joined_rooms:
-            core.chatrooms.show_room(room_name, switch_page=False)
-        return
-
-    core.chatrooms.remove_room(room_name)
 
 
 def _get_limit(direction):
@@ -1112,11 +1094,7 @@ class SouldiggerSettings:
                 "room_spam_filter"),
             Row("switch", _("Send pasted text line by line"),
                 _("A text with several lines goes out as separate messages: up to 4 in a room and 8 in "
-                  "private"), "souldigger", "split_lines"),
-            # Only here, off by default
-            Row("switch", _("Read all public rooms at once"),
-                _("Adds “All public rooms” to your rooms. You can read them there, but not "
-                  "reply"), get=_get_public_feed, set=_set_public_feed, default=lambda: False)
+                  "private"), "souldigger", "split_lines")
         ]
 
         privacy = [
@@ -1142,9 +1120,6 @@ class SouldiggerSettings:
             # Nicotine+ answers the CTCP "VERSION" question, with no way to turn it off
             Row("switch", _("Tell others which program I use"),
                 _("When someone asks, they get “Digsikah” and its version"), "ctcp", "enable"),
-            Row("switch", _("Let other Digsikah users find me"),
-                _("Adds the public interest “digsikah”. Without it, only the invisible mark is used"), "souldigger",
-                "public_interest", set=core.souldigger.set_public_interest),
             ADVANCED,
             Row("switch", _("People in your groups can send you folders"),
                 _("Even if you didn't ask for them. Nobody else can, nor can people you've banned"),

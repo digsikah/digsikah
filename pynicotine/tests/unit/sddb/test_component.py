@@ -65,10 +65,9 @@ class SouldiggerComponentTest(TestCase):
         self.assertTrue(os.path.isfile(file_path))
 
     def test_public_interest_and_marker(self):
-        """The public interest is off by default; who uses Digsikah is remembered."""
+        """The public interest of older versions goes away at login; who uses Digsikah is remembered."""
 
         from types import SimpleNamespace
-        from pynicotine.slskmessages import AddThingILike
         from pynicotine.slskmessages import RemoveThingILike
 
         sent = []
@@ -81,15 +80,13 @@ class SouldiggerComponentTest(TestCase):
 
         config.sections["souldigger"]["public_interest"] = True
         events.emit("server-login", login)
-        self.assertIsInstance(sent[0], AddThingILike)
-        self.assertEqual(sent[0].item, "digsikah")
-        # The interest of the test versions called Souldigger goes away
-        self.assertIsInstance(sent[1], RemoveThingILike)
-        self.assertEqual(sent[1].item, "souldigger")
+        self.assertTrue(all(isinstance(message, RemoveThingILike) for message in sent))
+        self.assertEqual([message.item for message in sent], ["digsikah", "souldigger"])
 
-        core.souldigger.set_public_interest(False)  # Offline: nothing to send
-        self.assertEqual(len(sent), 2)
+        # Only once
         self.assertFalse(config.sections["souldigger"]["public_interest"])
+        events.emit("server-login", login)
+        self.assertEqual(len(sent), 2)
 
         core.souldigger.user_seen_with_marker("laia_m")
         self.assertTrue(core.souldigger.uses_souldigger("laia_m"))
