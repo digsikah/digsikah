@@ -17,6 +17,8 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
+from pynicotine.gtkgui.sdalbumsongs import SongCover
+from pynicotine.gtkgui.sdalbumsongs import SongTile
 from pynicotine.gtkgui.sdalbumsongs import update_playing_row
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
@@ -28,7 +30,6 @@ from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdmorealbums import create_two_lines
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdstatsdata import get_country_name
-from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -89,6 +90,22 @@ class ArtistPoster(PictureFrame):
         return size, size, -1, -1
 
 
+class ArtistSongTile(SongTile):
+
+    __gtype_name__ = "DigsikahArtistSongTile"
+
+    def __init__(self, content, page, file_path):
+        super().__init__(content)
+        self.page = page
+        self.sd_file_path = file_path
+
+    def choose(self):
+        self.page.choose_song(self.sd_file_path)
+
+    def play(self):
+        self.page.play_songs(self.sd_file_path, can_pause=True)
+
+
 class ArtistPage:
 
     def __init__(self, collection_page):
@@ -104,6 +121,7 @@ class ArtistPage:
         self.album_cells = []
         self.appearance_cells = []
         self.song_rows = {}
+        self.chosen_path = None      # the loose song that a click chose
         self.related_cells = []
         self.song_list = None        # of the only album
         self.picture_button = self.play_icon = self.play_label = None
@@ -164,6 +182,7 @@ class ArtistPage:
 
         if page.artist != self.artist:
             self.artist = page.artist
+            self.chosen_path = None
             self.duration = 0
             self._read_songs.clear()
             self.widget.get_vadjustment().set_value(0)
@@ -787,13 +806,11 @@ class ArtistPage:
         self._fill()
 
     def _build_song(self, song):
-        """Its cover, its name and its year, that play with a click, as the cover of an album opens."""
+        """Its cover, its name and its year."""
 
         item = song.item
         content = Gtk.Box(spacing=GAP)
-        cover = Cover(SONG_COVER_SIZE)
-        cover.set_valign(Gtk.Align.CENTER)
-        cover.set_icon_name("sd-music-note-symbolic")
+        cover = SongCover(SONG_COVER_SIZE, lambda: self.play_songs(song.file_path, can_pause=True))
         cover.show_album(item.key, item, self.collection_page.covers)
         content.append(cover)
 
@@ -807,25 +824,31 @@ class ArtistPage:
         failed_mark = FailedMark()
         content.append(failed_mark)
 
-        button = Gtk.Button(child=content, hexpand=True)
-        button.sd_bars = bars
-        button.sd_failed_mark = failed_mark
-        button.sd_name = item.title
-        button.sd_file_path = song.file_path
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-song-tile")
-        set_name(button, item.title)
-        button.connect("clicked", lambda *_args: self.play_songs(song.file_path, can_pause=True))
-        add_context_click(button, lambda pos_x, pos_y: self._popup_song_menu(button, song, pos_x, pos_y))
-        self.song_rows[song.file_path] = button
-        return button
+        tile = ArtistSongTile(content, self, song.file_path)
+        tile.sd_cover = cover
+        tile.sd_bars = bars
+        tile.sd_failed_mark = failed_mark
+        tile.sd_name = item.title
+        set_name(tile, item.title)
+        tile.set_chosen(song.file_path == self.chosen_path)
+        add_context_click(tile, lambda pos_x, pos_y: self._popup_song_menu(tile, song, pos_x, pos_y))
+        self.song_rows[song.file_path] = tile
+        return tile
 
-    def _popup_song_menu(self, button, song, pos_x, pos_y):
+    def choose_song(self, file_path):
 
+        self.chosen_path = file_path
+
+        for song_path, tile in self.song_rows.items():
+            tile.set_chosen(song_path == file_path)
+
+    def _popup_song_menu(self, tile, song, pos_x, pos_y):
+
+        tile.choose()
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(button, menu, pos_x, pos_y)
+        popup_menu_at(tile, menu, pos_x, pos_y)
         return True
 
     # Playing #

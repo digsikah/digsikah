@@ -39,6 +39,7 @@ SEGMENTED = {".sd-segmented", ".sd-selector-bar", ".sd-segmented:not(.sd-selecto
 # Circles and pieces with round ends: the radius is half the height, or more
 ROUND = {
     "image.sd-cover-play",  # the ▶ over a cover
+    "button.sd-song-play",  # the small one, a button of its own
     "box.sd-cover-playing",  # and the bars of what is playing
     "image.sd-cover-failed",  # and the sign of a song that can't be played
     ".sd-stats-cover.sd-artist-circle", ".sd-artist-ring",

@@ -2225,6 +2225,7 @@ listview.sd-folder-tree > row:selected,
 columnview.sd-browse-tree > listview > row:selected,
 list.sd-wishes-list > row:selected,
 list.sd-request-list > row:selected,
+button.sd-song-tile.sd-current,
 treeview.view:selected { background-color: var(--sd-row-chosen); }
 columnview > listview > row:selected:hover,
 listview.sd-rows > row:selected:hover, list.sd-rows > row:selected:hover,
@@ -2232,6 +2233,7 @@ listview.sd-folder-tree > row:selected:hover,
 columnview.sd-browse-tree > listview > row:selected:hover,
 list.sd-wishes-list > row:selected:hover,
 list.sd-request-list > row:selected:hover,
+button.sd-song-tile.sd-current:hover, button.sd-song-tile.sd-current:focus-visible,
 treeview.view:selected:hover,
 columnview > listview > row:selected:focus:focus-visible,
 listview.sd-rows > row:selected:focus:focus-visible, list.sd-rows > row:selected:focus:focus-visible,
@@ -3756,6 +3758,7 @@ listview.sd-folder-tree > row:not(:selected),
 columnview.sd-browse-tree > listview > row:not(:selected),
 list.sd-chat-list > row:not(.sd-current),
 list.sd-users-list > row:not(.sd-current),
+button.sd-song-tile:not(.sd-current),
 .sd-wizard-step:not(.sd-wizard-step-current) { background-size: 3px 0; }
 
 list.sd-nav > row:selected,
@@ -3769,6 +3772,7 @@ listview.sd-folder-tree > row:selected,
 columnview.sd-browse-tree > listview > row:selected,
 list.sd-chat-list > row.sd-current,
 list.sd-users-list > row.sd-current,
+button.sd-song-tile.sd-current,
 .sd-wizard-step.sd-wizard-step-current { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
 
 /* While you press a row that is already chosen, the pill shrinks (ComboBoxItem: to 62.5 %, 167 ms) */
@@ -3781,7 +3785,8 @@ list.sd-discover-people > row:selected:active,
 listview.sd-folder-tree > row:selected:active,
 columnview.sd-browse-tree > listview > row:selected:active,
 list.sd-chat-list > row.sd-current:active,
-list.sd-users-list > row.sd-current:active { background-size: 3px 10px; transition: background-size 167ms cubic-bezier(0, 0, 0, 1); }
+list.sd-users-list > row.sd-current:active,
+button.sd-song-tile.sd-current:active { background-size: 3px 10px; transition: background-size 167ms cubic-bezier(0, 0, 0, 1); }
 columnview > listview > row:selected:active { background-size: 3px 8px; transition: background-size 167ms cubic-bezier(0, 0, 0, 1); }
 
 /* The sidebar of Settings has the pill as its own piece (.sd-pill): the same gesture, with the height */
@@ -4133,10 +4138,19 @@ list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-he
 /* A loose song in the page of its artist, by date or in a search: 8 px around it, that light up */
 button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-radius: 4px; background: none; box-shadow: none;
     font-weight: normal; }
-button.sd-song-cell { margin: 0 -8px; }  /* its cover, level with the title of the box */
+/* Its cover, level with the title of the box, and between two columns the same 4 px as between two rows */
+button.sd-song-cell { margin: 0 -4px 0 -8px; padding-right: 4px; }
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
-button.sd-song-tile.sd-playing:not(.sd-found):not(.sd-here-light) label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
+/* Chosen, as a row of a list: its background and the pill. What plays is the other one, with bars and green letters */
+button.sd-song-tile.sd-current { background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 3px 14px; background-position: left center; background-repeat: no-repeat; }
+/* The ▶ of a song, in the corner of its cover: the rest of the cover chooses, so it leaves room for it */
+button.sd-song-play { min-width: 24px; min-height: 24px; margin: 4px; padding: 0; border: none; border-radius: 12px;
+    color: var(--sd-onA); background: var(--sd-accent); box-shadow: none; opacity: 0; -gtk-icon-size: 12px; }
+button.sd-song-play:hover { background: color-mix(in srgb, var(--sd-accent) 90%, var(--sd-t00)); }
+button.sd-song-tile:hover button.sd-song-play, list.sd-album-songs > row:hover button.sd-song-play { opacity: 1; }
+button.sd-song-tile.sd-playing:not(.sd-found):not(.sd-here-light):not(.sd-current) label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Whose album it is, as a link: its letters at the edge of the other lines */
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
 button.sd-album-artist:hover { background-color: var(--sd-hover); }
