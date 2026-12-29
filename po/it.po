@@ -24380,14 +24380,36 @@ msgstr "Album che ascolti di più"
 msgid "Artists you listen to most"
 msgstr "Artisti che ascolti di più"
 
-msgid "Songs you listen to most"
-msgstr "Brani che ascolti di più"
-
 msgid "When you listen most"
 msgstr "Quando ascolti di più"
 
-msgid "You haven't listened to enough yet to tell your tastes."
-msgstr "Hai ancora ascoltato troppo poco per conoscere i tuoi gusti."
+#: pynicotine/gtkgui/sdnews.py
+msgid "What you listen to, in “Your collection”"
+msgstr "Cosa ascolti, in «La tua collezione»"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
+msgstr "Gli artisti, gli album e i brani che metti di più, e gli ultimi, nella scheda «Ascoltato»."
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Songs you repeat"
+msgstr "Brani che riascolti"
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Last listened to"
+msgstr "Ultimi ascolti"
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+#, python-format
+msgid "%s of what you listen to"
+msgstr "Il %s di ciò che ascolti"
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(num)s play"
+msgid_plural "%(num)s plays"
+msgstr[0] "%(num)s ascolto"
+msgstr[1] "%(num)s ascolti"
 
 msgid "You haven't listened to anything in the last 7 days"
 msgstr "Non hai ascoltato nulla negli ultimi 7 giorni"
@@ -24458,8 +24480,8 @@ msgid "Click the heart of a song. To put it in a list of yours, right-click it."
 msgstr "Fai clic sul cuore di un brano. Per metterlo in una tua lista, fai clic destro."
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "See it in Statistics › Listened to. It's written down only on this computer."
-msgstr "Lo vedi in Statistiche › Ascoltato. Viene annotato solo su questo computer."
+msgid "See it in “Your collection” › Listened to. It's written down only on this computer."
+msgstr "Lo vedi in «La tua collezione» › Ascoltato. Viene annotato solo su questo computer."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "The player, with the waveform"
@@ -24530,8 +24552,8 @@ msgid "Where your music plays, what comes next and what's written down"
 msgstr "Dove suona la tua musica, cosa viene dopo e cosa si annota"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "“Listened to”, in Statistics, starts again from zero"
-msgstr "«Ascoltato», in Statistiche, riparte da zero"
+msgid "“Listened to”, in “Your collection”, starts again from zero"
+msgstr "«Ascoltato», in «La tua collezione», riparte da zero"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "The searches that show up under the search field"
