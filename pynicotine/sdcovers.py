@@ -649,13 +649,13 @@ class Covers:
                 log.add_debug("Covers: %s doesn't answer: %s", (url, error))
                 raise NoConnectionError(str(error)) from error
 
-    def fetch_slowly(self, url, is_patient=False):
+    def fetch_slowly(self, url, is_patient=False, retry_waits=RETRY_WAITS):
         """None when there's no such thing. Raises NoConnectionError when nobody answers. is_patient: the jobs that
-        came later are done while it waits."""
+        came later are done while it waits. retry_waits: seconds, besides the ones between two requests."""
 
         num_down = 0
 
-        for retry_wait in (*RETRY_WAITS, None):
+        for retry_wait in (*retry_waits, None):
             if is_patient:
                 self.let_others_pass()
 

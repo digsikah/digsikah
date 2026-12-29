@@ -2,13 +2,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The albums you don't have by an artist you do, out of what several people answer to a search for the artist. Without
-GTK, so it can be tested on its own; what you see is in gtkgui/sdmorealbums."""
+GTK, so it can be tested on its own; what you see is in gtkgui/sdmorealbums. They're kept in the folder of data, to see
+them at once the next time."""
 
+import hashlib
+import json
+import os
 import re
+import time
 
 from collections import Counter
 from typing import NamedTuple
 
+from pynicotine.config import config
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdfind import fold
@@ -19,9 +25,12 @@ from pynicotine.sdsources import group_copies
 from pynicotine.sdsources import split_path
 from pynicotine.sdsources import title_words
 from pynicotine.sdtastes import guess_library_artists
+from pynicotine.utils import encode_path
 
 MIN_SONGS = 4             # with fewer it's a single
 MAX_FOLDER_SONGS = 60     # with more, everything they have by the artist in one folder
+FOLDER_NAME = "missing-albums"
+KEPT_TIME = 7 * 24 * 3600  # seconds until they're searched for again
 SAME_SONGS = 0.8          # with this part of its songs in one of your albums, it's that album under another name
 
 _NOT_WORD = re.compile(r"[\W_]+")
@@ -220,3 +229,40 @@ def pick_missing(answers, artist, own_albums, max_albums):
 
     albums.sort(key=lambda album: (-album.num_people, album.title.casefold()))
     return sorted(albums[:max_albums], key=lambda album: get_release_order(album.year, album.title))
+
+
+def _get_kept_path(artist):
+    name = hashlib.sha256(get_artist_key(artist).encode("utf-8", "replace")).hexdigest()[:32]
+    return os.path.join(config.data_folder_path, FOLDER_NAME, f"{name}.json")
+
+
+def keep_albums(artist, albums):
+
+    path = _get_kept_path(artist)
+
+    try:
+        os.makedirs(encode_path(os.path.dirname(path)), exist_ok=True)
+
+        with open(encode_path(f"{path}.part"), "w", encoding="utf-8") as file_handle:
+            json.dump(albums, file_handle)
+
+        os.replace(encode_path(f"{path}.part"), encode_path(path))
+
+    except (OSError, ValueError):
+        pass  # they're searched for again
+
+
+def read_kept_albums(artist):
+    """([MissingAlbum], whether they're recent) from the last time."""
+
+    path = encode_path(_get_kept_path(artist))
+
+    try:
+        with open(path, encoding="utf-8") as file_handle:
+            albums = [MissingAlbum(str(title), str(year), int(num_people))
+                      for title, year, num_people in json.load(file_handle)]
+
+        return albums, 0 <= time.time() - os.path.getmtime(path) < KEPT_TIME
+
+    except (OSError, TypeError, ValueError):
+        return [], False

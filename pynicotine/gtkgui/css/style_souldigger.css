@@ -4199,7 +4199,6 @@ list.sd-album-songs > row.sd-playing:not(:selected) label, list.sd-album-songs >
 /* Over the light, the accent color would be hard to read */
 list.sd-album-songs > row.sd-playing.sd-found label, list.sd-album-songs > row.sd-playing.sd-here-light label,
 button.sd-song-tile.sd-playing.sd-found label, button.sd-song-tile.sd-playing.sd-here-light label { color: var(--sd-t0); }
-button.sd-album-song.sd-artist-missing { min-height: 44px; }
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
 list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-height: 51px; }
@@ -4210,6 +4209,9 @@ button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-r
 button.sd-song-cell { margin: 0 -4px 0 -8px; padding-right: 4px; }
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
+/* What a click on the row does, only when you're about to */
+.sd-row-hint { opacity: 0; transition: opacity 83ms linear; }
+button.sd-song-tile:hover .sd-row-hint, button.sd-song-tile:focus-visible .sd-row-hint { opacity: 1; }
 /* Chosen, as a row of a list: its background and the pill. What plays is the other one, with bars and green letters */
 button.sd-song-tile.sd-current { background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
     background-size: 3px 14px; background-position: left center; background-repeat: no-repeat; }
