@@ -93,6 +93,10 @@ def main():
         def back():
             chrome.go_back()
 
+        def note_fade():
+            results["collection-fade"].append(
+                [chrome.content_stack.get_transition_running(), own.stack.get_transition_running()])
+
         def say_back():
             results["back-text"].append(chrome._get_back_text())  # pylint: disable=protected-access
 
@@ -197,6 +201,14 @@ def main():
                 (lambda: chrome.group_buttons["collection"].emit("clicked"), None),
                 (lambda: results["collection-tab"].append(chrome.active_group_id), None),
                 (lambda: settings_section("privacy"), None), (back, None)]),
+            # A fade here showed the bars of the window going out and coming back
+            ("collection-fade", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), chrome.select_group_num(5), note_fade()), None),
+                (lambda: (settings_section("privacy"), note_fade()), None), (lambda: (back(), note_fade()), None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (lambda: (chrome.select_group_num(3), note_fade()), None),
+                (lambda: (settings_section("privacy"), note_fade()), None)]),
             # From your profile, ← still returns to it
             ("collection-from-your-profile", [
                 (lambda: by_tab(window.downloads_page), None),

@@ -393,7 +393,7 @@ class UsersView:
         page_id = page_id or "profile"
         is_here = self.own_profile.page_id == page_id and self.own_profile.widget.get_mapped()
 
-        if switch_page and self.show_own_widget():
+        if switch_page and self.show_own_widget(page_id):
             self.own_profile.open_page(page_id)
 
             if is_here and page_id == "profile":
@@ -427,14 +427,14 @@ class UsersView:
             if chrome.jump_inside(lambda: show(own_profile.collection_page, True)):
                 own_profile.set_entry()
 
-        elif self.show_own_widget():
+        elif self.show_own_widget("collection"):
             show(own_profile.collection_page, False)
             own_profile.set_entry()
 
         chrome.update_back_button()
 
-    def show_own_widget(self):
-        """Its place in the window; whoever calls it then says which page. False if there is no place for it."""
+    def show_own_widget(self, page_id=None):
+        """Its place in the window; whoever calls it then shows page_id. False if there is no place for it."""
 
         chrome = getattr(self.window, "sd_chrome", None)
 
@@ -448,7 +448,9 @@ class UsersView:
         # Coming back from Settings, someone's profile and so on returns to the same page of yours
         chrome.register_overlay_place("own-profile", self.own_profile.get_place_label, self.own_profile.get_place_state,
                                       self.show_own_place_state)
-        chrome.show_settings(self.own_profile.widget, name="own-profile")
+        self.own_profile.is_arriving = not chrome.is_overlay_shown("own-profile")
+        chrome.show_settings(self.own_profile.widget, name="own-profile",
+                             is_collection=self.own_profile.is_section_page(page_id))
         return True
 
     def show_following(self):
@@ -467,7 +469,7 @@ class UsersView:
 
     def show_own_place_state(self, state):
 
-        if self.show_own_widget():
+        if self.show_own_widget(state[0]):
             self.own_profile.show_place_state(state)
             self.window.sd_chrome.update_back_button()
 

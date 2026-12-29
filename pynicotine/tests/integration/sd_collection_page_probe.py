@@ -1121,6 +1121,17 @@ def main():
         yield 300
         results["scanned"].append(page.num_shown)
 
+        # From another section, it's read again before you come back
+        page.show_album(page.items["albums"][0])
+        yield 300
+        window.sd_users.hide_own_profile()
+        summary = {"items": (create_albums()[2:], []), "artists": {}}
+        events.emit("shares-ready", True)
+        yield 2000
+        results["scanned"].append(len(page.items["albums"]))
+        window.sd_users.show_own_profile("collection")
+        yield 300
+
         # Your lists of songs: none yet, and one with an album, that opens and changes in its place
         lists = page.lists.lists
         page.show_kind("lists")

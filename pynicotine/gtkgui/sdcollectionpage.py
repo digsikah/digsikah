@@ -40,6 +40,7 @@ from pynicotine.gtkgui.sdartistcell import get_picture_key
 from pynicotine.gtkgui.sdartistpage import ArtistPage
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import limit_lines
 from pynicotine.gtkgui.sdcommon import new_label
@@ -180,6 +181,7 @@ LETTER_COLUMNS = 7
 MAX_COVERS = 150  # in memory: a few screens
 MAX_PICTURES = 300
 NUM_READY_COVERS = 40  # read while you are still on your profile: about the first screen
+READY_WAIT_MS = 1500   # after your folders are read, while the rest of the program settles
 READING_NOTE_MS = 300
 ALBUM_COVER_SIZE = 256
 ALBUM_ARTIST_SIZE = 32
@@ -865,6 +867,7 @@ class CollectionPage:
         self._pointing_timer_id = 0  # on the way to what you asked for, to point at it
         self._pointed_item = None
         self._num_jumps = 0
+        self._ready_timer_id = 0     # until it's time to read what you have, before you ask for it
         self.is_place_queued = False
         self.is_listening = False
         self.chosen_path = None      # the loose song that a click chose
@@ -1567,6 +1570,21 @@ class CollectionPage:
             self.keep_place()
             self.own_profile.refresh()
 
+        elif is_collection_shown() and not self._ready_timer_id:
+            # Its tab is always in sight. Without this, the first visit was a second of grey squares
+            self._ready_timer_id = GLib.timeout_add(READY_WAIT_MS, self._prepare_from_afar)
+
+    def _prepare_from_afar(self):
+        self._ready_timer_id = 0
+        self._prepare_out_of_sight()
+        return GLib.SOURCE_REMOVE
+
+    def _prepare_out_of_sight(self):
+        """Once your folders are read, and again when the tags are."""
+
+        if not self.own_profile.widget.get_mapped():
+            self.prepare(self._prepare_out_of_sight)
+
     def has_music(self):
         return bool(self.items[ALBUMS] or self.items[SONGS])
 
@@ -2101,10 +2119,11 @@ class CollectionPage:
 
             child = child.get_next_sibling()
 
-    def prepare(self):
-        """From your profile, which is the way here: the covers of the first screen are read before you ask for it."""
+    def prepare(self, on_collection_read=None):
+        """From your profile, which is a way here, or a moment after the program starts: the covers of the first screen
+        are read before you ask for it."""
 
-        summary = self.own_profile.get_collection(None)
+        summary = self.own_profile.get_collection(on_collection_read)
         found = summary.get("items") if summary else None
 
         if not found or self.query:
@@ -2125,7 +2144,7 @@ class CollectionPage:
             for item in section.items]
 
         def on_read(key):
-            if self.own_profile.page_id == "profile":
+            if not self.widget.get_mapped():
                 # Ready before the page is opened: nothing to appear little by little
                 skip_fade(Cover.get_fade_key(key))
 

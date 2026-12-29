@@ -1028,6 +1028,7 @@ class OwnProfileView:
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
         self._setting_toggle = False
+        self.is_arriving = False    # from another section, on the way to one of these pages
         self._is_outdated = False   # more tags were read while the page wasn't on screen
         self.opened_from_person = False
         self._before_person = (self.direction, self.period)
@@ -1359,6 +1360,11 @@ class OwnProfileView:
 
         album = self._hold_album_page(page_id or self.page_id)
         left_item = None
+        # Coming from another section, the page that was left here isn't what you were looking at. And with a fade, the
+        # bars that only Your collection has would move the page that is leaving
+        has_fade = (album is None and not self.is_arriving
+                    and self.is_section_page() == self.is_section_page(page_id))
+        self.is_arriving = False
 
         if page_id is not None:
             self.collection_page.keep_place()
@@ -1408,7 +1414,7 @@ class OwnProfileView:
         focus_widget = window.get_focus()
         had_focus = focus_widget is not None and focus_widget.is_ancestor(self.stack)
         self.stack.set_transition_type(
-            Gtk.StackTransitionType.CROSSFADE if album is None else Gtk.StackTransitionType.NONE)
+            Gtk.StackTransitionType.CROSSFADE if has_fade else Gtk.StackTransitionType.NONE)
         self.refresh()
 
         if album is not None:
@@ -1552,9 +1558,10 @@ class OwnProfileView:
     def is_whole_collection(self):
         return self.page_id == "collection"
 
-    def is_section_page(self):
-        """Under the tab of Your collection, and not one more page of your profile."""
-        return is_collection_shown() and self.is_collection_page()
+    def is_section_page(self, page_id=None):
+        """Under the tab of Your collection, and not one more page of your profile. page_id: the one on screen, if it
+        isn't said."""
+        return is_collection_shown() and (page_id or self.page_id) in COLLECTION_PAGES
 
     def is_section_top(self):
         """Where Esc has nothing to close: leaving from here is going to another section."""
