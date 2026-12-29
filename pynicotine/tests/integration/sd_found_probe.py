@@ -10,6 +10,8 @@ import sys
 import time
 import traceback
 
+MAX_ATTEMPTS = 8  # the computer that runs the tests may be busy; what never gets there is still an error
+
 
 def main():
 
@@ -82,10 +84,16 @@ def main():
                         continue
 
                     open_result(entry)
-                    yield 130
-                    is_there = row.revealer is None or row.sensitive()
-                    widget = row.found_widget if is_there else row.parent_card
-                    results["cards"].append((section_id, row.title, *get_place(scrolled, widget)))
+
+                    for _attempt in range(MAX_ATTEMPTS):
+                        yield 130
+                        is_there = row.revealer is None or row.sensitive()
+                        place = get_place(scrolled, row.found_widget if is_there else row.parent_card)
+
+                        if all(place):
+                            break
+
+                    results["cards"].append((section_id, row.title, *place))
 
             def is_at_results():
                 return [chrome.content_stack.get_visible_child_name(), settings.stack.get_visible_child_name(),
@@ -115,6 +123,7 @@ def main():
             # What's new opens for real, over the results
             presented = []
             original_present = sdnews.WhatsNewDialog.present
+            # With setattr: pylint takes the assignment for the real method, and finds an error in sdnews.py
             setattr(sdnews.WhatsNewDialog, "present",
                     lambda dialog: (presented.append(1), original_present(dialog)))
             settings.on_open_found("general", rows["What's new"])
