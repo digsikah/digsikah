@@ -220,7 +220,7 @@ class AlbumSongs(Gtk.ListBox):
             title.append(new_label("·", css_classes=("sd-t2", "sd-small"), ellipsize=False))
             title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
 
-        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         title.append(bars)
         failed_mark = FailedMark()
@@ -242,6 +242,14 @@ class AlbumSongs(Gtk.ListBox):
                                    css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
         self.duration_sizes.add_widget(duration_label)
         content.append(duration_label)
+
+        # All its letters stand on the same line, whatever their size
+        add_css_class(content, "sd-same-line")
+
+        for box in (content, title):
+            for child in box:
+                if isinstance(child, (Gtk.Label, Gtk.Box)):
+                    child.set_valign(Gtk.Align.BASELINE_FILL)
 
         row = Gtk.ListBoxRow(child=content)
         row.sd_bars = bars
@@ -304,9 +312,11 @@ class SongLine(Gtk.Box):
         self.title_label = new_label(css_classes=("sd-body",))
         self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
 
-        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
         title_line = Gtk.Box(spacing=8)
+        add_css_class(title_line, "sd-same-line")
+        self.title_label.set_valign(Gtk.Align.BASELINE_FILL)
         title_line.append(full_text_when_cut(self.title_label))
         title_line.append(self.bars)
         self.texts.append(title_line)

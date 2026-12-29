@@ -305,6 +305,11 @@ popover.sd-tour-popover { font-size: var(--sd-fs-body); }
    (WinUI does it with the 5 px above and 6 below of its buttons). Don't undo it in one place: test_sd_optical measures
    it on every screen */
 label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
+/* Letters of several sizes on the same baseline: the line goes up as a whole, since GTK loses count of a baseline with
+   a negative margin, and leaves each text 2 px under what isn't a text */
+.sd-same-line { margin-top: -1px; margin-bottom: 1px; }
+.sd-same-line label { margin-top: 0; margin-bottom: 0; }
+.sd-same-line button.sd-row-heart { margin-top: 1px; margin-bottom: -1px; }
 
 /* Type ramp. The names are those of the Windows 11 ramp (Fluent "Type ramp"), plus Digsikah's dense
    "List" size. For new text, use these classes or one of the --sd-fs-* variables: never loose px
@@ -4225,10 +4230,12 @@ button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: va
     outline-offset: 0; }
 .sd-here-light, list.sd-album-songs > row.sd-here-light, button.sd-song-tile.sd-here-light {
     background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
-box.sd-album-songs, list.sd-album-songs { padding: 4px 0; }
+/* No room over the first song nor under the last one: each is in the middle of its two lines. The last one ends as the box */
+list.sd-album-songs { padding: 0; }
+list.sd-album-songs > row:last-child { border-radius: 0 0 3px 3px; }
 /* The title of a disc: far from the songs over it, and close to its own */
 box.sd-album-disc { margin: 24px 0 4px 0; }
-list.sd-album-songs > row:first-child > box.sd-album-disc { margin-top: 12px; }
+list.sd-album-songs > row:first-child > box.sd-album-disc { margin-top: 16px; }
 button.sd-album-song { min-height: 32px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;
     font-weight: normal; }
 button.sd-album-song:hover { background-color: var(--sd-hover); }
@@ -4239,6 +4246,7 @@ list.sd-album-songs > row { min-height: 32px; padding: 0 16px; border-radius: 0;
 /* The same line between them too */
 list.sd-album-songs > row.activatable + row.activatable { min-height: 31px; border-top: 1px solid var(--sd-l1); }
 /* Beside a cover they don't fill the box: the lines, as wide as the texts */
+list.sd-album-songs.sd-beside-cover { padding: 4px 0; }
 list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable { min-height: 32px; border-top: none; }
 list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable > box { border-top: 1px solid var(--sd-l1); }
 list.sd-album-songs > row:selected label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }

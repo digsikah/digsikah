@@ -21,7 +21,7 @@ BARS = ((1.7, 0), (2.3, 1.9), (1.3, 3.6), (2.0, 5.1))  # ups and downs in a seco
 STILL = (0.35, 0.8, 0.5, 0.65)
 BAR_WIDTH = 0.6          # of its quarter of the size; with less air, when all are high they'd be a block
 LOWEST = 1 / 4
-BASELINE = 0.86          # of the letters beside it: the dots are level with them
+BASELINE = 0.86          # where the bars beside a text stand. It's put on that of its letters, with BASELINE_CENTER
 REST_TIME = 0.25         # seconds, down to the dots and up from them
 
 
@@ -68,7 +68,8 @@ class ScreenWatch:
 
 
 class PlayingBars(Gtk.Widget):
-    """In the color of its text. size: as an icon. is_in_line: after a text, on its line and as high as its capitals."""
+    """In the color of its text. size: as an icon. is_in_line: after a text, on its line and as high as its capitals.
+    Both of them aligned by their baseline."""
 
     __gtype_name__ = "DigsikahPlayingBars"
 
@@ -129,9 +130,11 @@ class PlayingBars(Gtk.Widget):
         self._timer_id = 0
         return GLib.SOURCE_REMOVE
 
-    def do_measure(self, _orientation, _for_size):
+    def do_measure(self, orientation, _for_size):
+
         size = round(self.size * get_ui_scale())
-        return size, size, -1, -1
+        baseline = round(size * BASELINE) if self.is_in_line and orientation == Gtk.Orientation.VERTICAL else -1
+        return size, size, baseline, baseline
 
     def get_shapes(self, width, height):
         """[(x, y, width, height)], in px. All stand on the same line, that never moves: paused, the bars fall on it."""

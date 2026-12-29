@@ -4141,8 +4141,16 @@ class MyShares:
         heading.append(_label(title, css_classes=("sd-body-strong",), ellipsize=False))
         number = _label(humanize(len(rows)), css_classes=("sd-badge" if are_waiting else "sd-t2",),
                         xalign=0.5 if are_waiting else 0, ellipsize=False)
-        number.set_valign(Gtk.Align.CENTER)
         heading.append(number)
+
+        if are_waiting:
+            number.set_valign(Gtk.Align.CENTER)
+        else:
+            add_css_class(heading, "sd-same-line")
+
+            for label in heading:
+                label.set_valign(Gtk.Align.BASELINE_FILL)
+
         section.append(heading)
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -4984,7 +4992,9 @@ class MyShares:
              _("A group opens your locked items to several people at once, like your group of friends."))
         ):
             row = Gtk.Box(spacing=12)
-            row.append(self._round_icon(icon_name, valign=Gtk.Align.START))
+            icon = self._round_icon(icon_name, valign=Gtk.Align.START)
+            icon.set_margin_top(2)  # level with the title and the first line under it
+            row.append(icon)
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             text_box.append(_label(title))
             text_box.append(pane_text(_label(text, css_classes=("sd-t2",), wrap=True)))
@@ -5161,6 +5171,11 @@ class MyShares:
         if when:
             # On its own, not in a sentence: "Just now", as "Yesterday" in the lists of Social
             top.append(_label(as_line_start(when), css_classes=("dim-label",)))
+            add_css_class(top, "sd-same-line")
+
+            for child in top:
+                if isinstance(child, Gtk.Label):
+                    child.set_valign(Gtk.Align.BASELINE_FILL)
 
         text_box.append(top)
         text_box.append(description)

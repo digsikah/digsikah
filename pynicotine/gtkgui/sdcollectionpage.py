@@ -496,10 +496,12 @@ class SongCell(SongTile):
         line.append(self.artist_label)
         line.append(self.year_label)
         self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
         # After the title, as in every list: at the end they'd be beside the cover of the next column
         title_line = Gtk.Box(spacing=8)
+        add_css_class(title_line, "sd-same-line")
+        self.title_label.set_valign(Gtk.Align.BASELINE_FILL)
         title_line.append(self.title_label)
         title_line.append(self.bars)
         self.texts.append(title_line)
@@ -4370,7 +4372,7 @@ class AlbumPage:
 
         if self.song_list.num_songs < len(self.album.songs):
             show_button = Gtk.Button(label=_("Show all %s") % humanize(len(self.album.songs)), halign=Gtk.Align.START,
-                                     margin_start=MARGIN, margin_top=8, margin_bottom=MARGIN)
+                                     margin_start=MARGIN, margin_top=12, margin_bottom=MARGIN)
             show_button.connect("clicked", self.on_show_all)
             box.append(show_button)
 

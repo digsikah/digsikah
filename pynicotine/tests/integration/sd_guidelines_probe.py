@@ -80,7 +80,9 @@ def main():
             database = core.souldigger.db
 
             if page_id == "album":
+                # With one of its songs in the player, from here on
                 collection_page = window.sd_users.own_profile.collection_page
+                collection_page.get_playing = lambda: ("/m/1.flac", True)
                 collection_page.show_album(collection_page.items["albums"][0])
                 return
 
@@ -418,6 +420,13 @@ def main():
         # Nor the options with a card of their own, which is only there while they apply
         config.sections["words"]["censorwords"] = True
         config.sections["souldigger"]["player_enabled"] = True
+
+        if os.environ.get("SD_AUDIT") == "optical" and os.environ.get("SOULDIGGER_UI_SCALE") == "1.25":
+            # As on Windows, where theme.py asks for it: lines and letters in whole pixels. Compared with a screenshot
+            # of Windows at 125 %, it's the same to the pixel. The other sizes, that nobody has compared, as they were
+            Gtk.Settings.get_default().set_property("gtk-font-rendering", Gtk.FontRendering.MANUAL)
+            Gtk.Settings.get_default().set_property("gtk-hint-font-metrics", True)
+
         config.sections["souldigger"]["slowdown_schedule"] = True
         config.sections["souldigger"]["slowdown_fullscreen"] = True
         config.sections["souldigger"]["slowdown_battery"] = True

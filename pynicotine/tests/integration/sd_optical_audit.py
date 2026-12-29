@@ -5,10 +5,12 @@
 
 - each icon is level with the letters beside it. The letters of Segoe UI sit lower than the middle of their line, so an
   icon and a text with their boxes centred look a pixel apart, and more if the icon takes its height from another letter
+- texts of several sizes on one line, and the bars of what plays, stand on the same baseline
+- the first row of a list is in the middle of its two lines, as the others: no room over it only
 - a text doesn't take a second line while there is an empty strip beside it
 - a secondary text (grey) isn't larger or heavier than the one it goes with
 
-Only with the measures of Segoe UI (has_windows_letters): with others the first one says nothing."""
+Only with the measures of Segoe UI (has_windows_letters): with others what is level and the baselines say nothing."""
 
 import gi
 gi.require_version("Gtk", "4.0")
@@ -17,6 +19,7 @@ from gi.repository import Graphene  # noqa: E402  pylint: disable=wrong-import-p
 from gi.repository import Gtk     # noqa: E402  pylint: disable=wrong-import-position
 from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-position
 
+from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.theme import get_ui_scale  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.tests.integration.sd_guidelines_audit import get_ancestors  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.tests.integration.sd_guidelines_audit import get_lines  # noqa: E402  pylint: disable=wrong-import-position
@@ -28,6 +31,7 @@ LARGEST_ICON = 32          # Larger ones are pictures, with a place of their own
 BAR_HEIGHT = 8
 LARGEST_GAP = 24           # Further away, they aren't one piece
 LINE_TOLERANCE = 0.85      # Real pixels. An even icon in an odd line can't be nearer than half a pixel
+BASE_TOLERANCE = 0.6       # Two bases are compared edge with edge: a pixel is seen
 BLOCK_TOLERANCE = 1.5      # Beside a title and its description, centred in the card as WinUI does
 WINDOWS_LINE = 2724 / 2048  # Height of a line of Segoe UI for the size of its letter
 SHORT_LINE = 36            # Letters. A longer line can end there because of its next word or of a short sentence
@@ -51,6 +55,15 @@ def _get_rect(widget, root):
     return start.x, start.y, end.x, end.y
 
 
+def _get_large_letter(context):
+    """Ten times larger: in its own size, on Windows, what is measured comes rounded to whole pixels."""
+
+    description = context.get_font_description().copy()
+    size = description.get_size() * (1 if description.get_size_is_absolute() else 96 / 72)
+    description.set_absolute_size(size * 10)
+    return description
+
+
 def _get_text(label, root):
     """Left, top of the capitals of the first line, right, base of the first line and base of the last one."""
 
@@ -58,6 +71,7 @@ def _get_text(label, root):
     context = label.get_pango_context()
     capital = Pango.Layout.new(context)
     capital.set_text("H", -1)
+    capital.set_font_description(_get_large_letter(context))
     ink, _logical = capital.get_line_readonly(0).get_extents()
     offset_x, offset_y = label.get_layout_offsets()
     _ink, logical = layout.get_pixel_extents()
@@ -70,16 +84,25 @@ def _get_text(label, root):
 
     left = start.x + offset_x + logical.x
     top = start.y + offset_y
-    return (left, top + first_base + ink.y / Pango.SCALE, left + logical.width, top + first_base, top + last_base)
+    return (left, top + first_base + ink.y / 10 / Pango.SCALE, left + logical.width, top + first_base, top + last_base)
+
+
+def _is_in_row(widget):
+    return any(isinstance(ancestor, Gtk.ListBoxRow) for ancestor in get_ancestors(widget))
 
 
 def _get_labels_beside(icon, root):
 
     icon_left, icon_top, icon_right, icon_bottom = _get_rect(icon, root)
     gap = LARGEST_GAP * get_ui_scale()
+    row = next((ancestor for ancestor in get_ancestors(icon) if isinstance(ancestor, Gtk.ListBoxRow)), None)
 
     for ancestor in get_ancestors(icon):
         found = []
+
+        if isinstance(ancestor, Gtk.ListBoxRow) and has_whole_pixels():
+            # At the other end of a row with only one line, as the heart of a song
+            gap = root.get_width()
 
         for label in walk(ancestor):
             if not isinstance(label, Gtk.Label) or not label.get_text().strip() or not is_on_screen(label):
@@ -92,9 +115,22 @@ def _get_labels_beside(icon, root):
                 found.append((label, text))
 
         if found:
-            return found, _get_column(found[0][0], ancestor, root)
+            if isinstance(ancestor, Gtk.ListBoxRow):
+                # The main text, not a smaller one beside it
+                found = [max(found, key=lambda item: item[1][3] - item[1][1])]
 
-        if ancestor is root or isinstance(ancestor, (Gtk.Button, Gtk.ListBoxRow)):
+            column = _get_column(found[0][0], ancestor, root)
+
+            if row is not None and has_whole_pixels():
+                # Between a small text and the main one, that stand on the same line: with either of them
+                texts = [(label, _get_text(label, root)) for label in walk(row)
+                         if isinstance(label, Gtk.Label) and label.get_text().strip() and is_on_screen(label)]
+                found += [(label, text) for label, text in texts if abs(text[3] - found[0][1][3]) <= BASE_TOLERANCE]
+
+            return found, column
+
+        if ancestor is root or isinstance(ancestor, Gtk.ListBoxRow) or (
+                isinstance(ancestor, Gtk.Button) and row is None):
             break
 
     return [], ([], [])
@@ -165,10 +201,19 @@ def _get_letter(label):
 
 def has_windows_letters(widget):
 
-    metrics = widget.get_pango_context().get_metrics()
-    description = widget.get_pango_context().get_font_description()
-    size = description.get_size() * (1 if description.get_size_is_absolute() else 96 / 72)
-    return abs((metrics.get_ascent() + metrics.get_descent()) / size - WINDOWS_LINE) < 0.06
+    context = widget.get_pango_context()
+    description = _get_large_letter(context)
+    metrics = context.get_metrics(description)
+    return abs((metrics.get_ascent() + metrics.get_descent()) / description.get_size() - WINDOWS_LINE) < 0.06
+
+
+def has_whole_pixels():
+    """Whether lines and letters are placed in whole pixels, as on Windows. Without it GTK puts a baseline up to a pixel
+    away from the letters, which says nothing of what is seen there."""
+
+    settings = Gtk.Settings.get_default()
+    return (settings.get_property("gtk-font-rendering") == Gtk.FontRendering.MANUAL
+            and settings.get_property("gtk-hint-font-metrics"))
 
 
 def get_icon_problems(root):
@@ -184,6 +229,112 @@ def get_icon_problems(root):
         name = icon.get_icon_name() if isinstance(icon, Gtk.Image) else icon.get_css_name()
         problems.append(("icon-level", f"{name} {abs(offset):.1f} px too {'low' if offset > 0 else 'high'}: "
                                        f"{label.get_text().strip()[:60]}"))
+
+    return problems
+
+
+def _get_line(box):
+    """What is written on the line of a horizontal box, also inside others: its labels and the bars of what plays."""
+
+    child = box.get_first_child()
+
+    while child is not None:
+        if is_on_screen(child):
+            # A key or a counter with a shape of its own is centred in it, and the shape in the line
+            if isinstance(child, PlayingBars) and child.is_in_line or isinstance(child, Gtk.Label) and (
+                    child.get_text().strip() and child.get_layout().get_line_count() == 1
+                    and not child.has_css_class("sd-badge") and not child.get_style_context().get_border().top):
+                yield child
+
+            elif isinstance(child, Gtk.Box) and child.get_orientation() == Gtk.Orientation.HORIZONTAL:
+                yield from _get_line(child)
+
+        child = child.get_next_sibling()
+
+
+def _get_base(widget, root):
+
+    if isinstance(widget, Gtk.Label):
+        return _get_text(widget, root)[3]
+
+    shapes = widget.get_shapes(widget.get_width(), widget.get_height())
+    return _get_rect(widget, root)[1] + max(top + height for _left, top, _width, height in shapes)
+
+
+def _get_group_base_problems(widgets, root):
+
+    labels = [widget for widget in widgets if isinstance(widget, Gtk.Label)]
+    problems = []
+
+    if not labels:
+        return problems
+
+    main = max(labels, key=lambda label: _get_letter(label)[0])
+    base = _get_base(main, root)
+
+    for widget in widgets:
+        offset = _get_base(widget, root) - base
+
+        if abs(offset) > BASE_TOLERANCE:
+            name = widget.get_text().strip()[:40] if isinstance(widget, Gtk.Label) else "The bars"
+            problems.append(("text-base", f"{name} {abs(offset):.1f} px {'under' if offset > 0 else 'over'} the line "
+                                          f"of: {main.get_text().strip()[:40]}"))
+
+    return problems
+
+
+def get_base_problems(root):
+
+    problems = []
+
+    for box in [root, *walk(root)]:
+        if (not isinstance(box, Gtk.Box) or box.get_orientation() != Gtk.Orientation.HORIZONTAL
+                or isinstance(box.get_parent(), Gtk.Box)
+                and box.get_parent().get_orientation() == Gtk.Orientation.HORIZONTAL):
+            continue
+
+        # In a row all of it is one line, however far; in other places, only what is close
+        gap = root.get_width() if _is_in_row(box) else LARGEST_GAP * get_ui_scale()
+        groups = []
+        last_right = None
+
+        for widget in _get_line(box):
+            left, _top, right, _bottom = _get_rect(widget, root)
+
+            if isinstance(widget, Gtk.Label):
+                left, _top, right, *_bases = _get_text(widget, root)
+
+            if last_right is None or left - last_right > gap:
+                groups.append([])
+
+            groups[-1].append(widget)
+            last_right = right
+
+        for group in groups:
+            problems += _get_group_base_problems(group, root)
+
+    return problems
+
+
+def get_row_problems(root):
+    """With a line over it and another under it, room over the first row only leaves its text low between them."""
+
+    problems = []
+
+    for rows in walk(root):
+        header = rows.get_prev_sibling() if isinstance(rows, Gtk.ListBox) else None
+        first, second = (rows.get_row_at_index(0), rows.get_row_at_index(1)) if header is not None else (None, None)
+
+        if (first is None or second is None or not (header.get_mapped() and first.get_mapped() and second.get_mapped())
+                or not header.has_css_class("sd-dash-header")  # its line is a shadow, not a border
+                or not second.get_style_context().get_border().top):
+            continue
+
+        room = first.compute_bounds(root)[1].get_y() - (
+            header.compute_bounds(root)[1].get_y() + header.compute_bounds(root)[1].get_height())
+
+        if room > 1:
+            problems.append(("row-centre", f"{room:.0f} px over the first row of a list, and none over the others"))
 
     return problems
 
@@ -278,9 +429,12 @@ def get_rank_problems(root):
 def audit(root):
     """The problems under a widget (a window, a page or a popover), as a list of [rule, what]."""
 
-    problems = get_strip_problems(root) + get_rank_problems(root)
+    problems = get_strip_problems(root) + get_rank_problems(root) + get_row_problems(root)
 
     if has_windows_letters(root):
         problems += get_icon_problems(root)
+
+        if has_whole_pixels():
+            problems += get_base_problems(root)
 
     return [list(problem) for problem in dict.fromkeys(problems)]
