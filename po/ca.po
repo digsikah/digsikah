@@ -23517,3 +23517,24 @@ msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "%(num)s cop"
 msgstr[1] "%(num)s cops"
+
+msgid "Favorites"
+msgstr "Preferides"
+
+msgid "Add to favorites"
+msgstr "Afegeix a Preferides"
+
+msgid "Remove from favorites"
+msgstr "Treu de Preferides"
+
+msgid "Removed from favorites: %s"
+msgstr "Tret de Preferides: %s"
+
+msgid "Click the heart of the songs you like most."
+msgstr "Fes clic al cor de les cançons que més t'agradin."
+
+msgid "Your favorite songs"
+msgstr "Les teves cançons preferides"
+
+msgid "Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than one album has them on their page too. Only you can see them."
+msgstr "Fes clic al cor d'una cançó per desar-la a Preferides, la primera de les teves llistes. Si tens més d'un àlbum d'un artista, també surten a la seva pàgina. Només les veus tu."

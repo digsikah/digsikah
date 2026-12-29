@@ -33,6 +33,7 @@ from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import PileSongs
 from pynicotine.gtkgui.sdalbumsongs import SongTile
+from pynicotine.gtkgui.sdalbumsongs import update_hearts
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
 from pynicotine.gtkgui.sdartistcell import get_picture_key
@@ -78,6 +79,7 @@ from pynicotine.gtkgui.widgets.sdgridmotion import GridMotion
 from pynicotine.gtkgui.widgets.sdgridmotion import Piece
 from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
+from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
 from pynicotine.gtkgui.widgets.sdnote import show_note
@@ -129,6 +131,7 @@ from pynicotine.sdcollectionitems import suggest_query
 from pynicotine.sddates import format_date_ago
 from pynicotine.sdfind import fold
 from pynicotine.sdlistening import PlayedSongs
+from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import LISTS
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import tidy_tag
@@ -158,6 +161,7 @@ NAME_HEIGHT = 20
 NAME_GAP = 8
 TITLE_HEIGHT = 48
 TITLE_MARGIN = 8
+HEART_SIZE = 24    # of a loose song, after its texts
 GENRE_TITLE_HEIGHT = 56  # with a button at its end: as much under it as over it, once you jump there
 LONG_STEP_KEYS = {Gdk.KEY_Home, Gdk.KEY_KP_Home, Gdk.KEY_End, Gdk.KEY_KP_End,
                   Gdk.KEY_Page_Up, Gdk.KEY_KP_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Down}
@@ -425,7 +429,7 @@ class CollectionCell(Gtk.Button):
         self.update_playing()
         self.cell.cover.set_icon_name(
             "sd-music-note-symbolic" if item.is_song
-            else "sd-fl-text-bullet-list-symbolic" if isinstance(item, ListItem) else "sd-fl-album-symbolic")
+            else get_list_icon(item) if isinstance(item, ListItem) else "sd-fl-album-symbolic")
         # A genre can be cut; a year can't
         self.cell.labels[2].set_ellipsize(
             Pango.EllipsizeMode.END if last_line and not last_line.isdigit() else Pango.EllipsizeMode.NONE)
@@ -463,6 +467,11 @@ class CollectionCell(Gtk.Button):
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
 
 
+def get_list_icon(item):
+    """Without any cover to show."""
+    return "sd-heart-symbolic" if item.name == FAVORITES else "sd-fl-text-bullet-list-symbolic"
+
+
 class SongCell(SongTile):
     """A loose song by date or in a search, in the place of a CollectionCell: its cover, its name and whose it is."""
 
@@ -495,12 +504,15 @@ class SongCell(SongTile):
         self.texts.append(title_line)
         self.texts.append(line)
         self.failed_mark = FailedMark()
+        # Beside the texts, too: at the end, it would seem to be of the next column
+        self.heart = HeartButton(lambda: self.page.lists.toggle_favorite(self.item.file_path))
 
-        for widget in (self.cover_box, self.texts, self.failed_mark):
+        for widget in (self.cover_box, self.texts, self.failed_mark, self.heart):
             self.cell.append(widget)
 
         add_css_class(self, "sd-song-cell")
         add_context_click(self, self._on_menu)
+        self.connect("map", self.update_heart)  # it may have changed in another page
 
     def choose(self):
         self.page.choose_song(self.item.file_path)
@@ -538,8 +550,10 @@ class SongCell(SongTile):
         self.title_label.set_label(item.title)
         self.year_label.set_label(f" · {last_line}" if artist and last_line else last_line)
         fit_before_year(artist, self.artist_label, self.year_label, int(
-            (self.page.small_cell_width - SONG_COVER_SIZE - self.cell.get_spacing()) * get_ui_scale()))
+            (self.page.small_cell_width - SONG_COVER_SIZE - HEART_SIZE - 2 * self.cell.get_spacing())
+            * get_ui_scale()))
         set_name(self, ", ".join(filter(None, (item.title, artist))))
+        self.update_heart()
         self.update_playing()
         self.update_chosen()
 
@@ -554,6 +568,10 @@ class SongCell(SongTile):
         self.bars.set_visible(is_open)
         self.bars.set_playing(is_open and is_playing)
         self.failed_mark.update(self.page.get_player(), self.item.file_path)
+
+    def update_heart(self, *_args):
+        if self.item is not None:
+            self.heart.set_on(self.page.lists.lists.is_favorite(self.item.file_path))
 
     def _on_menu(self, pos_x, pos_y):
         self.choose()
@@ -1556,7 +1574,21 @@ class CollectionPage:
         page_id = self.own_profile.page_id
         self.items[LISTS] = self.lists.get_items()
 
+        if (player := self.get_player()) is not None:
+            player.update_heart()
+
+        if self.album_page.song_list is not None:
+            update_hearts(self.album_page.song_list.song_rows, self.lists)
+
+        if page_id == "artist":
+            self.artist_page.on_favorites_changed()
+
         if page_id == "collection":
+            for row in self._get_rows():
+                for cell in row.cells:
+                    if isinstance(cell, SongCell):
+                        cell.update_heart()
+
             self.keep_place()
             self.fill()
 
@@ -3548,6 +3580,10 @@ class CollectionPage:
                                                   "sdcollection.shuffle-pile")
 
             self.lists.append_list_items(menu, item)
+
+            if not menu.get_n_items():
+                return False
+
             popup_menu_at(widget, menu, pos_x, pos_y)
             return True
 
@@ -4108,7 +4144,7 @@ class AlbumPage:
         self.cover = cover = Cover(STACKED_COVER_SIZE if self.is_stacked else ALBUM_COVER_SIZE)
 
         if isinstance(album, ListItem):
-            cover.set_icon_name("sd-fl-text-bullet-list-symbolic")
+            cover.set_icon_name(get_list_icon(album))
 
         cover.set_valign(Gtk.Align.START)
         self._show_cover(cover)
@@ -4251,7 +4287,7 @@ class AlbumPage:
         shuffle_button.set_sensitive(bool(pile.songs))
         buttons.append(shuffle_button)
 
-        if isinstance(pile, ListItem):
+        if isinstance(pile, ListItem) and (pile.name != FAVORITES or pile.songs):
             buttons.append(self.collection_page.lists.create_menu_button(pile))
 
         texts.append(buttons)
@@ -4333,8 +4369,10 @@ class AlbumPage:
         button = Gtk.Button(label=_("Show the albums"))
         button.connect("clicked", lambda *_args: self.collection_page.go_to_kind(ALBUMS))
         self.own_profile.fill_empty_box(
-            content, "sd-music-note-symbolic", _("This list is empty"),
-            _("Right-click a song or an album of your collection and choose “Add to a list”."), button)
+            content, get_list_icon(self.album) if self.album.name == FAVORITES else "sd-music-note-symbolic",
+            _("This list is empty"),
+            _("Click the heart of the songs you like most.") if self.album.name == FAVORITES
+            else _("Right-click a song or an album of your collection and choose “Add to a list”."), button)
         return content
 
     def _build_missing_line(self):

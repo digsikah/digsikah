@@ -42,6 +42,8 @@ MENU_ICONS = {
     "Add to queue": "sd-queue-add-symbolic",
     "Shuffle": "sd-shuffle-symbolic",
     "Add to a list": "sd-fl-text-bullet-list-symbolic",
+    "Add to favorites": "sd-heart-symbolic",
+    "Remove from favorites": "sd-heart-filled-symbolic",
     "New list…": "sd-add-symbolic",
     "Save as M3U…": "sd-fl-save-symbolic",
     "Delete the list": "sd-remove-symbolic",

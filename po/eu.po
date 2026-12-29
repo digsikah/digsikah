@@ -21908,3 +21908,24 @@ msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "behin"
 msgstr[1] "%(num)s aldiz"
+
+msgid "Favorites"
+msgstr "Gogokoak"
+
+msgid "Add to favorites"
+msgstr "Gehitu gogokoetara"
+
+msgid "Remove from favorites"
+msgstr "Kendu gogokoetatik"
+
+msgid "Removed from favorites: %s"
+msgstr "Gogokoetatik kenduta: %s"
+
+msgid "Click the heart of the songs you like most."
+msgstr "Egin klik gehien gustatzen zaizkizun abestien bihotzean."
+
+msgid "Your favorite songs"
+msgstr "Zure abesti gogokoenak"
+
+msgid "Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than one album has them on their page too. Only you can see them."
+msgstr "Egin klik abesti baten bihotzean Gogokoak zerrendan gordetzeko, zure zerrendetan lehena. Artista baten album bat baino gehiago baduzu, haren orrian ere agertzen dira. Zuk bakarrik ikusten dituzu."

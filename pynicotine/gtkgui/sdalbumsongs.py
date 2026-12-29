@@ -23,6 +23,7 @@ from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
+from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -34,7 +35,7 @@ SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
 SONG_COVER_SIZE = 32
 YEAR_WIDTH = 48
-DURATION_WIDTH = 48
+DURATION_WIDTH = 24  # of most songs; those of a list grow together
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
 PLAY_KEYS = {Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter}
 CHOOSE_KEYS = {Gdk.KEY_space, Gdk.KEY_KP_Space}
@@ -138,6 +139,13 @@ def update_playing_row(row, file_path, playing_path, is_playing, player):
     set_name(row, ", ".join(filter(None, (row.sd_name, reason))))
 
 
+def update_hearts(song_rows, lists):
+    """song_rows: {path: row}. lists: the ListActions."""
+
+    for file_path, row in song_rows.items():
+        row.sd_heart.set_on(lists.lists.is_favorite(file_path))
+
+
 class AlbumSongs(Gtk.ListBox):
 
     __gtype_name__ = "DigsikahAlbumSongs"
@@ -226,6 +234,10 @@ class AlbumSongs(Gtk.ListBox):
             label.set_max_width_chars(1)
             content.append(label)
 
+        lists = self.collection_page.lists
+        heart = HeartButton(lambda: lists.toggle_favorite(song.file_path))
+        heart.set_on(lists.lists.is_favorite(song.file_path))
+        content.append(heart)
         duration_label = new_label(format_time(song.duration) if song.duration else "",
                                    css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
         self.duration_sizes.add_widget(duration_label)
@@ -234,6 +246,7 @@ class AlbumSongs(Gtk.ListBox):
         row = Gtk.ListBoxRow(child=content)
         row.sd_bars = bars
         row.sd_failed_mark = failed_mark
+        row.sd_heart = heart
         row.sd_name = ", ".join(filter(None, (song.title, credits_text)))
         row.sd_file_path = song.file_path
         set_name(row, row.sd_name)
@@ -274,10 +287,12 @@ class SongLine(Gtk.Box):
 
     __gtype_name__ = "DigsikahSongLine"
 
-    def __init__(self, is_narrow=False):
-        """is_narrow: the year after the artist, without a column of its own."""
+    def __init__(self, lists, is_narrow=False):
+        """lists: the ListActions. is_narrow: the year after the artist, without a column of its own."""
 
         super().__init__(spacing=12)
+        self.lists = lists
+        self.file_path = None
         self.is_narrow = is_narrow
         self.cover = Cover(SONG_COVER_SIZE)
         self.cover.set_icon_name("sd-music-note-symbolic")
@@ -309,11 +324,15 @@ class SongLine(Gtk.Box):
             label.set_visible(is_shown)
             self.append(label)
 
+        self.heart = HeartButton(lambda: self.lists.toggle_favorite(self.file_path))
+        self.insert_child_after(self.heart, self.year_label)
         self.labels = (self.title_label, self.artist_label, self.year_label)
 
     def show_song(self, item, artist, duration, loader):
         """With is_narrow, artist is all that the second line says."""
 
+        self.file_path = item.file_path
+        self.heart.set_on(self.lists.lists.is_favorite(item.file_path))
         self.cover.show_album(item.key, item, loader)
         self.title_label.set_label(item.title)
         self.artist_label.set_label(artist)
@@ -331,6 +350,7 @@ def create_song_row(line, item, artist):
     row = Gtk.ListBoxRow(child=line)
     row.sd_bars = line.bars
     row.sd_failed_mark = line.failed_mark
+    row.sd_heart = line.heart
     row.sd_name = ", ".join(filter(None, (item.title, artist)))
     row.sd_file_path = item.file_path
     set_name(row, row.sd_name)
@@ -349,6 +369,7 @@ class PileSongs(Gtk.ListBox):
         self.collection_page = collection_page
         self.pile = pile
         self.song_rows = {}
+        self.duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)  # the hearts line up before them
 
         for css_class in ("sd-rows", "sd-album-songs", "sd-artist-songs"):
             add_css_class(self, css_class)
@@ -367,7 +388,8 @@ class PileSongs(Gtk.ListBox):
     def _build_row(self, item, duration, is_narrow):
 
         artist = self.collection_page.get_item_text(item)
-        line = SongLine(is_narrow)
+        line = SongLine(self.collection_page.lists, is_narrow)
+        self.duration_sizes.add_widget(line.duration_label)
         year = str(item.year or "") if is_narrow else ""
         line.show_song(item, " · ".join(filter(None, (artist, year))), duration,
                        self.collection_page.get_song_covers())
@@ -393,21 +415,24 @@ class PileSongs(Gtk.ListBox):
 
 
 class ArtistSongs(Gtk.ListBox):
-    """The loose songs of an artist, in their page, as those of a genre: their year, and who else made them."""
+    """Songs of an artist, in their page, as those of a genre: the loose ones, with their year and who else made them,
+    or your favorite ones, also with their album."""
 
     __gtype_name__ = "DigsikahArtistSongs"
 
-    def __init__(self, page, songs, durations):
+    def __init__(self, page, songs, durations, name):
         """songs: [ArtistSong]. durations: {path: seconds}, of those that are known."""
 
         super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
         self.page = page
+        self.songs = songs
         self.song_rows = {}
+        self.duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
 
         for css_class in ("sd-rows", "sd-album-songs", "sd-artist-songs"):
             add_css_class(self, css_class)
 
-        set_name(self, _("Loose songs"))
+        set_name(self, name)
 
         for song in songs:
             self.append(self._build_row(song, durations.get(song.file_path)))
@@ -420,8 +445,10 @@ class ArtistSongs(Gtk.ListBox):
         # Whose page it is, it's already known
         guests = split_guests(song.artist, self.page.artist)
         others = song.artist or "" if guests is None else guests
-        line = SongLine(is_narrow=True)
-        line.show_song(song.item, " · ".join(filter(None, (str(song.item.year or ""), others))), duration,
+        line = SongLine(self.page.collection_page.lists, is_narrow=True)
+        self.duration_sizes.add_widget(line.duration_label)
+        line.show_song(song.item, " · ".join(filter(None, (
+            song.item.album_title, str(song.item.year or ""), others))), duration,
                        self.page.collection_page.get_song_covers())
         row = create_song_row(line, song.item, others)
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
@@ -441,4 +468,4 @@ class ArtistSongs(Gtk.ListBox):
 
     def on_song_activated(self, _song_list, row):
         """From this song to the last one, with a double click or Enter."""
-        self.page.play_songs(row.sd_file_path, can_pause=True)
+        self.page.play_songs(row.sd_file_path, can_pause=True, song_list=self)

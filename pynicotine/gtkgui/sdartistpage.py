@@ -20,6 +20,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import ArtistSongs
+from pynicotine.gtkgui.sdalbumsongs import update_hearts
 from pynicotine.gtkgui.sdalbumsongs import update_playing_row
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
@@ -49,6 +50,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistplaces import get_places
+from pynicotine.sdcollectionitems import ArtistSong
 from pynicotine.sdcollectionitems import ArtistTitles
 from pynicotine.sdcollectionitems import find_artist_appearances
 from pynicotine.sdcollectionitems import find_artist_music
@@ -74,6 +76,8 @@ RELATED_SIZE = 104
 MAX_TITLE_LINES = 2      # two volumes with the same name are told apart by its end
 MAX_ONLY_TITLE_LINES = 3  # of the only album: there is room under it
 MAX_SONGS = 8  # the rest, with a click
+MAX_FAVORITES = 5
+KEEP_BELOW_MS = 100  # until the page has its new height
 
 
 class ArtistPoster(PictureFrame):
@@ -112,6 +116,9 @@ class ArtistPage:
         self.related_cells = []
         self.song_list = None        # of the only album
         self.loose_list = None
+        self.favorites_box = None    # where your favorites go; it's there without any too
+        self.favorites_list = None
+        self.is_showing_favorites = False  # all of them
         self.picture_button = self.play_icon = self.play_label = None
         self.watch_button = None
         self.name_box = None         # under the picture, when it isn't over it
@@ -179,6 +186,7 @@ class ArtistPage:
         if page.artist != self.artist:
             self.artist = page.artist
             self.chosen_path = None
+            self.is_showing_favorites = False
             self.duration = 0
             self._read_songs.clear()
             self.widget.get_vadjustment().set_value(0)
@@ -195,6 +203,9 @@ class ArtistPage:
             self._read_albums()
         else:
             self._update_facts()
+            self._fill_favorites()
+            self._update_hearts()
+            self._update_playing()
 
         self.more_albums.show_artist(self.artist)
         scroll_to_value(self.widget, position.value)
@@ -230,7 +241,7 @@ class ArtistPage:
         self.appearance_cells = []
         self.related_cells = []
         self.song_rows = {}
-        self.song_list = self.loose_list = None
+        self.song_list = self.loose_list = self.favorites_list = None
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, valign=Gtk.Align.START)
         left.append(self._build_card())
@@ -241,6 +252,10 @@ class ArtistPage:
 
         elif self.albums:
             right.append(self._build_albums())
+
+        self.favorites_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
+        right.append(self.favorites_box)
+        self._fill_favorites()
 
         if self._get_loose_songs():
             right.append(self._build_songs())
@@ -751,6 +766,9 @@ class ArtistPage:
             if self.loose_list is not None:
                 self.loose_list.show_durations(self._get_durations())
 
+            if self.favorites_list is not None:
+                self.favorites_list.show_durations(self._get_durations())
+
             if len(albums) == 1:
                 own_paths = set(albums[0].file_paths)
                 self._album_order = [song.file_path for song in found if song.file_path in own_paths]
@@ -862,12 +880,110 @@ class ArtistPage:
             controls.append(show_button)
 
         box = self.own_profile.create_dash_box(_("Loose songs"), controls)
-        self.loose_list = ArtistSongs(self, songs, self._get_durations())
+        self.loose_list = ArtistSongs(self, songs, self._get_durations(), _("Loose songs"))
         self.loose_list.choose_song(self.chosen_path)
         self.loose_list.connect("row-selected", self._on_song_selected)
         self.song_rows = self.loose_list.song_rows
         box.append(self.loose_list)
         return box
+
+    # Your favorites #
+
+    def _get_favorites(self):
+        """[ArtistSong], in the order of the page. None when all of them can already be seen there: the loose ones and
+        those of the only album have their heart."""
+
+        lists = self.collection_page.lists.lists
+        paths = [file_path for file_path in self._get_own_paths() if lists.is_favorite(file_path)]
+        seen_paths = {song.file_path for song in self._get_loose_songs()}
+
+        if len(self.albums) == 1:
+            seen_paths.update(self.albums[0].file_paths)
+
+        if len(self.albums) < 2 and seen_paths.issuperset(paths):
+            return []
+
+        items = {item.file_path: item for songs in self.collection_page.get_all_songs() for item in songs}
+        return [ArtistSong(file_path, items[file_path].title, items[file_path].artist, items[file_path])
+                for file_path in dict.fromkeys(paths) if file_path in items]
+
+    def _fill_favorites(self):
+        """After the albums, that stay where they are when there is a new one."""
+
+        release_children(self.favorites_box)
+        self.favorites_list = None
+        songs = self._get_favorites()
+        self.favorites_box.set_visible(bool(songs))
+
+        if not songs:
+            return
+
+        controls = []
+
+        if len(songs) > MAX_FAVORITES and not self.is_showing_favorites:
+            show_button = Gtk.Button(label=_("Show all %s") % humanize(len(songs)), valign=Gtk.Align.CENTER)
+            show_button.connect("clicked", self.on_show_favorites)
+            controls.append(show_button)
+
+        shown_songs = songs if self.is_showing_favorites else songs[:MAX_FAVORITES]
+        box = self.own_profile.create_dash_box(_("Favorites"), controls)
+        self.favorites_list = ArtistSongs(self, shown_songs, self._get_durations(), _("Favorites"))
+        self.favorites_list.connect("row-selected", self._on_favorite_selected)
+        box.append(self.favorites_list)
+        self.favorites_box.append(box)
+
+    def on_show_favorites(self, *_args):
+        self.is_showing_favorites = True
+        self._fill_favorites()
+        self._update_playing()
+
+    def _on_favorite_selected(self, _song_list, row):
+        """One song chosen in the page, not one in each list."""
+
+        if row is not None:
+            for song_list in (self.song_list, self.loose_list):
+                if song_list is not None:
+                    song_list.unselect_all()
+
+            self.chosen_path = None
+
+    def _update_hearts(self):
+
+        lists = self.collection_page.lists
+        update_hearts(self.song_rows, lists)
+
+        if self.song_list is not None:
+            update_hearts(self.song_list.song_rows, lists)
+
+    def on_favorites_changed(self):
+        """What you are pointing at stays under the pointer, if the page is long enough."""
+
+        if self.favorites_box is None:
+            return
+
+        is_below = self.loose_list is not None and self.loose_list.get_state_flags() & Gtk.StateFlags.PRELIGHT
+        self._fill_favorites()
+        self._update_hearts()
+        self._update_playing()
+
+        if is_below:
+            self._keep_below()
+
+    def _keep_below(self):
+
+        adjustment = self.widget.get_vadjustment()
+        value, upper = adjustment.get_value(), adjustment.get_upper()
+
+        def on_changed(*_args):
+            adjustment.set_value(value + adjustment.get_upper() - upper)
+
+        def stop():
+            # As tall as before, there was nothing to do: later, it would move the page by itself
+            adjustment.disconnect(handler_id)
+            return GLib.SOURCE_REMOVE
+
+        handler_id = adjustment.connect("changed", on_changed)
+        GLib.timeout_add(KEEP_BELOW_MS, stop)
 
     def on_show_all(self, *_args):
         self.is_showing_all = True
@@ -882,11 +998,14 @@ class ArtistPage:
             # Not when the list goes away, to come back with all of them
             self.chosen_path = row.sd_file_path
 
+            if self.favorites_list is not None:
+                self.favorites_list.unselect_all()
+
     def unselect_all(self):
 
         self.chosen_path = None
 
-        for song_list in (self.song_list, self.loose_list):
+        for song_list in (self.song_list, self.loose_list, self.favorites_list):
             if song_list is not None:
                 song_list.unselect_all()
 
@@ -902,10 +1021,12 @@ class ArtistPage:
 
     # Playing #
 
-    def play_songs(self, file_path, can_pause=False):
-        """From this song to the end of its list: the one of the only album, or the other songs."""
+    def play_songs(self, file_path, can_pause=False, song_list=None):
+        """From this song to the end of its list: your favorites, the one of the only album, or the other songs."""
 
-        file_paths = [song.file_path for song in self._get_loose_songs()]
+        is_favorite = song_list is not None and song_list is self.favorites_list
+        songs = self._get_favorites() if is_favorite else self._get_loose_songs()
+        file_paths = [song.file_path for song in songs]
 
         if file_path not in file_paths and self.song_list is not None:
             file_paths = [song.file_path for song in self.song_list.songs]
@@ -989,6 +1110,10 @@ class ArtistPage:
 
         for file_path, row in self.song_rows.items():
             update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
+
+        if self.favorites_list is not None:
+            for file_path, row in self.favorites_list.song_rows.items():
+                update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
 
         if self.song_list is not None:
             self.song_list.update_playing()

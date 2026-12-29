@@ -17,6 +17,8 @@ from pynicotine.utils import encode_path
 
 MAX_NAME_LENGTH = 100
 LISTS = "lists"
+FAVORITES = -1  # the id of the list of your favorite songs, that is always the first one
+FAVORITES_NAME = "Favorites"  # in the database; it's shown in your language
 _BAD_FILE_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
@@ -33,6 +35,7 @@ class SongLists:
         self._by_name = {}
         self._items = None
         self._missing = {}  # list id: how many of its songs aren't in your collection
+        self._favorite_paths = None
 
     # What there is #
 
@@ -45,7 +48,7 @@ class SongLists:
         self._songs = songs
         self._by_path = {}
         self._by_name = {}
-        self._items = None
+        self._items = self._favorite_paths = None
         database = self._get_database()
 
         for song in songs if database is not None else ():
@@ -89,7 +92,7 @@ class SongLists:
         return database.get_song_lists() if database is not None else []
 
     def get_items(self):
-        """[ListItem], by name. The same ones until something changes."""
+        """[ListItem], your favorites and then by name. The same ones until something changes."""
 
         if self._items is None:
             self._items = []
@@ -97,11 +100,12 @@ class SongLists:
 
             for list_id, name, rows in self._read():
                 songs = tuple(song for _index, song in self._resolve(rows))
+                title = _("Favorites") if list_id == FAVORITES else name
                 self._items.append(ListItem(
-                    name, LISTS, list_id, songs, tuple(song.file_path for song in songs)))
+                    title, LISTS, list_id, songs, tuple(song.file_path for song in songs)))
                 self._missing[list_id] = sum(self.find_song(*row) is None for row in rows)
 
-            self._items.sort(key=lambda item: (item.search_text, item.name))
+            self._items.sort(key=lambda item: (item.name != FAVORITES, item.search_text, item.name))
 
         return self._items
 
@@ -116,7 +120,50 @@ class SongLists:
         """The id of the list with this name, or None."""
 
         name = fold_text(name.strip())
+
+        if name == fold_text(_("Favorites")):
+            # Also before there is any
+            return FAVORITES
+
         return next((item.name for item in self.get_items() if fold_text(item.title) == name), None)
+
+    # Your favorites #
+
+    def _normalize(self, file_path):
+        database = self._get_database()
+        return database.normalize_path(file_path) if database is not None else file_path
+
+    def is_favorite(self, file_path):
+        """Also before the collection is read: the player asks it."""
+
+        if self._favorite_paths is None:
+            rows = self._get_rows(FAVORITES)[1]
+            self._favorite_paths = {path for path, _artist, _title in rows} | {
+                self._normalize(song.file_path) for _index, song in self._resolve(rows)}
+
+        return bool(self._favorite_paths) and self._normalize(file_path) in self._favorite_paths
+
+    def add_favorite(self, song):
+        """At the end. song: anything with a file_path, an artist and a title."""
+
+        name, rows = self._get_rows(FAVORITES)
+        rows = rows + self._create_rows([song])
+
+        if name is not None:
+            return self._save_with_undo(FAVORITES, None, rows)
+
+        if self._save(FAVORITES, FAVORITES_NAME, rows) is None:
+            return None
+
+        return lambda: self.remove(FAVORITES) is not None
+
+    def remove_favorite(self, file_path):
+
+        rows = self._get_rows(FAVORITES)[1]
+        path = self._normalize(file_path)
+        gone = {index for index, song in self._resolve(rows) if self._normalize(song.file_path) == path}
+        return self._save_with_undo(FAVORITES, None, [
+            row for index, row in enumerate(rows) if index not in gone and row[0] != path])
 
     # Changes #
 
@@ -127,7 +174,7 @@ class SongLists:
     def _change(self, function, *args):
         """What the function returns, or None if there was no room for it."""
 
-        self._items = None
+        self._items = self._favorite_paths = None
 
         try:
             return function(*args)

@@ -24351,3 +24351,24 @@ msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "%(num)s fois"
 msgstr[1] "%(num)s fois"
+
+msgid "Favorites"
+msgstr "Favoris"
+
+msgid "Add to favorites"
+msgstr "Ajouter aux favoris"
+
+msgid "Remove from favorites"
+msgstr "Retirer des favoris"
+
+msgid "Removed from favorites: %s"
+msgstr "Retiré des favoris : %s"
+
+msgid "Click the heart of the songs you like most."
+msgstr "Cliquez sur le cœur des morceaux que vous préférez."
+
+msgid "Your favorite songs"
+msgstr "Vos morceaux favoris"
+
+msgid "Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than one album has them on their page too. Only you can see them."
+msgstr "Cliquez sur le cœur d'un morceau pour le garder dans Favoris, la première de vos listes. Si vous avez plus d'un album d'un artiste, ils apparaissent aussi sur sa page. Vous seul pouvez les voir."
