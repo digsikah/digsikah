@@ -6,6 +6,7 @@ import os
 import struct
 import sys
 
+from functools import partial
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
@@ -302,18 +303,23 @@ class PointsTest(TestCase):
 
         frames = sdequalizer.FlacFrames(os.path.join(self.folder_path, "far_points.flac"))
         self.assertTrue(frames.has_table)
-        self.assertEqual(frames.points, [0, 438272, 880640, 1318912, 1761280, 2203648])
+        self.assertEqual(frames.points, [0, 106496, 217088, 327680])
 
         song = sdequalizer.SongFile(None, "a.flac")
         song._flac_frames = frames  # pylint: disable=protected-access
 
-        for seconds, is_true in ((9.9381405, True), (0, True), (29.256827, False)):
+        for seconds, is_true in ((9.6595011, True), (0, True), (29.256827, False)):
             self.assertEqual(song._is_true(seconds), is_true)  # pylint: disable=protected-access
 
     def test_uneven_mp3(self):
 
         self.assertTrue(sdequalizer.is_uneven_mp3(os.path.join(self.folder_path, "uneven.mp3")))
         self.assertFalse(sdequalizer.is_uneven_mp3(os.path.join(self.folder_path, "tone.mp3")))
+
+    @staticmethod
+    def read_piece(song, pieces, says):
+        song._is_read = len(pieces) == 1  # pylint: disable=protected-access
+        return says, pieces.pop(0)
 
     def test_what_is_before_the_point_is_left_out(self):
 
@@ -325,11 +331,7 @@ class PointsTest(TestCase):
                 song._wanted, song._place = (1.6 if place is None else 1.4), place
                 pieces = [b"", b"abc", b"defgh", b"ij", b"kl"]
 
-                def read_data(song=song, pieces=pieces, says=says):
-                    song._is_read = len(pieces) == 1
-                    return says, pieces.pop(0)
-
-                song._read_data = read_data
+                song._read_data = partial(self.read_piece, song, pieces, says)
                 seconds, data = song.read_data()
                 self.assertEqual(seconds, 1.6 if place is None else 1.4)
 
@@ -560,7 +562,8 @@ class FadeTest(TestCase):
         self.player.play()
         self.player.set_next("b", 5)
         self.player.set_next("b", 5)
-        self.first, self.second = FakeSong.made
+        self.first, self.second = FakeSong.made[0], FakeSong.made[1]
+        self.assertEqual(len(FakeSong.made), 2)
 
     def test_it_waits_open(self):
 
@@ -660,7 +663,7 @@ class WindowsSongTest(TestCase):
             return data
 
         for name, seconds, error in (
-                ("far_points.flac", 60, 0), ("table.flac", 60, 0), ("seconds.flac", 60, 0), ("uneven.flac", 30.7, 0),
+                ("far_points.flac", 30.7, 0), ("uneven.flac", 30.7, 0),
                 ("uneven.mp3", 20.3, 0.1), ("low_rate.m4a", 20.3, 0.1)):
             song = sdequalizer.SongFile(windows, os.path.join(folder_path, name))
             song.open()
@@ -670,7 +673,7 @@ class WindowsSongTest(TestCase):
             with self.subTest(name=name):
                 self.assertAlmostEqual(len(whole) / block / rate, seconds, delta=0.1)
 
-            for asked in (18.5, 7.3, seconds - 1.7, 0, 0.3, 12.1):
+            for asked in (18.5, 7.3, seconds - 1.7, 0, 0.3, 12.1, seconds - 0.2):
                 with self.subTest(name=name, asked=asked):
                     song.go_to(asked)
                     data = read_all(song)

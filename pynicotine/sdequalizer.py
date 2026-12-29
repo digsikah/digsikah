@@ -11,7 +11,6 @@ without a component of our own installed, so this one only plays while the equal
 import math
 import sys
 import threading
-import time
 
 from collections import deque
 
@@ -346,7 +345,10 @@ class FlacFrames:
     def find(self, seconds):
         """The last piece that starts at this point or before it: the seconds to ask Windows for, and where that is."""
 
-        if not self.num_samples or not self.rate or not self.block_size:
+        # Windows doesn't count what is left of the last second
+        duration = self.num_samples // self.rate if self.rate else 0
+
+        if not duration or not self.block_size:
             raise OSError("the FLAC doesn't say how long it is")
 
         wanted = round(seconds * self.rate)
@@ -366,7 +368,7 @@ class FlacFrames:
 
         sample, place = found
         # A little before it, so that Windows doesn't miss it by a hair
-        return max(0, place - 8) / self._size * self.num_samples / self.rate, sample / self.rate
+        return max(0, place - 8) / self._size * duration, sample / self.rate
 
 
 def is_uneven_mp3(file_path):
@@ -527,6 +529,10 @@ class SongFile:
             except OSError as error:
                 log.add_debug("Player: no points in %s: %s", (self.file_path, error))
                 self._place = asked = 0
+
+        if self.duration:
+            # Past what Windows thinks that is the end, it doesn't go anywhere
+            asked = min(asked, max(0, self.duration - 0.1))
 
         self._send_to(asked)
 
