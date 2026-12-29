@@ -3095,6 +3095,8 @@ label.sd-subtab-count {
 .sd-segmented > button:hover:not(:checked),
 .sd-segmented > button:checked + button:not(:checked),
 .sd-segmented > button:hover + button:not(:checked) { background-image: none; }
+/* A tab with nothing in it. Its line, as that of the others, belongs to both */
+.sd-segmented > button:disabled { color: var(--sd-td); }
 
 /* No line under the chosen piece. The piece keeps its raised look, but its grey is tinted with a soft, washed-out
    accent (the accent mixed into the grey of the control, not the vivid accent), and its thin border takes a touch of it
