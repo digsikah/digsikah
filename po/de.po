@@ -24873,3 +24873,12 @@ msgstr "Deine Sammlung hat einen eigenen Tab"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
 msgstr "Deine Musik mit einem Klick. Den Tab kannst du unter Einstellungen › Aussehen ausblenden."
+
+#: pynicotine/gtkgui/sdrecordlist.py
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing"
+msgstr "Fehlendes herunterladen"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing to…"
+msgstr "Fehlendes herunterladen nach…"

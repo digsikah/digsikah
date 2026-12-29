@@ -23867,3 +23867,12 @@ msgstr "Tu colección tiene pestaña propia"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
 msgstr "Tu música, a un clic. Si no quieres la pestaña, ocúltala en Configuración › Aspecto."
+
+#: pynicotine/gtkgui/sdrecordlist.py
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing"
+msgstr "Descarga lo que falta"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing to…"
+msgstr "Descarga lo que falta a…"

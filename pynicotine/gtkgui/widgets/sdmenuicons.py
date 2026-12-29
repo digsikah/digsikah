@@ -71,6 +71,7 @@ MENU_ICONS = {
 
     # An album of someone, as its buttons
     "Download record": "sd-arrow-download-symbolic",
+    "Download what's missing": "sd-arrow-download-symbolic",
     "Download the folder": "sd-arrow-download-symbolic",
     "Request access": "sd-lock-symbolic",
 

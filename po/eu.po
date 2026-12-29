@@ -21938,3 +21938,12 @@ msgstr "Zure bildumak bere fitxa du"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
 msgstr "Zure musika, klik batera. Fitxa nahi ez baduzu, ezkutatu Ezarpenak › Itxura atalean."
+
+#: pynicotine/gtkgui/sdrecordlist.py
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing"
+msgstr "Deskargatu falta dena"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing to…"
+msgstr "Deskargatu falta dena hona…"

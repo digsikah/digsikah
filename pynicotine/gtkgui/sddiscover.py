@@ -605,11 +605,16 @@ class RecordRows:
 
     @staticmethod
     def on_download_folder(button, username, item, files=None, download_folder_path=None):
-        """files: only some of the record's. Downloading something with a lock is what sends the request. button: the
-        one clicked, or None from a menu. download_folder_path: where you chose; the record keeps its folder inside, and
-        a song on its own goes straight there."""
+        """files: only some of the record's; None for the whole of it or, if you have a part, for the rest. Downloading
+        something with a lock is what sends the request. button: the one clicked, or None from a menu.
+        download_folder_path: where you chose; the record keeps its folder inside, and a song on its own goes straight
+        there."""
 
         is_loose = bool(download_folder_path and files)
+
+        if files is None and core.ownedfiles is not None:
+            files = core.ownedfiles.get_missing_files(item)
+
         destination = download_folder_path if is_loose else core.downloads.get_folder_destination(
             username, item["folder"], download_folder_path=download_folder_path)
         results = []
@@ -766,11 +771,16 @@ class PeopleRecords(RecordRows):
             if item["locked"]:
                 download_items.append((_("Request access"), download, None, None))
             else:
-                has_songs = bool(item["audio_files"])
+                if core.ownedfiles is not None and core.ownedfiles.get_missing_files(item):
+                    texts = (_("Download what's missing"), _("Download what's missing to…"))
+                elif item["audio_files"]:
+                    texts = (_("Download record"), _("Download record to…"))
+                else:
+                    texts = (_("Download the folder"), _("Download the folder to…"))
+
                 download_items += [
-                    (_("Download record") if has_songs else _("Download the folder"), download, None, None),
-                    (_("Download record to…") if has_songs else _("Download the folder to…"),
-                     lambda: self.choose_download_folder(download), None, None)]
+                    (texts[0], download, None, None),
+                    (texts[1], lambda: self.choose_download_folder(download), None, None)]
 
         return popup_actions(row, (download_items, [
             # Enter does it only when the songs are already beside

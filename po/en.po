@@ -19343,3 +19343,12 @@ msgstr ""
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
 msgstr ""
+
+#: pynicotine/gtkgui/sdrecordlist.py
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing"
+msgstr "Download what's missing"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing to…"
+msgstr "Download what's missing to…"

@@ -48,5 +48,29 @@ class RecordMenuTest(TestCase):
         self.assertEqual(self.get_texts(is_locked=True), [[_("Request access")], place])
         self.assertEqual(self.get_texts(can_download=False), [[], place])
         self.assertEqual(self.get_texts(is_asked=True), [[], place])
+        # You have some of it: the same as the button over its songs
+        with patch.object(self.sddiscover.core, "ownedfiles", Mock(), create=True):
+            self.assertEqual(self.get_texts(), [[_("Download what's missing"), _("Download what's missing to…")], place])
+
         # Their list isn't here, or they no longer share it
         self.assertEqual(self.get_texts(names=()), [[], []])
+
+    def test_only_what_you_do_not_have_is_downloaded(self):
+        """From its row or its menu, as from its songs. In the folder you choose, the record keeps its own."""
+
+        files = [SharedFile(1, f"0{num} - Song.flac", 1024, "flac", FileAttributes()) for num in range(1, 4)]
+        item = {"folder": "Music\\Album", "files": files, "audio_files": files, "locked": False}
+        core = Mock()
+
+        with patch.object(self.sddiscover, "core", core), patch.object(self.sddiscover, "show_download_note"):
+            for missing, num_folder_songs in ((files[1:], 0), (None, 3)):
+                core.downloads.enqueue_download.reset_mock()
+                core.ownedfiles.get_missing_files.return_value = missing
+                self.sddiscover.RecordRows.on_download_folder(None, "anna", item, download_folder_path="/chosen")
+                calls = core.downloads.enqueue_download.call_args_list
+
+                self.assertEqual([call.kwargs["size"] and call.kwargs["virtual_path"] for call in calls],
+                                 [f"Music\\Album\\{file_data.path}" for file_data in missing or files])
+                self.assertEqual({call.kwargs["num_folder_songs"] for call in calls}, {num_folder_songs})
+                self.assertEqual({call.kwargs["folder_path"] for call in calls},
+                                 {core.downloads.get_folder_destination.return_value})

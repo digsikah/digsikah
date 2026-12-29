@@ -144,6 +144,23 @@ class OwnedFiles:
 
         return max(folders.values(), key=len)[0] if folders else None
 
+    def get_missing_files(self, item):
+        """The files of a record or folder of someone that you don't have, if you have some of the others: what
+        downloading it asks for. None: the whole folder. item: with its "files", and "audio_files" if they were told
+        apart; the ones of a folder of Browse aren't, and there it's always the folder."""
+
+        if item.get("is_owned"):
+            return None
+
+        files = item.get("audio_files")
+
+        if not files:
+            files = [file_data for file_data in item["files"] if file_data.path] if files is not None else []
+
+        missing = [file_data for file_data in files if self.check(
+            file_data.path.rpartition("\\")[2], file_data.size, file_data.attributes) != OWNED]
+        return missing if 0 < len(missing) < len(files) else None
+
     def get_titles(self):
         """What you have now, for check() in a thread: there it can't be read again from the database."""
 

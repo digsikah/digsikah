@@ -24351,3 +24351,12 @@ msgstr "La tua collezione ha una scheda propria"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
 msgstr "La tua musica, a un clic. Se non vuoi la scheda, nascondila in Impostazioni › Aspetto."
+
+#: pynicotine/gtkgui/sdrecordlist.py
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing"
+msgstr "Scarica quello che manca"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing to…"
+msgstr "Scarica quello che manca in…"

@@ -11,6 +11,7 @@ from pynicotine.sdowned import OwnedFiles
 from pynicotine.sdowned import get_quality_rank
 from pynicotine.sdowned import normalize_title
 from pynicotine.slskmessages import FileAttributes
+from pynicotine.slskmessages import SharedFile
 
 
 class OwnedFilesTest(TestCase):
@@ -67,3 +68,23 @@ class OwnedFilesTest(TestCase):
         self.assertIsNone(self.owned.find_folder_file([("Brakhage.mp3", 1, FileAttributes(length=400))]))
         self.assertIsNone(self.owned.find_folder_file([("Miss Modular.flac", 29_000_000, None)]))
         self.assertIsNone(self.owned.find_folder_file([]))
+
+    def test_missing_files_of_a_folder(self):
+
+        def create(path, size=1, length=None):
+            return SharedFile(1, path, size, None, FileAttributes(length=length))
+
+        brakhage, other, cover = create("Brakhage.mp3", 5_000_000, 290), create("Other.mp3", 9, 100), create("c.jpg")
+        files = [brakhage, other, cover]
+
+        for item, missing in (
+            ({"audio_files": [brakhage, other], "files": files}, [other]),
+            # None of it, all of it, or a record that is yours with other names
+            ({"audio_files": [other], "files": [other, cover]}, None),
+            ({"audio_files": [brakhage], "files": [brakhage, cover]}, None),
+            ({"audio_files": [brakhage, other], "files": files, "is_owned": True}, None),
+            # Without music, its files; and in Browse, always the whole folder
+            ({"audio_files": [], "files": files}, [other, cover]),
+            ({"files": files}, None)
+        ):
+            self.assertEqual(self.owned.get_missing_files(item), missing)

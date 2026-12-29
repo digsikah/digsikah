@@ -13,6 +13,7 @@ from gi.repository import Graphene
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.core import core
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth
@@ -22,6 +23,7 @@ from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import human_size
+from pynicotine.utils import humanize
 
 NAME_WIDTH = 420      # px at 100 %: the column of the names
 NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (160 squeezes Social's list at 1366 px)
@@ -70,6 +72,11 @@ class FolderEntry(RecordEntry):
         self.line = line
         self.can_download = can_download
         self.is_asked = False
+
+
+def get_owned_text(num_owned, num_songs):
+    return ngettext("You have %(num)s of %(total)s song", "You have %(num)s of %(total)s songs", num_songs) % {
+        "num": humanize(num_owned), "total": humanize(num_songs)}
 
 
 def _get_key(entry):
@@ -211,6 +218,8 @@ class FolderRow(Gtk.Box):
         self.button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
         add_css_class(self.button, "sd-row-button")
         self.button.connect("clicked", self._on_download)
+        self.button.set_has_tooltip(True)
+        self.button.connect("query-tooltip", self._on_download_tooltip)
         # As wide as the widest of the list, so the format and the size are in line in rows with and without a lock
         record_list.button_widths.add_widget(self.button)
         self.append(self.button)
@@ -245,6 +254,20 @@ class FolderRow(Gtk.Box):
 
         self.entry.is_asked = True
         self.record_list.page.on_download_folder(button, self.entry.username, self.entry.item)
+
+    def _on_download_tooltip(self, _button, _pos_x, _pos_y, _keyboard_mode, tooltip):
+        """That it only asks for what you don't have. Looked up here: too much for every row you scroll past."""
+
+        item = self.entry.item
+        missing = core.ownedfiles.get_missing_files(item) if core.ownedfiles is not None else None
+
+        if not missing or item["locked"]:
+            return False
+
+        songs = item["audio_files"]
+        tooltip.set_text(" · ".join(
+            ([get_owned_text(len(songs) - len(missing), len(songs))] if songs else []) + [_("Download what's missing")]))
+        return True
 
     def show_entry(self, entry):
 
