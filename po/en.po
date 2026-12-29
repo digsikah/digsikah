@@ -19165,3 +19165,27 @@ msgstr ""
 
 msgid "Remove it from the list"
 msgstr ""
+
+msgid "Remember what you listen to"
+msgstr ""
+
+msgid "Only on this computer: nobody else sees it"
+msgstr ""
+
+msgid "Clear what you've listened to"
+msgstr ""
+
+msgid "Done: there's nothing written down"
+msgstr ""
+
+msgid "What you've listened to, deleted"
+msgstr ""
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr ""
+
+msgid "What you listen to"
+msgstr ""
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr ""

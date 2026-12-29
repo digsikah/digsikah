@@ -21760,3 +21760,27 @@ msgstr "Kendu zerrendatik"
 
 msgid "Remove it from the list"
 msgstr "Kendu zerrendatik"
+
+msgid "Remember what you listen to"
+msgstr "Apuntatu entzuten duzuna"
+
+msgid "Only on this computer: nobody else sees it"
+msgstr "Ordenagailu honetan bakarrik: beste inork ez du ikusten"
+
+msgid "Clear what you've listened to"
+msgstr "Ezabatu entzun duzuna"
+
+msgid "Done: there's nothing written down"
+msgstr "Eginda: ez dago ezer apuntatuta"
+
+msgid "What you've listened to, deleted"
+msgstr "Entzun duzuna, ezabatuta"
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr "historia, erreprodukzioak, zenbat aldiz, entzunenak, Last.fm, pribatutasuna"
+
+msgid "What you listen to"
+msgstr "Entzuten duzuna"
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr "Erreproduzigailuak zein abesti entzun dituzun eta noiz apuntatzen du. Beste inork ez du ikusten. Ezarpenak › Orokorra atalean desaktiba edo ezaba dezakezu."

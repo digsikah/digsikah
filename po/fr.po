@@ -24203,3 +24203,27 @@ msgstr "Les retirer de la liste"
 
 msgid "Remove it from the list"
 msgstr "Le retirer de la liste"
+
+msgid "Remember what you listen to"
+msgstr "Noter ce que vous écoutez"
+
+msgid "Only on this computer: nobody else sees it"
+msgstr "Uniquement sur cet ordinateur : personne d'autre ne le voit"
+
+msgid "Clear what you've listened to"
+msgstr "Effacer ce que vous avez écouté"
+
+msgid "Done: there's nothing written down"
+msgstr "C'est fait : plus rien n'est noté"
+
+msgid "What you've listened to, deleted"
+msgstr "Ce que vous avez écouté a été effacé"
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr "historique, écoutes, nombre d'écoutes, plus écoutés, Last.fm, confidentialité"
+
+msgid "What you listen to"
+msgstr "Ce que vous écoutez"
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr "Le lecteur note quels morceaux vous avez écoutés, et quand. Personne d'autre ne le voit. Vous pouvez le désactiver ou l'effacer dans Paramètres › Général."

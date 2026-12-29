@@ -409,6 +409,7 @@ class Config:
                 "player_equalizer_preset": "bass",  # One of sdequalizer.PRESETS, or "custom"
                 "player_equalizer_gains": [],  # The custom ones: decibels of bass, mids, vocals and treble
                 "player_waveform": True,  # In its window, the shape of the song in place of the bar of the position
+                "save_plays": True,  # What you listen to in the player, only on this computer
                 "player_on_top": False,  # Its window, over the ones of other programs
                 "player_window_position": [],  # Where you left it: x and y, in pixels of the screen
                 "player_time_left": False,  # The number on the right: the whole length or, clicked, the time left

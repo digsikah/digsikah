@@ -496,6 +496,22 @@ class PlayerTest(TestCase):
         self.assertEqual(player.file_path, others[0])
         self.assertEqual(player.get_next_files(), tuple(songs[1:]))
 
+    def test_what_you_listen_to_is_written_down(self):
+
+        songs = self._create_songs(2)
+        player = self._play(songs, broken=())
+        player.listening = Mock()
+        self.backend.position = 1
+        player._update()  # pylint: disable=protected-access
+        player.listening.update.assert_called_once_with(1, None)
+
+        player.on_next()
+        path, _artist, title, _album = player.listening.start.call_args.args
+        self.assertEqual((path, title), (songs[1], "01"))
+
+        player.close()
+        player.listening.stop.assert_called_once_with()
+
     def test_a_double_click_on_the_song_that_plays_pauses_it(self):
 
         from pynicotine.gtkgui import sdopen  # pylint: disable=import-outside-toplevel

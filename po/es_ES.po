@@ -23689,3 +23689,27 @@ msgstr "Quitarlas de la lista"
 
 msgid "Remove it from the list"
 msgstr "Quitarla de la lista"
+
+msgid "Remember what you listen to"
+msgstr "Anotar lo que escuchas"
+
+msgid "Only on this computer: nobody else sees it"
+msgstr "Solo en este ordenador: nadie más lo ve"
+
+msgid "Clear what you've listened to"
+msgstr "Borrar lo que has escuchado"
+
+msgid "Done: there's nothing written down"
+msgstr "Hecho: no hay nada anotado"
+
+msgid "What you've listened to, deleted"
+msgstr "Lo que has escuchado, borrado"
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr "historial, reproducciones, veces, más escuchadas, Last.fm, privacidad"
+
+msgid "What you listen to"
+msgstr "Lo que escuchas"
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr "El reproductor anota qué canciones has escuchado y cuándo. Nadie más lo ve. Puedes desactivarlo o borrarlo en Configuración › General."

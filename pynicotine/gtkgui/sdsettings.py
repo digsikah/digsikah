@@ -21,6 +21,7 @@ from pynicotine import sdport
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcolordialog import ColorDialog
+from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdimportdialog import last_import_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
@@ -129,6 +130,8 @@ OPTION_ICONS = {
     'Open songs with': "sd-fl-play-circle-symbolic",
     'Continue with the next song': "sd-fl-next-symbolic",
     'Waveform of the song': "sd-waveform-symbolic",
+    'Remember what you listen to': "sd-fl-notepad-symbolic",
+    "Clear what you've listened to": "sd-fl-document-dismiss-symbolic",
     'Check for new versions': "sd-retry-symbolic",
     "Show what's new after an update": "sd-fl-news-symbolic",
     "What's new": "sd-sparkle-symbolic",
@@ -724,6 +727,9 @@ class SouldiggerSettings:
         start_pages = [("last", _("The one I left open"))] + [
             group_data[:2] for group_data in self.application.window.sd_chrome.get_ordered_groups()]
 
+        self.clear_plays_row = Row(
+            "button", _("Clear what you've listened to"), "", button=_("Delete"), callback=self.on_clear_plays)
+
         general = [
             group(_("Start and window")),
             *([Row("switch", _("Start with Windows"),
@@ -761,7 +767,11 @@ class SouldiggerSettings:
                       _("The bar in the player's window shows how loud each part of the song is"),
                       "souldigger", "player_waveform", apply=self._apply_waveform,
                       sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
-                 if sdwaveform.is_available() else [])]
+                 if sdwaveform.is_available() else []),
+               Row("switch", _("Remember what you listen to"), _("Only on this computer: nobody else sees it"),
+                   "souldigger", "save_plays",
+                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
+               self.clear_plays_row]
               if sdaudio.is_available() else []),
             # Everything about updates in one place, as PowerToys › General
             group(_("Updates")),
@@ -2727,6 +2737,20 @@ class SouldiggerSettings:
     def on_clear_history(self):
         self.application.window.search.clear_search_history(on_undone=self._keep_row_text(self.clear_history_row))
         self._set_row_text(self.clear_history_row, _("Done: the search history is empty"))
+
+    def on_clear_plays(self):
+
+        database = get_database()
+        rows = database.clear_plays() if database is not None else []
+        put_back_text = self._keep_row_text(self.clear_plays_row)
+        self._set_row_text(self.clear_plays_row, _("Done: there's nothing written down"))
+
+        def undo():
+            database.restore_plays(rows)
+            put_back_text()
+
+        if rows:
+            show_note(_("What you've listened to, deleted"), undo=undo)
 
     def on_regroup_searches(self):
 

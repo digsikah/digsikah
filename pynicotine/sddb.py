@@ -410,6 +410,21 @@ SCHEMA_MIGRATIONS = (
     );
     CREATE INDEX song_list_items_order ON song_list_items (list_id, position);
     """,
+
+    # Version 20: what you've listened to, a row each time. seconds: how long. The names tell a song that is in another
+    # folder now, or that you no longer have
+    """
+    CREATE TABLE plays (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        path      TEXT NOT NULL,
+        artist    TEXT NOT NULL,
+        title     TEXT NOT NULL,
+        album     TEXT NOT NULL,
+        played_at INTEGER NOT NULL,
+        seconds   INTEGER NOT NULL
+    );
+    CREATE INDEX plays_played_at ON plays (played_at);
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -980,7 +995,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             for table, key in (("path_rules", "path"), ("public_notes", "path"), ("file_checks", "path"),
                                ("original_sizes", "path"), ("cleaned_tags", "path"),
                                ("collection_songs", "path"),
-                               ("song_list_items", "id"), ("grants", "id"), ("access_request_items", "rowid")):
+                               ("song_list_items", "id"), ("plays", "id"), ("grants", "id"), ("access_request_items", "rowid")):
                 for row in connection.execute(f"SELECT {key} AS key, path FROM {table}").fetchall():
                     if not self.is_inside(row["path"], old_path):
                         continue
@@ -989,7 +1004,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                     inner_path = row["path"][len(old_path):].lstrip(separator)
                     moved_path = new_path.rstrip(separator) + separator + inner_path if inner_path else new_path
 
-                    if table not in {"song_list_items", "grants", "access_request_items"}:
+                    if table not in {"song_list_items", "plays", "grants", "access_request_items"}:
                         # A rule or note already at the new place wins
                         connection.execute(f"DELETE FROM {table} WHERE path = ? AND EXISTS "
                                            f"(SELECT 1 FROM {table} WHERE path = ?)", (row["path"], moved_path))
@@ -1569,6 +1584,40 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.execute("DELETE FROM song_list_items WHERE list_id = ?", (list_id,))
             connection.execute("DELETE FROM song_lists WHERE id = ?", (list_id,))
+
+    # What you've listened to #
+
+    def add_play(self, path: str, artist: str, title: str, album: str, played_at: int, seconds: int) -> int:
+
+        with self.transaction() as connection:
+            return connection.execute(
+                "INSERT INTO plays (path, artist, title, album, played_at, seconds) VALUES (?, ?, ?, ?, ?, ?)",
+                (self.normalize_path(path), artist, title, album, played_at, seconds)).lastrowid
+
+    def set_play_seconds(self, play_id: int, seconds: int) -> None:
+
+        with self.transaction() as connection:
+            connection.execute("UPDATE plays SET seconds = ? WHERE id = ?", (seconds, play_id))
+
+    def get_plays(self) -> list[sqlite3.Row]:
+        """From the first one to the last one. The paths are normalized."""
+        return self._query("SELECT * FROM plays ORDER BY played_at, id")
+
+    def clear_plays(self) -> list[tuple]:
+        """Returns what there was, for restore_plays()."""
+
+        with self.transaction() as connection:
+            rows = [tuple(row) for row in connection.execute("SELECT * FROM plays").fetchall()]
+            connection.execute("DELETE FROM plays")
+
+        return rows
+
+    def restore_plays(self, rows: list[tuple]) -> None:
+
+        with self.transaction() as connection:
+            connection.executemany(
+                "INSERT OR IGNORE INTO plays (id, path, artist, title, album, played_at, seconds) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
 
     def get_download_path(self, username: str, virtual_path: str) -> str | None:
         """Where a download was saved the last time it finished, with the name and the folder it was given."""

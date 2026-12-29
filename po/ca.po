@@ -23369,3 +23369,27 @@ msgstr "Treu-les de la llista"
 
 msgid "Remove it from the list"
 msgstr "Treu-la de la llista"
+
+msgid "Remember what you listen to"
+msgstr "Apunta què escoltes"
+
+msgid "Only on this computer: nobody else sees it"
+msgstr "Només en aquest ordinador: ningú més ho veu"
+
+msgid "Clear what you've listened to"
+msgstr "Esborra el que has escoltat"
+
+msgid "Done: there's nothing written down"
+msgstr "Fet: no hi ha res apuntat"
+
+msgid "What you've listened to, deleted"
+msgstr "El que has escoltat, esborrat"
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr "historial, reproduccions, cops, més escoltades, Last.fm, privacitat"
+
+msgid "What you listen to"
+msgstr "El que escoltes"
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr "El reproductor apunta quines cançons has escoltat i quan. Ningú més ho veu. Ho pots apagar o esborrar a Configuració › General."

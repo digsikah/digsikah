@@ -27,6 +27,7 @@ from pynicotine import sdequalizer
 from pynicotine import sdmediakeys
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
@@ -35,6 +36,7 @@ from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.logfacility import log
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdfind import fold
+from pynicotine.sdlistening import Listening
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -336,6 +338,7 @@ class MiniPlayer:
         self._cover_data = None   # of the song, as PNG, for the controls of Windows
         self._are_keys_tried = False
         self.window_view = None   # the player in its window, made the first time
+        self.listening = Listening(get_database)
         self.file_callbacks = []  # called when another song starts, or none, and when it's paused or goes on
         self._timer_id = None
         self._save_id = None
@@ -574,6 +577,7 @@ class MiniPlayer:
         self.info = read_song_info(file_path)
         title, details = self.info.title, self.info.get_details(file_path)
         self._tag_duration = self.info.duration
+        self.listening.start(file_path, self.info.artist, self.info.title, self.info.album)
         self._show_cover()
         self.title_label.set_text(title)
         self._update_title_button()
@@ -990,6 +994,7 @@ class MiniPlayer:
             backend.close()
 
         self._cancel_seek()
+        self.listening.stop()
         self.file_path = self.info = None
         self.queue = self.given_queue = self.added = self.order = ()
         self.goes_on = self.is_playing = self.is_mixed = False
@@ -1086,6 +1091,9 @@ class MiniPlayer:
         position = backend.get_position()
         duration = self._get_known_duration(backend, position)
         self._log_times(backend, state, position, duration)
+
+        if state == sdaudio.PLAYING:
+            self.listening.update(position, duration)
 
         if self._seek_value is not None and (self._seek_id is not None or time.monotonic() < self._seek_hold_until):
             # The bar was just moved: keep the chosen point until the player gets there
