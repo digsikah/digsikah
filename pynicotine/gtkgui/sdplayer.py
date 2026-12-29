@@ -377,7 +377,7 @@ class MiniPlayer:
         self.cover_button.set_open(False)
         # Whether the window is covered is only known by looking
         self.cover_pointer = Gtk.EventControllerMotion()
-        self.cover_pointer.connect("enter", lambda *_args: self.cover_button.set_open(self._is_window_in_sight()))
+        self.cover_pointer.connect("enter", self.on_cover_pointed)
         self.cover_button.add_controller(self.cover_pointer)
         press = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         press.connect("pressed", self.on_cover_pressed)
@@ -1122,6 +1122,14 @@ class MiniPlayer:
 
     def _is_window_in_sight(self):
         return self.window_view is not None and self.window_view.is_visible() and not self.window_view.is_covered()
+
+    def on_cover_pointed(self, *_args):
+
+        # pylint: disable-next=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdcoverflight import prepare
+
+        self.cover_button.set_open(self._is_window_in_sight())
+        prepare()
 
     def on_cover_pressed(self, *_args):
         """Windows has just put the main window over the one that is about to close."""

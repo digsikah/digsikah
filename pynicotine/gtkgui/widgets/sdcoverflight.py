@@ -4,18 +4,20 @@
 """A cover that travels from one window to another (Windows' connected animation).
 
 GTK can't draw outside its windows, so for a third of a second the cover is in a window of its own: only its pixels,
-over the rest, and the clicks go through it. A thread moves it, so it goes on while GTK opens the other window."""
+over the rest, and the clicks go through it. Windows moves it, so it's smooth while GTK opens the other window."""
 
 import sys
 import threading
-import time
 
 from typing import NamedTuple
 
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.logfacility import log
 
-LONGEST_WAIT = 1  # second, for the cover of the other window to be painted under this one
+LONGEST_WAIT = 1    # second, for the cover of the other window to be painted under this one
+FRAME_TIME = 0.02
+IDLE_TIME = 30      # seconds until the graphics card is left
+NUM_PIECES = 24     # straight ones, that make the curve
 
 
 class Place(NamedTuple):
@@ -48,48 +50,6 @@ def ease(progress):
             highest = middle
 
     return 1.65 * (1 - lowest) ** 2 * lowest + 3 * (1 - lowest) * lowest ** 2 + lowest ** 3
-
-
-def get_place(start, end, progress):
-    """Where it is with this part of the time gone. In whole pixels."""
-
-    part = ease(progress)
-    place = Place(*(first + (last - first) * part for first, last in zip(start, end)))
-    return place._replace(left=round(place.left), top=round(place.top), size=max(1, round(place.size)))
-
-
-def round_corners(pixels, size, top_radius, bottom_radius):
-    """pixels: a square of size, 4 bytes each with the opacity already in the colours. Only the corners are touched."""
-
-    for radius, is_top in ((top_radius, True), (bottom_radius, False)):
-        for row in range(min(int(radius + 0.999), size // 2)):
-            for column in range(min(int(radius + 0.999), size // 2)):
-                distance = ((radius - column - 0.5) ** 2 + (radius - row - 0.5) ** 2) ** 0.5
-
-                if column + 0.5 > radius or row + 0.5 > radius or distance <= radius - 0.5:
-                    continue
-
-                opacity = max(0.0, radius + 0.5 - distance)
-                line = row if is_top else size - 1 - row
-
-                for position in (column, size - 1 - column):
-                    offset = (line * size + position) * 4
-                    pixels[offset:offset + 4] = bytes(int(value * opacity) for value in pixels[offset:offset + 4])
-
-
-def get_scaled_pixels(picture, size):
-
-    from gi.repository import GdkPixbuf  # pylint: disable=import-outside-toplevel
-
-    scaled = picture.scale_simple(size, size, GdkPixbuf.InterpType.BILINEAR)
-    data = scaled.read_pixel_bytes().get_data()
-    line, stride = size * 4, scaled.get_rowstride()
-
-    if stride == line:
-        return bytearray(data[:line * size])
-
-    # At its own size it isn't scaled: it's a copy, with what was cut at its sides
-    return bytearray().join(data[start:start + line] for start in range(0, stride * size, stride))
 
 
 def get_square_picture(texture):
@@ -125,8 +85,7 @@ class CoverFlight:
         self.duration = duration / 1000
         self.on_start = on_start
         self.on_land = on_land
-        self.num_frames = 0
-        self.is_over = False
+        self.error = None
         self._can_go = threading.Event()
         self._is_cancelled = False
         self.thread = threading.Thread(target=self._run, name="CoverFlight", daemon=True)
@@ -134,8 +93,6 @@ class CoverFlight:
 
     def finish(self):
         """The cover is painted where this one has landed."""
-
-        self.is_over = True
         self._can_go.set()
 
     def cancel(self):
@@ -157,24 +114,22 @@ class CoverFlight:
         has_started = False
 
         try:
-            with FlyingWindow(max(self.start.size, self.end.size)) as window:
-                window.show(self.picture, get_place(self.start, self.end, 0))
-                has_started = True
-                self._call(self.on_start)
-                start_time = time.perf_counter()
-                progress = 0
+            with _compositor.lock:
+                _compositor.open()
 
-                while progress < 1 and not self._is_cancelled:
-                    window.wait_for_frame()
-                    progress = min(1, (time.perf_counter() - start_time) / self.duration)
-                    window.show(self.picture, get_place(self.start, self.end, progress))
-                    self.num_frames += 1
+                with FlyingWindow(self.start, self.end) as window:
+                    _compositor.fly(window, self.picture, self.start, self.end, self.duration)
+                    has_started = True
+                    self._call(self.on_start)
 
-                self._call(self.on_land)
-                self._can_go.wait(LONGEST_WAIT)
+                    # Nothing to do on the way: Windows moves it, whatever is going on here
+                    if not self._can_go.wait(self.duration + FRAME_TIME):
+                        self._call(self.on_land)
+                        self._can_go.wait(LONGEST_WAIT)
 
         except Exception as error:  # pylint: disable=broad-except
             # The covers are left as if it had arrived
+            self.error = error
             log.add_debug("Cover that travels: %s", error)
 
             if not has_started:
@@ -182,114 +137,287 @@ class CoverFlight:
 
             self._call(self.on_land)
 
+        finally:
+            _compositor.close_later()
+
 
 class FlyingWindow:
-    """Made, painted and closed in the same thread, as Windows wants."""
+    """As large as the whole way, with nothing painted: the cover is put on it by the compositor. The clicks go through
+    it. Made and closed in the same thread, as Windows wants."""
 
-    def __init__(self, size):
-        self.size = int(size) + 1
-        self.handle = self.context = self.bitmap = self.old_bitmap = None
+    def __init__(self, *places):
+
+        self.left = int(min(place.left for place in places)) - 1
+        self.top = int(min(place.top for place in places)) - 1
+        self.width = int(max(place.left + place.size for place in places)) + 2 - self.left
+        self.height = int(max(place.top + place.size for place in places)) + 2 - self.top
+        self.handle = self.user32 = None
 
     def __enter__(self):
 
         import ctypes                # pylint: disable=import-outside-toplevel
         from ctypes import wintypes  # pylint: disable=import-outside-toplevel
 
-        # Loaded apart from ctypes.windll: what is said here of their functions is only for here
+        # Loaded apart from ctypes.windll: what is said here of its functions is only for here
         self.user32 = user32 = ctypes.WinDLL("user32", use_last_error=True)
-        self.gdi32 = gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
-        self.dwmapi = ctypes.WinDLL("dwmapi")
-        self.ctypes, self.wintypes = ctypes, wintypes
         pointer, number = ctypes.c_void_p, ctypes.c_int
+        user32.CreateWindowExW.restype = pointer
+        user32.CreateWindowExW.argtypes = (
+            wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD, number, number, number, number,
+            pointer, pointer, pointer, pointer)
+        user32.ShowWindow.argtypes = (pointer, number)
+        user32.DestroyWindow.argtypes = (pointer,)
 
-        for function, result, arguments in (
-            (user32.CreateWindowExW, pointer, (wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
-                                               number, number, number, number, pointer, pointer, pointer, pointer)),
-            (user32.UpdateLayeredWindow, wintypes.BOOL, (pointer, pointer, pointer, pointer, pointer, pointer,
-                                                         wintypes.DWORD, pointer, wintypes.DWORD)),
-            (user32.ShowWindow, wintypes.BOOL, (pointer, number)),
-            (user32.DestroyWindow, wintypes.BOOL, (pointer,)),
-            (gdi32.CreateCompatibleDC, pointer, (pointer,)),
-            (gdi32.CreateDIBSection, pointer, (pointer, pointer, wintypes.UINT, pointer, pointer, wintypes.DWORD)),
-            (gdi32.SelectObject, pointer, (pointer, pointer)),
-            (gdi32.DeleteObject, wintypes.BOOL, (pointer,)),
-            (gdi32.DeleteDC, wintypes.BOOL, (pointer,))
-        ):
-            function.restype = result
-            function.argtypes = arguments
-
-        # WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, WS_POPUP
+        # WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_NOACTIVATE
+        # | WS_EX_TOOLWINDOW, WS_POPUP
         self.handle = user32.CreateWindowExW(
-            0x00080000 | 0x20 | 0x8 | 0x08000000 | 0x80, "Static", "", 0x80000000, 0, 0, 1, 1, None, None, None, None)
+            0x00200000 | 0x00080000 | 0x20 | 0x8 | 0x08000000 | 0x80, "Static", "", 0x80000000,
+            self.left, self.top, self.width, self.height, None, None, None, None)
 
         if not self.handle:
             raise ctypes.WinError(ctypes.get_last_error())
 
         return self
 
-    def __exit__(self, *_args):
+    def show(self):
+        self.user32.ShowWindow(self.handle, 8)  # SW_SHOWNA: without taking the focus
 
-        self._remove_bitmap()
+    def __exit__(self, *_args):
 
         if self.handle:
             self.user32.DestroyWindow(self.handle)
 
-    def _remove_bitmap(self):
 
-        if self.bitmap:
-            self.gdi32.SelectObject(self.context, self.old_bitmap)
-            self.gdi32.DeleteObject(self.bitmap)
+def get_curve(value_at, duration):
+    """An animation of Windows, in pieces: when each one starts, its value there, and how much it changes a second.
+    The last one only has when it ends and with what value."""
 
-        if self.context:
-            self.gdi32.DeleteDC(self.context)
+    times = [duration * number / NUM_PIECES for number in range(NUM_PIECES + 1)]
+    values = [value_at(number / NUM_PIECES) for number in range(NUM_PIECES + 1)]
+    pieces = [(times[number], values[number], (values[number + 1] - values[number]) / (duration / NUM_PIECES))
+              for number in range(NUM_PIECES)]
+    return pieces, (duration, values[-1])
 
-        self.bitmap = self.context = None
 
-    def _create_bitmap(self, size):
+class Compositor:
+    """DirectComposition, which WinUI uses too: it's told the whole way at once, and the compositor of Windows moves
+    the cover at the pace of the screen. If Digsikah is busy meanwhile, as it is when a window opens, it isn't seen."""
 
-        ctypes, wintypes = self.ctypes, self.wintypes
+    def __init__(self):
 
-        # BITMAPINFOHEADER, 32 bits. The height is negative so the first line is the top one
-        header = (wintypes.DWORD * 13)(40, size, -size & 0xffffffff, 1 | 32 << 16)
-        address = ctypes.c_void_p()
-        self.context = self.gdi32.CreateCompatibleDC(None)
-        self.bitmap = self.gdi32.CreateDIBSection(self.context, header, 0, ctypes.byref(address), None, 0)
+        self.lock = threading.RLock()
+        self.device = self.context = self.composition = None
+        self._closing = None
 
-        if not self.bitmap:
-            raise ctypes.WinError(ctypes.get_last_error())
+    def prepare(self):
+        """Opening the graphics card takes a while the first time: from when the pointer is over the button."""
 
-        self.old_bitmap = self.gdi32.SelectObject(self.context, self.bitmap)
-        return address
+        def run():
+            try:
+                with self.lock:
+                    self.open()
 
-    def show(self, picture, place):
+            except Exception as error:  # pylint: disable=broad-except
+                log.add_debug("Cover that travels: %s", error)
 
-        ctypes, wintypes = self.ctypes, self.wintypes
-        size = place.size
-        pixels = get_scaled_pixels(picture, size)
-        round_corners(pixels, size, place.top_radius, place.bottom_radius)
+            finally:
+                self.close_later()
 
-        self._remove_bitmap()
-        address = self._create_bitmap(size)
-        ctypes.memmove(address, (ctypes.c_char * len(pixels)).from_buffer(pixels), len(pixels))
+        if can_fly() and self.composition is None:
+            threading.Thread(target=run, name="CoverFlightPrepare", daemon=True).start()
 
-        blend = (ctypes.c_ubyte * 4)(0, 0, 255, 1)  # AC_SRC_OVER, 0, opaque, AC_SRC_ALPHA
-        has_changed = self.user32.UpdateLayeredWindow(
-            self.handle, None, ctypes.byref(wintypes.POINT(place.left, place.top)),
-            ctypes.byref(wintypes.SIZE(size, size)), self.context, ctypes.byref(wintypes.POINT(0, 0)), 0, blend, 2)
+    def open(self):
 
-        if not has_changed:
-            raise ctypes.WinError(ctypes.get_last_error())
+        if self.composition is not None:
+            return
 
-        self.user32.ShowWindow(self.handle, 8)  # SW_SHOWNA: without taking the focus
+        import ctypes  # pylint: disable=import-outside-toplevel
 
-    def wait_for_frame(self):
-        """Until the screen shows another one. It comes back at once if there's no compositor to wait for."""
+        create_device = ctypes.WinDLL("d3d11").D3D11CreateDevice
+        pointer = ctypes.c_void_p
+        create_device.argtypes = (pointer, ctypes.c_uint, pointer, ctypes.c_uint, pointer, ctypes.c_uint, ctypes.c_uint,
+                                  pointer, pointer, pointer)
+        create_device.restype = ctypes.HRESULT
+        device, context = pointer(), pointer()
 
-        start_time = time.perf_counter()
-        self.dwmapi.DwmFlush()
+        for driver_type in (1, 5):  # D3D_DRIVER_TYPE_HARDWARE, or D3D_DRIVER_TYPE_WARP: without a graphics card
+            try:
+                create_device(None, driver_type, None, 0x20, None, 0, 7,  # D3D11_CREATE_DEVICE_BGRA_SUPPORT
+                              ctypes.byref(device), None, ctypes.byref(context))
+                break
 
-        if time.perf_counter() - start_time < 0.002:
-            time.sleep(0.006)
+            except OSError:
+                if driver_type == 5:
+                    raise
+
+        self.device, self.context = device, context
+        dxgi_device = pointer()
+
+        try:
+            _call(device, 0, _get_id("54ec77fa-1377-44e6-8c32-88fd5f44c84c"), ctypes.byref(dxgi_device))
+            create_composition = ctypes.WinDLL("dcomp").DCompositionCreateDevice
+            create_composition.argtypes = (pointer, pointer, pointer)
+            create_composition.restype = ctypes.HRESULT
+            composition = pointer()
+            create_composition(dxgi_device, _get_id("c37ea93a-e7aa-450d-b16f-9746cb0407f3"), ctypes.byref(composition))
+            self.composition = composition
+
+        finally:
+            _release(dxgi_device)
+
+            if self.composition is None:
+                self.close()
+
+    def close(self):
+
+        with self.lock:
+            for unknown in (self.composition, self.context, self.device):
+                _release(unknown)
+
+            self.composition = self.context = self.device = None
+
+    def close_later(self):
+        """What it takes from the graphics card isn't kept for the rest of the day."""
+
+        if self._closing is not None:
+            self._closing.cancel()
+
+        self._closing = threading.Timer(IDLE_TIME, self.close)
+        self._closing.daemon = True
+        self._closing.start()
+
+    def fly(self, window, picture, start, end, duration):
+        """What is made here can be released at once: Windows keeps what the window uses."""
+
+        import ctypes  # pylint: disable=import-outside-toplevel
+
+        made = []
+        real, integer = ctypes.c_float, ctypes.c_uint
+
+        def create(owner, index, *args):
+            unknown = ctypes.c_void_p()
+            _call(owner, index, *args, ctypes.byref(unknown))
+            made.append(unknown)
+            return unknown
+
+        def animate(owner, index, value_at):
+            """Its method with this index takes an animation."""
+
+            animation = create(self.composition, 25)  # CreateAnimation
+            pieces, (end_time, end_value) = get_curve(value_at, duration)
+
+            for piece_time, value, speed in pieces:
+                _call(animation, 5, ctypes.c_double(piece_time), real(value), real(speed), real(0), real(0))  # AddCubic
+
+            _call(animation, 8, ctypes.c_double(end_time), real(end_value))  # End
+            _call(owner, index, animation)
+
+        size = picture.get_width()
+
+        def get_way(name):
+            first, last = getattr(start, name), getattr(end, name)
+            return lambda progress: first + (last - first) * ease(progress)
+
+        get_left, get_top, get_size = get_way("left"), get_way("top"), get_way("size")
+
+        try:
+            target = create(self.composition, 6, ctypes.c_void_p(window.handle), integer(1))  # CreateTargetForHwnd
+            visual = create(self.composition, 7)                                              # CreateVisual
+            surface = create(self.composition, 8, integer(size), integer(size), integer(87), integer(1))
+            self._paint(surface, picture, size)
+            _call(visual, 15, surface)                                                        # SetContent
+
+            animate(visual, 3, lambda progress: get_left(progress) - window.left)             # SetOffsetX
+            animate(visual, 5, lambda progress: get_top(progress) - window.top)               # SetOffsetY
+
+            transform = create(self.composition, 13)                                          # CreateScaleTransform
+            animate(transform, 3, lambda progress: get_size(progress) / size)                 # SetScaleX
+            animate(transform, 5, lambda progress: get_size(progress) / size)                 # SetScaleY
+            _call(visual, 7, transform)                                                       # SetTransform
+            _call(visual, 11, integer(1))                                 # SetBitmapInterpolationMode, linear
+            _call(visual, 12, integer(0))                                 # SetBorderMode, soft
+
+            clip = create(self.composition, 24)                                               # CreateRectangleClip
+
+            for index, side in ((4, 0), (6, 0), (8, size), (10, size)):
+                _call(clip, index, real(side))
+
+            # In the pixels of the picture. Two radii for each corner: the top ones, and the bottom ones
+            for first_index, name in ((11, "top_radius"), (19, "bottom_radius")):
+                get_radius = get_way(name)
+
+                for index in range(first_index, first_index + 8, 2):
+                    animate(clip, index, lambda progress, get=get_radius: get(progress) * size / get_size(progress))
+
+            _call(visual, 13, clip)                                                           # SetClip
+            _call(target, 3, visual)                                                          # SetRoot
+            window.show()
+            _call(self.composition, 3)                                                        # Commit
+            _call(self.composition, 4)                                                        # WaitForCommitCompletion
+
+        except OSError:
+            # The graphics card may have been taken away, or its driver changed
+            self.close()
+            raise
+
+        finally:
+            for unknown in reversed(made):
+                _release(unknown)
+
+    def _paint(self, surface, picture, size):
+
+        import ctypes                # pylint: disable=import-outside-toplevel
+        from ctypes import wintypes  # pylint: disable=import-outside-toplevel
+
+        data = picture.read_pixel_bytes().get_data()
+        corner = wintypes.POINT()
+        texture = ctypes.c_void_p()
+        _call(surface, 3, None, _get_id("6f15aaf2-d208-4e89-9ab4-489535d34f9c"), ctypes.byref(texture),
+              ctypes.byref(corner))  # BeginDraw
+
+        try:
+            box = (ctypes.c_uint * 6)(corner.x, corner.y, 0, corner.x + size, corner.y + size, 1)
+            _call(self.context, 48, texture, ctypes.c_uint(0), box, data, ctypes.c_uint(picture.get_rowstride()),
+                  ctypes.c_uint(0), has_result=False)  # UpdateSubresource
+        finally:
+            _release(texture)
+            _call(surface, 4)  # EndDraw
+
+
+_compositor = Compositor()
+prepare = _compositor.prepare
+
+
+# COM #
+
+def _get_id(text):
+
+    import ctypes  # pylint: disable=import-outside-toplevel
+    import uuid    # pylint: disable=import-outside-toplevel
+
+    return ctypes.create_string_buffer(uuid.UUID(text).bytes_le, 16)
+
+
+def _call(unknown, index, *args, has_result=True):
+    """The method in this place of the table of an object of Windows. Pointers go as they are; numbers, as ctypes."""
+
+    import ctypes  # pylint: disable=import-outside-toplevel
+
+    types = [type(arg) if isinstance(arg, (ctypes.c_float, ctypes.c_double, ctypes.c_uint)) else ctypes.c_void_p
+             for arg in args]
+    table = ctypes.cast(unknown, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+    method = ctypes.WINFUNCTYPE(ctypes.HRESULT if has_result else None, ctypes.c_void_p, *types)(table[index])
+    return method(unknown, *(ctypes.cast(arg, ctypes.c_void_p) if isinstance(arg, ctypes.Array) else arg
+                             for arg in args))
+
+
+def _release(unknown):
+
+    if unknown:
+        import ctypes  # pylint: disable=import-outside-toplevel
+
+        table = ctypes.cast(unknown, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+        ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(table[2])(unknown)
 
 
 # Where a cover is #

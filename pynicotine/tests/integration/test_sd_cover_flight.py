@@ -22,10 +22,9 @@ from gi.repository import Gtk   # noqa: E402  # pylint: disable=wrong-import-pos
 from pynicotine.gtkgui.widgets import sdcoverflight               # noqa: E402  # pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.sdcoverflight import CoverFlight   # noqa: E402  # pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.sdcoverflight import ease          # noqa: E402  # pylint: disable=wrong-import-position
-from pynicotine.gtkgui.widgets.sdcoverflight import get_place     # noqa: E402  # pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.sdcoverflight import Place         # noqa: E402  # pylint: disable=wrong-import-position
 
-BAR = Place(196, 869, 40, 5, 5)
+BAR = Place(196, 669, 40, 5, 5)  # inside the smallest screen, that of the tests on GitHub
 WINDOW = Place(640, 130, 400, 10, 0)
 
 
@@ -37,43 +36,86 @@ def create_texture(width, height):
         width, height, Gdk.MemoryFormat.R8G8B8A8, GLib.Bytes.new(line * height), width * 4)
 
 
+def find_cover():
+    """Left, top and size of the cover on the screen, or None. It's looked for in its rows and columns of pure red."""
+
+    import ctypes  # pylint: disable=import-outside-toplevel
+    from ctypes import wintypes  # pylint: disable=import-outside-toplevel
+
+    user32, gdi32 = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
+    pointer, number = ctypes.c_void_p, ctypes.c_int
+    user32.GetDC.restype = gdi32.CreateCompatibleDC.restype = pointer
+    gdi32.CreateDIBSection.restype = gdi32.SelectObject.restype = pointer
+    user32.GetDC.argtypes = gdi32.CreateCompatibleDC.argtypes = gdi32.DeleteDC.argtypes = (pointer,)
+    gdi32.DeleteObject.argtypes = (pointer,)
+    user32.ReleaseDC.argtypes = gdi32.SelectObject.argtypes = (pointer, pointer)
+    gdi32.CreateDIBSection.argtypes = (pointer, pointer, wintypes.UINT, pointer, pointer, wintypes.DWORD)
+    gdi32.BitBlt.argtypes = (pointer, number, number, number, number, pointer, number, number, wintypes.DWORD)
+
+    width, height = 1100, 740
+    header = (wintypes.DWORD * 13)(40, width, -height & 0xffffffff, 1 | 32 << 16)
+    address = pointer()
+    screen = user32.GetDC(None)
+    context = gdi32.CreateCompatibleDC(screen)
+    bitmap = gdi32.CreateDIBSection(context, header, 0, ctypes.byref(address), None, 0)
+    old_bitmap = gdi32.SelectObject(context, bitmap)
+    gdi32.BitBlt(context, 0, 0, width, height, screen, 0, 0, 0x40CC0020)  # SRCCOPY | CAPTUREBLT
+    pixels = ctypes.string_at(address, width * height * 4)
+    gdi32.SelectObject(context, old_bitmap)
+    gdi32.DeleteObject(bitmap)
+    gdi32.DeleteDC(context)
+    user32.ReleaseDC(None, screen)
+
+    lines = [line for line in range(height)
+             if pixels.count(b"\x00\x00\xff", line * width * 4, (line + 1) * width * 4) > 10]
+
+    if not lines:
+        return None
+
+    middle = pixels[lines[len(lines) // 2] * width * 4:][:width * 4]
+    left = middle.find(b"\x00\x00\xff") // 4
+    return left, lines[0], lines[-1] - lines[0] + 1
+
+
 class CoverFlightTest(TestCase):
 
     def test_the_way(self):
-        """From one place to the other, always forward, and it brakes at the end."""
+        """Always forward, and it brakes at the end."""
 
-        self.assertEqual(get_place(BAR, WINDOW, 0), BAR)
-        self.assertEqual(get_place(BAR, WINDOW, 1), WINDOW)
         steps = [ease(number / 20) for number in range(21)]
+        self.assertEqual((steps[0], steps[-1]), (0, 1))
         self.assertEqual(steps, sorted(steps))
         self.assertGreater(steps[10], 0.5)
         self.assertLess(steps[20] - steps[19], steps[10] - steps[9])
 
-    def test_square_and_with_round_corners(self):
-        """The middle of a wide cover, with the colours in the order of Windows. Also at its own size."""
+    def test_the_curve_in_pieces(self):
+        """Each piece starts where the one before ends."""
+
+        pieces, (end_time, end_value) = sdcoverflight.get_curve(lambda progress: 40 + 360 * ease(progress), 0.3)
+        self.assertEqual(pieces[0][:2], (0, 40))
+        self.assertEqual((end_time, end_value), (0.3, 400))
+
+        for (piece_time, value, speed), (next_time, next_value) in zip(
+                pieces, [piece[:2] for piece in pieces[1:]] + [(end_time, end_value)]):
+            self.assertAlmostEqual(value + speed * (next_time - piece_time), next_value)
+
+    def test_the_middle_of_a_wide_cover(self):
+        """With the colours in the order of Windows."""
 
         for width, height in ((100, 60), (60, 60), (60, 100)):
-            picture = sdcoverflight.get_square_picture(create_texture(width, height))
-
-            for size in (40, 60, 80):
-                with self.subTest(width=width, height=height, size=size):
-                    pixels = sdcoverflight.get_scaled_pixels(picture, size)
-                    self.assertEqual(len(pixels), size * size * 4)
-                    middle = size * (size // 2) * 4
-                    self.assertEqual(pixels[middle:middle + 4], b"\x00\x00\xff\xff")
-                    self.assertEqual(pixels[middle + size * 4 - 4:middle + size * 4], b"\xff\x00\x00\xff")
-
-                    sdcoverflight.round_corners(pixels, size, 8, 0)
-                    self.assertEqual(pixels[:4], bytes(4))
-                    self.assertEqual(pixels[size * 4 - 4:size * 4], bytes(4))
-                    self.assertEqual(pixels[-4:], b"\xff\x00\x00\xff")
+            with self.subTest(width=width, height=height):
+                picture = sdcoverflight.get_square_picture(create_texture(width, height))
+                pixels, stride = picture.read_pixel_bytes().get_data(), picture.get_rowstride()
+                self.assertEqual((picture.get_width(), picture.get_height()), (60, 60))
+                self.assertEqual(pixels[30 * stride:30 * stride + 4], b"\x00\x00\xff\xff")
+                self.assertEqual(pixels[30 * stride + 59 * 4:30 * stride + 60 * 4], b"\xff\x00\x00\xff")
 
     def test_a_failure_leaves_the_covers_in_their_place(self):
 
         calls = []
 
         with (patch.object(sdcoverflight, "call_from_thread", lambda callback: callback()),
-                patch.object(sdcoverflight, "FlyingWindow", side_effect=OSError)):
+                patch.object(sdcoverflight._compositor, "open", side_effect=OSError)):
             flight = CoverFlight(create_texture(8, 8), BAR, WINDOW, 300,
                                  lambda: calls.append("start"), lambda: calls.append("land"))
             flight.thread.join(5)
@@ -82,25 +124,44 @@ class CoverFlightTest(TestCase):
 
     @skipUnless(sys.platform == "win32", "Only on Windows")
     def test_it_flies(self):
+        """What the screen shows, with Digsikah so busy that no other thread gets a turn for a tenth of a second."""
+
+        for start, end in ((BAR, WINDOW), (WINDOW, BAR)):
+            for is_busy in (False, True):
+                with self.subTest(start=start.left, is_busy=is_busy):
+                    self.check_flight(start, end, is_busy)
+
+    def check_flight(self, start, end, is_busy):
 
         calls = []
 
         with patch.object(sdcoverflight, "call_from_thread", lambda callback: callback()):
-            for start, end in ((BAR, WINDOW), (WINDOW, BAR)):
-                calls.clear()
-                start_time = time.perf_counter()
-                flight = CoverFlight(create_texture(400, 400), start, end, 300,
-                                     lambda: calls.append("start"), lambda: calls.append("land"))
+            flight = CoverFlight(create_texture(400, 400), start, end, 600,
+                                 lambda: calls.append(time.perf_counter()), lambda: calls.append("land"))
+            shots = []
 
-                while "land" not in calls and time.perf_counter() - start_time < 10:
-                    time.sleep(0.01)
+            while "land" not in calls and flight.error is None and len(shots) < 2000:
+                shots.append((time.perf_counter(), find_cover()))
 
-                flight.finish()
-                flight.thread.join(5)
-                print(f"\nCover that travels: {flight.num_frames} frames in 300 ms")
-                self.assertEqual(calls, ["start", "land"])
-                self.assertFalse(flight.thread.is_alive())
-                self.assertGreater(flight.num_frames, 3)
+                if is_busy:
+                    sys.setswitchinterval(0.1)
+
+            sys.setswitchinterval(0.005)
+            time.sleep(0.1)
+            landed = find_cover()
+            flight.finish()
+            flight.thread.join(5)
+
+        self.assertIsNone(flight.error)
+        start_time = calls[0]
+        way = [(round((when - start_time) * 1000), place) for when, place in shots if place is not None]
+        print(f"\nCover that travels, busy {is_busy}:", way[::max(1, len(way) // 25)], "landed", landed)
+        self.assertIsNotNone(landed)
+
+        for found, expected in zip(landed, (end.left, end.top, end.size)):
+            self.assertAlmostEqual(found, expected, delta=2)
+
+        self.assertGreater(len({place for _time, place in way}), 5)
 
     @skipUnless(sys.platform == "win32", "Only on Windows")
     def test_it_can_be_left_half_way(self):
@@ -109,12 +170,13 @@ class CoverFlightTest(TestCase):
 
         with patch.object(sdcoverflight, "call_from_thread", lambda callback: callback()):
             flight = CoverFlight(create_texture(40, 40), BAR, WINDOW, 5000, Mock(), on_land)
-            time.sleep(0.2)
+            time.sleep(0.5)
             flight.cancel()
-            flight.thread.join(2)
+            flight.thread.join(5)
 
         self.assertFalse(flight.thread.is_alive())
         on_land.assert_not_called()
+        sdcoverflight._compositor.close()
 
 
 @skipUnless(Gtk.init_check(), "No display")
