@@ -21025,8 +21025,8 @@ msgid "Also for the artists that come"
 msgstr "Etorriko diren artistei ere bai"
 
 #: pynicotine/gtkgui/sdartistpass.py
-msgid "Sends their name and a few titles to MusicBrainz."
-msgstr "Haien izena eta izenburu batzuk MusicBrainz-era bidaltzen ditu."
+msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz."
+msgstr "Eta azalak ez dituzun albumei. Haien izena eta izenburu batzuk MusicBrainz-era bidaltzen ditu."
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Remove the picture"
@@ -21062,12 +21062,12 @@ msgid "Add pictures to the artists of your collection"
 msgstr "Jarri argazkiak zure bildumako artistei"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "Also to those that come. Sends their name and a few titles to MusicBrainz"
-msgstr "Etorriko direnei ere bai. Haien izena eta izenburu batzuk MusicBrainz-era bidaltzen ditu"
+msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz"
+msgstr "Eta azalak ez dituzun albumei. Haien izena eta izenburu batzuk MusicBrainz-era bidaltzen ditu"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "photo, image, automatic, MusicBrainz"
-msgstr "irudia, automatikoa, MusicBrainz"
+msgid "photo, image, cover, automatic, MusicBrainz"
+msgstr "irudia, azala, automatikoa, MusicBrainz"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Pictures of artists, on their own"
@@ -21554,3 +21554,11 @@ msgstr "Amaieran: %s"
 #, python-format
 msgid "Did you mean “%s”?"
 msgstr "«%s» esan nahi zenuen?"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Covers of the albums you don't have"
+msgstr "Ez dituzun albumen azalak"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums they are of. Both see your IP address, but not your username or your files."
+msgstr "Artisten argazkiak aktibatuta badaude bakarrik (Ezarpenak › Deskargak). Artista bat irekitzen duzunean, haren izena baino ez dugu bidaltzen MusicBrainz-era, eta azalak Internet Archive-tik datoz, eta hark zein albumenak diren ikusten du. Biek zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere."

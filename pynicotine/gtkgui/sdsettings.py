@@ -970,7 +970,7 @@ class SouldiggerSettings:
                 _("On MusicBrainz, by artist and album. Saved in the folder of the album"),
                 "souldigger", "covers_enabled"),
             Row("switch", _("Add pictures to the artists of your collection"),
-                _("Also to those that come. Sends their name and a few titles to MusicBrainz"),
+                _("And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz"),
                 "souldigger", "artist_pictures", apply=self._apply_artist_pictures)
         ]
 

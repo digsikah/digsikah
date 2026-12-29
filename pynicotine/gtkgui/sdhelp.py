@@ -158,6 +158,10 @@ def get_topics():
                "username or your files. The answer also says where they are from, and Digsikah keeps it on this "
                "computer, for their page and Statistics. If you turn it on, those that already had a picture are "
                "also asked about, once.")),
+            (_("Covers of the albums you don't have"),
+             _("Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only "
+               "their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums "
+               "they are of. Both see your IP address, but not your username or your files.")),
             (_("Links"),
              _("GitHub and slsknet.org open in the browser: nothing is sent from the program. The page for "
                "becoming privileged gets your username in its address."))

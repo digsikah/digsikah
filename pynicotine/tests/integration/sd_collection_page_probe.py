@@ -9,6 +9,8 @@ import json
 import os
 import sys
 
+from types import SimpleNamespace
+
 
 def main():
 
@@ -20,6 +22,7 @@ def main():
     from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdcollectionpage  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets import sdhere  # pylint: disable=import-outside-toplevel
@@ -27,6 +30,7 @@ def main():
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import create_artist_items  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdmissing import MissingAlbum  # pylint: disable=import-outside-toplevel
     from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
 
     original_init = mainwindow.MainWindow.__init__
@@ -392,6 +396,16 @@ def main():
         profile.show("collection")
         page.show_artist(first_album.artist)
         yield 300
+        more_albums = artist_page.more_albums
+        results["artist"]["asked_covers"] = asked_covers = []
+        has_pictures = config.sections["souldigger"]["artist_pictures"]
+        config.sections["souldigger"]["artist_pictures"] = True
+        more_albums._missing_covers = SimpleNamespace(
+            read=lambda _artist, _album: None,
+            search=lambda artist, albums, _on_found, _on_failed: asked_covers.append(
+                (artist, [album.title for album in albums])))
+        more_albums._fill([MissingAlbum("Not mine", "2001", 2)])
+        more_albums._fill([MissingAlbum("Not mine", "2001", 2), MissingAlbum("Another", "", 2)])
         artist_page.on_show_related()
         yield 300
         artist_page.widget.get_vadjustment().set_value(900)
@@ -407,6 +421,8 @@ def main():
         page.show_artist(first_album.artist)
         yield 300
         positions.append(get_artist_place())
+        config.sections["souldigger"]["artist_pictures"] = has_pictures
+        more_albums._missing_covers = None
         page.items = items
         profile.go_back()
         page.show_album(page.rows[0][0])

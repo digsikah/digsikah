@@ -65,7 +65,7 @@ def get_name_key(name):
     return " ".join(word for word in _NOT_WORD.split(fold(name.replace("&", " and "))[0]) if word)
 
 
-def _get_artist_key(name):
+def get_artist_key(name):
     """"The Beatles", "Beatles, The" and "Beatles" are the same."""
 
     words = get_name_key(name).split()
@@ -157,11 +157,11 @@ def find_albums(file_paths, artist, own_songs=()):
             paths.setdefault(folder_path, []).append(file_path)
 
     artists = guess_library_artists(folders)
-    artist_key = _get_artist_key(artist)
+    artist_key = get_artist_key(artist)
     records = [
         (folder_path, (*_split_name(folder_path), artists[folder_path])) for folder_path, num_songs in folders.items()
         if num_songs <= MAX_FOLDER_SONGS and artists[folder_path]
-        and _get_artist_key(artists[folder_path]) == artist_key
+        and get_artist_key(artists[folder_path]) == artist_key
         and not _IMITATIONS & set(title_words(folder_path)) - set(title_words(artist))]
 
     names = {}
@@ -174,7 +174,7 @@ def find_albums(file_paths, artist, own_songs=()):
         title_key = get_title_key(title)
 
         if (get_record_key(key) is None or not title_key or title_key in _NOT_ALBUMS
-                or _get_artist_key(title_key) == artist_key):
+                or get_artist_key(title_key) == artist_key):
             # Loose songs of the artist, or a name that says nothing
             continue
 

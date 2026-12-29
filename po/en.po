@@ -18526,8 +18526,8 @@ msgid "Also for the artists that come"
 msgstr "Also for the artists that come"
 
 #: pynicotine/gtkgui/sdartistpass.py
-msgid "Sends their name and a few titles to MusicBrainz."
-msgstr "Sends their name and a few titles to MusicBrainz."
+msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz."
+msgstr "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz."
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Remove the picture"
@@ -18563,12 +18563,12 @@ msgid "Add pictures to the artists of your collection"
 msgstr "Add pictures to the artists of your collection"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "Also to those that come. Sends their name and a few titles to MusicBrainz"
-msgstr "Also to those that come. Sends their name and a few titles to MusicBrainz"
+msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz"
+msgstr "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "photo, image, automatic, MusicBrainz"
-msgstr "photo, image, automatic, MusicBrainz"
+msgid "photo, image, cover, automatic, MusicBrainz"
+msgstr "photo, image, cover, automatic, MusicBrainz"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Pictures of artists, on their own"
@@ -18947,3 +18947,11 @@ msgstr ""
 #, python-format
 msgid "Did you mean “%s”?"
 msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Covers of the albums you don't have"
+msgstr "Covers of the albums you don't have"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums they are of. Both see your IP address, but not your username or your files."
+msgstr "Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums they are of. Both see your IP address, but not your username or your files."
