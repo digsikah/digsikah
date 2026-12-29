@@ -257,6 +257,10 @@ class PrivateChats(IconNotebook):
         """Out of the archived conversations; in a narrow window, then to the list."""
         return self.window.sd_chrome.chat_sidebar.leave_subview(stay)
 
+    def sd_go_to_start(self):
+        """The list of conversations, with the one you had chosen."""
+        self.sd_leave_subview(stay=True)
+
     def on_get_private_chat(self, *_args):
 
         username = self.window.private_entry.get_text().strip()

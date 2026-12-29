@@ -827,6 +827,16 @@ class SouldiggerChrome:
     def _show_place(self, place):
         """Shows a remembered place again. False if it's not there anymore (a closed tab, a hidden section)."""
 
+        if place[0] == "left":
+            # What a section had open when you went to its start, which only the section can open again
+            _kind, main_place, restore, _label = place
+
+            if not self._show_place(main_place):
+                return False
+
+            restore()
+            return True
+
         if place[0] == "overlay":
             _kind, name, state = place
             _label, _get_state, show_state = self.overlay_places.get(name, (None, None, None))
@@ -974,7 +984,8 @@ class SouldiggerChrome:
                 place = self.back_stack.pop()
 
                 if self._show_place(place):
-                    self._remember_forward(current)
+                    if place[0] != "left":
+                        self._remember_forward(current)
                     return True
 
             if self._is_settings_visible():
@@ -990,6 +1001,12 @@ class SouldiggerChrome:
             self.update_back_button()
 
     def _place_label(self, place):
+
+        if place[0] == "left":
+            _kind, place, _restore, label = place
+
+            if label and not self._is_settings_visible() and place[1].id == self.current_page_id:
+                return label
 
         if place[0] == "overlay":
             label = self.overlay_places.get(place[1], (None, None, None))[0]
@@ -1009,6 +1026,10 @@ class SouldiggerChrome:
         # In the same section, "Back to Social" wouldn't say where: the part of it, or the person
         if sub_labels:
             return dict(zip(page_ids, sub_labels)).get(page_id, group_label)
+
+        if page_id == "search":
+            text = next((tab.text for tab in self.window.search.pages.values() if tab.container is place[2]), None)
+            return f"“{text}”" if text else group_label
 
         if page_id == "private":
             return state or _("Chat")
@@ -1827,6 +1848,7 @@ class SouldiggerChrome:
 
         own_profile = self.window.sd_users.own_profile
         is_here = self.is_in_collection()
+        left_place = self._current_place() if is_here and not own_profile.is_whole_collection() else None
         self._navigating_by_tab = True
 
         try:
@@ -1842,11 +1864,43 @@ class SouldiggerChrome:
         finally:
             self._navigating_by_tab = False
 
-        self._clear_back()
+        self._start_again(left_place)
 
-    def _clear_back(self):
+    def _go_to_start(self, group_id):
+        """The tab where you already are, clicked again: to the first screen of its section. Back returns to what you
+        had open."""
+
+        page = self.window.notebook.get_current_page()
+        first_tab = self.window.tabs[next(group[3][0] for group in self.GROUPS if group[0] == group_id)]
+        left_place = self._main_place(page)
+        restore = None
+
+        def show():
+            nonlocal restore
+
+            if page is not first_tab.page:
+                self.window.change_main_page(first_tab.page)
+
+            if hasattr(first_tab, "sd_go_to_start"):
+                restore = first_tab.sd_go_to_start()
+
+        self.show_without_remembering(show)
+
+        if restore is not None:
+            self._start_again(("left", left_place, *restore))
+
+        elif self._current_place() != left_place:
+            self._start_again(left_place)
+
+    def _start_again(self, left_place=None):
+        """Choosing a section forgets where you had been, except what you had open in that same section."""
+
         self.back_stack.clear()
         self.forward_stack.clear()
+
+        if left_place is not None:
+            self.back_stack.append(left_place)
+
         self.update_back_button()
 
     def on_group_pressed(self, _gesture, _num_press, _x, _y, button):
@@ -1890,7 +1944,9 @@ class SouldiggerChrome:
                 self._navigating_by_tab = True
                 self.hide_settings()
                 self._navigating_by_tab = False
-                self._clear_back()
+                self._start_again()
+            else:
+                self._go_to_start(group_id)
             return
 
         page_id = self.last_page_of_group[group_id]
@@ -1904,7 +1960,7 @@ class SouldiggerChrome:
             finally:
                 self._navigating_by_tab = False
 
-            self._clear_back()
+            self._start_again()
 
     def select_group_num(self, num):
         """Ctrl+1, Ctrl+2…: the main tabs, in order."""
@@ -1921,8 +1977,8 @@ class SouldiggerChrome:
             return True
 
         if button.get_active():
-            self._knock_tab(button)
-            self.on_group_toggled(button, group_id)
+            # As a click on it: it goes off, and on_group_toggled puts it on again
+            button.set_active(False)
         else:
             button.set_active(True)
 
