@@ -1145,8 +1145,22 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             margin_function(0)
 
         # The field sits in the 48 px header of the box (8 + 32 + 8), on the line of the chips under it
-        search_box = self.sd_search_box = Gtk.Overlay(
-            child=self.search_entry, margin_start=16, margin_end=16, margin_top=8)
+        search_box = self.sd_search_box = Gtk.Overlay(margin_start=16, margin_end=16, margin_top=8)
+        self.sd_search_tools = Gtk.Box(spacing=8)
+        self.sd_search_tools.append(self.search_entry)
+        search_box.set_child(self.sd_search_tools)
+
+        # Only what they keep locked, beside the field and as in their albums. It adds to the chip that's chosen
+        locked_content = Gtk.Box(spacing=6)
+        self.sd_locked_icon = Gtk.Image(icon_name="sd-lock-symbolic", visible=False)
+        self.sd_locked_label = Gtk.Label()
+        locked_content.append(self.sd_locked_icon)
+        locked_content.append(self.sd_locked_label)
+        self.sd_num_locked = 0
+        self.sd_locked_toggle = Gtk.ToggleButton(child=locked_content, valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.sd_locked_toggle, "sd-quiet-toggle")
+        self.sd_locked_toggle.connect("toggled", self._on_sd_locked_toggled)
+        self.sd_search_tools.append(self.sd_locked_toggle)
         # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
         sdkeyboard.set_name(self.search_entry, self.search_entry.get_placeholder_text() or "")
 
@@ -1178,8 +1192,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_chips = ViewChips((
             ("all", _("All of them"), None),
             ("news", _("New ones"), _("What they added in the last 30 days")),
-            ("downloaded", _("Downloaded from them"), None),
-            ("locked", _("Locked"), None)
+            ("downloaded", _("Downloaded from them"), None)
         ), self._on_sd_chip)
         self.sd_chips.widget.set_visible(False)
         left_card.append(self.sd_chips.widget)
@@ -1323,22 +1336,25 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_selector_place.set_visible(is_hidden)
         self.sd_search_box.set_child(None)
 
-        if self.search_entry.get_parent() is not None:
-            self.search_entry.get_parent().remove(self.search_entry)
+        tools = self.sd_search_tools
+
+        if tools.get_parent() is not None:
+            tools.get_parent().remove(tools)
 
         chips = self.sd_chips.widget
         chips.get_parent().remove(chips)
 
         if is_hidden:
-            self.sd_selector_place.append(self.search_entry)
+            self.sd_selector_place.append(tools)
             self.sd_selector_place.get_parent().insert_child_after(chips, self.sd_selector_place)
         else:
-            self.sd_search_box.set_child(self.search_entry)
+            self.sd_search_box.set_child(tools)
             self.sd_left_card.insert_child_after(chips, self.sd_search_box)
 
-        self.search_entry.set_halign(Gtk.Align.END if is_hidden else Gtk.Align.FILL)
+        tools.set_halign(Gtk.Align.END if is_hidden else Gtk.Align.FILL)
+        tools.set_valign(Gtk.Align.CENTER if is_hidden else Gtk.Align.FILL)
         self.search_entry.set_size_request(240 if is_hidden else -1, -1)
-        self.search_entry.set_valign(Gtk.Align.CENTER if is_hidden else Gtk.Align.FILL)
+        self._update_sd_locked_toggle()
 
     def show_kept_list(self):
         """Their list was already here when their folders opened."""
@@ -1418,7 +1434,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
             self.sd_folder_info = self._sd_index.info
             self.sd_folder_children = self._sd_index.children
-            self.sd_update_chips()
+
+            if self.sd_update_chips():
+                # What was on has nothing in the new list: turning it off built the folders already
+                return
+
             self._create_sd_folder_tree(browsed_user)
         else:
             self.create_folder_tree(browsed_user.public_folders)
@@ -1429,8 +1449,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.num_folders_label.set_text(humanize(browsed_user.num_folders))
         self.share_size_label.set_text(human_size(browsed_user.shared_size))
 
-        if (self.sd_layout and self.sd_chips.current != "all"
-                and len(self.sd_chip_folders[self.sd_chips.current]) <= MAX_OPEN_FOLDERS
+        shown_folders = self._get_sd_shown_folders() if self.sd_layout else None
+
+        if (shown_folders is not None and len(shown_folders) <= MAX_OPEN_FOLDERS
                 or not self.sd_layout and self.expand_button.get_active()):
             # The new ones or the ones you downloaded from: they're few, and what you look for is inside
             self.folder_tree_view.expand_all_rows()
@@ -1445,7 +1466,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         roots = self._sd_index.roots
         children = self._sd_index.children
-        shown_folders = self.sd_chip_folders.get(self.sd_chips.current)
+        shown_folders = self._get_sd_shown_folders()
 
         if self.query or shown_folders is not None:
             tree_paths = {}  # as a set, but in order
@@ -1577,7 +1598,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.search_entry.set_text("")
         self.search_button.set_active(False)
 
-        if self.sd_layout and self.sd_chips.current != "all":
+        if self.sd_layout:
+            self.sd_locked_toggle.set_active(False)
             self.sd_chips.chips["all"].set_active(True)
 
         folder_path, _separator, basename = self.queued_path.rpartition("\\")
@@ -2084,15 +2106,16 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     # Folders among the files, as in File Explorer #
 
     def sd_update_chips(self):
-        """All · New · Downloaded from them · Locked: the folders they added lately, if you follow them, the ones you
-        got something from, while they still share them, and the ones with something you have to ask for."""
+        """All · New · Downloaded from them: the folders they added lately, if you follow them, and the ones you got
+        something from, while they still share them. Beside the field, the files you have to ask for.
+        True if one of them was on with nothing in it: turned off, and the folders are already built again."""
 
         from pynicotine.gtkgui.sdfollowing import get_news  # pylint: disable=import-outside-toplevel
 
         browsed_user = core.userbrowse.users.get(self.username)
 
         if browsed_user is None or browsed_user.num_folders is None:
-            return
+            return False
 
         news = ()
         downloaded = ()
@@ -2110,20 +2133,62 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 if path in browsed_user.public_folders or path in browsed_user.private_folders}
 
         locked = {folder_path: len(files) for folder_path, files in browsed_user.private_folders.items() if files}
-        num_locked = sum(locked.values())
+        self.sd_num_locked = sum(locked.values())
         self.sd_chip_folders["locked"] = set(locked)
-        self.sd_chips.set_count("locked", len(locked))
-        # The other chips count folders too
-        self.sd_chips.chips["locked"].set_tooltip_text(
-            ngettext("%(num)s locked file", "%(num)s locked files", num_locked) % {"num": humanize(num_locked)})
+        self._update_sd_locked_toggle()
         self.sd_chips.set_count("news", len(self.sd_chip_folders["news"]))
         self.sd_chips.set_count("downloaded", len(self.sd_chip_folders["downloaded"]))
         self.sd_chips.set_count("all", browsed_user.num_folders)
 
+        is_rebuilt = False
+
+        if self.sd_locked_toggle.get_active() and not self.sd_num_locked:
+            self.sd_locked_toggle.set_active(False)
+            is_rebuilt = True
+
         if self.sd_chips.current != "all" and not self.sd_chip_folders[self.sd_chips.current]:
             self.sd_chips.chips["all"].set_active(True)
+            is_rebuilt = True
 
-    def _on_sd_chip(self, _key):
+        return is_rebuilt
+
+    def _update_sd_locked_toggle(self):
+        """In files, as in their profile. Beside a narrow tree, a lock says the word, so the field keeps its room."""
+
+        is_compact = self.sd_tree_width == self.NARROW_TREE_WIDTH and not self.sd_selector_place.get_visible()
+        num_files = humanize(self.sd_num_locked)
+        text = ngettext("%(num)s locked file", "%(num)s locked files", self.sd_num_locked) % {"num": num_files}
+        self.sd_locked_icon.set_visible(is_compact)
+        self.sd_locked_label.set_label(num_files if is_compact else _("Locked · %s") % num_files)
+        self.sd_locked_toggle.set_tooltip_text(text)
+        self.sd_locked_toggle.update_property([Gtk.AccessibleProperty.LABEL], [text])
+        self.sd_locked_toggle.set_visible(bool(self.sd_num_locked))
+
+    def _get_sd_shown_folders(self):
+        """The folders that the chip and "Locked" leave, or None if they're all."""
+
+        folders = self.sd_chip_folders.get(self.sd_chips.current)
+
+        if not self._sd_shows_only_locked():
+            return folders
+
+        locked = self.sd_chip_folders["locked"]
+        return locked if folders is None else folders & locked
+
+    def _on_sd_locked_toggled(self, toggle):
+
+        if toggle.get_active() and not self._get_sd_shown_folders():
+            # Nothing locked among the new ones or the ones you downloaded from: the number is of the whole list
+            self.sd_chips.chips["all"].set_active(True)
+            return
+
+        self._on_sd_chip()
+
+    def _on_sd_chip(self, _key=None):
+
+        if self._sd_shows_only_locked() and not self._get_sd_shown_folders():
+            self.sd_locked_toggle.set_active(False)
+            return
 
         folder_path = self.active_folder_path
         self.rebuild_model()
@@ -2132,13 +2197,13 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if iterator is None and self._sd_shows_only_locked():
             # The folder you were in has nothing locked: the first one that has
             iterator = self._get_folder_iterator(min(
-                map(self._sd_index.get_tree_path, self.sd_chip_folders["locked"]), key=natural_sort_key))
+                map(self._sd_index.get_tree_path, self._get_sd_shown_folders()), key=natural_sort_key))
 
         if iterator is not None:
             self.folder_tree_view.select_row(iterator)
 
     def _sd_shows_only_locked(self):
-        return self.sd_layout and self.sd_chips.current == "locked"
+        return self.sd_layout and self.sd_locked_toggle.get_active()
 
     def _get_sd_files(self, folder_path):
         """The files right inside a folder that can be seen: [(file, is locked)]."""
@@ -2296,6 +2361,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if tree_width != self.sd_tree_width:
             self.sd_tree_width = tree_width
             self.sd_folders_paned.set_position(round(tree_width * get_ui_scale()))
+            self._update_sd_locked_toggle()
 
     def _set_sd_compact_breadcrumb(self, is_compact):
 

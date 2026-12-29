@@ -5,6 +5,7 @@
 
 import os
 
+from bisect import bisect_left
 from datetime import date
 from random import randrange
 from weakref import WeakSet
@@ -411,6 +412,8 @@ class MyShares:
         self.window = window
         self.is_compact = False  # window under 1008 px
         self.num_locked = 0
+        self.num_locked_here = 0         # files with a lock in the folder on screen
+        self._is_reading_locked = False  # the list is about to say what an album with a lock turned out to be
         self.crumbs = []  # the parts of the path: (folder, separator, button)
         self.compact_labels = []
         self._avatars = WeakSet()  # on screen, for the dot of each one to follow their status
@@ -1628,12 +1631,10 @@ class MyShares:
         elif key == "who":
             label.set_text(row["who"])
 
-            if row.get("locked_inside") and self.preview_as is None:
+            if row.get("locked_inside"):
                 # The lock goes with the number, as in the status bar: the folder itself is open
                 label.set_text(f"{row['who']} ·")
-                inside.get_last_child().set_text(
-                    ngettext("%(num)s with a lock inside", "%(num)s with a lock inside", row["locked_inside"])
-                    % {"num": humanize(row["locked_inside"])})
+                inside.get_last_child().set_text(row["locked_inside"])
                 inside.set_visible(True)
 
             if row["locked_look"]:
@@ -2704,14 +2705,19 @@ class MyShares:
             self._populate_crumbs(None)
 
         # A folder open to everyone with locked things inside says how many, as the details pane does
-        if database is not None and self.current_folder and not self._is_in_list():
-            locked_keys = [database.normalize_path(row["path"]) for row in locked_rows]
+        self.num_locked_here = 0
+
+        if database is not None and self.current_folder and self.preview_as is None and not self._is_in_list():
+            locked_files = self._get_locked_files(self.current_folder)
+            self.num_locked_here = len(locked_files)
+            locked_keys = [(database.normalize_path(row["path"]), row) for row in locked_rows]
 
             for row in self.file_rows:
                 if row["is_folder"] and row["mode"] == PathMode.PUBLIC:
                     folder_key = database.normalize_path(row["path"])
-                    row["locked_inside"] = sum(1 for key in locked_keys
-                                               if key != folder_key and database.is_inside(key, folder_key))
+                    row["locked_inside"] = self._get_locked_text(
+                        [locked_row for key, locked_row in locked_keys
+                         if key != folder_key and database.is_inside(key, folder_key)], locked_files)
 
         if self.search_query:
             self.file_rows = self._get_search_rows(database)
@@ -2775,6 +2781,73 @@ class MyShares:
         """The files under every lock: the number next to the lock in the status bar."""
         return len(core.shares.share_dbs.get("buddy_files") or {}) if core.shares else 0
 
+    @staticmethod
+    def _get_locked_files(folder_path):
+        """The files with a lock inside a folder, in order: their own one or the one of a folder they are in."""
+
+        if core.shares is None:
+            return []
+
+        prefix = folder_path.rstrip("\\/") + os.sep
+        return sorted(path for destination in ("buddy_files", "trusted_files")
+                      for path in core.shares.share_dbs.get(destination) or () if path.startswith(prefix))
+
+    def _get_locked_text(self, rows, locked_files):
+        """"1 locked album": what has a lock of its own inside a folder open to everyone, by what it is. A bit of
+        everything, in files. locked_files: from _get_locked_files, of a folder where they all are."""
+
+        if not rows:
+            return ""
+
+        num_folders = num_albums = 0
+        inside = set()
+
+        for row in rows:
+            if not row["is_folder"]:
+                inside.add(row["path"])
+                continue
+
+            prefix = row["path"].rstrip("\\/") + os.sep
+            files = []
+
+            for path in locked_files[bisect_left(locked_files, prefix):]:
+                if not path.startswith(prefix):
+                    break
+
+                files.append(path)
+
+            inside.update(files)
+            num_folders += 1
+            num_albums += (self.folder_albums.get_album(
+                row["path"], [path for path in files if is_song(path)], self._on_locked_album) is not None)
+
+        num = len(rows)
+
+        if num_albums == num:
+            text = ngettext("%(num)s locked album", "%(num)s locked albums", num)
+        elif num_folders == num:
+            text = ngettext("%(num)s locked folder", "%(num)s locked folders", num)
+        else:
+            num = len(inside)
+            text = ngettext("%(num)s locked file", "%(num)s locked files", num)
+
+        return text % {"num": humanize(num)}
+
+    def _on_locked_album(self):
+        """The songs of a locked folder say something else than what was known. Once for all that are read together."""
+
+        if self._is_reading_locked:
+            return
+
+        self._is_reading_locked = True
+        idle_add(self._refresh_locked_albums)
+
+    def _refresh_locked_albums(self):
+
+        self._is_reading_locked = False
+        self.refresh_files()
+        self.refresh_details()
+
     def _update_files_header(self):
         """"Disco 2001   11 files · 27.6 MB": which folder it is, and what's in it."""
 
@@ -2816,6 +2889,10 @@ class MyShares:
 
         if size and not self._is_in_list():
             facts.append(human_size(size))
+
+        if self.num_locked_here:
+            facts.append(ngettext("%(num)s locked file", "%(num)s locked files", self.num_locked_here)
+                         % {"num": humanize(self.num_locked_here)})
 
         self.files_title.set_text(title)
         self.files_title.set_visible(self._is_in_list())
@@ -4727,9 +4804,8 @@ class MyShares:
                 add_part(button)
 
         if inside:
-            title = _label(
-                ngettext("%(num)s with a lock inside", "%(num)s with a lock inside", len(inside))
-                % {"num": humanize(len(inside))}, css_classes=("sd-t2", "sd-small"))
+            locked_files = [path for folder_path in folder_paths for path in self._get_locked_files(folder_path)]
+            title = _label(self._get_locked_text(inside, sorted(locked_files)), css_classes=("sd-t2", "sd-small"))
             title.set_margin_top(12)
             title.set_margin_bottom(4)
             rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)

@@ -15154,10 +15154,17 @@ msgstr[1] "%(num)s files in all can't be downloaded without permission"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s with a lock inside"
-msgid_plural "%(num)s with a lock inside"
-msgstr[0] "%(num)s with a lock inside"
-msgstr[1] "%(num)s with a lock inside"
+msgid "%(num)s locked album"
+msgid_plural "%(num)s locked albums"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s locked folder"
+msgid_plural "%(num)s locked folders"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
@@ -18848,3 +18855,28 @@ msgstr "Request from %s denied"
 #: pynicotine/gtkgui/application.py
 msgid "Shared folders up to date"
 msgstr "Shared folders up to date"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "You have %(num)s of %(total)s song"
+msgid_plural "You have %(num)s of %(total)s songs"
+msgstr[0] "You have %(num)s of %(total)s song"
+msgstr[1] "You have %(num)s of %(total)s songs"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download the missing one"
+msgstr "Download the missing one"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "Download the other %s"
+msgstr "Download the other %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s missing"
+msgstr "%s missing"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Open it"
+msgstr "Open it"

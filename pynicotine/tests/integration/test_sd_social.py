@@ -100,8 +100,8 @@ WIDE = {
                       True, "2 of 3", "", [], True, ["Mp3"]],
     # The mixed folder is one, and its book shows with the chip; without it, the text that isn't locked too
     "only-locked": [False, "Locked · 1", 3, ["Open", "Rare"], ["Rare"], "1 of 2 albums",
-                    "2", "Music\\Mixed", ["b.pdf", "book.pdf"], ["b.pdf", "book.pdf", "open.txt"],
-                    False, False, ["Open"]],
+                    "3 locked files", "Music\\Mixed", ["b.pdf", "book.pdf"], ["b.pdf", "book.pdf", "open.txt"],
+                    False, ["open.txt"], False, False, ["Open"]],
     # Coming back leaves the rows of their folders and doesn't look at them yet; a refresh leaves them too, and only
     # turns on the button you had clicked; with a new list, new rows
     "kept-folders": [True, False, True, True, 3, False],

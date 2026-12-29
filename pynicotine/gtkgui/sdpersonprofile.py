@@ -377,6 +377,20 @@ class PersonProfileView:
         return " · ".join(part for part in (text, *parts) if part), "\n".join(
             part for part in (*details, tooltip) if part) or None
 
+    def _get_header_line(self, username, city):
+        """Over their albums, only what helps to download from them: "800 kB/s · a free slot". That they're online is in
+        the dot of their picture, and their files, beside their name in the list. The rest is in the tooltip."""
+
+        text, tooltip = self._get_status_line(username, city)
+        parts, details = self._get_numbers(username)
+        numbers = " · ".join(self._get_numbers(username, has_files=False)[0])
+        status = self.users_view._get_status(username)  # pylint: disable=protected-access
+
+        if not numbers or status == UserStatus.OFFLINE:
+            return text, "\n".join(part for part in (" · ".join(parts), *details, tooltip) if part) or None
+
+        return numbers, "\n".join(part for part in (" · ".join((text, *parts[:1])), *details, tooltip) if part)
+
     def get_picture(self, username):
         """Their picture, or None if they have none or it can't be read."""
 
@@ -430,11 +444,11 @@ class PersonProfileView:
 
         if is_short:
             # In a narrow card their albums need the room: who, in the header of the card, then their numbers and the
-            # artists they share most. Profile, beside their name, brings the rest in place of the albums
-            numbers = " · ".join(self._get_numbers(username)[0]) if only_header else None
+            # artists they share most. Their name brings the rest in place of the albums
+            line = self._get_header_line(username, city) if only_header else self._get_status_line(username, city)
             pane.head.show_person(
                 username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
-                line=self._get_status_line(username, city, extra=numbers), picture=self.get_picture(username),
+                line=line, picture=self.get_picture(username),
                 buttons=self._build_buttons(username))
 
             if only_header and not shows_whole:
@@ -636,7 +650,7 @@ class PersonProfileView:
         section.append(wrap)
         return section
 
-    def _get_numbers(self, username):
+    def _get_numbers(self, username, has_files=True):
         """What they share, how fast they upload and whether they can upload to you now: (["1,770 files", "2.3 MB/s", "a
         free slot"], [the rest, a line each])."""
 
@@ -651,7 +665,7 @@ class PersonProfileView:
 
         # The server sends 0 files and speed 0 when they share nothing or nobody has downloaded from them yet: that's an
         # answer
-        if num_files or known:
+        if has_files and (num_files or known):
             parts.append(ngettext("%(num)s file", "%(num)s files", num_files or 0) % {"num": humanize(num_files or 0)})
 
         if num_locked := users_view.get_num_locked_files(username):
@@ -767,12 +781,6 @@ class PersonProfileView:
             self._folders_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")))
             self._folders_button.connect("clicked", self.on_folders_clicked)
             row.append(self._folders_button)
-
-        if getattr(pane, "sd_short", False):
-            profile_button = Gtk.ToggleButton(
-                child=icon_and_label("sd-person-symbolic", _("Profile")), active=pane.sd_shows_profile)
-            profile_button.connect("toggled", lambda button: pane.show_profile(button.get_active()))
-            row.append(profile_button)
 
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
 

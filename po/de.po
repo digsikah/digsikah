@@ -20210,10 +20210,17 @@ msgstr[1] "%(num)s Dateien können insgesamt nicht ohne Erlaubnis heruntergelade
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s with a lock inside"
-msgid_plural "%(num)s with a lock inside"
-msgstr[0] "%(num)s darin verschlossen"
-msgstr[1] "%(num)s darin verschlossen"
+msgid "%(num)s locked album"
+msgid_plural "%(num)s locked albums"
+msgstr[0] "%(num)s Album mit Schloss"
+msgstr[1] "%(num)s Alben mit Schloss"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s locked folder"
+msgid_plural "%(num)s locked folders"
+msgstr[0] "%(num)s Ordner mit Schloss"
+msgstr[1] "%(num)s Ordner mit Schloss"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
@@ -24388,3 +24395,28 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s verschlossener Ordner oder verschlossene Datei"
 msgstr[1] "%s verschlossene Ordner oder Dateien"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "You have %(num)s of %(total)s song"
+msgid_plural "You have %(num)s of %(total)s songs"
+msgstr[0] "Du hast %(num)s von %(total)s Song"
+msgstr[1] "Du hast %(num)s von %(total)s Songs"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download the missing one"
+msgstr "Fehlenden Song laden"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "Download the other %s"
+msgstr "Die %s herunterladen"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s missing"
+msgstr "es fehlen %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Open it"
+msgstr "Öffnen"

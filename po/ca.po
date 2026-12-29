@@ -18867,10 +18867,17 @@ msgstr[1] "%(num)s fitxers en total no es poden baixar sense permís"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s with a lock inside"
-msgid_plural "%(num)s with a lock inside"
-msgstr[0] "%(num)s amb candau a dins"
-msgstr[1] "%(num)s amb candau a dins"
+msgid "%(num)s locked album"
+msgid_plural "%(num)s locked albums"
+msgstr[0] "%(num)s àlbum amb candau"
+msgstr[1] "%(num)s àlbums amb candau"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s locked folder"
+msgid_plural "%(num)s locked folders"
+msgstr[0] "%(num)s carpeta amb candau"
+msgstr[1] "%(num)s carpetes amb candau"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
@@ -23060,3 +23067,28 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s carpeta o fitxer amb candau"
 msgstr[1] "%s carpetes o fitxers amb candau"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "You have %(num)s of %(total)s song"
+msgid_plural "You have %(num)s of %(total)s songs"
+msgstr[0] "En tens %(num)s de %(total)s cançó"
+msgstr[1] "En tens %(num)s de %(total)s cançons"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download the missing one"
+msgstr "Baixa la que falta"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "Download the other %s"
+msgstr "Baixa les %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s missing"
+msgstr "falten %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Open it"
+msgstr "Obre'l"

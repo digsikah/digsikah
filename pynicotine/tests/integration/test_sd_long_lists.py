@@ -108,7 +108,7 @@ class LongListsTest(TestCase):
         for item, is_owned in ((comparison["common"][0], True), (comparison["only"][0], False)):
             songs.show_record("anna", item, "Album")
             self.assertEqual(songs.download_button.get_visible(), not is_owned)
-            self.assertEqual(songs.facts.get_text().startswith("You have it"), is_owned)
+            self.assertEqual(songs.status.get_text() == "You have it", is_owned)
 
     def test_the_oldest_lists_go_when_there_are_too_many(self):
         """Except the one you're looking at; the artists you both have stay on the row of who they were of."""
