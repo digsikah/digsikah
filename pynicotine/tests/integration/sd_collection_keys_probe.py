@@ -185,14 +185,14 @@ def main():
         yield 300
 
         # In the page of an artist, the arrows go from song to song
-        tiles = list(page.artist_page.song_rows.values())
-        tiles[0].grab_focus()
+        loose_list = page.artist_page.loose_list
+        rows = list(loose_list.song_rows.values())
+        rows[0].grab_focus()
         results["arrows"] = []
 
-        for keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
-            tile = window.widget.get_focus()
-            tile._on_arrow_pressed(None, keyval, 0, Gdk.ModifierType(0))  # pylint: disable=protected-access
-            results["arrows"].append(tiles.index(window.widget.get_focus()) > 0)
+        for step in (1, -1):
+            loose_list.emit("move-cursor", Gtk.MovementStep.DISPLAY_LINES, step, False, False)
+            results["arrows"].append(rows.index(loose_list.get_selected_row()) > 0)
 
         # Space only chooses the song of an album
         page.show_album(albums[0])
