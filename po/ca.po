@@ -23396,6 +23396,10 @@ msgstr "Canvia el nom de la llista"
 msgid "“%s” deleted. Its songs are still in your collection"
 msgstr "«%s» eliminada. Les cançons continuen a la teva col·lecció"
 
+#. Translators: a song that you take out of the ones that come next
+msgid "Removed: %s"
+msgstr "Treta: %s"
+
 msgid "Removed from the list: %s"
 msgstr "Tret de la llista: %s"
 

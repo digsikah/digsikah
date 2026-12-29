@@ -910,7 +910,6 @@ class CollectionPage:
         self.row_kinds = None        # what is in each row, when there are a few of each
         self.is_song_list = False    # the loose songs one by one, not in piles
         self._piles = (None, None, [])  # (songs, grouping, their piles)
-        self._loose_paths = frozenset()
         self._timed_paths = frozenset()  # the songs whose durations are being read
         self._durations = {}         # path: seconds, or None
         self._read_songs = {}        # path: AlbumSong
@@ -1467,7 +1466,6 @@ class CollectionPage:
                 artists = create_artist_items(albums, songs, self.song_artists, self.song_titles)
 
             self.items = {ALBUMS: albums, ARTISTS: artists, SONGS: songs, LISTS: []}
-            self._loose_paths = frozenset(item.file_path for item in songs)
             self._shown = None
 
     def load_items(self):
@@ -1515,9 +1513,6 @@ class CollectionPage:
             self.song_covers = CoverLoader(max_covers=MAX_PICTURES, size=size)
 
         return self.song_covers
-
-    def is_loose_song(self, file_path):
-        return file_path in self._loose_paths
 
     def get_duration(self, songs):
         """Of all of them together, or None until it's known."""

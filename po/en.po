@@ -19192,6 +19192,10 @@ msgstr ""
 msgid "“%s” deleted. Its songs are still in your collection"
 msgstr ""
 
+#. Translators: a song that you take out of the ones that come next
+msgid "Removed: %s"
+msgstr ""
+
 msgid "Removed from the list: %s"
 msgstr ""
 

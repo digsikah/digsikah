@@ -21787,6 +21787,10 @@ msgstr "Aldatu zerrendaren izena"
 msgid "“%s” deleted. Its songs are still in your collection"
 msgstr "«%s» ezabatuta. Abestiek zure bilduman jarraitzen dute"
 
+#. Translators: a song that you take out of the ones that come next
+msgid "Removed: %s"
+msgstr "Kenduta: %s"
+
 msgid "Removed from the list: %s"
 msgstr "Zerrendatik kenduta: %s"
 
