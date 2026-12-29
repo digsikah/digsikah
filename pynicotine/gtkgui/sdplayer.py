@@ -26,6 +26,7 @@ from gi.repository import Gtk
 from pynicotine import sdaudio
 from pynicotine import sdequalizer
 from pynicotine import sdmediakeys
+from pynicotine import sdstartmenu
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import get_database
@@ -584,6 +585,9 @@ class MiniPlayer:
 
         self._start_media_keys()
 
+        if self.media_keys is not None:
+            self.media_keys.forget_position()
+
         if file_path != self.file_path:
             self._cover_data = None
 
@@ -709,12 +713,15 @@ class MiniPlayer:
         if sys.platform != "win32":
             return
 
+        # Windows takes the name and the icon of the program from there
+        sdstartmenu.update()
         surface = self.window.get_surface()
 
         # The key is told from a thread of Windows
         self.media_keys = sdmediakeys.create_media_keys(
             surface.get_handle() if surface is not None else None,
-            lambda button: GLib.idle_add(self.on_media_key, button))
+            lambda button: GLib.idle_add(self.on_media_key, button),
+            lambda position: GLib.idle_add(self.on_media_seek, position))
 
     def _update_media_keys(self):
 
@@ -731,6 +738,23 @@ class MiniPlayer:
 
         except OSError as error:
             log.add_debug("Player: media keys: %s", error)
+
+    def _show_media_position(self, position, duration, is_playing):
+
+        if self.media_keys is None:
+            return
+
+        try:
+            self.media_keys.show_position(position, duration, is_playing)
+
+        except OSError as error:
+            log.add_debug("Player: media keys: %s", error)
+
+    def on_media_seek(self, position):
+        """The bar of Windows was moved."""
+
+        self._seek_to(position)
+        return GLib.SOURCE_REMOVE
 
     def on_media_key(self, button):
 
@@ -1436,6 +1460,8 @@ class MiniPlayer:
             self._show_duration()
             self._set_position(position or 0, duration)
 
+        self._show_media_position(position or 0, duration or 0, state == sdaudio.PLAYING)
+
         # The tags can be wrong by a little: never past the end
         self.position_label.set_text(format_time(min(position, duration) if position and duration else position))
         return True
@@ -1511,8 +1537,12 @@ class MiniPlayer:
     def skip(self, seconds):
         """Forward or back from where the song is."""
 
-        if self._duration and not self.is_failed:
-            value = max(0, min(self.position_scale.get_value() + seconds, self._duration))
+        self._seek_to(self.position_scale.get_value() + seconds)
+
+    def _seek_to(self, position):
+
+        if self.file_path is not None and self._duration and not self.is_failed:
+            value = max(0, min(position, self._duration))
 
             if not self.on_seek(None, None, value):
                 self._set_position(value, self._duration)
