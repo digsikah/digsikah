@@ -23,8 +23,7 @@ GLYPHS = {
     ".sd-artist-circle.sd-artist-circle-small label.sd-cover-initial",
     ".sd-artist-circle.sd-artist-circle-large label.sd-cover-initial",
     "label.sd-artist-initial",
-    ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large",
-    "box.sd-room-picture > label"
+    ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
 }
 
 # The conversations use the ramp too

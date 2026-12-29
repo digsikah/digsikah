@@ -38,7 +38,6 @@ from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdaddicon import AddIcon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
-from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
@@ -2385,39 +2384,29 @@ def get_room_icon_name(room_name, is_private=False):
 
 
 class RoomPicture:
-    """A room in the lists and headers: its initial on a colour that is always the same for the same name, as people
-    have, but on a square, so a room isn't taken for a person. A private room keeps its lock."""
+    """A room in the lists and headers: the speech bubbles on a colour that is always the same for the same name. People
+    have a letter in a circle, so neither the drawing nor the shape takes a room for a person. A private room has a lock
+    on the accent colour."""
 
     def __init__(self, room_name="", is_private=False):
 
         self.widget = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER, visible=True)
         add_css_class(self.widget, "sd-room-picture")
-        self.widget.set_hexpand(False)  # or what's inside, which does expand, would push the name away
-        self.icon = Gtk.Image(hexpand=True, visible=False)
-        self.label = Gtk.Label(hexpand=True, visible=False)
+        self.widget.set_hexpand(False)  # or the icon, which does expand, would push the name away
+        self.icon = Gtk.Image(hexpand=True, visible=True)
         self.widget.append(self.icon)
-        self.widget.append(self.label)
         self._colour_class = None
         self.set_room(room_name, is_private)
 
     def set_room(self, room_name, is_private=False):
 
-        has_icon = is_private
-
         if self._colour_class is not None:
             remove_css_class(self.widget, self._colour_class)
-            self._colour_class = None
 
-        if has_icon:
-            self.icon.set_from_icon_name(get_room_icon_name(room_name, is_private))
-        else:
-            self.label.set_text(get_initial(room_name))
-            self._colour_class = f"sd-person-colour-{get_colour_index(room_name)}"
-            add_css_class(self.widget, self._colour_class)
-
-        (add_css_class if has_icon else remove_css_class)(self.widget, "sd-room-picture-icon")
-        self.icon.set_visible(has_icon)
-        self.label.set_visible(not has_icon)
+        self._colour_class = (
+            "sd-room-picture-private" if is_private else f"sd-person-colour-{get_colour_index(room_name)}")
+        add_css_class(self.widget, self._colour_class)
+        self.icon.set_from_icon_name(get_room_icon_name(room_name, is_private))
 
 
 def create_chat_header(name, username=None, on_name_clicked=None, is_private=False):
@@ -2437,16 +2426,19 @@ def create_chat_header(name, username=None, on_name_clicked=None, is_private=Fal
     info_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=3, visible=True)
     add_css_class(info_label, "sd-chat-header-info")
 
-    # Name and status fit in the 48 px header, beside a 32 px picture
+    # Name and status fit in the 48 px header, beside a 32 px picture and 12 px from it, as in the lists. The extra
+    # 4 px belong to the picture, so without it (the profile is already beside the chat) the name starts at the edge
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
 
     if username is None:
         header.sd_picture = RoomPicture(name, is_private)
+        header.sd_picture.widget.set_margin_end(4)
         header.append(header.sd_picture.widget)
 
         texts.append(full_text_when_cut(name_label))
     else:
         header.sd_avatar = PersonAvatar(username, size="small", status=UserStatus.OFFLINE)
+        header.sd_avatar.widget.set_margin_end(4)
         header.append(header.sd_avatar.widget)
 
         name_button = Gtk.Button(child=name_label, has_frame=False, halign=Gtk.Align.START, visible=True,

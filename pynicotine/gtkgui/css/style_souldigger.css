@@ -3715,13 +3715,12 @@ image.sd-template-row-icon {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
-/* A room: as the picture of a person, but square. The colour of its letter comes from .sd-person-colour-N */
+/* A room: as big as the picture of a person, but square and with an icon. Its colour comes from .sd-person-colour-N */
 box.sd-room-picture { min-width: 32px; min-height: 32px; border-radius: 4px; }
-box.sd-room-picture.sd-room-picture-icon {
+box.sd-room-picture.sd-room-picture-private {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
-box.sd-room-picture > label { font-size: 13px; font-weight: 600; }
 
 /* Someone you banned, at a glance. Beside the name in the big headers of a person (their page, the card beside a chat):
    "⊘ Banned by you". In the lists, the person steps back: the picture in grey with a ⊘ where the status dot was, the
