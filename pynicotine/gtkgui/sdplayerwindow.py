@@ -17,6 +17,7 @@ import threading
 from collections import deque
 
 from gi.repository import Gdk
+from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
 
@@ -39,6 +40,11 @@ from pynicotine.gtkgui.sdstatspage import LooseSong
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdcoverflight import can_fly
+from pynicotine.gtkgui.widgets.sdcoverflight import CoverFlight
+from pynicotine.gtkgui.widgets.sdcoverflight import get_screen_place
+from pynicotine.gtkgui.widgets.sdcoverflight import is_in_sight
+from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -53,6 +59,10 @@ COVER_SIZE = 320             # as wide as the window
 MARGIN = 16
 ROW_COVER_SIZE = 32
 FADE_TIME = 167              # ms
+FLY_IN_TIME = 300            # of the cover, from the bar
+FLY_OUT_TIME = 250
+FRAME_TIME = 16
+COVER_RADIUS = 8             # that of the window, over it
 SEEK_STEP = 5                 # seconds, with the arrows
 VOLUME_STEP = 4              # with the wheel over its button
 MAX_KNOWN_SONGS = 1000
@@ -173,14 +183,68 @@ def get_loose_song(file_path, info):
                      (os.path.dirname(file_path),), file_path)
 
 
-def get_info_text(file_path, info):
-    """"Set It Off · 2002 · FLAC 16-bit · 44.1 kHz". The album, if it isn't called like the song or the artist."""
+def get_info_parts(file_path, info):
+    """"Set It Off", "2002" and "FLAC 16-bit · 44.1 kHz". The album, if it isn't called like the song or the artist."""
 
     attributes = FileAttributes(
         bitrate=round(info.bitrate) if info.bitrate and not info.bit_depth else None,
         sample_rate=info.sample_rate if info.bit_depth else None, bit_depth=info.bit_depth)
     quality = format_quality(os.path.basename(file_path), attributes)
-    return " · ".join(part for part in (info.other_album, info.year, quality) if part)
+    return info.other_album, info.year, quality
+
+
+class InfoLine(Gtk.Box):
+    """Album, year and quality in one line. What doesn't fit goes whole, starting by the least important: first the
+    kHz, then the year. Only then is the album cut, and the format always shows. The whole line is in the tooltip."""
+
+    __gtype_name__ = "DigsikahPlayerInfoLine"
+
+    def __init__(self, width):
+        """width: the logical pixels there are for it."""
+
+        super().__init__()
+        self.width = width
+        self.text = ""
+        self.album_label, self.rest_label = (
+            new_label(css_classes=("sd-t2", "sd-small"), ellipsize=is_album) for is_album in (True, False))
+        self.append(self.album_label)
+        self.append(self.rest_label)
+        # The text is only measured right with its size, that comes with the window
+        self.connect("map", lambda *_args: self._fit())
+        self._parts = ("", "", "")
+
+    def show_text(self, text):
+        self.show_parts(text, "", "")
+
+    def show_parts(self, album, year, quality):
+
+        self._parts = (album, year, quality)
+        self.text = " · ".join(part for part in self._parts if part)
+        self._fit()
+
+    def _fit(self):
+
+        album, year, quality = self._parts
+        file_format = quality.split(" · ", maxsplit=1)[0]
+        width = round(self.width * get_ui_scale())
+
+        for rest in ((year, quality), (year, file_format), (file_format,)):
+            rest_text = " · ".join(part for part in rest if part)
+
+            if album and rest_text:
+                rest_text = " · " + rest_text
+
+            text = album + rest_text
+
+            if self.album_label.create_pango_layout(text).get_pixel_size()[0] <= width:
+                break
+
+        self.album_label.set_text(album)
+        self.rest_label.set_text(rest_text)
+        self.album_label.set_visible(bool(album))
+        self.rest_label.set_visible(bool(rest_text))
+        is_whole = text == self.text and self.album_label.create_pango_layout(text).get_pixel_size()[0] <= width
+        self.set_tooltip_text(None if is_whole else self.text)
 
 
 class PlayerWindow(Window):
@@ -188,11 +252,15 @@ class PlayerWindow(Window):
     sd_backdrop = True  # Mica, if the main window has it
     sd_reaches_edge = True
 
-    def __init__(self, player, on_visible):
-        """on_visible(whether it's open), when it opens and when it closes."""
+    def __init__(self, player, on_visible, on_cover_here):
+        """on_visible(whether it's open), when it opens and when it closes. on_cover_here(whether it is, at once), when
+        the cover is seen here instead of in the bar, and when it goes back: it's only in one of them."""
 
         self.player = player
         self.on_visible = on_visible
+        self.on_cover_here = on_cover_here
+        self.flight = None        # the cover on its way from the bar, or back
+        self._flight_id = None
         self.reader = SongReader()
         self.covers = None        # for the large one, with the pixels this screen needs
         self.is_loose = False     # the list: loose songs, or the ones of an album or a folder
@@ -220,7 +288,7 @@ class PlayerWindow(Window):
         widget.add_controller(keys)
         widget.connect("close-request", self.on_close_request)
         widget.connect_after("map", self._on_map)
-        widget.connect("notify::visible", lambda *_args: self.on_visible(widget.get_visible()))
+        widget.connect("notify::visible", self._on_visible)
 
         player.file_callbacks.append(self.update)
         self.update()
@@ -281,9 +349,9 @@ class PlayerWindow(Window):
             button.connect("clicked", on_clicked)
             box.append(button)
 
-        self.info_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        self.info_label.set_margin_top(4)
-        box.append(self.info_label)
+        self.info_line = InfoLine(COVER_SIZE - 2 * MARGIN)
+        self.info_line.set_margin_top(4)
+        box.append(self.info_line)
         return Gtk.WindowHandle(child=box)
 
     def _create_next_box(self):
@@ -474,7 +542,6 @@ class PlayerWindow(Window):
         self._shown_path = player.file_path
         # Without tags, the folder says more than an empty line
         artist = info.artist or os.path.basename(os.path.dirname(player.file_path))
-        info_text = describe_failure(player.file_path) if player.is_failed else get_info_text(player.file_path, info)
         is_in_collection = player.is_in_collection()
 
         for button, text, can_go in ((self.title_button, info.title, is_in_collection),
@@ -483,7 +550,10 @@ class PlayerWindow(Window):
             button.set_can_target(can_go)
             button.set_focusable(can_go)
 
-        self.info_label.set_text(info_text)
+        if player.is_failed:
+            self.info_line.show_text(describe_failure(player.file_path))
+        else:
+            self.info_line.show_parts(*get_info_parts(player.file_path, info))
 
         self.widget.set_title(f"{info.title} · {info.artist}" if info.artist else info.title)
 
@@ -582,6 +652,10 @@ class PlayerWindow(Window):
         (remove_css_class if is_list else add_css_class)(self.window_buttons, "sd-over-cover")
         self._update_view_button()
 
+        if self.is_visible():
+            self._stop_flight()
+            self.on_cover_here(not is_list, False)
+
         focus_widget = self.widget.get_focus()
 
         if not is_list and focus_widget is not None and focus_widget.is_ancestor(self.next_view):
@@ -625,12 +699,31 @@ class PlayerWindow(Window):
     def present(self):
 
         self.update()
+        is_opening = not self.is_visible()
+        start = texture = None
 
-        if not self.is_visible():
+        if is_opening:
+            self._stop_flight()
             self.play_button.grab_focus()  # Space pauses
+
+            if not self.is_list:
+                start, texture = self.player.get_cover_place(), self.player.get_cover_texture()
+
+                if start is not None and texture is not None and can_fly():
+                    self.cover.set_opacity(0)
+                else:
+                    start = None
+                    self._grow_cover()
 
         super().present()
         self._raise()
+
+        if start is not None:
+            # A frame later, when it's in its place
+            self._flight_id = GLib.timeout_add(FRAME_TIME, self._fly_in, texture, start)
+
+        elif is_opening:
+            self.on_cover_here(not self.is_list, False)
 
     def close(self, *_args):
 
@@ -640,10 +733,92 @@ class PlayerWindow(Window):
     def on_close_request(self, *_args):
 
         self._remember_position()
-        self.hide()
+        self._stop_flight()
+
+        if not self._fly_out():
+            self.hide()
+            self.on_cover_here(False, False)
+
         return True
 
+    # The cover, from the bar and back #
+
+    def _grow_cover(self):
+        """Without travelling: it grows here while the one in the bar goes, as your picture in the menu at the top."""
+
+        add_css_class(self.cover, "sd-arriving")
+        GLib.timeout_add(FRAME_TIME, remove_css_class, self.cover, "sd-arriving")
+
+    def _fly_in(self, texture, start):
+
+        self._flight_id = None
+        end = get_screen_place(self.cover, top_radius=COVER_RADIUS)
+
+        if end is None or not is_same_screen(start, end):
+            self.cover.set_opacity(1)
+            self._grow_cover()
+            self.on_cover_here(True, False)
+            return GLib.SOURCE_REMOVE
+
+        self.flight = CoverFlight(
+            texture, start, end, FLY_IN_TIME,
+            on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in)
+        return GLib.SOURCE_REMOVE
+
+    def _on_flown_in(self):
+        self.cover.set_opacity(1)
+        self._finish_flight()
+
+    def _fly_out(self):
+
+        if self.is_list or self.cover.picture is None or not can_fly():
+            return False
+
+        start = get_screen_place(self.cover, top_radius=COVER_RADIUS)
+        end = self.player.get_cover_place()
+
+        if (start is None or end is None or not is_same_screen(start, end)
+                or not is_in_sight(self.player.cover_button, end, self.cover)):
+            return False
+
+        self.flight = CoverFlight(
+            self.cover.picture.texture, start, end, FLY_OUT_TIME, on_start=self.hide, on_land=self._on_flown_out)
+        return True
+
+    def _on_visible(self, *_args):
+        """While the cover goes back, the arrows of its place don't change."""
+
+        if self.flight is None:
+            self.on_visible(self.is_visible())
+
+    def _on_flown_out(self):
+        self.on_visible(False)
+        self.on_cover_here(False, True)
+        self._finish_flight()
+
+    def _finish_flight(self):
+        """The one that travels goes when the one under it has been painted."""
+
+        flight, self.flight = self.flight, None
+
+        if flight is not None:
+            GLib.timeout_add(3 * FRAME_TIME, flight.finish)
+
+    def _stop_flight(self):
+
+        if self._flight_id is not None:
+            GLib.source_remove(self._flight_id)
+            self._flight_id = None
+
+        if self.flight is not None:
+            self.flight.cancel()
+            self.flight = None
+
+        self.cover.set_opacity(1)
+
     def destroy(self):
+
+        self._stop_flight()
 
         if self.update in self.player.file_callbacks:
             self.player.file_callbacks.remove(self.update)

@@ -2698,6 +2698,14 @@ button.sd-player-cover { min-width: 32px; min-height: 32px; padding: 0; border: 
 image.sd-player-cover-veil { border-radius: 4px; background-color: rgba(0, 0, 0, 0.55); color: #ffffff; opacity: 0; }
 button.sd-player-cover:hover image.sd-player-cover-veil, button.sd-player-cover:focus-visible image.sd-player-cover-veil { opacity: 1; }
 button.sd-player-cover:active image.sd-player-cover-veil { background-color: rgba(0, 0, 0, 0.7); }
+/* With the cover in the window, its place in the bar takes you back. Without the one that travels, they change as your
+   picture at the top and the one in its menu */
+button.sd-player-cover .sd-small-cover { transition: opacity 167ms ease-out, transform 167ms ease-out; }
+button.sd-player-cover.sd-at-once .sd-small-cover { transition: none; }
+button.sd-player-cover.sd-away .sd-small-cover { opacity: 0; transform: scale(0.8); }
+button.sd-player-cover.sd-away image.sd-player-cover-veil { opacity: 1; color: var(--sd-t2); background-color: var(--sd-hover); }
+button.sd-player-cover.sd-away:hover image.sd-player-cover-veil { color: var(--sd-t0); background-color: var(--sd-l2); }
+button.sd-player-cover.sd-away:active image.sd-player-cover-veil { color: var(--sd-t0); background-color: var(--sd-l1); }
 
 /* The player in its window: the same pieces, larger, on the background of the window */
 .sd-player-window .sd-player { min-height: 0; margin: 0; padding: 0; border: none; border-radius: 0; background: none; }
@@ -2706,7 +2714,8 @@ button.sd-player-cover:active image.sd-player-cover-veil { background-color: rgb
 .sd-player-window .sd-player button.sd-player-time-button { margin-right: -4px; }
 .sd-player-window .sd-player-title, .sd-player-window .sd-album-artist label { font-size: var(--sd-fs-body); }
 .sd-player-window .sd-album-artist label.sd-player-large-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-.sd-player-window .sd-player-large-cover { border-radius: 8px 8px 0 0; }
+.sd-player-window .sd-player-large-cover { border-radius: 8px 8px 0 0; transform-origin: bottom left; transition: opacity 167ms ease-out, transform 250ms cubic-bezier(0, 0, 0, 1); }
+.sd-player-window .sd-player-large-cover.sd-arriving { opacity: 0; transform: scale(0.8); transition: none; }
 /* Its window buttons. Over any cover, on a dark plate of their own, so the cover isn't darkened */
 .sd-player-window-buttons { opacity: 0; transition: opacity 167ms cubic-bezier(0, 0, 0, 1); }
 window.sd-player-window:hover .sd-player-window-buttons, .sd-player-window-buttons:focus-within { opacity: 1; }

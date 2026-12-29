@@ -53,6 +53,7 @@ MIN_WIDTH = 620  # what is left of the smallest window: with less, the player wo
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
 COVER_WIDTH = 32
+COVER_RADIUS = 4
 MAX_SKIPPED = 5      # songs in a row that can't be played: with more, it's a disk that is missing
 MAX_NOTE_LETTERS = 40  # of a title, in the note that says it was skipped
 WARNING_ICON = "dialog-warning-symbolic"
@@ -276,7 +277,8 @@ class TitleRow(Gtk.Widget):
 
 
 class CoverButton(Gtk.Button):
-    """The cover of the song in the bar, which opens the player in its window. Under the pointer it says so."""
+    """The cover of the song in the bar, which opens the player in its window. Under the pointer it says so. While the
+    window shows it, it isn't here."""
 
     __gtype_name__ = "DigsikahPlayerCoverButton"
 
@@ -288,12 +290,26 @@ class CoverButton(Gtk.Button):
         self.cover = Cover(COVER_WIDTH)
         self.cover.set_icon_name("sd-music-note-symbolic")
         add_css_class(self.cover, "sd-small-cover")
-        veil = Gtk.Image(icon_name="sd-expand-symbolic", pixel_size=16, can_target=False)
-        add_css_class(veil, "sd-player-cover-veil")
+        self.veil = Gtk.Image(icon_name="sd-expand-symbolic", pixel_size=16, can_target=False)
+        add_css_class(self.veil, "sd-player-cover-veil")
         overlay = Gtk.Overlay(child=self.cover)
-        overlay.add_overlay(veil)
+        overlay.add_overlay(self.veil)
         self.set_child(overlay)
         add_css_class(self, "sd-player-cover")
+
+    def set_open(self, is_open):
+
+        label = _("Close the player window") if is_open else _("Open the player in a window")
+        self.veil.set_from_icon_name("sd-shrink-symbolic" if is_open else "sd-expand-symbolic")
+        self.set_tooltip_text(label)
+        self.update_property([Gtk.AccessibleProperty.LABEL], [label])
+
+    def set_away(self, is_away, is_at_once=False):
+        """The cover is in the window: here there's only its place, with the arrows. is_at_once: another cover covers
+        this one until it changes."""
+
+        (add_css_class if is_at_once else remove_css_class)(self, "sd-at-once")
+        (add_css_class if is_away else remove_css_class)(self, "sd-away")
 
 
 class MiniPlayer:
@@ -356,10 +372,10 @@ class MiniPlayer:
 
         self.cover_button = CoverButton()
         self.cover_button.connect("clicked", self.on_cover_clicked)
-        self._update_cover_button(False)
+        self.cover_button.set_open(False)
         # Whether the window is covered is only known by looking
         pointer = Gtk.EventControllerMotion()
-        pointer.connect("enter", lambda *_args: self._update_cover_button(self._is_window_in_sight()))
+        pointer.connect("enter", lambda *_args: self.cover_button.set_open(self._is_window_in_sight()))
         self.cover_button.add_controller(pointer)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -1088,11 +1104,16 @@ class MiniPlayer:
 
     # In its window #
 
-    def _update_cover_button(self, is_open):
+    def get_cover_place(self):
+        """In the screen, to leave from there. None if it isn't in sight."""
 
-        label = _("Close the player window") if is_open else _("Open the player in a window")
-        self.cover_button.set_tooltip_text(label)
-        self.cover_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+        # pylint: disable-next=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdcoverflight import get_screen_place
+        return get_screen_place(self.cover_button, COVER_RADIUS, COVER_RADIUS)
+
+    def get_cover_texture(self):
+        picture = self.cover_button.cover.picture
+        return picture.texture if picture is not None else None
 
     def _is_window_in_sight(self):
         return self.window_view is not None and self.window_view.is_visible() and not self.window_view.is_covered()
@@ -1105,7 +1126,7 @@ class MiniPlayer:
         if self.window_view is None:
             # pylint: disable-next=import-outside-toplevel
             from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
-            self.window_view = PlayerWindow(self, self._update_cover_button)
+            self.window_view = PlayerWindow(self, self.cover_button.set_open, self.cover_button.set_away)
 
         if self._is_window_in_sight():
             self.window_view.close()
