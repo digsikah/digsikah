@@ -34,13 +34,18 @@ $bar=$A::RootElement.FindFirst($T::Children,(New-Object System.Windows.Automatio
 $button=$null
 foreach($e in $bar.FindAll($T::Descendants,$C)){ if($e.Current.Name -match '^(Python|Digsikah)'){ "BUTTON [$($e.Current.Name)] $($e.Current.ClassName) id=$($e.Current.AutomationId)"; if(-not $button -and $e.Current.ControlType.ProgrammaticName -match 'Button'){$button=$e} } }
 if(-not $button){"NO BUTTON"; foreach($e in $bar.FindAll($T::Descendants,$C)){"  $($e.Current.Name) / $($e.Current.ClassName)"}; exit}
-Click $button $true; Start-Sleep 3
-$quit=$null
-foreach($top in $A::RootElement.FindAll($T::Children,$C)){ "TOP [$($top.Current.Name)] $($top.Current.ClassName)"
- if($top.Current.ClassName -notmatch 'gdk|Console|Progman'){ foreach($e in $top.FindAll($T::Descendants,$C)){ $n=$e.Current.Name; $k=$e.Current.ControlType.ProgrammaticName
-  if($top.Current.ClassName -ne 'Shell_TrayWnd'){"   [$n] $k $($e.Current.BoundingRectangle)"}
-  if($n -eq 'Quit Digsikah' -and -not $quit){$quit=$e} } } }
-if($quit){"FOUND QUIT"; if($env:DO_CLICK -eq '1'){Click $quit $false; "CLICKED"}else{[System.Windows.Forms.SendKeys]::SendWait('{ESC}')}}else{"NO QUIT"}
+Add-Type 'using System;using System.Text;using System.Collections.Generic;using System.Runtime.InteropServices;public class W{delegate bool P(IntPtr h,IntPtr l);[DllImport("user32.dll")]static extern bool EnumWindows(P p,IntPtr l);[DllImport("user32.dll")]public static extern IntPtr FindWindowEx(IntPtr a,IntPtr b,string c,string d);[DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);[DllImport("user32.dll")]public static extern void keybd_event(byte v,byte s,uint f,UIntPtr e);public static void K(byte v,uint f){keybd_event(v,0,f,UIntPtr.Zero);}public static List<IntPtr> Core(){var r=new List<IntPtr>();foreach(var c in new[]{"Windows.UI.Core.CoreWindow","Xaml_WindowedPopupClass","XamlExplorerHostIslandWindow","DV2ControlHost"}){IntPtr h=IntPtr.Zero;while((h=FindWindowEx(IntPtr.Zero,h,c,null))!=IntPtr.Zero)r.Add(h);}return r;}}'
+function Look(){ foreach($h in [W]::Core()){ try{ $t=$A::FromHandle($h); "WIN [$($t.Current.Name)] $($t.Current.ClassName) visible=$([W]::IsWindowVisible($h)) $($t.Current.BoundingRectangle)"
+  foreach($e in $t.FindAll($T::Descendants,$C)){ "   [$($e.Current.Name)] $($e.Current.ControlType.ProgrammaticName) $($e.Current.BoundingRectangle)"; if($e.Current.Name -eq 'Quit Digsikah' -and -not $script:quit){$script:quit=$e} } }catch{"  $_"} } }
+$script:quit=$null
+Click $button $true
+for($i=0;$i -lt 8 -and -not $script:quit;$i++){ Start-Sleep 2; $out=Look }
+"MOUSE:"; $out
+if(-not $script:quit){ [W]::K(0x1B,0);[W]::K(0x1B,2);Start-Sleep 1
+ [W]::K(0x5B,0);[W]::K(0x12,0);[W]::K(0x34,0);[W]::K(0x34,2);[W]::K(0x12,2);[W]::K(0x5B,2)
+ for($i=0;$i -lt 6 -and -not $script:quit;$i++){ Start-Sleep 2; $out=Look }
+ "WIN+ALT+4:"; $out }
+if($script:quit){"FOUND QUIT"; if($env:DO_CLICK -eq '1'){Click $script:quit $false; "CLICKED"}else{[W]::K(0x1B,0);[W]::K(0x1B,2)}}else{"NO QUIT"}
 """
 def main():
     home = tempfile.mkdtemp()
@@ -56,7 +61,7 @@ def main():
     with open(ps, "w") as f:
         f.write(PS)
     def menu(click):
-        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps], capture_output=True, text=True, timeout=90, env={**os.environ, "DO_CLICK": click})
+        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps], capture_output=True, text=True, timeout=150, env={**os.environ, "DO_CLICK": click})
         print(r.stdout[-6000:], r.stderr[-1500:], flush=True)
     print("no Digsikah open, --quit gives", subprocess.run([sys.executable, "nicotine", "--quit"], timeout=60).returncode, flush=True)
     p = subprocess.Popen([sys.executable, child], env=env, cwd=REPO)
