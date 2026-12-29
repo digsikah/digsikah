@@ -761,7 +761,8 @@ class PlayerWindow(Window):
             return GLib.SOURCE_REMOVE
 
         self.flight = CoverFlight(
-            texture, start, end, FLY_IN_TIME, on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in)
+            texture, start, end, FLY_IN_TIME,
+            on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in)
         return GLib.SOURCE_REMOVE
 
     def _on_flown_in(self):

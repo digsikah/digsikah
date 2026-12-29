@@ -4,7 +4,7 @@
 """A cover that travels from one window to another (Windows' connected animation).
 
 GTK can't draw outside its windows, so for a third of a second the cover is in a window of its own: only its pixels,
-over the rest, and the clicks go through it. It's moved from a thread, so it goes on while GTK opens the other window."""
+over the rest, and the clicks go through it. A thread moves it, so it goes on while GTK opens the other window."""
 
 import sys
 import threading
@@ -348,7 +348,8 @@ def is_in_sight(widget, place, leaving_widget):
     user32.WindowFromPoint.restype = user32.GetAncestor.restype = wintypes.HWND
     user32.WindowFromPoint.argtypes = (wintypes.POINT,)
     user32.GetAncestor.argtypes = (wintypes.HWND, wintypes.UINT)
-    found = user32.WindowFromPoint(wintypes.POINT(round(place.left + place.size / 2), round(place.top + place.size / 2)))
+    middle = place.size / 2
+    found = user32.WindowFromPoint(wintypes.POINT(round(place.left + middle), round(place.top + middle)))
 
     if not found:
         return False
