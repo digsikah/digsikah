@@ -6,7 +6,7 @@ pick. The look of the piece is still the CSS one of the chosen button; while it 
 under the texts, and the buttons involved only paint their content. With the animations of Windows off, it jumps.
 
 It answers as you press, not as you let go, like the tabs of a browser, and the piece is on its way in the first frame
-after that: waiting for either made it feel slow."""
+after that: waiting for either made it feel slow. The one that is already chosen gives way a little and springs back."""
 
 from time import monotonic
 
@@ -19,12 +19,16 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
 from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdslide import KNOCK_DURATION
 from pynicotine.gtkgui.widgets.sdslide import bezier
+from pynicotine.gtkgui.widgets.sdslide import get_knock
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 DURATION = 0.25                   # seconds, the usual one of Windows' controls
 EASE = bezier(0.55, 0.55, 0, 1)   # and their curve: it leaves at once and slows down for a long time
 ARRIVED = 2                        # px: with this left, nobody sees it isn't there yet
+KNOCK = 2.5               # px that each side of the piece gives way
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
 
 
@@ -43,6 +47,7 @@ class SelectorBar(ChoiceBox):
         self._unmapped_at = 0
         self._arrival_callback = None
         self._motion = Motion(self, DURATION, self._on_step, self._forget)
+        self._knock_motion = Motion(self, KNOCK_DURATION, self._on_knock_step, self._forget_knock, delays_work=False)
         self.connect("unmap", self._on_unmap)
 
         press = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY, propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -54,6 +59,7 @@ class SelectorBar(ChoiceBox):
         super().append(child)
         _reserve_name_room(child)
         child.connect("notify::active", self._on_active_changed)
+        child.connect("clicked", self._on_clicked)
 
         if child.get_active():
             self._chosen = child
@@ -143,6 +149,37 @@ class SelectorBar(ChoiceBox):
 
         button.emit("clicked")
 
+    def _on_clicked(self, button):
+        """With the mouse or with the keyboard. If it has just been chosen, it's on its way."""
+
+        settings = Gtk.Settings.get_default()
+
+        if settings is not None and not settings.props.gtk_enable_animations:
+            return
+
+        is_moving = self.is_sliding() or self._knock_motion.is_running()
+
+        if button is self._chosen and self.get_mapped() and not is_moving:
+            self._knock_motion.start(is_ready=True)
+
+    def _on_knock_step(self, progress):
+
+        rect = widget_rect(self._chosen, self) if self._chosen is not None else None
+
+        if rect is None:
+            self.piece_rect = None
+            return
+
+        # Out of its place it would be over the edge of the bar, so it only goes in
+        inset = max(0, KNOCK * get_ui_scale() * get_knock(progress))
+        left, top, width, height = rect
+        self.piece_rect = (left + inset, top + inset, width - 2 * inset, height - 2 * inset)
+        self.queue_draw()
+
+    def _forget_knock(self):
+        self.piece_rect = None
+        self.queue_draw()
+
     def _on_unmap(self, *_args):
         self._unmapped_at = monotonic()
 
@@ -174,6 +211,7 @@ class SelectorBar(ChoiceBox):
             self._finish()
             return
 
+        self._knock_motion.stop()
         self._from_button = from_button
         self._from_rect = self.piece_rect = from_rect
         self._motion.start(is_ready=True)
@@ -181,6 +219,7 @@ class SelectorBar(ChoiceBox):
 
     def _finish(self):
 
+        self._knock_motion.stop()
         self._motion.stop()
         self._forget()
 

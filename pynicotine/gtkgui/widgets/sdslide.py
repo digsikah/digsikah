@@ -4,7 +4,11 @@
 """The accent line of the chosen tab goes from the old one to the new one without crossing the bar: it shrinks to
 nothing where it was and grows from the middle in the new place, as the pill of the chosen row of a list does. The line
 of each tab is still the CSS one; while it moves, the host gets the class sd-sliding (the CSS hides the line of the
-chosen tab) and this piece draws both lines over it. With the animations of Windows off, it jumps."""
+chosen tab) and this piece draws both lines over it. With the animations of Windows off, it jumps.
+
+A click on the tab where you already are gives the same line a knock: it shrinks and springs back (knock)."""
+
+import math
 
 from gi.repository import Graphene
 from gi.repository import Gsk
@@ -17,6 +21,21 @@ SHRINK_TIME = 0.12
 GROW_START = 0.05
 GROW_TIME = 0.25
 DURATION = GROW_START + GROW_TIME
+
+
+# A knock on what is already chosen: a spring that gives way at once, goes a little past its place and stays there
+KNOCK_DURATION = 0.5
+KNOCK_FADE = 7          # 1/s
+KNOCK_SPEED = 12        # rad/s
+KNOCK_DEEPEST = 0.47    # how far that spring gets with a push of 1
+LINE_KNOCK = 0.55       # the part of its length that the line loses
+
+
+def get_knock(progress):
+    """How far in it is: 1 at the deepest, a bit under 0 on its way back, 0 at both ends."""
+
+    elapsed = progress * KNOCK_DURATION
+    return math.exp(-KNOCK_FADE * elapsed) * math.sin(KNOCK_SPEED * elapsed) / KNOCK_DEEPEST
 
 
 def bezier(x1, y1, x2, y2):
@@ -55,16 +74,18 @@ class _Line(Gtk.Widget):
 
     __gtype_name__ = "SdSlidingLine"
 
-    def __init__(self):
+    def __init__(self, is_round):
         super().__init__(can_target=False, can_focus=False)
         self.add_css_class("sd-sliding-line")
+        self.is_round = is_round
         self.rects = ()
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
         for x, y, width, height in self.rects:
             bounds = Graphene.Rect().init(x, y, width, height)
-            radius = Graphene.Size().init(min(width, height) / 2, min(width, height) / 2)
+            corner = min(width, height) / 2 if self.is_round else 0
+            radius = Graphene.Size().init(corner, corner)
             rounded = Gsk.RoundedRect()
             rounded.init(bounds, radius, radius, radius, radius)
             snapshot.push_rounded_clip(rounded)
@@ -83,12 +104,13 @@ class SlidingLine:
         self.host = host
         self.line_rect = line_rect
         self.vertical = vertical
-        self.line = _Line()
+        self.line = _Line(is_round=vertical)  # as each of them is in the CSS: the ends don't change as it stops
         self.widget = Gtk.Overlay(child=host)
         self.widget.add_overlay(self.line)
         self.widget.set_measure_overlay(self.line, False)
         self.host.add_css_class("sd-slide-host")
         self.motion = Motion(self.line, DURATION, self._on_step, self._finish)
+        self.knock_motion = Motion(self.line, KNOCK_DURATION, self._on_knock_step, self._finish, delays_work=False)
         self.from_rect = self.to_rect = None
 
     def slide(self, from_item, to_item):
@@ -110,12 +132,38 @@ class SlidingLine:
         if from_rect is None or to_rect is None:
             return
 
+        self.knock_motion.stop()
         self.from_rect, self.to_rect = from_rect, to_rect
         self.host.add_css_class("sd-sliding")
         self.line.rects = (from_rect,)
         self.line.queue_draw()
 
         self.motion.start()
+
+    def knock(self, item):
+        """You are already there: the line shrinks towards its middle and springs back."""
+
+        settings = Gtk.Settings.get_default()
+
+        if settings is not None and not settings.props.gtk_enable_animations:
+            return
+
+        if self.motion.is_running() or self.knock_motion.is_running() or not item.get_mapped():
+            return
+
+        self.to_rect = self.line_rect(item)
+
+        if self.to_rect is None:
+            return
+
+        self.host.add_css_class("sd-sliding")
+        self.line.rects = (self.to_rect,)
+        self.line.queue_draw()
+        self.knock_motion.start(is_ready=True)
+
+    def _on_knock_step(self, progress):
+        self.line.rects = (self._from_the_middle(self.to_rect, 1 - LINE_KNOCK * get_knock(progress)),)
+        self.line.queue_draw()
 
     def _on_step(self, progress):
 

@@ -93,6 +93,9 @@ def main():
         def back():
             chrome.go_back()
 
+        def click_tab(group_id):
+            chrome.group_buttons[group_id].emit("clicked")
+
         def note_fade():
             results["collection-fade"].append(
                 [chrome.content_stack.get_transition_running(), own.stack.get_transition_running()])
@@ -201,6 +204,27 @@ def main():
                 (lambda: chrome.group_buttons["collection"].emit("clicked"), None),
                 (lambda: results["collection-tab"].append(chrome.active_group_id), None),
                 (lambda: settings_section("privacy"), None), (back, None)]),
+            # The tab where you already are goes to the first screen of its section, and back returns to what you had
+            # open. From there, once more goes nowhere
+            ("start-transfers", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: by_tab(window.uploads_page), None),
+                (lambda: click_tab("transfers"), None), (lambda: click_tab("transfers"), None), (back, None)]),
+            ("start-social", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: users.show_user("someone"), None),
+                (lambda: click_tab("social"), None),
+                (lambda: results["start-social"].append(chrome.active_group_id), None),
+                (back, None),
+                (lambda: chrome.select_group_num(2), None), (back, None)]),
+            ("start-collection", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), chrome.select_group_num(5)), None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (lambda: click_tab("collection"), None), (back, None),
+                (lambda: results["start-collection"].append(own.collection_page.album.title), None),
+                (lambda: click_tab("collection"), None),
+                (lambda: click_tab("search"), None)]),
             # A fade here showed the bars of the window going out and coming back
             ("collection-fade", [
                 (lambda: by_tab(window.downloads_page), None),
