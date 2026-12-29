@@ -153,7 +153,7 @@
         --sd-wash: var(--sd-accent);
         --sd-shine: rgba(255, 255, 255, 0.75);
         --sd-row-chosen: color-mix(in srgb, var(--sd-accent) 20%, transparent);
-        --sd-row-chosen-hover: color-mix(in srgb, var(--sd-accent) 28%, transparent);
+        --sd-row-chosen-hover: color-mix(in srgb, var(--sd-accent) 42%, transparent);
         --sd-chosen: color-mix(in srgb, var(--sd-t0) 6%, transparent);
         --sd-card-shadow: none;
         --sd-colhead: color-mix(in srgb, var(--sd-t00) 3.5%, var(--sd-card));
@@ -2170,7 +2170,7 @@ list.sd-request-list.sd-pane-list { margin: 0 -12px; }
 list.sd-request-list > row { padding: 4px; border-bottom: 1px solid var(--sd-l1); }
 list.sd-request-list button.sd-downloaded-more { margin-left: -2px; }  /* Its text in line with the songs */
 /* Requests waiting for your answer: cards with a hint of the accent, over the plain lists of the same pane */
-list.sd-request-list.sd-pane-cards > row { border: 1px solid color-mix(in srgb, var(--sd-accent) 45%, transparent); border-radius: 4px; background-color: var(--sd-tint); }
+list.sd-request-list.sd-pane-cards > row { border: 1px solid color-mix(in srgb, var(--sd-accent) 42%, transparent); border-radius: 4px; background-color: var(--sd-tint); }
 list.sd-request-list.sd-pane-cards > row:not(:last-child) { margin-bottom: 8px; }
 list.sd-request-list.sd-pane-cards > row:hover { background-color: color-mix(in srgb, var(--sd-accent) 24%, transparent); }
 list.sd-request-list.sd-pane-cards > row:active { background-color: color-mix(in srgb, var(--sd-accent) 10%, transparent); }
@@ -3181,7 +3181,7 @@ label.sd-bubble-name { font-size: var(--sd-fs-body); font-weight: 600; color: va
 .sd-bubble-divider { margin-top: 16px; }
 .sd-bubble-divider separator { min-height: 1px; background-color: var(--sd-l1); }
 .sd-bubble-divider label { color: var(--sd-t2); font-size: var(--sd-fs-list); }
-.sd-bubble-away separator { background-color: color-mix(in srgb, var(--sd-accent) 45%, transparent); }
+.sd-bubble-away separator { background-color: color-mix(in srgb, var(--sd-accent) 42%, transparent); }
 .sd-bubble-away label { color: var(--sd-accent); font-weight: 600; }
 
 /* Recent searches, under the field: the rows of its suggestions (dropdown popover listview), with ☆ and a ✕ that shows on
@@ -3640,7 +3640,7 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
 .sd-main button.sd-details-album { min-height: 48px; }
 .sd-main button.sd-details-card-row:hover, .sd-main button.sd-details-song:hover, .sd-main button.sd-details-album:hover { background-color: var(--sd-hover); }
 .sd-main button.sd-details-card-row:active, .sd-main button.sd-details-song:active, .sd-main button.sd-details-album:active { background-color: var(--sd-press); }
-.sd-main button.sd-details-request { min-height: 48px; margin: 0; background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
+.sd-main button.sd-details-request { min-height: 48px; margin: 0; background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 42%, transparent); }
 .sd-main button.sd-details-request + button.sd-details-request { margin-top: 4px; }
 .sd-main button.sd-details-request:hover { background-color: color-mix(in srgb, var(--sd-accent) 24%, transparent); }
 .sd-main button.sd-details-request:active { background-color: color-mix(in srgb, var(--sd-accent) 10%, transparent); }
@@ -4125,7 +4125,7 @@ listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { back
 button.sd-cover-choice { padding: 8px; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
 button.sd-photo-choice { padding: 4px; }
 button.sd-cover-choice:hover { background-color: var(--sd-hover); }
-button.sd-cover-choice:checked { background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
+button.sd-cover-choice:checked { background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 42%, transparent); }
 listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 .sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
 /* The chosen album has no frame: the others being paler says it. With the keyboard, the ring goes on the cover, inside it
@@ -4196,10 +4196,13 @@ image.sd-stats-tile { min-width: 32px; min-height: 32px; border-radius: 4px; bac
 /* Over Mica the card has no colour of its own to draw the borders with */
 window.sd-mica .sd-map-border { color: rgba(255, 255, 255, .92); }
 @media (prefers-color-scheme: dark) { window.sd-mica .sd-map-border { color: rgba(0, 0, 0, .5); } }
-.sd-map-mark { color: var(--sd-t00); }
-/* Over the green of the country under the pointer: less in light mode, or it would look like one with more files */
-.sd-map-light { color: color-mix(in srgb, var(--sd-t00) 24%, transparent); }
-@media (prefers-color-scheme: dark) { .sd-map-light { color: color-mix(in srgb, var(--sd-t00) 30%, transparent); } }
+/* The outline of a country: of light, and in light mode, where it couldn't be seen, of ink with a soft shadow */
+.sd-map-line { color: color-mix(in srgb, var(--sd-t00) 70%, var(--sd-accent)); }
+.sd-map-glow { color: color-mix(in srgb, var(--sd-accent) 42%, transparent); }
+@media (prefers-color-scheme: dark) {
+  .sd-map-line { color: color-mix(in srgb, var(--sd-t00) 62%, var(--sd-accent)); }
+  .sd-map-glow { color: color-mix(in srgb, color-mix(in srgb, var(--sd-t00) 35%, var(--sd-accent)) 72%, transparent); }
+}
 /* The name of the country under the pointer: the same look as a tooltip */
 label.sd-map-bubble { padding: 4px 8px; border-radius: 4px; background-color: var(--sd-fly); color: var(--sd-t0); border: 1px solid var(--sd-l2); font-size: var(--sd-fs-small); }
 
@@ -4369,4 +4372,4 @@ button.sd-artist-cell.sd-playing label.sd-body { color: var(--sd-accent); }
 
 /* Profile, in the header of someone in a narrow card: chosen, as the parts of a selector */
 .sd-chat-header button.toggle:checked, .sd-chat-header button.toggle:checked:hover { color: var(--sd-t00);
-    background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
+    background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 42%, transparent); }
