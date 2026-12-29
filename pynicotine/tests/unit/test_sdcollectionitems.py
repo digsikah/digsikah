@@ -423,12 +423,35 @@ class CollectionItemsTest(TestCase):
             ("Artist", "Chateau", 1990, "Hot"), ("Hot Band", "Other", 1991, ""), ("Artist", "Shot To", 1992, ""),
             ("Artist", "Very Hot To", 1993, ""), ("Artist", "Hot Together", 1994, ""))
 
-        self.assertEqual(sort(albums, "hot to"), ["Hot Together", "Very Hot To", "Shot To"])
+        self.assertEqual(sort(albums, "hot to"), ["Very Hot To", "Hot Together", "Shot To"])
         self.assertEqual(sort(albums, "hot"), ["Hot Together", "Very Hot To", "Shot To", "Other"])
+
+        # Whole words before those that only start with it
+        ska = create_albums(*(("Artist", title, 1990, "") for title in (
+            "Skank In The Air", "Big Skank", "Klub Ska", "Ska Dub", "Ska")))
+        self.assertEqual(sort(ska, "ska"), ["Ska", "Ska Dub", "Klub Ska", "Skank In The Air", "Big Skank"])
+
+        # In brackets, after all of them
+        ska = create_albums(*(("Artist", title, 1990, "") for title in ("Hey (Ska Remix)", "Big Skank", "Ska (Live)")))
+        self.assertEqual(sort(ska, "ska"), ["Ska (Live)", "Big Skank", "Hey (Ska Remix)"])
 
         # By the genre or the year, only when no name has it
         self.assertEqual(sort(albums, "1990"), ["Chateau"])
         self.assertEqual(sort(albums, "hot 1990"), ["Chateau"])
+
+    def test_kind_with_best_found_first(self):
+
+        def get_kinds(text):
+            return list(sort_found({"albums": find_items(albums, text), "songs": find_items(songs, text)}, text))
+
+        albums = create_albums(("Pendulum", "Immersion", 2010, ""), ("Skalariak", "Klub Ska", 1999, ""))
+        songs = create_albums(("Pendulum", "Watercolour", 2010, ""), ("Other", "The Pendulum", 2001, ""),
+                              ("Other", "Ska Dub", 2012, ""), ("Other", "Immerse", 2003, ""))
+
+        self.assertEqual(get_kinds("pendulum"), ["songs", "albums"])
+        self.assertEqual(get_kinds("ska"), ["albums", "songs"])
+        self.assertEqual(get_kinds("immer"), ["albums", "songs"])
+        self.assertEqual(get_kinds("watercolour"), ["songs", "albums"])
 
     def test_piles_of_loose_songs(self):
 
