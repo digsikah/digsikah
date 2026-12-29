@@ -25,6 +25,48 @@ BASELINE = 0.86          # of the letters beside it: the dots are level with the
 REST_TIME = 0.25         # seconds, down to the dots and up from them
 
 
+class ScreenWatch:
+    """Whether anybody can see a widget that moves on its own while something plays. on_change: it may have to start or
+    to stop."""
+
+    def __init__(self, widget, on_change):
+
+        self._widget = widget
+        self._on_change = on_change
+        self._handlers = []      # [(object, handler)], while it's on the screen
+        widget.connect("map", self._on_map)
+        widget.connect("unmap", self._on_unmap)
+
+    def is_seen(self):
+        """Minimized or behind everything, the window is suspended."""
+
+        if not self._widget.get_mapped() or not animations_enabled():
+            return False
+
+        window = self._widget.get_root()
+        return not (isinstance(window, Gtk.Window) and window.is_suspended())
+
+    def _on_map(self, *_args):
+
+        window, settings = self._widget.get_root(), Gtk.Settings.get_default()
+
+        if isinstance(window, Gtk.Window):
+            self._handlers.append((window, window.connect("notify::suspended", self._on_change)))
+
+        if settings is not None:
+            self._handlers.append((settings, settings.connect("notify::gtk-enable-animations", self._on_change)))
+
+        self._on_change()
+
+    def _on_unmap(self, *_args):
+
+        for source, handler_id in self._handlers:
+            source.disconnect(handler_id)
+
+        self._handlers = []
+        self._on_change()
+
+
 class PlayingBars(Gtk.Widget):
     """In the color of its text. size: as an icon. is_in_line: after a text, on its line and as high as its capitals."""
 
@@ -38,14 +80,13 @@ class PlayingBars(Gtk.Widget):
         self.is_playing = False
         self._change = (0, 0)    # how high they were when it was paused or went on, from 0 (dots) to 1, and when
         self._timer_id = 0
-        self._handlers = []      # [(object, handler)], while it's on the screen
-        self.connect("map", self._on_map)
         self.connect("unmap", self._on_unmap)
+        self._watch = ScreenWatch(self, self._update_timer)
 
     def set_playing(self, is_playing):
 
         if is_playing != self.is_playing:
-            self._change = (self._get_level(), monotonic()) if self._is_seen() else (0, 0)
+            self._change = (self._get_level(), monotonic()) if self._watch.is_seen() else (0, 0)
             self.is_playing = is_playing
             self._update_timer()
             self.queue_draw()
@@ -60,39 +101,11 @@ class PlayingBars(Gtk.Widget):
     def is_moving(self):
         return self._timer_id != 0
 
-    def _on_map(self, *_args):
-
-        window, settings = self.get_root(), Gtk.Settings.get_default()
-
-        if isinstance(window, Gtk.Window):
-            self._handlers.append((window, window.connect("notify::suspended", self._update_timer)))
-
-        if settings is not None:
-            self._handlers.append((settings, settings.connect(
-                "notify::gtk-enable-animations", self._update_timer)))
-
-        self._update_timer()
-
     def _on_unmap(self, *_args):
-
-        for source, handler_id in self._handlers:
-            source.disconnect(handler_id)
-
-        self._handlers = []
         self._change = (0, 0)
-        self._update_timer()
 
     def _can_move(self):
-        return self._is_seen() and (self.is_playing or self._get_level() > 0)
-
-    def _is_seen(self):
-        """Minimized or behind everything, the window is suspended."""
-
-        if not self.get_mapped() or not animations_enabled():
-            return False
-
-        window = self.get_root()
-        return not (isinstance(window, Gtk.Window) and window.is_suspended())
+        return self._watch.is_seen() and (self.is_playing or self._get_level() > 0)
 
     def _update_timer(self, *_args):
 

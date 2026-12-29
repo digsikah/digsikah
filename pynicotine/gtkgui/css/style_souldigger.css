@@ -93,6 +93,7 @@
        out the same, and as much as in dark mode */
     --sd-piece: oklch(from var(--sd-accent) 0.775 calc(c * 0.95) h);       /* The chosen piece of a selector */
     --sd-wash: oklch(from var(--sd-accent) 0.72 calc(c * 1.15) h);         /* The one its veils are made of */
+    --sd-shine: oklch(from var(--sd-accent) 0.625 calc(c * 1.35) h);       /* A light over it: white would be a hole */
     --sd-row-chosen: color-mix(in srgb, var(--sd-wash) 32%, transparent);  /* A selected row */
     --sd-row-chosen-hover: color-mix(in srgb, var(--sd-wash) 44%, transparent);
     --sd-chosen: var(--sd-row-chosen);                                     /* The open conversation or user */
@@ -149,6 +150,7 @@
         --sd-composer-edge: none;
         --sd-piece: color-mix(in srgb, var(--sd-accent) 22%, var(--sd-ctl));
         --sd-wash: var(--sd-accent);
+        --sd-shine: rgba(255, 255, 255, 0.75);
         --sd-row-chosen: color-mix(in srgb, var(--sd-accent) 20%, transparent);
         --sd-row-chosen-hover: color-mix(in srgb, var(--sd-accent) 28%, transparent);
         --sd-chosen: color-mix(in srgb, var(--sd-t0) 6%, transparent);
@@ -4260,7 +4262,9 @@ button.sd-artist-cell:active .sd-artist-circle { filter: brightness(.9); }
 button.sd-artist-cell.sd-artist-cell-small { min-height: 48px; padding: 0 8px; margin: 0 -8px; }
 button.sd-artist-cell.sd-artist-cell-small:hover { background-color: var(--sd-hover); }
 button.sd-artist-cell.sd-artist-cell-small:active { background-color: var(--sd-press); }
-.sd-artist-ring { border-radius: 9999px; }
+.sd-artist-ring, .sd-playing-ring { border-radius: 9999px; }
+/* The light that crosses it */
+.sd-playing-ring { color: var(--sd-shine); }
 button.sd-artist-cell.sd-playing .sd-artist-ring { outline: 3px solid var(--sd-accent); outline-offset: 2px; }
 button.sd-artist-cell.sd-artist-cell-small.sd-playing .sd-artist-ring { outline-width: 2px; outline-offset: 1px; }
 button.sd-artist-cell.sd-playing label.sd-body { color: var(--sd-accent); }
