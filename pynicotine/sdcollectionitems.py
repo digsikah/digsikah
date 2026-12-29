@@ -12,6 +12,7 @@ from collections import Counter
 from typing import NamedTuple
 
 from pynicotine.sdcollection import DISC_IN_TITLE_PATTERN
+from pynicotine.sdcollection import get_album_folder
 from pynicotine.sdcollection import group_albums
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import NO_TAGS
@@ -24,9 +25,13 @@ YEARS, GENRES, RECENT = GROUPINGS = ("years", "genres", "recent")
 NAME = "name"
 ARTIST_ORDERS = (NAME, GENRES, RECENT)
 _NAME_SEPARATOR = re.compile(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", re.IGNORECASE)
+# Whoever is in "Ixindamix + La Terrorista", "The Geek x Vrv" or "Panda Dub meets Jamma Dim". After "and" there can be
+# half a name ("Florence and the Machine"), so there only the first one counts
+_COLLABORATION = re.compile(rf"{_NAME_SEPARATOR.pattern}|\s*\+\s*|\s+/\s+|\s+(?:x|versus|meets)\s+", re.IGNORECASE)
+_AND = re.compile(r"\s+(?:and|y|i|e|et|und|con|amb|avec|mit)\s+", re.IGNORECASE)
 _FEATURING = re.compile(r"\s*[\[(]?(?<!\w)(?:feat|ft|featuring)\b\.?\s*", re.IGNORECASE)
 _JOINER = re.compile(r"\s*[,;/+&]\s*|\s+[\[(]?(?:feat|ft|featuring)\b\.?\s*"
-                     r"|\s+[\[(]?(?:with|vs|versus|and|x|y|i|e|et|und|con|amb|avec|mit)\b\.?\s+")
+                     r"|\s+[\[(]?(?:with|vs|versus|meets|and|x|y|i|e|et|und|con|amb|avec|mit)\b\.?\s+")
 _JOINER_AT_END = re.compile(rf"(?:{_JOINER.pattern})$")
 _TITLE_CREDITS = re.compile(r"[(\[]|\s[-–]\s|\s(?:feat|ft|featuring|with|amb|con)\b")
 _WORD = re.compile(r"\w+")
@@ -362,13 +367,16 @@ def _count_artists(song_artists):
 
 def pick_artist(text, song_artists, known=None):
     """Who the page of an artist is about, when you come from "KOAN Sound & Asa": KOAN Sound, if you have more by them
-    alone than by both. "Mak & Sak" are always two. song_artists: {path: artist}. known: from
+    alone than by both, or if what you have by both is little beside it: one record of "FAENNA & Trozos De Groove" and
+    two songs of FAENNA. "Mak & Sak" are always two. song_artists: {path: artist}. known: from
     _count_artists(), to ask about many."""
 
     text = format_artist(text)
-    names = _split_names(text)
+    names = [name for name in _COLLABORATION.split(text) if name]
+    first_name = _AND.split(names[0])[0] if names else ""
+    names = [name for name in (*names, first_name) if name and name != text]
 
-    if len(names) < 2:
+    if not names:
         return text
 
     counts, spellings = known or _count_artists(song_artists)
@@ -378,6 +386,18 @@ def pick_artist(text, song_artists, known=None):
         key = fold(name)[0]
 
         if counts[key] and counts[key] >= num_together:
+            return spellings[key].most_common(1)[0][0]
+
+    # A record together counts as two songs. Only for who is named first, or one song by someone called Status would
+    # take "Chase & Status"
+    key = next((key for name in (names[0], first_name or names[0]) if counts[key := fold(name)[0]] >= 2), None)
+
+    if key is not None:
+        together = spellings[fold(text)[0]]
+        folder_paths = {get_album_folder(os.path.dirname(file_path)) for file_path, artist in song_artists.items()
+                        if format_artist(artist) in together}
+
+        if counts[key] >= 2 * len(folder_paths):
             return spellings[key].most_common(1)[0][0]
 
     return text

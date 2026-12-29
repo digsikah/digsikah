@@ -203,6 +203,13 @@ def rescan_shares():
     exit_code = 0
 
     core.init_components(enabled_components={"signal_handler", "cli", "shares"})
+
+    from pynicotine.sddb import is_from_newer_version
+
+    if is_from_newer_version():
+        print(_("Your data was saved by a newer version of Digsikah. Install the latest one to open it."))
+        return 1
+
     core.start()
 
     if not core.shares.rescan_shares(use_thread=False):

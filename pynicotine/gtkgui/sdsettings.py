@@ -234,6 +234,7 @@ OPTION_ICONS = {
     'Make a backup every week': "sd-fl-calendar-repeat-symbolic",
     'Backup folder': "sd-fl-folder-zip-symbolic",
     'How many backups are kept': "sd-fl-document-copy-symbolic",
+    'Restore a backup': "sd-fl-arrow-undo-symbolic",
     'Save private chats': "sd-fl-chat-history-symbolic",
     'Save chat rooms': "sd-fl-people-chat-symbolic",
     'Save the transfer history': "sd-fl-book-clock-symbolic",
@@ -1237,8 +1238,8 @@ class SouldiggerSettings:
         tools = [
             group(_("Backup")),
             Row("switch", _("Make a backup every week"),
-                _("Groups, permissions, wishes, bans and notes. Your music and shared folders aren't "
-                  "included"), "souldigger", "backup_weekly"),
+                _("Groups, locks, wishes, history and settings. Neither your music nor your password"),
+                "souldigger", "backup_weekly"),
             Row("folder", _("Backup folder"),
                 _("Tip: if you choose your Google Drive, OneDrive or Dropbox folder, it goes to the cloud "
                   "too"), get=core.souldigger.get_backup_folder, section="souldigger",
@@ -1246,6 +1247,8 @@ class SouldiggerSettings:
             Row("choice", _("How many backups are kept"), _("When there are more, the oldest one is deleted"),
                 "souldigger", "backup_keep", options=[(value, str(value)) for value in (2, 4, 8, 12)]),
             self.backup_row,
+            Row("button", _("Restore a backup"), _("On this computer or on a new one. Digsikah restarts with it"),
+                button=_("Choose file…"), callback=self.on_restore_backup),
             group(_("Logs")),
             Row("switch", _("Save private chats"), _("So you can read them again"), "logging", "privatechat"),
             Row("switch", _("Save chat rooms"), "", "logging", "chatrooms"),
@@ -2882,14 +2885,14 @@ class SouldiggerSettings:
     def _get_last_backup_text():
 
         from pynicotine.sddb import SouldiggerDatabase  # pylint: disable=import-outside-toplevel
-        from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdbackup import get_backup_time  # pylint: disable=import-outside-toplevel
 
         if core.souldigger is None:
             return ""
 
         try:
             backups = SouldiggerDatabase.list_backups(core.souldigger.get_backup_folder())
-            last_backup_time = os.path.getmtime(encode_path(backups[-1])) if backups else None
+            last_backup_time = get_backup_time(backups[-1]) if backups else None
 
         except (OSError, AttributeError):
             last_backup_time = None
@@ -2964,11 +2967,14 @@ class SouldiggerSettings:
     def on_backup_now(self):
 
         if core.souldigger.backup_now() is None:
-            text = _("It couldn't be made. Check that there's space left on the disk and try again")
+            text = _("It couldn't be made. Check that the folder's disk is connected and has space")
         else:
             text = self._get_last_backup_text()
 
         self._set_row_text(self.backup_row, text)
+
+    def on_restore_backup(self):
+        self.application.show_restore_backup()
 
     @staticmethod
     def on_open_logs():

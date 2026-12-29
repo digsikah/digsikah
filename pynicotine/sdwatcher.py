@@ -17,6 +17,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
+from pynicotine.shares import is_folder_available
 from pynicotine.utils import encode_path
 
 
@@ -46,6 +47,28 @@ def take_snapshot(root_paths) -> dict[str, float]:
             continue
 
     return snapshot
+
+
+def look_at_folders(root_paths, old_snapshot) -> tuple[dict[str, float], list[str]]:
+    """(snapshot, shared folders that can't be read now). An unplugged disk is not a change: its folders stay in the
+    snapshot as they were, so their locks don't move anywhere else and nothing is scanned."""
+
+    snapshot = {}
+    unavailable_paths = []
+
+    for root_path in root_paths:
+        root_snapshot = take_snapshot([root_path])
+
+        # Looked at when it's done: the disk can go away halfway
+        if not is_folder_available(root_path):
+            path_start = os.path.join(root_path, "")
+            root_snapshot = {folder_path: mtime for folder_path, mtime in (old_snapshot or {}).items()
+                             if folder_path == root_path or folder_path.startswith(path_start)}
+            unavailable_paths.append(root_path)
+
+        snapshot.update(root_snapshot)
+
+    return snapshot, unavailable_paths
 
 
 def list_files(folder_path: str) -> dict[str, int]:
@@ -117,7 +140,12 @@ def find_moved_paths(database, old_snapshot, new_snapshot, shared_files) -> list
             if database.normalize_path(real_path) != rule_path or os.path.exists(encode_path(real_path)):
                 continue
 
-            basename = os.path.basename(real_path)
+            folder_path, basename = os.path.split(real_path)
+
+            if folder_path in new_snapshot and not os.path.exists(encode_path(folder_path)):
+                # In an unplugged disk. Another file like it is a copy, and the lock has to be here when it's back
+                break
+
             candidates = [
                 os.path.join(folder_path, basename) for folder_path in new_snapshot
                 if old_snapshot.get(folder_path) != new_snapshot[folder_path]
@@ -166,7 +194,7 @@ class FolderWatcher:
                          daemon=True).start()
 
     def _set_snapshot(self, root_paths) -> None:
-        self._snapshot = take_snapshot(root_paths)
+        self._snapshot, _unavailable_paths = look_at_folders(root_paths, self._snapshot)
 
     def _quit(self) -> None:
         events.cancel_scheduled(self._timer_id)
@@ -185,12 +213,26 @@ class FolderWatcher:
     def _check_thread(self, root_paths, old_snapshot) -> None:
 
         try:
-            new_snapshot = take_snapshot(root_paths)
+            new_snapshot, unavailable_paths = look_at_folders(root_paths, old_snapshot)
         finally:
             self._is_checking = False
 
-        if new_snapshot != old_snapshot:
-            events.emit_main_thread("souldigger-folders-changed", old_snapshot, new_snapshot)
+        events.invoke_main_thread(self._checked, old_snapshot, new_snapshot, unavailable_paths)
+
+    @staticmethod
+    def _checked(old_snapshot, new_snapshot, unavailable_paths) -> None:
+
+        if core.shares.rescanning:
+            # The scan sees it all, and says what it can't read
+            return
+
+        # A disk that is back is scanned even if its folders look the same: files can have been changed elsewhere
+        has_returned = any(folder_path not in unavailable_paths
+                           for _virtual_name, folder_path in core.shares.unavailable_shares)
+        core.shares.set_unavailable_folders(unavailable_paths)
+
+        if has_returned or new_snapshot != old_snapshot:
+            events.emit("souldigger-folders-changed", old_snapshot, new_snapshot)
 
     def folders_changed(self, old_snapshot, new_snapshot) -> None:
         """In the main thread: move rules of moved folders, then rescan."""

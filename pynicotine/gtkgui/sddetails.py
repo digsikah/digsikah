@@ -25,6 +25,7 @@ from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sddb import DatabaseError
+from pynicotine.sdartistnames import apply_artist_names
 from pynicotine.sdfoldertags import add_folder_tags
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import get_album_quality
@@ -83,7 +84,7 @@ def read_full_title(file_path):
 
 def _with_folder_tags(song_paths, tags):
     """The tags of these songs. Where they say nothing, what the name of their folder says."""
-    return add_folder_tags({path: tags.get(path) or NO_TAGS for path in song_paths})
+    return apply_artist_names(add_folder_tags({path: tags.get(path) or NO_TAGS for path in song_paths}))
 
 
 def _read_folder_album(folder_path, song_paths, database):

@@ -24,6 +24,7 @@ import time
 
 from collections import deque
 from collections.abc import Callable
+from contextlib import closing
 from contextlib import contextmanager
 from enum import Enum
 
@@ -31,6 +32,10 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
+from pynicotine.sdbackup import get_backup_time
+from pynicotine.sdbackup import take_result
+from pynicotine.sdbackup import write_extras
+from pynicotine.sddates import format_date
 from pynicotine.sdquality import get_shared_quality
 from pynicotine.slskmessages import AddThingILike
 from pynicotine.slskmessages import RemoveThingILike
@@ -39,6 +44,7 @@ from pynicotine.utils import encode_path
 
 DATABASE_FILE_NAME = "souldigger.db"
 DAMAGED_FILE_SUFFIX = ".damaged"             # The database that couldn't be read any more, next to the new one
+BEFORE_UPDATE_FILE_NAME = "before-update-souldigger.db"  # As it was before a new version changed it
 BACKUP_FILE_PREFIX = "souldigger-"
 BACKUP_FILE_SUFFIX = ".db"
 BACKUP_INTERVAL = 7 * 24 * 60 * 60           # Once a week
@@ -364,6 +370,10 @@ class DatabaseError(Exception):
     pass
 
 
+class NewerDatabaseError(DatabaseError):
+    """Made by a later version of Digsikah: this one doesn't know how to read it."""
+
+
 # The disk is full or fails, or the file can't be written for now: nothing is wrong with the program
 _STORAGE_ERROR_CODES = {
     sqlite3.SQLITE_BUSY, sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_FULL, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_LOCKED,
@@ -397,6 +407,24 @@ def try_to_save(function: Callable, *args) -> bool:
 
 def log_storage_error(error: BaseException) -> None:
     log.add(_("Unable to save file %(path)s: %(error)s"), {"path": DATABASE_FILE_NAME, "error": error})
+
+
+def is_from_newer_version() -> bool:
+    """You went back to an older Digsikah. It can't read the database, so it can't know what is locked either: it must
+    not open, let alone share."""
+
+    file_path = os.path.join(config.data_folder_path, DATABASE_FILE_NAME)
+
+    if not os.path.isfile(encode_path(file_path)):
+        return False
+
+    try:
+        with closing(sqlite3.connect(file_path)) as connection:
+            return connection.execute("PRAGMA user_version").fetchone()[0] > SCHEMA_VERSION
+
+    except sqlite3.Error:
+        # Damaged or busy, which is told when it opens
+        return False
 
 
 def _now() -> int:
@@ -534,7 +562,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         version = self.schema_version
 
         if version > SCHEMA_VERSION:
-            raise DatabaseError(
+            raise NewerDatabaseError(
                 f"The database is from a newer version of Digsikah (schema {version}, "
                 f"this version knows up to {SCHEMA_VERSION})")
 
@@ -878,6 +906,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         old_path = self.normalize_path(old_path)
         new_path = self.normalize_path(new_path)
+        separator = "\\" if self.case_insensitive_paths else os.sep
         num_changed = 0
 
         with self.transaction() as connection:
@@ -888,7 +917,9 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                     if not self.is_inside(row["path"], old_path):
                         continue
 
-                    moved_path = new_path + row["path"][len(old_path):]
+                    # A whole disk ends in a separator (E:\\), and a folder doesn't: joined, there must be exactly one
+                    inner_path = row["path"][len(old_path):].lstrip(separator)
+                    moved_path = new_path.rstrip(separator) + separator + inner_path if inner_path else new_path
 
                     if table in {"path_rules", "public_notes", "file_checks", "original_sizes", "cleaned_tags"}:
                         # A rule or note already at the new place wins
@@ -1816,9 +1847,17 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         )
         return [os.path.join(folder_path, file_name) for file_name in file_names]
 
-    def backup(self, folder_path: str, keep: int = 4, now: float | None = None) -> str:
-        """Copy the database to the folder, and remove the oldest copies so that
-        only `keep` stay. Returns the path of the new copy."""
+    def has_data(self) -> bool:
+        """Something of yours that would be missed. A database just made has nothing."""
+
+        return any(
+            self._query_one(f"SELECT 1 FROM {table} LIMIT 1") is not None
+            for table in ("people", "groups", "path_rules", "public_notes", "bans", "wishes", "transfer_history"))
+
+    def backup(self, folder_path: str, keep: int = 4, now: float | None = None,
+               add_extras: Callable[[sqlite3.Connection], None] | None = None) -> str:
+        """Copy the database to the folder, and remove the oldest copies so that only `keep` stay. add_extras writes the
+        rest in the copy (see sdbackup). Returns the path of the new copy."""
 
         if now is None:
             now = time.time()
@@ -1830,15 +1869,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         file_path = os.path.join(folder_path, file_name)
         temp_file_path = file_path + ".part"
 
-        with self._lock:
-            connection = self._check_open()
-            target = sqlite3.connect(temp_file_path)
-
-            try:
-                connection.backup(target)
-            finally:
-                target.close()
-
+        self.copy_to(temp_file_path, add_extras)
         os.replace(encode_path(temp_file_path), encode_path(file_path))
 
         backups = self.list_backups(folder_path)
@@ -1852,34 +1883,46 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         return file_path
 
+    def copy_to(self, file_path: str, add_extras: Callable[[sqlite3.Connection], None] | None = None) -> None:
+        """A copy that is a single file: without WAL, it can also be opened where nothing can be written."""
+
+        from pynicotine import sdbackup  # pylint: disable=import-outside-toplevel
+
+        sdbackup.remove_database_file(file_path)
+
+        try:
+            with closing(sqlite3.connect(file_path)) as target:
+                with self._lock:
+                    self._check_open().backup(target)
+
+                target.execute("PRAGMA journal_mode = DELETE")
+
+                if add_extras is not None:
+                    add_extras(target)
+
+        except Exception:
+            # The disk is full, or was unplugged: half a copy is of no use
+            sdbackup.remove_database_file(file_path)
+            raise
+
     def restore(self, backup_file_path: str) -> None:
         """Replace everything in the database with what's in the backup.
         The current data is lost, so ask before calling this."""
 
-        source = sqlite3.connect(f"file:{backup_file_path}?mode=ro", uri=True)
+        from pynicotine import sdbackup  # pylint: disable=import-outside-toplevel
+
+        checked_path = self.file_path + sdbackup.CHECKING_FILE_SUFFIX
+        sdbackup.copy_checked(backup_file_path, checked_path)
 
         try:
-            try:
-                tables = {row[0] for row in source.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-                version = source.execute("PRAGMA user_version").fetchone()[0]
-
-            except sqlite3.DatabaseError as error:
-                raise DatabaseError(f"This file is not a Digsikah backup: {error}") from error
-
-            if "people" not in tables or "path_rules" not in tables or version < 1:
-                raise DatabaseError("This file is not a Digsikah backup")
-
-            if version > SCHEMA_VERSION:
-                raise DatabaseError("This backup is from a newer version of Digsikah")
-
-            with self._lock:
+            with closing(sqlite3.connect(checked_path)) as source, self._lock:
                 source.backup(self._check_open())
 
-        finally:
-            source.close()
+            with self.transaction() as connection:
+                sdbackup.drop_extras(connection)
 
-        # An older backup is brought up to date
-        self._migrate()
+        finally:
+            sdbackup.remove_database_file(checked_path)
 
 
 class AccessSnapshot:
@@ -2263,17 +2306,22 @@ class Digsikah:
 
     @staticmethod
     def _open_checked(database: SouldiggerDatabase) -> None:
-        """After a power cut the whole file is read: an error found later would close the program."""
+        """After a power cut the whole file is read: an error found later would close the program. A file that is gone
+        is as bad as a broken one: a new one would open, without a word, every folder you had locked."""
 
         file_path_encoded = encode_path(database.file_path)
         was_left_open = os.path.exists(encode_path(f"{database.file_path}-wal"))
 
-        if os.path.isfile(file_path_encoded) and not os.path.getsize(file_path_encoded) and not was_left_open:
+        is_lost = not os.path.isfile(file_path_encoded) and config.sections["souldigger"]["database_made"]
+
+        if is_lost or (os.path.isfile(file_path_encoded) and not os.path.getsize(file_path_encoded)
+                       and not was_left_open):
             # SQLite would take an empty file as a new database, and your locks would be gone without a word
-            error = sqlite3.DatabaseError("the file is empty")
+            error = sqlite3.DatabaseError("the file is missing" if is_lost else "the file is empty")
             error.sqlite_errorcode = sqlite3.SQLITE_CORRUPT
             raise error
 
+        Digsikah._copy_before_update(database)
         database.open()
 
         if was_left_open:
@@ -2283,6 +2331,37 @@ class Digsikah:
             except sqlite3.Error:
                 database.close()
                 raise
+
+    @staticmethod
+    def _copy_before_update(database: SouldiggerDatabase) -> None:
+        """A new version changes the database, and the one before can't open it any more. A copy as it was lets you go
+        back to that version."""
+
+        if not os.path.isfile(encode_path(database.file_path)):
+            return
+
+        from pynicotine import sdbackup  # pylint: disable=import-outside-toplevel
+
+        copy_path = os.path.join(os.path.dirname(database.file_path), BEFORE_UPDATE_FILE_NAME)
+        temp_copy_path = copy_path + ".part"
+
+        try:
+            with closing(sqlite3.connect(database.file_path)) as connection:
+                version = connection.execute("PRAGMA user_version").fetchone()[0]
+
+                if not 0 < version < SCHEMA_VERSION:
+                    return
+
+                with closing(sqlite3.connect(temp_copy_path)) as target:
+                    connection.backup(target)
+                    target.execute("PRAGMA journal_mode = DELETE")
+
+            os.replace(encode_path(temp_copy_path), encode_path(copy_path))
+
+        except (sqlite3.Error, OSError) as error:
+            # Damaged or no room: opening it says the rest
+            log.add_debug("Cannot copy the database before updating it: %s", error)
+            sdbackup.remove_database_file(temp_copy_path)
 
     def _recover_database(self, database: SouldiggerDatabase) -> None:
         """The database is broken, and with it Digsikah couldn't open again. The broken file is put aside, and the
@@ -2301,7 +2380,7 @@ class Digsikah:
             try:
                 database.restore(backup_file_path)
                 database.check()
-                backup_time = int(os.path.getmtime(encode_path(backup_file_path)))
+                backup_time = get_backup_time(backup_file_path)
                 break
 
             except (sqlite3.Error, DatabaseError, OSError) as error:
@@ -2338,9 +2417,29 @@ class Digsikah:
             self.db = None
             return
 
+        config.sections["souldigger"]["database_made"] = True
+        self._tell_restored()
         self._run_maintenance()
         self._maintenance_timer_id = events.schedule(
             delay=MAINTENANCE_INTERVAL, callback=self._run_maintenance, repeat=True)
+
+    @staticmethod
+    def _tell_restored() -> None:
+        """The backup you chose came back at this start. Once the window is there, it says so."""
+
+        result = take_result()
+
+        if result is None:
+            return
+
+        backup_time, error = result
+
+        if error is None:
+            message = _("Your data from %s is back") % format_date(backup_time)
+        else:
+            message = _("The backup couldn't be restored, and nothing has changed: %s") % error
+
+        events.schedule(delay=3, callback=events.emit, callback_args=("souldigger-note", message, error is not None))
 
     def _quit(self) -> None:
 
@@ -2479,10 +2578,44 @@ class Digsikah:
             # Bans that expired also leave the copy in the config file
             core.network_filter.sync_bans_with_database()
 
-        if config.sections["souldigger"]["backup_weekly"] and self.is_backup_due():
-            self.backup_now()
+        # A new computer with the same folder in the cloud: copies with nothing in them would push out the good ones
+        if config.sections["souldigger"]["backup_weekly"] and self.is_backup_due() and self.db.has_data():
+            if self.backup_now() is None:
+                self._weekly_backup_failed()
 
         self.ask_missing_countries()
+
+    def _weekly_backup_failed(self) -> None:
+        """A disk that isn't plugged in today is nothing to say. Two weeks without a copy is, once a week."""
+
+        now = _now()
+
+        try:
+            backups = SouldiggerDatabase.list_backups(self.get_backup_folder())
+            last_backup_time = get_backup_time(backups[-1]) if backups else 0
+
+        except OSError:
+            last_backup_time = 0
+
+        try:
+            first_failure = int(self.db.get_meta("backup_failing_since") or 0)
+
+            if not first_failure or first_failure < last_backup_time:
+                # Without the folder we can't know how old the last one is
+                self.db.set_meta("backup_failing_since", str(now))
+                return
+
+            if now - first_failure < BACKUP_INTERVAL or (
+                    now - int(self.db.get_meta("backup_failure_told") or 0) < BACKUP_INTERVAL):
+                return
+
+            self.db.set_meta("backup_failure_told", str(now))
+
+        except sqlite3.Error:
+            return
+
+        events.schedule(delay=3, callback=events.emit,
+                        callback_args=("souldigger-backup-failed", self.get_backup_folder()))
 
     def is_backup_due(self, now: float | None = None) -> bool:
 
@@ -2495,14 +2628,15 @@ class Digsikah:
             return True
 
         try:
-            last_backup_time = os.path.getmtime(encode_path(backups[-1]))
+            last_backup_time = get_backup_time(backups[-1])
 
         except OSError:
             return True
 
-        return now - last_backup_time >= BACKUP_INTERVAL
+        # In the future: it was made with the clock wrong, and there would be no more until that day
+        return not -DAY <= now - last_backup_time < BACKUP_INTERVAL
 
-    def backup_now(self) -> str | None:
+    def backup_now(self, remove_old: bool = True) -> str | None:
         """Makes a backup right away. Returns the path of the copy, or None if it failed."""
 
         if self.db is None:
@@ -2511,7 +2645,12 @@ class Digsikah:
         folder_path = self.get_backup_folder()
 
         try:
-            file_path = self.db.backup(folder_path, keep=config.sections["souldigger"]["backup_keep"])
+            file_path = self.db.backup(
+                folder_path, keep=config.sections["souldigger"]["backup_keep"] if remove_old else sys.maxsize,
+                add_extras=lambda connection: write_extras(connection, config))
+
+            if self.db.get_meta("backup_failing_since"):
+                self.db.set_meta("backup_failing_since", None)
 
         except (sqlite3.Error, OSError) as error:
             log.add(_("Cannot make a backup in %(path)s: %(error)s"), {"path": folder_path, "error": error})

@@ -67,6 +67,7 @@ class Activity:
             ("access-request-added", self._access_request_added),
             ("folder-download-finished", self._folder_download_finished),
             ("message-user", self._message_user),
+            ("souldigger-backup-failed", self._backup_failed),
             ("souldigger-data-recovered", self._data_recovered),
             ("souldigger-file-checked", self._file_checked),
             ("souldigger-folder-error", self._folder_error),
@@ -309,6 +310,22 @@ class Activity:
         if not is_do_not_disturb():
             title, text = self.get_data_recovered_text(backup_time)
             core.notifications.show_notification(text, title=title, target=make_target("shares"))
+
+    @staticmethod
+    def get_backup_failed_text(folder_path):
+        """The title and what to do. The same words in the notice and in the bell."""
+
+        return (_("Your data hasn't been backed up for a while"),
+                _("Digsikah can't write in “%s”. Check that the disk is connected and has space, or choose another "
+                  "folder.") % folder_path)
+
+    def _backup_failed(self, folder_path):
+
+        self.add("backup", path=folder_path)
+
+        if not is_do_not_disturb():
+            title, text = self.get_backup_failed_text(folder_path)
+            core.notifications.show_notification(text, title=title, target=make_target("activity"))
 
     def _folder_download_finished(self, folder_path, num_songs, is_album, title, is_wish=False):
 

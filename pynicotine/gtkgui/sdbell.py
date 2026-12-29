@@ -91,6 +91,7 @@ class ActivityBell:
         "pm": "sd-fl-mail-symbolic",
         "version": "sd-fl-arrow-circle-up-symbolic",
         "leech": "sd-fl-person-prohibited-symbolic",
+        "backup": "sd-error-circle-symbolic",
         "disk": "sd-error-circle-symbolic",
         "data": "sd-error-circle-symbolic"
     }
@@ -602,6 +603,14 @@ class ActivityBell:
                 bold(title) + "\n" + escape(text.replace(":\\", ":\u2060\\")),
                 _("%s · open Downloads") % when,
                 lambda: window.change_main_page(window.downloads_page)
+            )
+
+        if kind == "backup":
+            title, text = core.activity.get_backup_failed_text(data.get("path", ""))
+            return (
+                bold(title) + "\n" + escape(text.replace(":\\", ":\u2060\\")),
+                _("%s · open Settings") % when,
+                lambda: window.application.on_preferences(page_id="tools")
             )
 
         if kind == "data":

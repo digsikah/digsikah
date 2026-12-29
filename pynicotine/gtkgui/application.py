@@ -528,28 +528,21 @@ class Application:
         dialog.widget.connect("close-request", self.on_confirm_quit_closed)
         dialog.present()
 
-    def on_shares_unavailable_response(self, _dialog, response_id, _data):
-        core.shares.rescan_shares(force=(response_id == "force_rescan"))
+    def on_locate_share(self, virtual_name, old_folder_path):
+        """One at a time: after the scan, it's the turn of the next one that is missing."""
 
-    def on_shares_unavailable(self, shares):
+        from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 
-        from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+        def on_selected(selected, _data):
 
-        shares_list_message = "\n".join(f"{virtual_name} · {folder_path}" for virtual_name, folder_path in shares)
+            folder_path = next(iter(selected), None)
 
-        OptionDialog(
-            application=self,
-            title=_("Shares Not Available"),
-            message=_("Check that the external drives are plugged in. If you scan anyway, what is missing stops being "
-                      "shared until the next scan that finds it."),
-            long_message=shares_list_message,
-            buttons=[
-                ("cancel", _("_Cancel")),
-                ("ok", _("_Retry")),
-                ("force_rescan", _("Scan anyway"))
-            ],
-            callback=self.on_shares_unavailable_response
-        ).present()
+            if folder_path:
+                core.shares.move_share(old_folder_path, folder_path)
+                core.shares.rescan_shares()
+
+        FolderChooser(
+            application=self, title=_("Where is “%s” now?") % virtual_name, callback=on_selected).present()
 
     def on_invalid_password(self, *_args):
         self.on_fast_configure(invalid_password=True)
@@ -613,7 +606,7 @@ class Application:
 
         self.sd_settings.present()
 
-        if page_id in {"shares", "about"}:
+        if page_id in {"shares", "tools", "about"}:
             self.sd_settings.show_section(page_id)
 
     def on_set_debug_level(self, action, state, level):
@@ -715,6 +708,12 @@ class Application:
 
         from pynicotine.gtkgui.sdimportdialog import ImportDialog
         ImportDialog(self, done_callback=done_callback).present()
+
+    def show_restore_backup(self, *_args):
+        """Restore a Backup, on this computer or on a new one."""
+
+        from pynicotine.gtkgui.sdrestoredialog import choose_backup
+        choose_backup(self)
 
     def show_delete_data(self):
         """Delete My Data."""
@@ -910,7 +909,10 @@ class Application:
         from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED  # pylint: disable=import-outside-toplevel
 
         if self.is_rescan_asked and successful and SOULDIGGER_THEME_ENABLED:
-            self.on_note(_("Shared folders up to date"), is_error=False)
+            from pynicotine.gtkgui.myshares import get_missing_shares_text  # pylint: disable=import-outside-toplevel
+
+            missing_text = get_missing_shares_text()
+            self.on_note(missing_text or _("Shared folders up to date"), is_error=missing_text is not None)
 
         self.is_rescan_asked = False
 
@@ -1134,7 +1136,6 @@ class Application:
             ("server-disconnect", self.on_server_disconnect),
             ("setup", self.on_fast_configure),
             ("shares-ready", self.on_shares_ready),
-            ("shares-unavailable", self.on_shares_unavailable),
             ("show-notification", self._show_notification),
             ("souldigger-note", self.on_note),
             ("show-chatroom-notification", self._show_chatroom_notification),
@@ -1161,6 +1162,12 @@ class Application:
         if self.window:
             # Show the window of the running application instance
             self.window.present()
+            return
+
+        from pynicotine.sddb import is_from_newer_version
+
+        if is_from_newer_version():
+            self._show_newer_data()
             return
 
         from pynicotine.gtkgui.dialogs.chathistory import ChatHistory
@@ -1199,6 +1206,34 @@ class Application:
         # What's new, once, after an update
         from pynicotine.gtkgui import sdnews
         GLib.timeout_add(800, lambda: sdnews.show_if_updated(self) and False)
+
+    def _show_newer_data(self):
+        """An older Digsikah over the data of a newer one. Nothing opens, nothing is shared and nothing is written."""
+
+        from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+        from pynicotine.gtkgui.widgets.theme import set_global_style
+        from pynicotine.sdprivacy import RELEASES_URL
+
+        # The window usually does it, and there's none here
+        set_global_style(self.isolated_mode)
+
+        loop = GLib.MainLoop()
+        dialog = OptionDialog(
+            application=self,
+            title=_("This version of Digsikah is too old"),
+            message=_("Your data was saved by a newer version of Digsikah. Install the latest one to open it.") + "\n\n"
+            + _("Nothing has been changed or deleted."),
+            buttons=[("cancel", _("_Close Digsikah")), ("download", _("See the latest version"))],
+            callback=lambda *_args: open_uri(RELEASES_URL)
+        )
+        dialog.widget.connect("close-request", lambda *_args: loop.quit())
+        dialog.present()
+        loop.run()
+
+        config.config_loaded = False
+        sys.excepthook = None
+        core.quit()
+        GLib.idle_add(lambda: events.process_thread_events() == -1, priority=GLib.PRIORITY_HIGH_IDLE)
 
     def on_open(self, _application, files, _num_files, _hint):
 

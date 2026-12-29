@@ -17,6 +17,9 @@ from gi.repository import Pango
 
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.sdartistnames import apply_artist_names
+from pynicotine.sdartistnames import find_artist_names
+from pynicotine.sdartistnames import set_collection_names
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import album_folder_name
 from pynicotine.sdcollection import get_size_and_date
@@ -472,6 +475,9 @@ def get_collection_summary(on_read=None):
         tags = {file_path: found[file_path] if file_path in found
                 else known[file_path][0] if file_path in known else NO_TAGS for file_path in songs}
         tags = add_folder_tags(tags)
+        names = find_artist_names(tags)
+        tags = apply_artist_names(tags, names)
+        set_collection_names(names)
         titles = {file_path: file_tags.album for file_path, file_tags in tags.items()}
         albums, loose = group_albums(titles)
         summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
