@@ -41,10 +41,11 @@ def drive():
         x, y = map(int, (out.stdout.split() or ["710", "744"])[:2])
         name = sys.argv[1]
         hover(x, y); shot(name + "-playing")
-        for i in range(20): move(x - 42, y - i * 3)
         for n in range(4):
-            for i in range(6): move(x - 42 + n * 28 + i % 2, y - 57)
-            click()
+            hover(x, y)
+            for i in range(20): move(x, y - i * 3)
+            for i in range(10): move(x + (n * 28 - 42) * i / 9, y - 57)
+            time.sleep(.3); click()
         shot(name + "-clicked"); away()
         on_main(lambda: window.minimize()); hover(x, y); shot(name + "-minimized"); away(); on_main(lambda: window.present())
         on_main(lambda: window.set_visible(False)); on_main(lambda: window.present()); time.sleep(1); hover(x, y); shot(name + "-after-tray"); away()
