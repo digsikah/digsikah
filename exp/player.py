@@ -37,8 +37,8 @@ def hover(x, y):
     time.sleep(1.2)
 def drive():
     try:
-        time.sleep(2.5); out = subprocess.run(["powershell", "-NoProfile", "-Command", PS], capture_output=True, text=True, timeout=25); print("BUTTON", out.stdout, out.stderr[-300:], flush=True)
-        x, y = map(int, out.stdout.split()[:2])
+        time.sleep(2.5); open("exp/b.ps1", "w").write(PS); out = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "exp/b.ps1"], capture_output=True, text=True, timeout=25); print("BUTTON", out.stdout, out.stderr[-300:], flush=True)
+        x, y = map(int, (out.stdout.split() or ["710", "744"])[:2])
         name = sys.argv[1]
         hover(x, y); shot(name + "-playing")
         for i in range(20): move(x - 42, y - i * 3)
