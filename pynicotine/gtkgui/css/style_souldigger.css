@@ -4253,6 +4253,7 @@ image.sd-album-artist-arrow { -gtk-icon-size: 12px; color: var(--sd-t2); }
 .sd-stats-cover.sd-artist-circle { border-radius: 9999px; background: none; }
 .sd-artist-circle.sd-artist-circle-small label.sd-cover-initial { font-size: 13px; }
 .sd-artist-circle.sd-artist-circle-large label.sd-cover-initial { font-size: 48px; }
+separator.sd-collection-line { min-height: 1px; background-color: var(--sd-l3); }
 button.sd-artist-cell { padding: 0; margin: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
 button.sd-artist-cell:hover, button.sd-artist-cell:active { background: none; }
 button.sd-artist-cell .sd-artist-circle { transition: filter 83ms linear; }

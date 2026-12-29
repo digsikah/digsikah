@@ -454,7 +454,7 @@ class CollectionItemsTest(TestCase):
             ("Artist", "Very Hot To", 1993, ""), ("Artist", "Hot Together", 1994, ""))
 
         self.assertEqual(sort(albums, "hot to"), ["Very Hot To", "Hot Together", "Shot To"])
-        self.assertEqual(sort(albums, "hot"), ["Hot Together", "Very Hot To", "Shot To", "Other"])
+        self.assertEqual(sort(albums, "hot"), ["Hot Together", "Other", "Very Hot To", "Shot To"])
 
         # Whole words before those that only start with it
         ska = create_albums(*(("Artist", title, 1990, "") for title in (
@@ -464,6 +464,11 @@ class CollectionItemsTest(TestCase):
         # In brackets, after all of them
         ska = create_albums(*(("Artist", title, 1990, "") for title in ("Hey (Ska Remix)", "Big Skank", "Ska (Live)")))
         self.assertEqual(sort(ska, "ska"), ["Ska (Live)", "Big Skank", "Hey (Ska Remix)"])
+
+        # All those of who you typed, from the first one to the last, also the one with their name
+        ska = create_albums(("Ska-P", "Gozos", 2008, ""), ("Ska-P", "Ska-P", 1994, ""), ("Ska-P", "Eurosis", 1998, ""))
+        self.assertEqual(sort(ska, "ska-p"), ["Ska-P", "Eurosis", "Gozos"])
+        self.assertEqual(sort(ska, "sk"), ["Ska-P", "Eurosis", "Gozos"])
 
         # By the genre or the year, only when no name has it
         self.assertEqual(sort(albums, "1990"), ["Chateau"])

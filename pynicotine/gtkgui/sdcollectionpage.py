@@ -122,7 +122,8 @@ ALBUMS, ARTISTS, SONGS = KINDS = ("albums", "artists", "songs")
 ALL = "all"                                 # only while you search: a few of each
 MAX_FOUND_ROWS = {ALBUMS: 1, ARTISTS: 1, SONGS: 8}
 MIN_FOUND_SONG_ROWS = 2                     # of an artist: the same cover over and over, and the album is there too
-FOUND_ALBUM_MARGIN = 4                      # under the title of the albums found: as far as the songs from theirs
+FOUND_ALBUM_MARGIN = 4                      # under the title of albums or artists found: as the songs from theirs
+FOUND_LINE_MARGIN = 8                       # under the line between two kinds of what was found
 COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
 ARTIST_SIZES = {"large": 148, "small": 108}
 SMALL_WIDTH = 288                           # about: the small rows of artists, and the songs
@@ -550,7 +551,8 @@ class CollectionRow(Gtk.Box):
         self.cells = []
         self.grid = None
         self.names_grid = None
-        self.title_box = self.title_label = self.title_count = self.title_button = self.genre_button = None
+        self.title_line = self.title_box = self.title_label = self.title_count = None
+        self.title_button = self.genre_button = None
         self.shown_kind = self.shown_genre = ""
         self.shown_kind = ""  # what the button beside the title shows all of
         self.is_outdated = False
@@ -646,6 +648,9 @@ class CollectionRow(Gtk.Box):
     def _show_title(self, divider):
 
         if self.title_box is None:
+            self.title_line = Gtk.Separator(margin_start=MARGIN, margin_end=MARGIN, margin_bottom=FOUND_LINE_MARGIN)
+            add_css_class(self.title_line, "sd-collection-line")
+            self.append(self.title_line)
             self.title_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, vexpand=True)
             self.title_label = new_label(css_classes=("sd-subtitle",))
             self.title_label.set_valign(Gtk.Align.BASELINE)
@@ -710,7 +715,7 @@ class CollectionRow(Gtk.Box):
 
         success, point = self.compute_point(view, Graphene.Point())
 
-        for widget in (self.title_box, self.names_grid):
+        for widget in (self.title_line, self.title_box, self.names_grid):
             if success and widget is not None and widget.get_visible():
                 snapshot.save()
                 snapshot.translate(point)
@@ -726,6 +731,7 @@ class CollectionRow(Gtk.Box):
 
         if self.title_box is not None:
             self.title_box.set_visible(is_title)
+            self.title_line.set_visible(is_title and self.page.has_line(self.index))
 
         if self.grid is not None:
             self.grid.set_visible(not is_title)
@@ -1617,7 +1623,7 @@ class CollectionPage:
     def _get_num_fitting_songs(self):
         """How many rows of songs there is room for, under their title and the rows so far."""
 
-        used_height = TITLE_HEIGHT + LIST_MARGIN - 4 + sum(
+        used_height = TITLE_HEIGHT + 1 + FOUND_LINE_MARGIN + LIST_MARGIN - 4 + sum(
             self.get_row_height(index) + self.get_row_margin(index) for index in range(len(self.rows)))
         return int((self.scrolled.get_height() / get_ui_scale() - used_height) // SONG_HEIGHT)
 
@@ -1773,8 +1779,10 @@ class CollectionPage:
         if self.is_song_row(index):
             return SONGS, self.num_small_columns, 0
 
-        kind = self.kind if self.row_kinds is None else self.row_kinds[index]
-        return ARTISTS if kind == ARTISTS else ALBUMS, self.num_columns, self.cover_size
+        if self.row_kinds is not None and self.row_kinds[index] == ARTISTS:
+            return "found-artists", self.num_columns, self.cover_size
+
+        return ARTISTS if self.kind == ARTISTS else ALBUMS, self.num_columns, self.cover_size
 
     def create_cell(self, kind, size):
 
@@ -1784,7 +1792,10 @@ class CollectionPage:
         if kind == SONGS:
             return SongCell(self)
 
-        return ArtistCell(self, size) if kind == ARTISTS else ArtistCell(self, is_small=True)
+        if kind == "small-artists":
+            return ArtistCell(self, is_small=True)
+
+        return ArtistCell(self, size, is_like_albums=kind != ARTISTS)
 
     def get_top_margin(self):
 
@@ -1798,7 +1809,8 @@ class CollectionPage:
 
     def get_row_margin(self, index):
 
-        if index and self.row_kinds is not None and index < len(self.row_kinds) and self.row_kinds[index] == ALBUMS:
+        if index and self.row_kinds is not None and index < len(self.row_kinds) and (
+                self.row_kinds[index] in {ALBUMS, ARTISTS}):
             return FOUND_ALBUM_MARGIN
 
         return self.get_top_margin() if index == 0 else 0
@@ -1839,11 +1851,16 @@ class CollectionPage:
         handler_id = clock.connect("after-paint", on_after_paint)
         widget.queue_draw()
 
+    def has_line(self, index):
+        """Over the title of a kind of what was found, but the first one: they're different things."""
+        return index > 0 and self.row_kinds is not None and self.row_kinds[index] is None
+
     def get_row_height(self, index):
         is_title = index < len(self.rows) and isinstance(self.rows[index][0], Divider)
 
         if is_title:
-            return GENRE_TITLE_HEIGHT if self.rows[index][0].genre else TITLE_HEIGHT
+            title_height = GENRE_TITLE_HEIGHT if self.rows[index][0].genre else TITLE_HEIGHT
+            return title_height + (1 + FOUND_LINE_MARGIN if self.has_line(index) else 0)
 
         if self.is_small_row(index):
             # Nothing under it separates the last one from the end of the box
@@ -1853,10 +1870,7 @@ class CollectionPage:
             return SONG_HEIGHT + (LIST_MARGIN - 4 if index == len(self.rows) - 1 else 0)
 
         names_height = NAME_HEIGHT + NAME_GAP if index < len(self.rows) and self.get_names(self.rows[index]) else 0
-        found_kind = self.row_kinds[index] if self.row_kinds is not None and index < len(self.row_kinds) else None
-        # The texts under a circle end higher than those under a cover, that starts lower too
-        return names_height + self.cover_size + TEXTS_HEIGHT + GAP - (
-            FOUND_ALBUM_MARGIN if found_kind == ARTISTS else 0)
+        return names_height + self.cover_size + TEXTS_HEIGHT + GAP
 
     def is_out_of_sight(self, index):
         return self._num_first_rows is not None and index >= self._num_first_rows
