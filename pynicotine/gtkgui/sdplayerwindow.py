@@ -168,7 +168,7 @@ class NextRow(Gtk.Box):
         self.cover.set_icon_name("sd-music-note-symbolic")
         self.cover.set_valign(Gtk.Align.CENTER)
         add_css_class(self.cover, "sd-small-cover")
-        self.title_label = full_text_when_cut(new_label())
+        self.title_label = full_text_when_cut(new_label(css_classes=("sd-body",)))
         self.artist_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
         self.duration_label = new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
