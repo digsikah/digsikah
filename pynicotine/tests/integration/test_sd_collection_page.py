@@ -98,6 +98,9 @@ class CollectionPageTest(TestCase):
             self.assertGreater(width, 100)
             self.assertLessEqual(abs(width - height), 1)
 
+        for artist_text, year_text, year in results["other_texts"]:
+            self.assertEqual((artist_text, year_text), ("", year))
+
         self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
         self.assertEqual(results["cover_marks"], [[True, True], [False, False]])
         song = results["song"]

@@ -258,6 +258,10 @@ def main():
         results["album_covers"] = [
             (cover.get_width(), cover.get_height())
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
+        # Whose they are is said once, above: under each one, only its year
+        results["other_texts"] = [
+            [label.get_label() for label in cell.cell.labels[1:]] + [str(cell.item.year or "")]
+            for cell in album_page.other_cells]
 
         # The title of a box, and what is said of it beside it, with their letters on the same line
         box = profile.create_dash_box("Songs", note="34 min")

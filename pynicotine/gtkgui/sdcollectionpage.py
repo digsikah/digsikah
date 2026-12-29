@@ -90,7 +90,6 @@ from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
-from pynicotine.i18n import elide_before_name
 from pynicotine.sdartistpicture import UNSEEN
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import clear_list
@@ -416,7 +415,7 @@ class CollectionCell(Gtk.Button):
         for widget in self.text_widgets:
             self.cell.snapshot_child(widget, snapshot)
 
-    def show_item(self, item, last_line):
+    def show_item(self, item, last_line, has_artist=True):
 
         if item is not self.item:
             sdhere.stop(self.cover_box)
@@ -425,7 +424,7 @@ class CollectionCell(Gtk.Button):
         # In the list of the compilations, whose they are would be the same under each one
         is_among_compilations = (self.width is None and self.page.is_various and item.is_compilation
                                  and not isinstance(item, PileItem))
-        artist = "" if is_among_compilations else self.page.get_item_text(item)
+        artist = "" if is_among_compilations or not has_artist else self.page.get_item_text(item)
         self.play_mark.set_visible(item.is_song)
         set_css_class(self, "sd-plays", item.is_song)
         self.update_playing()
@@ -4229,9 +4228,9 @@ class AlbumPage:
             texts.append(label)
 
         buttons = self._build_play_button()
-        # As in the profile of someone else
+        # The icon of the section where it takes you; a plain folder is any folder
         icon_and_label = self.own_profile._icon_and_label  # pylint: disable=protected-access
-        show_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")),
+        show_button = Gtk.Button(child=icon_and_label("sd-shared-folder-symbolic", _("Folders")),
                                  tooltip_text=_("Show in Shared folders"))
         set_name(show_button, _("Show in Shared folders"))
         show_button.connect("clicked", lambda *_args: self.own_profile.show_shares(album.folder_path))
@@ -4481,8 +4480,7 @@ class AlbumPage:
 
         songs_button = Gtk.Button(label=_("Show all albums"))
         songs_button.connect("clicked", self.on_show_artist_songs)
-        box = self.own_profile.create_dash_box(
-            elide_before_name(_("Others you have by %s") % self.album.artist, self.album.artist), (songs_button,))
+        box = self.own_profile.create_dash_box(_("Other albums"), (songs_button,))
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, margin_start=MARGIN, margin_end=MARGIN,
                         margin_top=MARGIN, margin_bottom=MARGIN)
 
@@ -4493,7 +4491,8 @@ class AlbumPage:
 
             cell = CollectionCell(self._get_other_size(), self.collection_page)
             self.other_cells.append(cell)
-            cell.show_item(others[column], str(others[column].year or ""))
+            # They are by the artist of this one, who is said above: only one with others too says so
+            cell.show_item(others[column], str(others[column].year or ""), has_artist=others[column].is_compilation)
             grid.attach(cell, column, 0, 1, 1)
 
         box.append(grid)
