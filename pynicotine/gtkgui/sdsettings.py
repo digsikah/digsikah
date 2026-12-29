@@ -129,6 +129,7 @@ OPTION_ICONS = {
     'Small player': "sd-headphones-symbolic",
     'Open songs with': "sd-fl-play-circle-symbolic",
     'Continue with the next song': "sd-fl-next-symbolic",
+    'Between songs': "sd-fl-merge-symbolic",
     'Continue with similar music': "sd-fl-play-multiple-symbolic",
     'Waveform of the song': "sd-waveform-symbolic",
     'Remember what you listen to': "sd-fl-notepad-symbolic",
@@ -764,6 +765,12 @@ class SouldiggerSettings:
                    _("When one ends, the small player goes on with the folder"),
                    "souldigger", "player_end", off_on=("stop", "next"),
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
+               *([Row("choice", _("Between songs"), _("When the player goes from one song to the next by itself"),
+                      "souldigger", "player_transition",
+                      options=[("pause", _("A short pause")), ("seamless", _("No gaps")), ("fade", _("Crossfade"))],
+                      apply=self._apply_transition,
+                      sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
+                 if sdaudio.has_equalizer() else []),
                Row("switch", _("Continue with similar music"),
                    _("When an album or a list ends, songs of yours of the same genre follow"),
                    "souldigger", "player_similar", apply=self._apply_similar,
@@ -2677,6 +2684,13 @@ class SouldiggerSettings:
 
         if player is not None:
             player.update_enabled()
+
+    def _apply_transition(self):
+
+        player = getattr(self.application.window, "sd_player", None)
+
+        if player is not None:
+            player.update_transition()
 
     def _apply_similar(self):
 

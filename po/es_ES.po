@@ -23611,6 +23611,30 @@ msgid_plural "The music stops in %s minutes"
 msgstr[0] "La música se para en %s minuto"
 msgstr[1] "La música se para en %s minutos"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Between songs"
+msgstr "Entre canción y canción"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When the player goes from one song to the next by itself"
+msgstr "Cuando el reproductor pasa solo a la siguiente"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "A short pause"
+msgstr "Una pausa corta"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "No gaps"
+msgstr "Sin cortes"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Crossfade"
+msgstr "Fundido encadenado"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "gapless, crossfade, silence, album, mix, DJ"
+msgstr "gapless, crossfade, silencio, álbum, mezcla, DJ"
+
 #: pynicotine/gtkgui/sdplayerwindow.py
 msgid "Similar music"
 msgstr "Música parecida"

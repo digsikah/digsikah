@@ -21682,6 +21682,30 @@ msgid_plural "The music stops in %s minutes"
 msgstr[0] "Musika minutu %s barru geldituko da"
 msgstr[1] "Musika %s minutu barru geldituko da"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Between songs"
+msgstr "Abesti batetik bestera"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When the player goes from one song to the next by itself"
+msgstr "Erreproduzitzailea bere kabuz hurrengora pasatzean"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "A short pause"
+msgstr "Etenaldi laburra"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "No gaps"
+msgstr "Etenik gabe"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Crossfade"
+msgstr "Gurutzatutako iraungipena"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "gapless, crossfade, silence, album, mix, DJ"
+msgstr "gapless, crossfade, isiltasuna, albuma, nahasketa, DJ"
+
 #: pynicotine/gtkgui/sdplayerwindow.py
 msgid "Similar music"
 msgstr "Antzeko musika"

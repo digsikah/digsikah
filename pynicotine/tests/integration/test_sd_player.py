@@ -216,6 +216,49 @@ class PlayerTest(TestCase):
             player.update_similar()
             self.assertEqual(player.get_next_files(), ())
 
+    def test_the_next_song_does_not_wait_for_the_end(self):
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine import sdaudio
+        from pynicotine.gtkgui.sdplayer import FADE_TIME, MiniPlayer
+        from pynicotine.sdsleep import SleepTimer, SONG
+
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.sleep, player._seek_value, player.queue, player.goes_on = SleepTimer(), None, ("a", "b"), True
+        player._get_file_after_end = lambda: "b"
+        player.play_file, player._open_file = Mock(), Mock()
+        backend = Mock(**{"take_moved.return_value": None, "get_duration.return_value": 200})
+
+        def go_on(transition, position, state=sdaudio.PLAYING):
+            player.get_transition = lambda: transition
+            backend.get_position.return_value = position
+            backend.set_next.reset_mock()
+            return player._go_on(backend, state)
+
+        self.assertFalse(go_on("pause", 199))
+        self.assertFalse(go_on("seamless", 100))
+        backend.set_next.assert_not_called()
+        self.assertFalse(go_on("seamless", 190))
+        backend.set_next.assert_called_once_with("b")
+
+        # In another song already
+        backend.take_moved.return_value = "b"
+        self.assertTrue(go_on("seamless", 0))
+        player._open_file.assert_called_once_with("b", ("a", "b"), True, step=1, is_sounding=True)
+        backend.take_moved.return_value = None
+
+        self.assertFalse(go_on("fade", 190))
+        self.assertFalse(go_on("fade", 197, sdaudio.PAUSED))
+        player.play_file.assert_not_called()
+        self.assertTrue(go_on("fade", 196))
+        player.play_file.assert_called_once_with("b", ("a", "b"), True, step=1, fade=FADE_TIME)
+
+        # It stops when the song ends
+        player.sleep.set(SONG)
+        self.assertFalse(go_on("fade", 196))
+        self.assertFalse(go_on("seamless", 196))
+        backend.set_next.assert_called_once_with(None)
+
     def test_sleep_timer_pauses_the_song(self):
         """When the time is over it's paused, and only then the volume comes back. Or nothing comes after the song."""
 
@@ -373,7 +416,8 @@ class PlayerTest(TestCase):
                               failed_paths=set())
                 player._get_state.return_value = sdaudio.FAILED
                 player._skip_failed.return_value = False
-                player._update_sleep.return_value = False  # pylint: disable=protected-access
+                # pylint: disable=protected-access
+                player._update_sleep.return_value = player._go_on.return_value = False
                 sdplayer.MiniPlayer._update(player)  # pylint: disable=protected-access
                 player.details_label.set_text.assert_called_once_with(text)
 

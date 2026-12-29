@@ -406,6 +406,7 @@ class Config:
                 "player_enabled": False,  # The small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
+                "player_transition": "pause",  # Between songs: "pause", "seamless" (no silence) or "fade"
                 "player_shuffle": False,
                 "player_similar": False,  # When an album or a list is over: go on with songs of yours of the same genre
                 "player_equalizer": False,

@@ -63,6 +63,8 @@ COVER_RADIUS = 4
 MAX_SKIPPED = 5      # songs in a row that can't be played: with more, it's a disk that is missing
 MAX_NOTE_LETTERS = 40  # of a title, in the note that says it was skipped
 WARNING_ICON = "dialog-warning-symbolic"
+NEXT_TIME = 15       # seconds before the end: the next song is given to the player, that opens it for when it's needed
+FADE_TIME = 5        # seconds of two songs at once
 RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
 
 
@@ -551,14 +553,16 @@ class MiniPlayer:
 
     # Playing #
 
-    def play_file(self, file_path, queue=(), goes_on=True, step=0):
+    def play_file(self, file_path, queue=(), goes_on=True, step=0, fade=0):
         """queue: the songs it's one of, for Previous and Next. goes_on: with the next one when it ends. step: 1 or -1
-        when it's just the next song in that direction and not one you chose: if it can't be played, it's skipped."""
+        when it's just the next song in that direction and not one you chose: if it can't be played, it's skipped.
+        fade: seconds in which it takes the place of the one that sounds."""
 
         self._num_skipped = 0
-        self._open_file(file_path, queue, goes_on, step)
+        self._open_file(file_path, queue, goes_on, step, fade)
 
-    def _open_file(self, file_path, queue, goes_on, step):
+    def _open_file(self, file_path, queue, goes_on, step, fade=0, is_sounding=False):
+        """is_sounding: the one before has gone on with this one by itself."""
 
         backend = sdaudio.get_backend()
 
@@ -600,12 +604,12 @@ class MiniPlayer:
         self._give_equalizer(backend)
 
         # Windows takes seconds to say that a file isn't there
-        self._is_missing = not os.path.isfile(encode_path(file_path))
+        self._is_missing = not is_sounding and not os.path.isfile(encode_path(file_path))
 
         if self._is_missing:
             backend.close()
 
-        elif backend.open(file_path):
+        elif not is_sounding and (backend.open(file_path, fade) if fade else backend.open(file_path)):
             backend.set_volume(self._get_volume())
             backend.play()
 
@@ -1029,10 +1033,62 @@ class MiniPlayer:
 
         is_on, _preset, gains = self.get_equalizer()
         backend.set_equalizer(is_on, gains)
+        backend.set_seamless(self.get_transition() != "pause")
 
         # The usual player is loading the song again: as soon as it can, it goes on from where it was
         if backend.is_landing():
             GLib.timeout_add(30, backend.is_landing)
+
+    # From one song to the next #
+
+    @staticmethod
+    def get_transition():
+        """"pause", "seamless" or "fade"."""
+        return config.sections["souldigger"].get("player_transition") if sdaudio.has_equalizer() else "pause"
+
+    def update_transition(self):
+
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            self._give_equalizer(backend)
+
+            if self.get_transition() != "seamless":
+                backend.set_next(None)
+
+    def _go_on(self, backend, state):
+        """Whether another song sounds already, because it doesn't wait for this one to end."""
+
+        transition = self.get_transition()
+
+        if transition not in {"seamless", "fade"}:
+            return False
+
+        moved_to = backend.take_moved()
+
+        if moved_to is not None:
+            self._num_skipped = 0
+            self._open_file(moved_to, self.queue, self.goes_on, step=1, is_sounding=True)
+            return True
+
+        if state != sdaudio.PLAYING or self._seek_value is not None:
+            return False
+
+        position, duration = backend.get_position(), backend.get_duration()
+
+        if not position or not duration or duration - position > NEXT_TIME:
+            return False
+
+        next_path = None if self.sleep.choice == SONG else self._get_file_after_end()
+
+        if transition == "seamless":
+            backend.set_next(next_path)
+
+        elif next_path and duration - position <= FADE_TIME and duration > 4 * FADE_TIME:
+            self.play_file(next_path, self.queue, self.goes_on, step=1, fade=FADE_TIME)
+            return True
+
+        return False
 
     def is_equalizer_failing(self):
         """It's on, but this song can't go through it."""
@@ -1163,6 +1219,9 @@ class MiniPlayer:
             return False
 
         state = self._get_state(backend)
+
+        if self._go_on(backend, state):
+            return True
 
         if state == sdaudio.ENDED and self._last_state != sdaudio.ENDED:
             next_path = None if self._sleep_after_song() else self._get_file_after_end()
