@@ -11,7 +11,9 @@ from unittest.mock import patch
 
 from pynicotine import sdartistplaces
 from pynicotine.sdartistplaces import ArtistPlace
+from pynicotine.sdartistplaces import find_area_countries
 from pynicotine.sdartistplaces import find_city_names
+from pynicotine.sdartistplaces import get_area_id
 from pynicotine.sdartistplaces import read_place
 from pynicotine.sdcovers import NoConnectionError
 
@@ -23,7 +25,62 @@ def _claim(value, rank="normal"):
     return {"rank": rank, "mainsnak": {"datavalue": {"value": value}}}
 
 
+def _id(number):
+    return f"1a2b3c4d-0000-4000-8000-{number:012}"
+
+
+def _area(number, *parents, **codes):
+    return {"id": _id(number), **codes, "relation-list": [{"relations": [
+        {"type": "part of", "direction": "backward", "area": {"id": _id(parent)}} for parent in parents]}]}
+
+
 class ArtistPlacesTest(TestCase):
+
+    def setUp(self):
+        sdartistplaces._area_countries.clear()  # pylint: disable=protected-access
+
+    def test_area_id(self):
+
+        area = {"id": CITY_ID, "type": "City"}
+        self.assertEqual(get_area_id({"area": area}), CITY_ID)
+
+        for details in ({}, {"area": None}, {"area": area, "country": "FR"}, {"area": {**area, "type": "Country"}},
+                        {"area": {**area, "id": "../x"}}):
+            with self.subTest(details=details):
+                self.assertIsNone(get_area_id(details))
+
+    def test_area_countries(self):
+        """Of a city, the country of what it's part of. All in one request for each level, and only once."""
+
+        areas = [
+            _area(1, 2), _area(2, 3), _area(3, **{"iso-3166-2-codes": ["US-NY"]}),   # Brooklyn
+            _area(4, 5), _area(5, 6, **{"iso-3166-2-codes": ["FR-31"]}),
+            _area(7, 8, 9), _area(8, **{"iso-3166-1-codes": ["ES"]}), _area(9, **{"iso-3166-1-codes": ["FR"]}),
+            _area(10, 11), _area(11, **{"iso-3166-1-codes": ["SU"]}),   # a country that is no more
+            _area(12, 13), _area(13, 12),   # each one part of the other
+            _area(14)
+        ]
+        urls = []
+
+        def fetch(url):
+            urls.append(url)
+            return {"areas": [area for area in areas if area["id"] in url]}
+
+        def find(*numbers):
+            return find_area_countries([_id(number) for number in numbers], fetch, lambda data: data)
+
+        self.assertEqual(find(1, 4, 7, 10, 14, 15), {_id(1): "US", _id(4): "FR"})
+        self.assertEqual(len(urls), 3)
+        self.assertEqual(find(1, 7), {_id(1): "US"})
+        self.assertEqual(len(urls), 3)
+        self.assertEqual(find(12), {})
+        self.assertEqual(find(), {})
+
+        # Without an answer it isn't taken for unknown
+        with self.assertRaises(NoConnectionError):
+            find_area_countries([_id(5)], Mock(side_effect=NoConnectionError), json.loads)
+
+        self.assertEqual(find(5), {_id(5): "FR"})
 
     def test_read_place(self):
 

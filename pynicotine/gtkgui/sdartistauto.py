@@ -68,8 +68,9 @@ def enable_for_new(chosen, artists):
 
 
 class PlaceFinder:
-    """Where the artists that have a picture are from, also one that you put: when a picture is searched for it's known
-    along with it. Once for each, slowly, while no pictures are searched for, and the pictures stay as they are."""
+    """Where the artists are from, of those that have a picture, also one that you put, or that no picture was found
+    for: when a picture is searched for it's known along with it, if the site answers. Once for each, slowly, while no
+    pictures are searched for, and the pictures stay as they are."""
 
     def __init__(self, get_summary):
 
@@ -90,12 +91,12 @@ class PlaceFinder:
             # It's called again when the tags are read
             return
 
-        asked = read_list(PLACED)
+        asked, searched = read_list(PLACED), read_list(SEARCHED)
         places = sdartistplaces.get_places()
         self._queue.extend(
             artist for artist in list_artists(*summary["items"], summary.get("artists", {}))
             if fold_text(artist.name) not in places and (store := ArtistPicture(artist.name)).file_name not in asked
-            and store.get_source_path() is not None)
+            and (store.file_name in searched or store.get_source_path() is not None))
         self._num_failed = 0
 
         if self._queue:
