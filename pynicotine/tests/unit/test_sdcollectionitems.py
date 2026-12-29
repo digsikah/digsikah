@@ -20,6 +20,7 @@ from pynicotine.sdcollectionitems import THIS_MONTH
 from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
@@ -33,6 +34,7 @@ from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcollectionitems import pick_artist
+from pynicotine.sdcollectionitems import sort_found
 from pynicotine.sdcollectionitems import split_guests
 from pynicotine.sdstats import FileTags
 
@@ -341,6 +343,36 @@ class CollectionItemsTest(TestCase):
 
         for text in ("d'agostino", "D’AGOSTINO", "l’amour"):
             self.assertEqual(len(find_items(albums, text)), 1, text)
+
+    def test_songs_inside_the_albums(self):
+
+        file_tags = {"/m/Own/01 - Walk This Land.flac": FileTags("Jungle", "E-Z Rollers", "Own", None, 1999),
+                     "/m/Own/02 - Hang On.flac": FileTags("Jungle", None, "Own", "E-Z Rollers", 1999)}
+        albums, _songs = create_items([("/m/Own", list(file_tags))], [], file_tags, {})
+        songs = create_album_songs(albums, {path: tags.artist for path, tags in file_tags.items() if tags.artist})
+
+        self.assertEqual([(song.title, song.album_title, song.is_song, song.file_paths) for song in songs], [
+            ("Walk This Land", "Own", True, ("/m/Own/01 - Walk This Land.flac",)),
+            ("Hang On", "Own", True, ("/m/Own/02 - Hang On.flac",))])
+        self.assertEqual({song.artist for song in songs}, {albums[0].artist})
+        self.assertEqual([song.title for song in find_items(songs, "this walk")], ["Walk This Land"])
+        self.assertEqual({song.key for song in songs} & {album.key for album in albums}, set())
+
+    def test_best_found_first(self):
+
+        def sort(albums, text):
+            return [item.title for item in sort_found({"albums": find_items(albums, text)}, text)["albums"]]
+
+        albums = create_albums(
+            ("Artist", "Chateau", 1990, "Hot"), ("Hot Band", "Other", 1991, ""), ("Artist", "Shot To", 1992, ""),
+            ("Artist", "Very Hot To", 1993, ""), ("Artist", "Hot Together", 1994, ""))
+
+        self.assertEqual(sort(albums, "hot to"), ["Hot Together", "Very Hot To", "Shot To"])
+        self.assertEqual(sort(albums, "hot"), ["Hot Together", "Very Hot To", "Shot To", "Other"])
+
+        # By the genre or the year, only when no name has it
+        self.assertEqual(sort(albums, "1990"), ["Chateau"])
+        self.assertEqual(sort(albums, "hot 1990"), ["Chateau"])
 
     def test_piles_of_loose_songs(self):
 

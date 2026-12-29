@@ -21651,6 +21651,22 @@ msgid "No album with “%s”"
 msgstr "Ningún álbum coincide con «%s»"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No results for “%s”"
+msgstr "Ningún resultado coincide con «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Go to album"
+msgstr "Ir al álbum"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection, in one search"
+msgstr "Tu colección, en una sola búsqueda"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Type a name in “Your collection”: albums, artists and songs come up together."
+msgstr "Escribe un nombre en «Tu colección»: salen juntos los álbumes, los artistas y las canciones."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No loose song with “%s”"
 msgstr "Ninguna canción suelta coincide con «%s»"
 
@@ -21692,8 +21708,8 @@ msgid "Your music as covers"
 msgstr "Tu música en carátulas"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Mostrar la colección», en tu perfil, muestra tus álbumes, tus artistas y tus canciones sueltas. Es un espacio para mirar y escuchar: los archivos se gestionan en Carpetas compartidas."
+msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Mostrar la colección», en tu perfil, muestra tus álbumes, tus artistas y tus canciones sueltas. La búsqueda lo encuentra todo a la vez, también las canciones de dentro de los álbumes. Es un espacio para mirar y escuchar: los archivos se gestionan en Carpetas compartidas."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"

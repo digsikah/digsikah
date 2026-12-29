@@ -21332,6 +21332,22 @@ msgid "No album with “%s”"
 msgstr "Cap àlbum no coincideix amb «%s»"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No results for “%s”"
+msgstr "Cap resultat no coincideix amb «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Go to album"
+msgstr "Ves a l'àlbum"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection, in one search"
+msgstr "La teva col·lecció, en una sola cerca"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Type a name in “Your collection”: albums, artists and songs come up together."
+msgstr "Escriu un nom a «La teva col·lecció»: surten junts els àlbums, els artistes i les cançons."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No loose song with “%s”"
 msgstr "Cap cançó solta no coincideix amb «%s»"
 
@@ -21373,8 +21389,8 @@ msgid "Your music as covers"
 msgstr "La teva música en caràtules"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Mostra la col·lecció», al teu perfil, ensenya els teus àlbums, els teus artistes i les cançons soltes. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."
+msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Mostra la col·lecció», al teu perfil, ensenya els teus àlbums, els teus artistes i les cançons soltes. La cerca ho troba tot alhora, també les cançons de dins dels àlbums. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"

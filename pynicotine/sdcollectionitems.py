@@ -57,6 +57,7 @@ class CollectionItem(NamedTuple):
     is_song: bool
     sort_name: str           # the artist, without case or accents
     search_text: str
+    album_title: str = ""    # of a song that is in one
 
     @property
     def key(self):
@@ -555,6 +556,63 @@ def find_items(items, text):
 
     words = fold(text)[0].split()
     return [item for item in items if all(word in item.search_text for word in words)] if words else items
+
+
+def create_album_songs(albums, song_artists):
+    """[CollectionItem], one for each song that is inside of an album: only a search sees them one by one."""
+
+    songs = []
+
+    for album in albums:
+        for file_path in album.file_paths:
+            song_artist = song_artists.get(file_path)
+            artist = format_artist(song_artist) or album.artist
+            title = get_song_title(file_path, song_artist)
+            songs.append(album._replace(
+                file_paths=(file_path,), folder_path=os.path.dirname(file_path), title=title, artist=artist,
+                is_compilation=False, is_song=True, sort_name=fold(artist)[0],
+                search_text=fold(f"{title} {artist}")[0], album_title=album.title))
+
+    return songs
+
+
+def sort_found(found, text):
+    """What find_items() found, {kind: items}, with the best first: a title that starts with what you typed, one that
+    has it, and one that has all the words. What only matches by its genre or its year is left out when a name has it:
+    nothing on it would say why it's there."""
+
+    text = fold(text)[0]
+    words = text.split()
+
+    def get_rank(item):
+
+        title = fold(item.title)[0]
+
+        if title.startswith(text):
+            return 0
+
+        if re.search(rf"\b{re.escape(text)}", title):
+            return 1
+
+        if all(word in title for word in words):
+            return 2
+
+        return 3 if all(word in f"{title} {item.sort_name}" for word in words) else 4
+
+    ranked = {kind: [(get_rank(item), item) for item in items] for kind, items in found.items()}
+    has_names = any(rank < 4 for items in ranked.values() for rank, _item in items)
+
+    return {kind: [item for _rank, item in sorted(
+        (pair for pair in items if pair[0] < 4 or not has_names),
+        key=lambda pair: (pair[0], -pair[1].num_albums if isinstance(pair[1], ArtistItem) else bool(
+            getattr(pair[1], "album_title", ""))))] for kind, items in ranked.items()}
+
+
+def has_title(item, text):
+    """If all the words are in its own title, and not only in the name of its artist."""
+
+    title = fold(item.title)[0]
+    return all(word in title for word in fold(text)[0].split())
 
 
 def _by_artist(item):

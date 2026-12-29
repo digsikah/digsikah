@@ -157,11 +157,17 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artists["back"], ["collection", "artists", True])
         self.assertFalse(artists["neighbors_shown"])
 
+        # [the tab, the header, "Sort by", the sizes, how many, the rows]: of the songs by their artist, only two
+        found = ["all", False, False, False, 11, [
+            ["Albums", "1", ""], ["albums", 1], ["Artists", "1", ""], ["artists", 1],
+            ["Songs", "9", "songs"], ["songs", 3], ["songs", 3]]]
         self.assertEqual(results["piles"], {
             "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
             "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
             "from_player": ["House", True], "search": [2, True, False],
             "click": [[0, True], [1, True], 2, False], "by_date": [3, True],
+            "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
+            "found_album": ["album", True], "not_found": ["all", True, False], "after_reset": ["songs", "", False],
             "various": [[["Dub", "House"], 2], True, [[], 3]], "appearances": ["Mix", "Other mix"],
             "loose": [3, 1], "appearance": ["Mix", "Back to Artist 0", True]})
 
