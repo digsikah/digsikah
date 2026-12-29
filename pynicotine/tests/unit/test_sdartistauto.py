@@ -11,6 +11,7 @@ from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine.gtkgui import sdartistauto
+from pynicotine.sdartistpicture import PLACED
 from pynicotine.sdartistpicture import SEARCHED
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import read_list
@@ -33,6 +34,8 @@ class PictureFillerTest(TestCase):
         self.asked = []      # the same, of one whose photo is asked for
         self.others = []     # the same, of those that Wikipedia is asked about
         self.links = []      # the same, of one whose address is known
+        self.places = []     # the same, of those that it's asked where they are from
+        self.known_places = {}
         self.unknown = set()
         self.photo_wait = 0
         self.now = 1000.0
@@ -60,6 +63,9 @@ class PictureFillerTest(TestCase):
             ("pynicotine.gtkgui.sdartistauto.sdartistsearch.search_links", lambda *args: self.others.append(args)),
             ("pynicotine.gtkgui.sdartistauto.sdartistsearch.open_link", lambda *args: self.links.append(args)),
             ("pynicotine.gtkgui.sdartistauto.sdartistsearch.get_main_wait", lambda: self.photo_wait),
+            ("pynicotine.gtkgui.sdartistauto.sdartistsearch.search_places", lambda *args: self.places.append(args)),
+            ("pynicotine.gtkgui.sdartistauto.sdartistplaces.is_available", lambda: True),
+            ("pynicotine.gtkgui.sdartistauto.sdartistplaces.get_places", lambda: self.known_places),
             ("pynicotine.gtkgui.sdartistauto.time", Mock(monotonic=lambda: self.now)),
             ("pynicotine.gtkgui.sdartistauto.list_artists", lambda *_args: self.artists)
         ):
@@ -129,6 +135,68 @@ class PictureFillerTest(TestCase):
         self.links[0][1](PHOTO)
         self.on_finished.assert_called_once_with(2, True)
         self.assertFalse(self.filler.is_running)
+
+    @patch("pynicotine.gtkgui.sdartistauto.core", Mock())
+    def test_where_those_with_a_picture_are_from(self):
+        """Once, when there are no pictures to search for, and only if you let it ask on its own."""
+
+        def get_names():
+            return [artist.name for artist in self.places[-1][0]]
+
+        for artist in self.artists:
+            self._put_picture(ArtistPicture(artist.name))
+
+        self.known_places = {"boris": "JP"}
+        self.filler.search_new()
+        self.events.schedule.assert_not_called()
+
+        self.options["artist_pictures"] = True
+        self.filler.search_new()
+        self.assertEqual(self.places, [])
+        self._wait()
+        self.assertEqual(get_names(), ["Manel", "Mishima"])
+
+        # While it's asked already, not again
+        self.filler.search_new()
+        self.assertEqual(self.events.schedule.call_count, 1)
+
+        # A busy site: later
+        self.places[0][1](NO_CONNECTION)
+        self.assertEqual(read_list(PLACED), set())
+        self.assertGreater(self._wait(), sdartistauto.PLACES_WAIT)
+        self.assertEqual((len(self.places), get_names()), (2, ["Manel", "Mishima"]))
+        self.places[1][1](True)
+        self.assertEqual(read_list(PLACED), {ArtistPicture(name).file_name for name in ("Manel", "Mishima")})
+        self.assertEqual((self.saved, self.groups), ([], []))
+
+        # Known or not, never again
+        self.filler.search_new()
+        self.assertEqual(self.events.schedule.call_count, 2)
+
+    @patch("pynicotine.gtkgui.sdartistauto.core", Mock())
+    def test_pictures_go_before_places(self):
+
+        self.options["artist_pictures"] = True
+        self._put_picture(ArtistPicture("Manel"))
+        self.filler.start(self.artists[1:])
+        self.assertEqual(self.places, [])
+        self.unknown = {"Boris", "Mishima"}
+        self._identify()
+        self.on_finished.assert_called_once_with(0, True)
+        self._wait()
+        self.assertEqual([artist.name for artist in self.places[0][0]], ["Manel"])
+
+        # Another search, or the switch off in Settings, stops it
+        self.filler.start(self.artists[1:])
+        self.assertFalse(self.places[0][2]())
+        self._identify()
+        self._wait()
+        self.assertTrue(self.places[1][2]())
+        self.options["artist_pictures"] = False
+        self.filler.option_changed()
+        self.assertFalse(self.places[1][2]())
+        self.places[1][1](True)
+        self.assertEqual(read_list(PLACED), set())
 
     def test_others_are_asked_about_together(self):
 

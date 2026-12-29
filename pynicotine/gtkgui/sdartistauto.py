@@ -10,6 +10,7 @@ import time
 from collections import Counter
 from collections import deque
 
+from pynicotine import sdartistplaces
 from pynicotine import sdartistsearch
 from pynicotine.config import config
 from pynicotine.core import core
@@ -18,6 +19,7 @@ from pynicotine.gtkgui.sdpicturedialog import read_picture
 from pynicotine.gtkgui.sdpicturedialog import save_copy
 from pynicotine.sdartistpicture import FOUND_PATH
 from pynicotine.sdartistpicture import LEFT_OUT
+from pynicotine.sdartistpicture import PLACED
 from pynicotine.sdartistpicture import SEARCHED
 from pynicotine.sdartistpicture import SKIPPED
 from pynicotine.sdartistpicture import ArtistPicture
@@ -27,6 +29,7 @@ from pynicotine.sdartistpicture import read_list
 from pynicotine.sdartistpicture import set_list
 from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcovers import NO_CONNECTION
+from pynicotine.sdfind import fold_text
 from pynicotine.sdprofilepicture import crop_rectangle
 
 FIRST_WAIT = 15   # seconds, when a site doesn't answer; then twice as long each time
@@ -38,6 +41,7 @@ LANES = ((NAMES,), (LINKS, PHOTOS, OTHERS))
 GROUP_KINDS = {NAMES, OTHERS}
 GROUP_SIZE = 20   # artists that are asked about at once
 MAX_TRIES = 5     # for one artist, until the next time
+PLACES_WAIT = 10  # seconds between groups: there's no hurry to know where they are from
 
 
 def is_enabled():
@@ -63,6 +67,84 @@ def enable_for_new(chosen, artists):
     set_enabled(True)
 
 
+class PlaceFinder:
+    """Where the artists that have a picture are from, also one that you put: when a picture is searched for it's known
+    along with it. Once for each, slowly, while no pictures are searched for, and the pictures stay as they are."""
+
+    def __init__(self, get_summary):
+
+        self.get_summary = get_summary
+        self._queue = deque()
+        self._num_runs = 0
+        self._num_failed = 0
+        self._timer_id = None
+
+    def start(self):
+
+        if not is_enabled() or self._queue or core.covers is None or not sdartistplaces.is_available():
+            return
+
+        summary = self.get_summary(self.start)
+
+        if not summary or not summary.get("items"):
+            # It's called again when the tags are read
+            return
+
+        asked = read_list(PLACED)
+        places = sdartistplaces.get_places()
+        self._queue.extend(
+            artist for artist in list_artists(*summary["items"], summary.get("artists", {}))
+            if fold_text(artist.name) not in places and (store := ArtistPicture(artist.name)).file_name not in asked
+            and store.get_source_path() is not None)
+        self._num_failed = 0
+
+        if self._queue:
+            self._wait(PLACES_WAIT)
+
+    def stop(self):
+
+        self._num_runs += 1
+        self._queue.clear()
+        events.cancel_scheduled(self._timer_id)
+        self._timer_id = None
+
+    def _wait(self, seconds):
+        self._timer_id = events.schedule(delay=seconds, callback=self._ask)
+
+    def _ask(self):
+
+        self._timer_id = None
+        run = self._num_runs
+        artists = [self._queue[index] for index in range(min(GROUP_SIZE, len(self._queue)))]
+        sdartistsearch.search_places(
+            artists, lambda answer: self._on_answer(run, artists, answer), lambda: run == self._num_runs)
+
+    def _on_answer(self, run, artists, answer):
+
+        if run != self._num_runs:
+            return
+
+        if answer == NO_CONNECTION:
+            self._num_failed += 1
+
+            if self._num_failed < MAX_TRIES:
+                self._wait(FIRST_WAIT * 2 ** self._num_failed)
+            else:
+                # The next time that Digsikah opens
+                self.stop()
+
+            return
+
+        self._num_failed = 0
+
+        for artist in artists:
+            self._queue.popleft()
+            add_to_list(PLACED, ArtistPicture(artist.name).file_name)
+
+        if self._queue:
+            self._wait(PLACES_WAIT)
+
+
 class PictureFiller:
 
     current = None
@@ -86,6 +168,7 @@ class PictureFiller:
         self._timer_id = None
         self._is_yours = False    # started by you, not by an artist that came
         self._num_runs = 0        # an answer for one that was stopped is not for the next one
+        self._places = PlaceFinder(get_summary)
 
         PictureFiller.current = self
         events.connect("shares-ready", self.search_new)
@@ -102,6 +185,8 @@ class PictureFiller:
 
     def start(self, artists, is_yours=True):
         """artists: [ArtistTitles]"""
+
+        self._places.stop()
 
         if self.is_running:
             self._stop()
@@ -134,6 +219,8 @@ class PictureFiller:
 
         if artists:
             self.start(artists, is_yours=False)
+        else:
+            self._places.start()
 
     def stop(self):
         """Also for the artists that come: nothing else is asked until you say so."""
@@ -148,12 +235,17 @@ class PictureFiller:
         if is_enabled():
             clear_list(LEFT_OUT)
             self.search_new()
-        elif not self._is_yours:
+            return
+
+        self._places.stop()
+
+        if not self._is_yours:
             self._cancel()
 
     def _cancel(self):
         """Also what is asked for after the photos: where the artists are from."""
 
+        self._places.stop()
         is_running = self.is_running
         self._stop()
 
@@ -173,8 +265,10 @@ class PictureFiller:
 
     def _finish(self):
         self.on_finished(self.num_added, self._is_yours)
+        self._places.start()
 
     def _quit(self):
+        self._places.stop()
         self._stop()
 
     def _take(self, kind):

@@ -657,11 +657,15 @@ def _find_places(ids, is_wanted):
     fetch_slowly, _fetch = _create_fetchers(is_wanted, is_patient=True)
 
     try:
-        data = _load(fetch_slowly(MUSICBRAINZ_URL % ("artist", quote(f"arid:({' OR '.join(ids.values())})"))))
+        _save_places(ids, fetch_slowly, is_wanted)
 
     except (_NotWantedError, NoConnectionError):
-        return
+        pass
 
+
+def _save_places(ids, fetch_slowly, is_wanted):
+
+    data = _load(fetch_slowly(MUSICBRAINZ_URL % ("artist", quote(f"arid:({' OR '.join(ids.values())})"))))
     details = {item.get("id"): item for item in data.get("artists") or []}
 
     for artist, artist_id in ids.items():
@@ -675,12 +679,25 @@ def search(artist, albums, songs, callback, is_wanted=lambda: True):
     core.covers.add_job(_search, artist, albums, songs, callback, is_wanted)
 
 
-# These four are for when nobody chooses. Their callbacks, in the main thread, get NO_CONNECTION when a site is busy #
+# These are for when nobody chooses. Their callbacks, in the main thread, get NO_CONNECTION when a site is busy #
 
 def identify(artists, callback, is_wanted):
     """callback({name: id} of those who surely made what you have). artists: [ArtistTitles], all in the same few
     requests."""
     core.covers.add_job(_identify, artists, callback, is_wanted)
+
+
+def search_places(artists, callback, is_wanted):
+    """Only where they are from, and it's saved. callback(True), also when it isn't known. artists: [ArtistTitles]"""
+
+    def find(fetch_slowly, _fetch):
+
+        if ids := find_artist_ids(artists, fetch_slowly):
+            _save_places(ids, fetch_slowly, is_wanted)
+
+        return True
+
+    core.covers.add_job(_ask, find, callback, is_wanted)
 
 
 def search_main(artist_id, callback, is_wanted):

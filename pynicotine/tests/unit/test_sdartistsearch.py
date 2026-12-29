@@ -287,6 +287,29 @@ class ArtistSearchTest(TestCase):
         self.assertEqual(self._identify([("Boris", ["Pink"], [])], Mock(side_effect=NoConnectionError)),
                          (NO_CONNECTION, {}))
 
+    def test_only_where_they_are_from(self):
+
+        def search(internet):
+
+            answers, places = [], {}
+
+            with (patch("pynicotine.sdartistsearch.core") as core, patch("pynicotine.sdartistsearch.events") as events,
+                    patch("pynicotine.sdartistsearch.sdartistplaces.save",
+                          lambda name, details, *_args: places.update({name: details.get("country")}))):
+                core.covers.add_job = lambda function, *args: function(*args)
+                core.covers.fetch_slowly = internet
+                events.invoke_main_thread = lambda function, *args: function(*args)
+                sdartistsearch.search_places(
+                    [ArtistTitles("Boris", set(), ["Pink"], [])], answers.append, lambda: True)
+
+            return answers, places
+
+        known = {"release-group": _releases(("Pink", "Boris", ARTIST_ID)),
+                 "/artist/": {"artists": [{"id": ARTIST_ID, "country": "JP"}]}}
+        self.assertEqual(search(_Internet(known)), ([True], {"Boris": "JP"}))
+        self.assertEqual(search(_Internet({})), ([True], {}))
+        self.assertEqual(search(Mock(side_effect=NoConnectionError)), ([NO_CONNECTION], {}))
+
     def test_known_by_name(self):
         """When there's no title like yours: the only one called this, or who is known much more than the others."""
 

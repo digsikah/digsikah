@@ -23191,8 +23191,8 @@ msgid "Pictures of artists"
 msgstr "Foto degli artisti"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer for the fun facts in Statistics."
-msgstr "Solo quando ne cerchi una, o per tutti gli artisti se lo attivi (Impostazioni › Download). Inviamo il suo nome e i titoli di alcuni album o brani che hai a MusicBrainz, per sapere chi è, e le foto arrivano da Wikimedia e TheAudioDB. Vedono il tuo indirizzo IP, ma non il tuo nome utente né i tuoi file. La risposta dice anche da dove viene, e Digsikah lo conserva su questo computer per le curiosità delle Statistiche."
+msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer, for their page and Statistics. If you turn it on, those that already had a picture are also asked about, once."
+msgstr "Solo quando ne cerchi una, o per tutti gli artisti se lo attivi (Impostazioni › Download). Inviamo il suo nome e i titoli di alcuni album o brani che hai a MusicBrainz, per sapere chi è, e le foto arrivano da Wikimedia e TheAudioDB. Vedono il tuo indirizzo IP, ma non il tuo nome utente né i tuoi file. La risposta dice anche da dove viene, e Digsikah lo conserva su questo computer per la sua pagina e per le Statistiche. Se lo attivi, si chiede una sola volta anche di quelli che avevano già una foto."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
