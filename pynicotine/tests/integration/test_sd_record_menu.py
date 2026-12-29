@@ -49,8 +49,9 @@ class RecordMenuTest(TestCase):
         self.assertEqual(self.get_texts(can_download=False), [[], place])
         self.assertEqual(self.get_texts(is_asked=True), [[], place])
         # You have some of it: the same as the button over its songs
-        with patch.object(self.sddiscover.core, "ownedfiles", Mock(), create=True):
-            self.assertEqual(self.get_texts(), [[_("Download what's missing"), _("Download what's missing to…")], place])
+        with patch.object(self.sddiscover, "core", Mock()):
+            self.assertEqual(
+                self.get_texts(), [[_("Download what's missing"), _("Download what's missing to…")], place])
 
         # Their list isn't here, or they no longer share it
         self.assertEqual(self.get_texts(names=()), [[], []])

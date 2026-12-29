@@ -106,7 +106,8 @@ class ArtistCell(Gtk.Button):
         self.cell.cover = ArtistCircle(self._get_circle_size(size))
         # The ring goes around a box: a circle cuts what is out of it
         self.cover_box = PlayingRing(self.cell.cover, *(SMALL_RING if is_small else LARGE_RING),
-                                     halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, margin_top=0 if is_small or is_like_albums else 4)
+                                     halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER,
+                                     margin_top=0 if is_small or is_like_albums else 4)
         self.cell.append(self.cover_box)
 
         xalign = 0 if is_small or is_like_albums else 0.5

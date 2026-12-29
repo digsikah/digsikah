@@ -23542,3 +23542,27 @@ msgstr "Baixa el que falta"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Download what's missing to…"
 msgstr "Baixa el que falta a…"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your favorite songs and your lists"
+msgstr "Les teves cançons preferides i les teves llistes"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Click the heart of a song. To put it in a list of yours, right-click it."
+msgstr "Fes clic al cor d'una cançó. Per posar-la en una llista teva, fes-hi clic dret."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "See it in Statistics › Listened to. It's written down only on this computer."
+msgstr "Mira-ho a Estadístiques › Escoltat. Només s'apunta en aquest ordinador."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The player, with the waveform"
+msgstr "El reproductor, amb la forma d'ona"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In its window, with a moon that stops the music when you go to sleep."
+msgstr "A la seva finestra, amb una lluna que atura la música quan te'n vas a dormir."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
+msgstr "Tria una pausa curta, sense talls o una fosa encadenada a Configuració › General."

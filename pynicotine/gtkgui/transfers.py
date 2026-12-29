@@ -722,8 +722,8 @@ class Transfers:
             (transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer)) for transfer in transfers])
 
     def _get_quality_tooltip(self, view, row):
-        """What the ✓ or the ? means, and what it doesn't. Without them, only when a song doesn't say its quality, why, or
-        how many of an album do."""
+        """What the ✓ or the ? means, and what it doesn't. Without them, only when a song doesn't say its quality,
+        why, or how many of an album do."""
 
         checked_mark = self._get_checked_mark(view, row)
 

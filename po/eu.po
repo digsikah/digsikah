@@ -21933,3 +21933,27 @@ msgstr "Deskargatu falta dena"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Download what's missing to…"
 msgstr "Deskargatu falta dena hona…"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your favorite songs and your lists"
+msgstr "Zure abesti gogokoenak eta zure zerrendak"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Click the heart of a song. To put it in a list of yours, right-click it."
+msgstr "Egin klik abesti baten bihotzean. Zure zerrenda batean jartzeko, egin eskuineko klik."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "See it in Statistics › Listened to. It's written down only on this computer."
+msgstr "Ikusi hemen: Estatistikak › Entzunda. Ordenagailu honetan bakarrik apuntatzen da."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The player, with the waveform"
+msgstr "Erreproduzitzailea, uhin-formarekin"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In its window, with a moon that stops the music when you go to sleep."
+msgstr "Bere leihoan, lotara zoazenean musika gelditzen duen ilargi batekin."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
+msgstr "Aukeratu etenaldi laburra, etenik gabe edo gurutzatutako iraungipena: Ezarpenak › Orokorra."

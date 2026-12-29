@@ -266,7 +266,8 @@ class FolderRow(Gtk.Box):
 
         songs = item["audio_files"]
         tooltip.set_text(" · ".join(
-            ([get_owned_text(len(songs) - len(missing), len(songs))] if songs else []) + [_("Download what's missing")]))
+            ([get_owned_text(len(songs) - len(missing), len(songs))] if songs else [])
+            + [_("Download what's missing")]))
         return True
 
     def show_entry(self, entry):

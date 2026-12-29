@@ -24346,3 +24346,27 @@ msgstr "Scarica quello che manca"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Download what's missing to…"
 msgstr "Scarica quello che manca in…"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your favorite songs and your lists"
+msgstr "I tuoi brani preferiti e le tue liste"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Click the heart of a song. To put it in a list of yours, right-click it."
+msgstr "Fai clic sul cuore di un brano. Per metterlo in una tua lista, fai clic destro."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "See it in Statistics › Listened to. It's written down only on this computer."
+msgstr "Lo vedi in Statistiche › Ascoltato. Viene annotato solo su questo computer."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The player, with the waveform"
+msgstr "Il lettore, con la forma d'onda"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In its window, with a moon that stops the music when you go to sleep."
+msgstr "Nella sua finestra, con una luna che ferma la musica quando vai a dormire."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
+msgstr "Scegli una breve pausa, senza pause o una dissolvenza incrociata in Impostazioni › Generale."

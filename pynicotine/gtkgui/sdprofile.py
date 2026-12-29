@@ -2243,7 +2243,8 @@ class OwnProfileView:
         title_label = header.get_first_child()
         title_label.set_hexpand(False)
         title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
-        note_label = full_text_when_cut(new_label(note, css_classes=("sd-t2", "sd-small", "sd-dash-note"), hexpand=True))
+        note_label = full_text_when_cut(
+            new_label(note, css_classes=("sd-t2", "sd-small", "sd-dash-note"), hexpand=True))
         header.insert_child_after(note_label, title_label)
         return note_label
 

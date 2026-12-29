@@ -26,7 +26,15 @@ def get_news():
     return [
         (15, [
             ("sd-fl-music-note-2-symbolic", _("Your collection has its own tab"),
-             _("Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."))
+             _("Your music, one click away. If you don't want the tab, hide it in Settings › Appearance.")),
+            ("sd-heart-symbolic", _("Your favorite songs and your lists"),
+             _("Click the heart of a song. To put it in a list of yours, right-click it.")),
+            ("sd-fl-notepad-symbolic", _("What you listen to"),
+             _("See it in Statistics › Listened to. It's written down only on this computer.")),
+            ("sd-waveform-symbolic", _("The player, with the waveform"),
+             _("In its window, with a moon that stops the music when you go to sleep.")),
+            ("sd-headphones-symbolic", _("Between songs"),
+             _("Choose a short pause, no gaps or a crossfade in Settings › General."))
         ]),
         (14, [
             ("sd-activity-symbolic", _("New music by your artists"),
