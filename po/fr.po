@@ -24136,11 +24136,11 @@ msgstr "Depuis le premier jour"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "You've uploaded"
-msgstr "Vous avez envoyé"
+msgstr "Envoyé"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "They've downloaded"
-msgstr "Téléchargés chez vous"
+msgstr "Téléchargés"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Has downloaded from you"
@@ -24150,7 +24150,7 @@ msgstr[1] "Ont téléchargé"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "You've reached"
-msgstr "Vous avez atteint"
+msgstr "Atteint"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "The artist they download most"
@@ -24164,3 +24164,7 @@ msgstr "Très téléchargés aussi"
 #, python-format
 msgid "%(country)s: %(users)s"
 msgstr "%(country)s : %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Principaux pays"

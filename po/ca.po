@@ -23329,3 +23329,7 @@ msgstr "També et baixen molt"
 #, python-format
 msgid "%(country)s: %(users)s"
 msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "On més et baixen"

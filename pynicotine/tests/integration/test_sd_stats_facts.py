@@ -222,7 +222,7 @@ class FunFactsTest(TestCase):
 
             return buttons
 
-        numbers = [{}, {}, {"card_id": "users"}, {"card_id": "map"}]
+        numbers = [{}, {}, {"card_id": "users"}, {"card_id": "map"}, {"card_id": "map"}]
         artists = [{"filters": {"artist": artist}} for artist in "abc"]
         nowhere = [transfer._replace(country=None) for transfer in transfers]
 
@@ -243,13 +243,13 @@ class FunFactsTest(TestCase):
 
         from pynicotine.gtkgui.sdglimpse import CountryList  # pylint: disable=import-outside-toplevel
 
-        countries = CountryList([("JP", 4), ("NL", 3), ("US", 2), ("CO", 1), ("ES", 1)])
+        countries = CountryList([("JP", 4), ("NL", 3), ("US", 2), ("CO", 1)])
         height = countries.measure(self.gtk.Orientation.VERTICAL, -1)[1]
-        layouts = countries._get_layouts()
-        self.assertEqual([num for num, _columns in layouts], [4, 2, 1])
+        ends = [end for _start, end in countries._get_ends()]
+        self.assertEqual(len(ends), 3)
 
-        for (num, columns), missing in ((layouts[0], 0), (layouts[1], 0), (layouts[2], 0), ((0, layouts[2][1]), 1)):
-            countries.allocate(countries._get_width(columns) - missing, height, -1, None)
+        for width, num in ((ends[2], 3), (ends[2] - 1, 2), (ends[1], 2), (ends[1] - 1, 1), (ends[0], 1)):
+            countries.allocate(width, height, -1, None)
             shown = [piece for piece in countries.pieces if piece.get_child_visible()]
             self.assertEqual(len(shown), num)
 

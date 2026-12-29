@@ -24657,3 +24657,7 @@ msgstr "Auch oft geladen"
 #, python-format
 msgid "%(country)s: %(users)s"
 msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Wo am meisten geladen wird"

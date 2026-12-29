@@ -19118,3 +19118,7 @@ msgstr ""
 #, python-format
 msgid "%(country)s: %(users)s"
 msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr ""

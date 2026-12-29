@@ -27,10 +27,10 @@ from pynicotine.utils import humanize
 MAX_ARTISTS = 5
 MIN_ARTISTS = 3
 MIN_USERS = 3          # of the first artist: with fewer, "the most downloaded" says nothing
-MAX_COUNTRIES = 4
+MAX_COUNTRIES = 3
 PHOTO_SIZE = 118       # as the covers of your collection, in the box above
 CIRCLE_SIZE = 40
-NUMBER_WIDTHS = (80, 80, 88, -1)
+MIN_NUMBER_WIDTH = 64
 FIRST_TEXT_WIDTH = 108
 MAX_WORD_LETTERS = 9   # in the largest letter: a longer one would be split
 
@@ -96,23 +96,22 @@ class ArtistPhoto(Cover):
 
 
 class CountryList(Gtk.Widget):
-    """Flags with the name of their country, two by two, at the right. Where the names are too long, two or one of them:
-    better fewer than a name that is cut."""
+    """Flags with the name of their country, in a line, the most users first: as many as fit, because a name that is cut
+    or a flag alone says nothing."""
 
     __gtype_name__ = "SdGlimpseCountries"
 
-    COLUMN_GAP = 16
-    ROW_GAP = 4
+    GAP = 12
 
     def __init__(self, countries):
         """countries: [(country, how many users)]."""
 
-        super().__init__(hexpand=True, valign=Gtk.Align.CENTER)
+        super().__init__(hexpand=True)
         self.pieces = []
 
         for country, num_users in countries[:MAX_COUNTRIES]:
             name = get_country_name(country)
-            piece = Gtk.Box(spacing=8, tooltip_text=_("%(country)s: %(users)s") % {
+            piece = Gtk.Box(spacing=4, tooltip_text=_("%(country)s: %(users)s") % {
                 "country": name, "users": format_users(num_users)})
             add_css_class(piece, "sd-glimpse-country")
             piece.append(Gtk.Image(icon_name=get_flag_icon_name(country)))
@@ -120,54 +119,41 @@ class CountryList(Gtk.Widget):
             piece.set_parent(self)
             self.pieces.append(piece)
 
-    def _get_layouts(self):
-        """[(pieces in sight, width of each column)], from the one that shows the most."""
+    def _get_ends(self):
+        """[(where it starts, where it ends)] of each piece."""
 
-        widths = [piece.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for piece in self.pieces]
-        layouts = [(len(widths), [max(widths[::2]), max(widths[1::2])])] if len(widths) > 2 else []
-        layouts += [(num, [max(widths[:num])]) for num in (2, 1) if num <= len(widths)]
-        return layouts
+        ends = []
+        start = 0
 
-    def _get_width(self, columns):
-        return sum(columns) + round(self.COLUMN_GAP * get_ui_scale()) * (len(columns) - 1)
+        for piece in self.pieces:
+            end = start + piece.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+            ends.append((start, end))
+            start = end + round(self.GAP * get_ui_scale())
 
-    def _get_row_height(self):
-        return max((piece.measure(Gtk.Orientation.VERTICAL, -1)[1] for piece in self.pieces), default=0)
+        return ends
 
     def do_measure(self, orientation, _for_size):
 
         if orientation == Gtk.Orientation.HORIZONTAL:
-            return 0, max((self._get_width(columns) for _num, columns in self._get_layouts()), default=0), -1, -1
+            ends = self._get_ends()
+            return (ends[0][1], ends[-1][1], -1, -1) if ends else (0, 0, -1, -1)
 
-        num_rows = min(2, len(self.pieces))
-        height = self._get_row_height() * num_rows + round(self.ROW_GAP * get_ui_scale()) * max(0, num_rows - 1)
+        height = max((piece.measure(orientation, -1)[1] for piece in self.pieces), default=0)
         return height, height, -1, -1
 
     def do_size_allocate(self, width, height, _baseline):
 
-        num_shown, columns = next(
-            (layout for layout in self._get_layouts() if self._get_width(layout[1]) <= width), (0, [0]))
-        scale = get_ui_scale()
-        row_height = self._get_row_height()
-        num_rows = -(-num_shown // len(columns))
-        top = (height - row_height * num_rows - round(self.ROW_GAP * scale) * (num_rows - 1)) // 2
         is_rtl = self.get_direction() == Gtk.TextDirection.RTL
 
-        for index, piece in enumerate(self.pieces):
-            piece.set_child_visible(index < num_shown)
+        for piece, (start, end) in zip(self.pieces, self._get_ends()):
+            piece.set_child_visible(end <= width)
 
-            if index >= num_shown:
-                continue
-
-            row, column = divmod(index, len(columns))
-            before = sum(columns[:column]) + round(self.COLUMN_GAP * scale) * column
-            left = width - self._get_width(columns) + before
-            allocation = Gdk.Rectangle()
-            allocation.x = width - left - columns[column] if is_rtl else left
-            allocation.y = top + row * (row_height + round(self.ROW_GAP * scale))
-            allocation.width = columns[column]
-            allocation.height = row_height
-            piece.size_allocate(allocation, -1)
+            if end <= width:
+                allocation = Gdk.Rectangle()
+                allocation.x = width - end if is_rtl else start
+                allocation.width = end - start
+                allocation.height = height
+                piece.size_allocate(allocation, -1)
 
     def do_dispose(self):
 
@@ -247,20 +233,21 @@ class Glimpse(Gtk.Box):
         box = Gtk.Box()
         add_css_class(box, "sd-glimpse-numbers")
 
-        for (title, text, number, place), width in zip(numbers, NUMBER_WIDTHS):
+        for title, text, number, place in numbers:
             words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             words.append(new_label(title, css_classes=("sd-t2", "sd-small"), ellipsize=False))
             words.append(self._create_number(text, number))
-            words.set_size_request(width, -1)
-            content = Gtk.Box(spacing=16)
-            content.append(words)
+            words.set_size_request(MIN_NUMBER_WIDTH, -1)
+            box.append(self._create_piece(words, "sd-glimpse-number", **place))
 
-            if place.get("card_id") == "map":
-                content.append(CountryList(countries))
+        if countries:
+            words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            words.append(new_label(_("Where they download most"), css_classes=("sd-t2", "sd-small")))
+            names = CountryList(countries)
+            names.set_vexpand(True)
+            words.append(names)
+            box.append(self._create_piece(words, "sd-glimpse-number", card_id="map"))
 
-            box.append(self._create_piece(content, "sd-glimpse-number", **place))
-
-        box.get_last_child().set_hexpand(True)
         return box
 
     # The artists #

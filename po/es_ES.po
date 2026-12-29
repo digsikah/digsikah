@@ -23648,3 +23648,7 @@ msgstr "También te descargan mucho"
 #, python-format
 msgid "%(country)s: %(users)s"
 msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Donde más te descargan"

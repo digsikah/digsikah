@@ -21721,3 +21721,7 @@ msgstr "Asko deskargatzen dizkizute hauek ere"
 #, python-format
 msgid "%(country)s: %(users)s"
 msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Herrialde nagusiak"
