@@ -1320,7 +1320,8 @@ class MiniPlayer:
             self._show_duration()
             self._set_position(position or 0, duration)
 
-        self.position_label.set_text(format_time(position))
+        # The tags can be wrong by a little: never past the end
+        self.position_label.set_text(format_time(min(position, duration) if position and duration else position))
         return True
 
     # In its window #
