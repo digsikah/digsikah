@@ -16,18 +16,23 @@ class GenresTest(TestCase):
         """The same genre however it's written, and the words that would send it to another family."""
 
         for family, genres in {
-            "rap": ("Hip-Hop", "hip hop", "HipHop", "Jazz Rap", "Trap", "G-Funk", "Latin Rap"),
-            "reggae": ("Dub", "Dancehall", "Ska Punk", "Roots Reggae"),
-            "rock": ("Rock", "Pop Rock", "Nu Metal", "Oi!", "Hardcore Punk", "Dream Pop", "Metalcore"),
-            "dance": ("Dance", "Eurodance", "Euro House", "Happy Hardcore", "Synth-Pop", "Pop", "K-Pop"),
-            "electro": ("Electro", "Elektro", "Electro Swing", "Big Beat", "Glitch Hop", "Electronic"),
-            "bass": ("Drum & Bass", "Drum'n'Bass", "DnB", "Dubstep", "UK Garage", "Ragga Jungle"),
-            "house": ("House", "Dub Techno", "Psytrance", "Hardcore", "Hardtek", "Tekno"),
+            "rap": ("Hip-Hop", "hip hop", "HipHop", "Jazz Rap", "Trap", "G-Funk", "Latin Rap", "Gangsta"),
+            "reggae": ("Dub", "Dancehall", "Ska Punk", "Roots Reggae", "Digidub", "Two-Tone"),
+            "rock": ("Rock", "Pop Rock", "Nu Metal", "Oi!", "Hardcore Punk", "Dream Pop", "Metalcore",
+                     "Cançó d'autor", "Rockabilly", "Krautrock"),
+            "dance": ("Dance", "Eurodance", "Euro House", "Happy Hardcore", "Synth-Pop", "Pop", "K-Pop",
+                      "EDM", "Big Room", "Retrowave"),
+            "electro": ("Electro", "Elektro", "Electro Swing", "Big Beat", "Glitch Hop", "Electronic",
+                        "Folktronica", "Chiptune"),
+            "bass": ("Drum & Bass", "Drum'n'Bass", "DnB", "Dubstep", "UK Garage", "Ragga Jungle", "Techstep"),
+            "house": ("House", "Dub Techno", "Psytrance", "Hardcore", "Hardtek", "Tekno", "Hardbass", "Hard Bass",
+                      "Electro House", "Rave"),
             "chill": ("Trip-Hop", "Downtempo", "Lo-Fi", "Ambient"),
             "soul": ("Soul", "R&B", "Acid Jazz", "Funk", "Popcorn"),
-            "latin": ("Cumbia Electrónica", "Reggaetón", "Rumba Catalana", "World Music"),
+            "latin": ("Cumbia Electrónica", "Reggaetón", "Rumba Catalana", "World Music", "Bhangra", "Raï",
+                      "Amapiano", "Boogaloo"),
             "classical": ("Classical", "Música Clàssica", "Soundtrack"),
-            None: ("", "Podcast", "Xyz")
+            None: ("", "Podcast", "Xyz", "Other", "Live", "Unknown")
         }.items():
             for genre in genres:
                 with self.subTest(genre):

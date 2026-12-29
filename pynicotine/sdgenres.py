@@ -18,30 +18,51 @@ RAP, REGGAE, ROCK, DANCE, ELECTRO, BASS, HOUSE, CHILL, SOUL, LATIN, CLASSICAL = 
 _RULES = [(family, re.compile(rf"\b(?:{words})\b")) for family, words in (
     # What another word would send somewhere else
     (ROCK, r"(?:rap|funk|nu|industrial|folk) ?(?:metal|rock)|rapcore|(?:post|melodic) hardcore|hardcore punk|"
-           r"garage (?:rock|punk)|dance punk|(?:indie|dream|noise|power|brit) ?pop|pop ?(?:punk|rock)|roots rock"),
+           r"garage (?:rock|punk)|dance punk|(?:indie|dream|noise|power|brit) ?pop|pop ?(?:punk|rock)|roots rock|"
+           r"jazz rock|dungeon synth|kraut ?rock|kosmische"),
+    (CLASSICAL, r"neo ?classical|(?:video ?)?game (?:music|score)|musique concrete|electroacoustic"),
     (CHILL, r"trip ?hop|down ?tempo|ambient|chill ?(?:out|wave|hop)?|lounge|lo ?fi(?! house)|idm|new age|"
-            r"easy listening|psy ?(?:bient|dub|chill)|drone"),
-    (DANCE, r"euro ?(?:dance|house|disco|beat|pop)|italo ?(?:disco|dance|house)?|happy hardcore|hands up|"
-            r"(?:synth|electro|dance) ?pop|synthwave|hi nrg|makina|bakalao|nu disco"),
+            r"easy listening|psy ?(?:bient|dub|chill)|drone|illbient|vapor ?wave|balearic|meditat\w+|"
+            r"field recordings?|hauntology"),
+    (DANCE, r"euro ?(?:dance|house|disco|beat|pop)|italo ?(?:disco|dance|house)?|happy hardcore|hands up|(?:synth|"
+            r"electro|dance) ?pop|synthwave|hi nrg|makina|bakalao|nu disco|edm|big ?room|dancefloor|nightcore|"
+            r"(?:retro|out)(?:wave|run)|darksynth|melbourne bounce"),
+    (HOUSE, r"hard ?bass|electro ?house|ghetto ?tech|ragga ?tek"),
     (ELECTRO, r"electro ?swing|glitch(?: ?hop)?|big ?beat|electro ?clash|break ?beats?|breaks|ebm|elektro|"
-              r"electro(?! (?:latino|cumbia|industrial))"),
+              r"electro(?! (?:latino|cumbia|industrial))|folktronica|indietronica|nu ?breaks?|chip ?tune|8 ?bit|"
+              r"broken beat|new ?beat|leftfield|complextro|plunderphonics|mash ?ups?"),
     (BASS, r"drum ?(?:and|n) ?bass|d ?(?:n|and) ?b|(?:\w+ ?)?jungle|breakcore|dubstep|brostep|neuro ?(?:funk|hop)?|"
+           r"\w+ ?(?:step|stepper)|crossbreed|jump up|drumfunk|moombahcore|uk funky|(?:jersey|baltimore) club|"
            r"garage(?! house)|2 ?step|ukg|grime|footwork|juke|moombahton|gqom|bassline|bass|liquid funk|halftime"),
-    (RAP, r"(?:\w+ ?)?rap|(?:\w+ ?)?hip ?hop|trap|boom ?bap|g ?funk|drill|phonk|crunk|turntablism"),
-    (HOUSE, r"(?:\w+ )?house|techno|(?:\w+)?trance|hard ?core|hard ?style|gabber|minimal(?! wave)|goa|"
-            r"acid(?:core)?(?! jazz)|(?:hard ?)?tek(?:no)?|tribe(?:core)?|(?:speed|french|terror|mental)core"),
-    (REGGAE, r"reggae|dub|ska(?: ?punk)?|rock ?steady|dance ?hall|ragga|roots|lovers rock|riddim|steppers"),
+    (RAP, r"(?:\w+ ?)?rap|(?:\w+ ?)?hip ?hop|trap|boom ?bap|g ?funk|drill|phonk|crunk|turntablism|gangsta|"
+          r"horrorcore|scratch"),
+    (HOUSE, r"(?:\w+ )?house|techno|(?:\w+)?trance|hard ?core|hard ?style|gabber|minimal(?! wave)|goa|donk|schranz|"
+            r"rominimal|microhouse|jump ?style|rave|dark ?psy|full on|extratone|dub techno|acid(?:core)?(?! jazz)|"
+            r"(?:hard ?)?tek(?:no)?|tribe(?:core)?|(?:speed|french|terror|mental)core"),
+    (REGGAE, r"reggae|dub|digi ?dub|ska(?: ?punk)?|2 ?tone|two tone|raggamuffin|steppas?|mento|rock ?steady|"
+             r"dance ?hall|ragga|roots|lovers rock|riddim|steppers"),
     (LATIN, r"latin[oa]?|cumbia|salsa|rumba|merengue|bachata|reggaeton|flamenco|bossa ?(?:nova)?|samba|mambo|tango|"
             r"afro ?(?:beats?|cuban)?|african|balkan|world|celtic|klezmer|kuduro|baile|funk carioca|mpb|tropical|"
             r"bolero|ranchera|mariachi|corridos?|son cubano|gypsy|copla|arabic|indian|bollywood|forro|zouk|soca|"
-            r"calypso|fado|chicha|mestizaje|mestissatge"),
+            r"calypso|fado|chicha|mestizaje|mestissatge|patxanka|patchanka|bhangra|desi|qawwali|raga|filmi|"
+            r"hindustani|carnatic|asian underground|amapiano|kizomba|kwaito|highlife|juju|soukous|mbalax|rai|chaabi|"
+            r"gnawa|tuareg|azonto|semba|morna|funana|coupe decale|cha cha(?: cha)?|guaracha|guajira|guaguanco|"
+            r"boogaloo|pachanga|charanga|porro|vallenato|champeta|huayno|andina|tecnocumbia|dembow|perreo|bouyon|"
+            r"tejano|nortena|norteno|duranguense|sertanejo|pagode|axe|choro|frevo|baiao|tropicalia|brega|turbofolk|"
+            r"rebetiko|turkish|persian|gipsy|manouche|kompa|konpa|taarab|gamelan|ethnic|etnica|irish|basque|sardana|"
+            r"nueva cancion|trova|enka|polka|native american"),
     (ROCK, r"(?:\w+ )?rock|punk|(?:\w+)?metal|grunge|shoegaze|(?:new|no|cold|dark|minimal) ?wave|goth(?:ic)?|emo|oi|"
-           r"indie|alternativ[eoa]?|folk|country|industrial|psychedelic|prog(?:ressive)?|screamo|metalcore|grindcore|"
-           r"noise|singer songwriter|acoustic|americana|bluegrass|surf|hardcore"),
-    (SOUL, r"soul|funk|jazz|blues|r and b|rnb|rhythm and blues|gospel|boogie|swing|bebop|big band|popcorn|fusion"),
-    (CLASSICAL, r"class?ic[ao]l?|classique|klassik|baroque|opera|orchestral|symphony|soundtracks?|score|ost|"
-                r"film|musicals?|bso"),
-    (DANCE, r"pop|\w+ ?pop|disco|dance"),
+           r"indie|alternativ[eoa]?|folk|country|industrial|psychedelic|prog(?:ressive)?|screamo|metalcore|"
+           r"grindcore|noise|singer songwriter|acoustic|americana|bluegrass|surf|hardcore|rockabilly|psychobilly|"
+           r"skiffle|crust|d ?beat|powerviolence|deathcore|easycore|djent|doom|sludge|stoner|thrash|slowcore|"
+           r"sadcore|batcave|neofolk|glam|aor|honky tonk|cantautor[ae]?s?|canco(?: d autor)?|nova canco|jam band"),
+    (SOUL, r"soul|funk|jazz|blues|r and b|rnb|rhythm and blues|gospel|boogie|swing|bebop|big band|popcorn|fusion|"
+           r"motown|doo ?wop|quiet storm|rare groove|(?:hard|post) bop|dixieland|ragtime|free improvisation|"
+           r"jazzdance"),
+    (CLASSICAL, r"class?ic[ao]l?|classique|klassik|baroque|opera|orchestral|symphony|soundtracks?|score|ost|film|"
+                r"musicals?|bso|bandas? sonoras?|chamber(?: music)?|choral|renaissance|medieval|gregorian|sonatas?|"
+                r"showtunes|minimalism"),
+    (DANCE, r"pop|\w+ ?pop|disco|dance|schlager|chanson|variete francaise|top 40|bubblegum|new romantic"),
     (ELECTRO, r"electroni\w+")
 )]
 
