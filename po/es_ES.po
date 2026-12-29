@@ -20601,10 +20601,6 @@ msgstr "Destacados"
 msgid "Albums they download most"
 msgstr "Álbumes que más te descargan"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Quién te descarga"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -22075,10 +22071,6 @@ msgstr "En Carpetas compartidas, haz clic en «Con candado», encima de las carp
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Últimos 30 días"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Anteriores"
@@ -22134,16 +22126,6 @@ msgstr "Mostrar la colección"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Tus estadísticas"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s y %(countries)s en 30 días"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s en 30 días"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -23577,3 +23559,42 @@ msgstr "Activa la campana en la página de un artista y recibirás un aviso cuan
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "lanzamiento, álbum, campana, aviso, MusicBrainz"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Desde el primer día"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Has subido"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "Te han descargado"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "Ha descargado de ti"
+msgstr[1] "Han descargado de ti"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Has llegado a"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "El artista que más te descargan"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Other artists they download"
+msgstr "Otros artistas que te descargan"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Donde más te descargan"

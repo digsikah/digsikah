@@ -196,21 +196,22 @@ class FunFactsTest(TestCase):
     def test_glimpse_on_your_profile(self):
         """What people want most only once there's enough to compare, and each piece opens its own place."""
 
+        from pynicotine.gtkgui.sdglimpse import get_top_artists  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdglimpse import get_top_countries  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdglimpse import Glimpse  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdglimpse import get_top_albums  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdstories import StoryList  # pylint: disable=import-outside-toplevel
 
         statistics = Statistics([], {}, lambda _username: None)
-        statistics.albums = {(title, "snap!"): Album(title, "Snap!", False, (), "") for title in ("a", "b", "c")}
-        transfers = [transfer._replace(username=username, album=(title, "snap!"))
-                     for transfer, (title, username) in zip(self.get_transfers(), (
-                         ("a", "anna"), ("a", "pol"), ("a", "eva"), ("b", "anna"), ("b", "pol"), ("c", "eva")))]
+        transfers = [transfer._replace(username=username, artist=artist, country=country)
+                     for transfer, (artist, username, country) in zip(self.get_transfers(), (
+                         ("a", "anna", "ES"), ("a", "pol", "JP"), ("a", "eva", "ES"), ("b", "anna", "ES"),
+                         ("b", "pol", "JP"), ("c", "eva", "ES")))]
 
-        self.assertEqual(get_top_albums(statistics, []), [])
-        self.assertEqual(get_top_albums(statistics, transfers[:5]), [])   # only two albums
-        self.assertEqual(get_top_albums(statistics, transfers[1:]), [])   # two users took the first one
-        albums = get_top_albums(statistics, transfers)
-        self.assertEqual([len(count.usernames) for count in albums], [3, 2, 1])
+        self.assertEqual(get_top_artists([]), [])
+        self.assertEqual(get_top_artists(transfers[:5]), [])   # only two artists
+        self.assertEqual(get_top_artists(transfers[1:]), [])   # two users took the first one
+        self.assertEqual([(count.key, len(count.usernames)) for count in get_top_artists(transfers)],
+                         [("a", 3), ("b", 2), ("c", 1)])
+        self.assertEqual(get_top_countries(transfers), [("ES", 2), ("JP", 1)])
 
         def get_buttons(widget):
 
@@ -221,16 +222,62 @@ class FunFactsTest(TestCase):
 
             return buttons
 
-        stories = StoryList(Mock(stats_ban_marks=[]), Mock())
-        self.fill(stories)
-        on_open = Mock()
+        numbers = [{}, {}, {"card_id": "users"}, {"card_id": "map"}, {"card_id": "map"}]
+        artists = [{"filters": {"artist": artist}} for artist in "abc"]
+        nowhere = [transfer._replace(country=None) for transfer in transfers]
 
-        for button in get_buttons(Glimpse(statistics, transfers, albums, Mock(), stories, on_open)):
-            button.emit("clicked")
+        for shown, places in (
+            (transfers, numbers + artists), (transfers[:5], numbers), (nowhere, numbers[:3] + artists)
+        ):
+            on_open = Mock()
 
-        self.assertEqual([call.kwargs for call in on_open.call_args_list], [
-            {"card_id": "map"}, *({"filters": {"album": (title, "snap!")}} for title in "abc"), {"card_id": "facts"}])
-        self.assertEqual(get_buttons(Glimpse(statistics, transfers, albums, Mock(), stories)), [])
+            for button in get_buttons(Glimpse(statistics, shown, Mock(), on_open)):
+                button.emit("clicked")
+
+            self.assertEqual([call.kwargs for call in on_open.call_args_list], places)
+
+        self.assertEqual(get_buttons(Glimpse(statistics, transfers, Mock())), [])
+
+    def test_glimpse_countries_are_never_cut(self):
+        """Fewer countries rather than half a name, and a flag never without its name."""
+
+        from pynicotine.gtkgui.sdglimpse import CountryList  # pylint: disable=import-outside-toplevel
+
+        countries = CountryList([("JP", 4), ("NL", 3), ("US", 2), ("CO", 1)])
+        height = countries.measure(self.gtk.Orientation.VERTICAL, -1)[1]
+        ends = [end for _start, end in countries._get_ends()]
+        self.assertEqual(len(ends), 3)
+
+        for width, num in ((ends[2], 3), (ends[2] - 1, 2), (ends[1], 2), (ends[1] - 1, 1), (ends[0], 1)):
+            countries.allocate(width, height, -1, None)
+            shown = [piece for piece in countries.pieces if piece.get_child_visible()]
+            self.assertEqual(len(shown), num)
+
+            for piece in shown:
+                self.assertGreaterEqual(piece.get_width(), piece.measure(self.gtk.Orientation.HORIZONTAL, -1)[1])
+
+        self.assertEqual(CountryList([]).measure(self.gtk.Orientation.HORIZONTAL, -1)[1], 0)
+
+    def test_glimpse_artist_without_a_picture_has_a_cover(self):
+
+        from pynicotine.gtkgui.sdglimpse import ArtistPhoto  # pylint: disable=import-outside-toplevel
+
+        asked = []
+
+        class Loader:
+            @staticmethod
+            def get(key, _album, callback):
+                asked.append(key)
+                callback(None)
+
+        photo = ArtistPhoto(118)
+        photo.show_artist("Snap!", (("a", "snap!"), Album("a", "Snap!", False, (), "")), Loader())
+        photo.show_artist("Snap!", None, Loader())
+
+        # The picture, the cover and then the picture alone
+        self.assertEqual(len(asked), 3)
+        self.assertEqual(asked[1], ("a", "snap!"))
+        self.assertEqual(asked[2], asked[0])
 
     def test_no_marks_of_banned_users_stay_behind(self):
 

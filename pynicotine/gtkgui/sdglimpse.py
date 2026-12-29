@@ -1,68 +1,191 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""A glimpse of Statistics on your profile: who downloads from you, what they want most and a fun fact. Each piece opens
-its own place in Statistics."""
+"""A glimpse of Statistics on your profile: how much you have given since the first day, how far it got and the artists
+people take most. Each piece opens its own place in Statistics."""
 
+from gi.repository import Gdk
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.sdartistcell import ArtistCircle
+from pynicotine.gtkgui.sdartistcell import get_picture_key
+from pynicotine.gtkgui.sdcommon import limit_lines
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdstatspage import Cover
-from pynicotine.gtkgui.sdstatspage import Row
-from pynicotine.gtkgui.sdstatspage import RowCell
 from pynicotine.gtkgui.sdstories import format_countries
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdstats import count_by
+from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
-NUM_ALBUMS = 3
-MIN_USERS = 3         # of the first album: with fewer, "the most downloaded" says nothing
-MAX_FLAGS = 4
-WHO_WIDTH = 168
-WIDE_TITLE_CHARS = 36  # a long title keeps this much, and the artist is cut before
+MAX_ARTISTS = 5
+MIN_ARTISTS = 3
+MIN_USERS = 3          # of the first artist: with fewer, "the most downloaded" says nothing
+MAX_COUNTRIES = 3
+PHOTO_SIZE = 118       # as the covers of your collection, in the box above
+CIRCLE_SIZE = 40
+MIN_NUMBER_WIDTH = 64
+FIRST_TEXT_WIDTH = 108
+MAX_WORD_LETTERS = 9   # in the largest letter: a longer one would be split
 
 
-def get_top_albums(statistics, transfers):
-    """The count of the albums that most people took something from, or [] while there are too few to compare."""
+def get_top_artists(transfers):
+    """The count of the artists that most people took something from, or [] while there are too few to compare."""
 
-    counts = statistics.sort_albums(count_by(transfers, "album"))
+    counts = [count for count in count_by(transfers, "artist") if count.key]
+    counts.sort(key=lambda count: (-len(count.usernames), -count.num_files))
 
-    if len(counts) < NUM_ALBUMS or len(counts[0].usernames) < MIN_USERS:
+    if len(counts) < MIN_ARTISTS or len(counts[0].usernames) < MIN_USERS:
         return []
 
-    return counts[:NUM_ALBUMS]
+    return counts[:MAX_ARTISTS]
+
+
+def get_top_countries(transfers):
+    """[(country, how many users)], the most users first."""
+
+    users = {}
+
+    for transfer in transfers:
+        if transfer.country is not None:
+            users.setdefault(transfer.country, set()).add(transfer.username)
+
+    return sorted(((country, len(usernames)) for country, usernames in users.items()),
+                  key=lambda country: (-country[1], country[0]))
+
+
+class ArtistPhoto(Cover):
+    """The picture of an artist, as large as a cover. Without one, the cover of their album that people take most."""
+
+    __gtype_name__ = "SdGlimpseArtistPhoto"
+
+    def __init__(self, size):
+
+        super().__init__(size)
+        self._other_cover = None
+        self._is_waiting = False
+        self.set_valign(Gtk.Align.START)
+
+    def show_artist(self, name, album, loader):
+        """album: (key, album), or None."""
+
+        self.set_initial(name)
+        key = get_picture_key(name)
+        self._other_cover = (*album, loader) if album is not None else None
+        self._is_waiting = True
+        self.show_album(key, ArtistItem(name, "", 0, 0, 0, key[1], ""), loader)
+
+    def _on_read(self, textures):
+
+        if textures is None and self._other_cover is not None:
+            other_cover, self._other_cover = self._other_cover, None
+            self.show_album(*other_cover)
+            return
+
+        self._is_waiting = False
+        super()._on_read(textures)
+
+    def _show_icon(self, is_shown):
+        super()._show_icon(is_shown and not self._is_waiting)
+
+
+class CountryList(Gtk.Widget):
+    """Flags with the name of their country, in a line, the most users first: as many as fit, because a name that is cut
+    or a flag alone says nothing."""
+
+    __gtype_name__ = "SdGlimpseCountries"
+
+    GAP = 12
+
+    def __init__(self, countries):
+        """countries: [(country, how many users)]."""
+
+        super().__init__(hexpand=True)
+        self.pieces = []
+
+        for country, num_users in countries[:MAX_COUNTRIES]:
+            name = get_country_name(country)
+            piece = Gtk.Box(spacing=4, tooltip_text=_("%(country)s: %(users)s") % {
+                "country": name, "users": format_users(num_users)})
+            add_css_class(piece, "sd-glimpse-country")
+            piece.append(Gtk.Image(icon_name=get_flag_icon_name(country)))
+            piece.append(new_label(name, css_classes=("sd-small",), ellipsize=False))
+            piece.set_parent(self)
+            self.pieces.append(piece)
+
+    def _get_ends(self):
+        """[(where it starts, where it ends)] of each piece."""
+
+        ends = []
+        start = 0
+
+        for piece in self.pieces:
+            end = start + piece.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+            ends.append((start, end))
+            start = end + round(self.GAP * get_ui_scale())
+
+        return ends
+
+    def do_measure(self, orientation, _for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            ends = self._get_ends()
+            return (ends[0][1], ends[-1][1], -1, -1) if ends else (0, 0, -1, -1)
+
+        height = max((piece.measure(orientation, -1)[1] for piece in self.pieces), default=0)
+        return height, height, -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        is_rtl = self.get_direction() == Gtk.TextDirection.RTL
+
+        for piece, (start, end) in zip(self.pieces, self._get_ends()):
+            piece.set_child_visible(end <= width)
+
+            if end <= width:
+                allocation = Gdk.Rectangle()
+                allocation.x = width - end if is_rtl else start
+                allocation.width = end - start
+                allocation.height = height
+                piece.size_allocate(allocation, -1)
+
+    def do_dispose(self):
+
+        for piece in self.pieces:
+            piece.unparent()
+
+        self.pieces = []
 
 
 class Glimpse(Gtk.Box):
 
     __gtype_name__ = "SdStatsGlimpse"
 
-    def __init__(self, statistics, transfers, albums, covers, stories, on_open=None):
-        """transfers: of the period. albums: get_top_albums(). on_open(card_id=None, filters=None), or None where
-        nothing leads away."""
+    def __init__(self, statistics, transfers, covers, on_open=None):
+        """on_open(card_id=None, filters=None), or None where nothing leads away."""
 
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(self, "sd-glimpse")
         self.on_open = on_open
+        self.append(self._create_numbers(transfers))
+        artists = get_top_artists(transfers)
 
-        columns = Gtk.Box()
-        columns.append(self._create_who(transfers))
-        columns.append(self._create_albums(statistics, albums, covers))
-        self.append(columns)
-
-        if stories.shown:
-            on_click = None if on_open is None else lambda: on_open(card_id="facts")
-            self.append(stories.create_tile(stories.shown[0], on_click, _("Show statistics")))
+        if artists:
+            self.append(self._create_artists(statistics, transfers, artists, covers))
 
     def _create_piece(self, content, css_class, tooltip=None, **place):
         """What a click opens in Statistics, or the same without the click."""
 
+        content.set_hexpand(True)
+
         if self.on_open is None:
             piece = Gtk.Box()
-            content.set_hexpand(True)
             piece.append(content)
         else:
             piece = Gtk.Button(child=content)
@@ -74,85 +197,116 @@ class Glimpse(Gtk.Box):
         piece.set_tooltip_text(tooltip)
         return piece
 
+    # How much #
+
     @staticmethod
-    def _create_number(text, number, css_class):
+    def _create_number(text, number):
         """"316 users", with the number larger, wherever each language puts it."""
 
-        box = Gtk.Box(spacing=8)
-        before, number, after = text.partition(humanize(number))
+        box = Gtk.Box(spacing=4)
+        before, number, after = text.partition(number)
 
-        for part, css_classes in ((before, ("sd-t2", "sd-small")), (number, (css_class,)),
+        for part, css_classes in ((before, ("sd-t2", "sd-small")), (number, ("sd-subtitle",)),
                                   (after, ("sd-t2", "sd-small"))):
             if part.strip():
                 label = new_label(part.strip(), css_classes=css_classes, ellipsize=False)
-                label.set_valign(Gtk.Align.BASELINE_CENTER)
+                label.set_valign(Gtk.Align.BASELINE_FILL)
                 box.append(label)
 
         return box
 
-    def _create_who(self, transfers):
-
-        users = {}
-
-        for transfer in transfers:
-            if transfer.country is not None:
-                users.setdefault(transfer.country, set()).add(transfer.username)
+    def _create_numbers(self, transfers):
 
         num_users = len({transfer.username for transfer in transfers})
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        content.append(new_label(_("Who downloads from you"), css_classes=("sd-t2", "sd-small", "sd-glimpse-title")))
-        content.append(self._create_number(format_users(num_users), num_users, "sd-subtitle"))
+        countries = get_top_countries(transfers)
+        size = human_size(sum(transfer.size for transfer in transfers))
+        numbers = [
+            (_("You've uploaded"), size, size, {}),
+            (_("They've downloaded"), format_files(len(transfers)), humanize(len(transfers)), {}),
+            (ngettext("Has downloaded from you", "Have downloaded from you", num_users), format_users(num_users),
+             humanize(num_users), {"card_id": "users"})]
 
-        if users:
-            # With its flags close, at the height of the last album
-            countries = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True, valign=Gtk.Align.END)
-            add_css_class(countries, "sd-glimpse-countries")
-            countries.append(self._create_number(format_countries(len(users)), len(users), "sd-body-strong"))
-            countries.append(self._create_flags(sorted(users, key=lambda country: (-len(users[country]), country))))
-            content.append(countries)
+        if countries:
+            numbers.append((_("You've reached"), format_countries(len(countries)), humanize(len(countries)),
+                            {"card_id": "map"}))
 
-        piece = self._create_piece(content, "sd-glimpse-who", card_id="map")
-        piece.set_size_request(WHO_WIDTH, -1)
+        box = Gtk.Box()
+        add_css_class(box, "sd-glimpse-numbers")
+
+        for title, text, number, place in numbers:
+            words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            words.append(new_label(title, css_classes=("sd-t2", "sd-small"), ellipsize=False))
+            words.append(self._create_number(text, number))
+            words.set_size_request(MIN_NUMBER_WIDTH, -1)
+            box.append(self._create_piece(words, "sd-glimpse-number", **place))
+
+        if countries:
+            words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            words.append(new_label(_("Where they download most"), css_classes=("sd-t2", "sd-small")))
+            names = CountryList(countries)
+            names.set_vexpand(True)
+            words.append(names)
+            box.append(self._create_piece(words, "sd-glimpse-number", card_id="map"))
+
+        return box
+
+    # The artists #
+
+    def _create_artists(self, statistics, transfers, counts, covers):
+
+        box = Gtk.Box()
+        add_css_class(box, "sd-glimpse-artists")
+        box.append(self._create_first_artist(statistics, transfers, counts[0], covers))
+
+        others = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        others.append(new_label(_("Other artists they download"), css_classes=("sd-t2", "sd-small", "sd-glimpse-title")))
+        grid = Gtk.Grid(column_homogeneous=True, row_spacing=4, valign=Gtk.Align.END, vexpand=True)
+
+        for index, count in enumerate(counts[1:]):
+            grid.attach(self._create_other_artist(count, covers), index % 2, index // 2, 1, 1)
+
+        if len(counts) <= 3:
+            grid.set_valign(Gtk.Align.START)
+
+        others.append(grid)
+        box.append(others)
+        return box
+
+    def _create_first_artist(self, statistics, transfers, count, covers):
+
+        albums = statistics.sort_albums(count_by(
+            [transfer for transfer in transfers if transfer.artist == count.key], "album"))
+        key = albums[0].key if albums else None
+        photo = ArtistPhoto(PHOTO_SIZE)
+        photo.show_artist(count.key, (key, statistics.albums[key]) if key in statistics.albums else None, covers)
+
+        words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.START)
+        words.append(new_label(_("The artist they download most"), css_classes=("sd-t2", "sd-small"), wrap=True))
+        is_long = max(map(len, count.key.split())) > MAX_WORD_LETTERS
+        name = new_label(count.key, css_classes=("sd-body-strong" if is_long else "sd-subtitle",))
+        words.append(limit_lines(name, 2))
+        words.append(new_label(format_users(len(count.usernames)), css_classes=("sd-t2", "sd-small")))
+
+        # As wide as the cover over it, whatever the name
+        holder = Gtk.Overlay(child=Gtk.Box())
+        holder.get_child().set_size_request(FIRST_TEXT_WIDTH, -1)
+        holder.add_overlay(words)
+
+        content = Gtk.Box(spacing=12)
+        content.append(photo)
+        content.append(holder)
+        piece = self._create_piece(content, "sd-glimpse-first-artist", count.key, filters={"artist": count.key})
+        piece.set_hexpand(False)
         return piece
 
-    @staticmethod
-    def _create_flags(countries):
+    def _create_other_artist(self, count, covers):
 
-        box = Gtk.Box(spacing=8)
-
-        for country in countries[:MAX_FLAGS]:
-            flag = Gtk.Image(icon_name=get_flag_icon_name(country), tooltip_text=get_country_name(country))
-            add_css_class(flag, "sd-stats-story-flag")
-            box.append(flag)
-
-        if len(countries) > MAX_FLAGS:
-            box.append(new_label(f"+{humanize(len(countries) - MAX_FLAGS)}", css_classes=("sd-t2", "sd-small"),
-                                 ellipsize=False))
-
-        return box
-
-    def _create_albums(self, statistics, counts, covers):
-
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        add_css_class(box, "sd-glimpse-albums")
-        box.append(new_label(_("Albums they download most"), css_classes=("sd-t2", "sd-small", "sd-glimpse-title")))
-
-        for count in counts:
-            album = statistics.albums[count.key]
-            cover = Cover(32)
-            cover.set_valign(Gtk.Align.CENTER)
-            add_css_class(cover, "sd-small-cover")
-            cover.show_album(count.key, album, covers)
-
-            cell = RowCell()
-            cell.show_row(Row(count.key, album.title, len(count.usernames) / len(counts[0].usernames),
-                              format_users(len(count.usernames)), detail=album.artist or "", can_cut_detail=True))
-            cell.prepend(cover)
-
-            if len(album.title) > WIDE_TITLE_CHARS:
-                cell.name_label.set_width_chars(WIDE_TITLE_CHARS)
-
-            name = " · ".join(text for text in (album.title, album.artist) if text)
-            box.append(self._create_piece(cell, "sd-glimpse-album", name, filters={"album": count.key}))
-
-        return box
+        circle = ArtistCircle(CIRCLE_SIZE)
+        circle.show_artist(count.key, covers)
+        words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
+        words.append(new_label(count.key, css_classes=("sd-body",)))
+        words.append(new_label(format_users(len(count.usernames)), css_classes=("sd-t2", "sd-small")))
+        content = Gtk.Box(spacing=12)
+        content.append(circle)
+        content.append(words)
+        return self._create_piece(content, "sd-glimpse-artist", count.key, filters={"artist": count.key})

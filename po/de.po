@@ -21607,10 +21607,6 @@ msgstr "Highlights"
 msgid "Albums they download most"
 msgstr "Alben, die am meisten bei dir heruntergeladen werden"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Wer von dir lädt"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Karte"
@@ -23081,10 +23077,6 @@ msgstr "Klicke unter „Freigegebene Ordner“ auf „Verschlossen“ über dein
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Letzte 30 Tage"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Älter"
@@ -23140,16 +23132,6 @@ msgstr "Sammlung anzeigen"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Deine Statistiken"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s und %(countries)s in 30 Tagen"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s in 30 Tagen"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -24583,3 +24565,42 @@ msgstr "Schalte auf der Seite eines Künstlers die Glocke ein und erfahre, wenn 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "Veröffentlichung, Album, Glocke, Hinweis, MusicBrainz"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Seit dem ersten Tag"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Hochgeladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "Bei dir geladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "Hat geladen"
+msgstr[1] "Haben geladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Du erreichst"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "Am meisten geladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Other artists they download"
+msgstr "Andere oft geladene Künstler"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Wo am meisten geladen wird"

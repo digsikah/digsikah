@@ -18672,10 +18672,6 @@ msgstr "Nabarmenak"
 msgid "Albums they download most"
 msgstr "Gehien deskargatzen dizkizuten albumak"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Nork deskargatzen dizun"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -20146,10 +20142,6 @@ msgstr "Partekatutako karpetetan, egin klik «Giltzarrapoarekin» aukeran, karpe
 msgid "Last 7 days"
 msgstr "Azken 7 egunak"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Azken 30 egunak"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Zaharragoak"
@@ -20205,16 +20197,6 @@ msgstr "Erakutsi bilduma"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Zure estatistikak"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s eta %(countries)s 30 egunean"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s 30 egunean"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -21648,3 +21630,42 @@ msgstr "Aktibatu kanpaia artista baten orrian, eta abisua jasoko duzu zerbait at
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "argitalpena, albuma, kanpaia, abisua, MusicBrainz"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Lehen egunetik"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Igo duzu"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "Deskargatu dizute"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "Zugandik deskargatu du"
+msgstr[1] "Zugandik deskargatu dute"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Hona iritsi zara"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "Gehien deskargatzen dizuten artista"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Other artists they download"
+msgstr "Deskargatzen dizkizuten beste artistak"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Herrialde nagusiak"

@@ -16336,10 +16336,6 @@ msgstr "Highlights"
 msgid "Albums they download most"
 msgstr "Albums they download most"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Who downloads from you"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Map"
@@ -17639,10 +17635,6 @@ msgstr "In Shared folders, click “With a lock”, over your folders: on the ri
 msgid "Last 7 days"
 msgstr "Last 7 days"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Last 30 days"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Older"
@@ -17697,16 +17689,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
@@ -19053,3 +19035,42 @@ msgstr "Turn on the bell on an artist's page, and you'll get a notice when they 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "release, album, bell, MusicBrainz"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Other artists they download"
+msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr ""
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr ""
