@@ -51,14 +51,20 @@ class BoardTest(TestCase):
     def test_groups(self):
         self.assertEqual(tuple(self._get_groups()), StatisticsPage.GROUPS)
 
+    def test_activity_second(self):
+        """The numbers are seen without scrolling, right after what they download, or what you do."""
+
+        for groups in (StatisticsPage.GROUPS, StatisticsPage.DOWN_GROUPS):
+            self.assertEqual(groups[1], "activity")
+
     def test_four_columns(self):
 
         self.assertEqual([arrange(SHAPES, card_ids, 4) for card_ids in self._get_groups().values()], [
             [[("albums", 2), ("artists", 1), ("songs", 1)]],
+            [[("activity", 4)]],
             [[("map", 3), ("users", 1)]],
             [[("facts", 4)]],
-            [[("genres", 1), ("decades", 1), ("formats", 1), ("new_artists", 1)]],
-            [[("activity", 4)]]
+            [[("genres", 1), ("decades", 1), ("formats", 1), ("new_artists", 1)]]
         ])
 
     def test_more_cards_than_columns(self):
