@@ -68,6 +68,11 @@ def format_times(num_times):
     return ngettext("%(num)s time", "%(num)s times", num_times) % {"num": humanize(num_times)}
 
 
+def format_plays(num_plays):
+    """The same song twice is two."""
+    return ngettext("%(num)s play", "%(num)s plays", num_plays) % {"num": humanize(num_plays)}
+
+
 def format_duration(seconds):
     """"47 min", "5 h 8 min", "2 h"."""
 
@@ -169,7 +174,6 @@ class StatisticsSource:
         self._read_from = None     # the database, and how many edits it had when the history was read
         self._statistics = {}
         self._plays_state = None
-        self.has_plays = False
         self._names = None  # the ones of your collection, when they were counted
         self._thread = None
         self._has_checked = False  # that no file changed since its tags were kept: once each time the program starts
@@ -186,7 +190,6 @@ class StatisticsSource:
             self._read_from = self._plays_state = None
             self._statistics = {}
             self.first_day = None
-            self.has_plays = False
             return
 
         self._statistics = {
@@ -230,7 +233,6 @@ class StatisticsSource:
             {"direction": "played", "result": "done", "username": "", "virtual_path": row["path"],
              "local_path": row["path"], "size": row["seconds"], "quality": None, "finished_at": row["played_at"]}
             for row in database.get_plays()]
-        self.has_plays = bool(self._rows["played"])
         return True
 
     def _load_rows(self, database):

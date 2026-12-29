@@ -54,6 +54,7 @@ from pynicotine.gtkgui.sdgenrepanel import GenrePanel
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import stand_on_line
+from pynicotine.gtkgui.sdlistenedpage import ListenedPage
 from pynicotine.gtkgui.sdplayer import MAX_NOTE_LETTERS
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
@@ -150,6 +151,7 @@ from pynicotine.utils import humanize
 
 ALBUMS, ARTISTS, SONGS, _LISTS = KINDS = ("albums", "artists", "songs", LISTS)
 FOUND_KINDS = (ALBUMS, ARTISTS, LISTS, SONGS)  # the songs take all the room that is left
+LISTENED = "listened"                       # what you play most: a page of its own in the place of the list
 ALL = "all"                                 # only while you search: a few of each
 MAX_FOUND_ROWS = {ALBUMS: 1, ARTISTS: 1, LISTS: 1, SONGS: 8}
 MIN_FOUND_SONG_ROWS = 4                     # of an artist: the same cover over and over, and the album is there too
@@ -188,6 +190,7 @@ MAX_JUMP_TRIES = 50     # until the list has stopped, 2 seconds at most
 SONGS_WAIT_MS = 150    # for the songs of an album, with the page before it still in sight
 MAX_READ_ALBUMS = 30
 FOUND_WAIT_MS = 350    # without another letter, after what the field itself waits
+LISTENED_WAIT_MS = 1000
 READING_LINE = 1 / 3
 SCROLLED_PLACE_TIME = 0.167  # seconds: scrolling, the piece that says where you are only goes along
 LETTER_COLUMNS = 7
@@ -912,6 +915,7 @@ class CollectionPage:
         self.items = {kind: [] for kind in KINDS}
         self._album_songs = (None, [])  # (albums, their songs), for the search
         self._albums_by_path = (None, {})
+        self._songs_by_path = (None, None, {})
         self.found_songs = []        # by a search of everything: more than the ones in sight
         self.row_kinds = None        # what is in each row, when there are a few of each
         self.is_song_list = False    # the loose songs one by one, not in piles
@@ -964,6 +968,7 @@ class CollectionPage:
         self._ready_timer_id = 0     # until it's time to read what you have, before you ask for it
         self.is_place_queued = False
         self.is_listening = False
+        self._listened_timer_id = 0
         self.chosen_path = None      # the loose song that a click chose
         self._playing_artist = (None, None)  # (path, sort_name)
         self.is_reading = False   # the tags, for the first time
@@ -999,6 +1004,8 @@ class CollectionPage:
         self.found_page = FoundPage(self)
         self.found_page.widget.set_visible(False)
         content.append(self.found_page.widget)
+        self.listened_page = ListenedPage(self)
+        content.append(self.listened_page.widget)
         self._found_timer_id = 0
         self._found_ahead = (None, None, None)  # (query, albums, what was found), until it's shown
         self.adaptive = AdaptiveWidth(content, 480, self.on_width)
@@ -1051,13 +1058,15 @@ class CollectionPage:
         self.kind_counts = {}
 
         for kind, text in ((ALL, _("All")), (ALBUMS, _("Albums")), (ARTISTS, _("Artists")), (SONGS, _("Loose songs")),
-                           (LISTS, _("Lists"))):
+                           (LISTS, _("Lists")), (LISTENED, _("Listened to"))):
             label = Gtk.Box(spacing=8)
             label.append(Gtk.Label(label=text))
             self.kind_counts[kind] = new_label(css_classes=("sd-t2",), ellipsize=False)
+            self.kind_counts[kind].set_visible(False)
             label.append(self.kind_counts[kind])
             button = Gtk.ToggleButton(
-                child=label, group=self.kind_buttons.get(ALL), active=kind == self.kind, visible=kind != ALL)
+                child=label, group=self.kind_buttons.get(ALL), active=kind == self.kind,
+                visible=kind not in {ALL, LISTENED})
             set_name(button, text)
             self.kind_buttons[kind] = button
 
@@ -1114,6 +1123,19 @@ class CollectionPage:
         sort_box.append(self.total_label)
         self.choices_box.append(sort_box)
         self.sort_box = sort_box
+        self.period_dropdown = create_dropdown(
+            [label for _period, label in self.own_profile.get_periods()], valign=Gtk.Align.CENTER,
+            get_details=self.own_profile.get_period_days)
+        self.period_dropdown.set_selected(len(self.own_profile.get_periods()) - 1)
+        self.period_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Period")])
+        self.period_dropdown.connect("notify::selected", lambda dropdown, _pspec: self.choose_listened_period(
+            self.own_profile.get_periods()[dropdown.get_selected()][0]))
+        self.listened_label = new_label(css_classes=("sd-t2",), ellipsize=False)
+        self.listened_label.set_margin_start(4)  # 12 in all
+        self.listened_box = Gtk.Box(spacing=8, visible=False)
+        self.listened_box.append(self.period_dropdown)
+        self.listened_box.append(self.listened_label)
+        self.choices_box.append(self.listened_box)
         self.pictures_button = Gtk.Button(
             child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
                 "sd-search-symbolic", _("Search for pictures")),
@@ -1274,6 +1296,12 @@ class CollectionPage:
     def on_width(self, width):
 
         self._fit_bar(width)
+        self.listened_page.on_width(width)
+
+        if self.kind == LISTENED:
+            # The list is made again when it's back
+            self._fit_covers(width)
+            return GLib.SOURCE_REMOVE
 
         if self.own_profile.page_id != "collection":
             self._fit_covers(width)
@@ -1315,12 +1343,15 @@ class CollectionPage:
             _("Shared folders") if is_narrow else _("Manage the files in Shared folders"))
 
         spacing = 8 * get_ui_scale()
-        choices_width = get_width(self.kind_box) + get_width(self.sort_box) + 3 * spacing
+        # "Sort by" is apart from the tabs; the period says what the tab is about
+        choices_spacing = 8 if self.kind == LISTENED else 24
+        choices_width = (get_width(self.kind_box) + get_width(self.sort_box) + get_width(self.listened_box)
+                         + choices_spacing * get_ui_scale())
         is_wide = choices_width + get_width(self.tools_box) + spacing <= width
         self.bar.set_orientation(Gtk.Orientation.HORIZONTAL if is_wide else Gtk.Orientation.VERTICAL)
         self.choices_box.set_orientation(
             Gtk.Orientation.HORIZONTAL if choices_width <= width else Gtk.Orientation.VERTICAL)
-        self.choices_box.set_spacing(24 if choices_width <= width else 8)
+        self.choices_box.set_spacing(choices_spacing if choices_width <= width else 8)
 
     def _fit_covers(self, width):
 
@@ -1366,6 +1397,7 @@ class CollectionPage:
         self.motion.finish()
         self.jumped_place = None
         self.scrolled.get_vadjustment().set_value(0)
+        self.listened_page.scroll_to_top()
 
         if self._shown is not None and self.places:
             self._show_place(self.places[0])
@@ -1387,6 +1419,10 @@ class CollectionPage:
 
     def keep_place(self):
         """Before the list goes out of sight."""
+
+        if self.is_listened_shown():
+            self._left_place = (None, self.listened_page.get_value())
+            return
 
         if self._shown is None or self.own_profile.page_id != "collection" or not self.scrolled.get_mapped():
             return
@@ -1463,7 +1499,7 @@ class CollectionPage:
             # Made again meanwhile, with what has just come or in a window of another size
             place = self._left_place
 
-        if place is not None and self._shown is not None:
+        if place is not None and (self._shown is not None or self.kind == LISTENED):
             self._put_in_place(*place)
 
     def _set_items(self, summary):
@@ -1856,19 +1892,22 @@ class CollectionPage:
         if found is None or query != self.query or albums is not self.items[ALBUMS]:
             found = self._find(self.query)
 
-        if not self.query and self.kind == ALL:
+        if (not self.query and self.kind == ALL) or (self.kind == LISTENED and not self.has_played):
             self._set_kind(ALBUMS)
 
         # Those of the albums are found too
         self.songs_label.set_label(_("Songs") if self.query else _("Loose songs"))
         self.kind_buttons[ALL].set_visible(bool(self.query))
+        # Nothing of it is looked for: what you play is in the other tabs
+        self.kind_buttons[LISTENED].set_visible(self.has_played and not self.query)
         has_music = self.has_music()
         unseen = self._find_unseen(self.items[ARTISTS])
 
         if self.kind != ARTISTS or not unseen:
             self.is_reviewing = False
 
-        for kind, label in self.kind_counts.items():
+        for kind in found:
+            label = self.kind_counts[kind]
             # Only of a search: which tabs have something. The rest of the time they were four numbers to read past
             is_counted = has_music and not self.is_reading and bool(self.query)
             label.set_visible(is_counted and bool(found[kind]))
@@ -1886,9 +1925,9 @@ class CollectionPage:
             found[ALBUMS] = various
 
         self.is_song_list = self.kind == SONGS and (bool(self.query) or not self.get_piles())
-        only_item = self._get_only_found(found) if self.query and found[self.kind] else None
-        self.size_box.set_visible(not self.is_song_list and self.kind != ALL and only_item is None)
-        self.sort_box.set_visible(self.kind not in {ALL, LISTS} and only_item is None)
+        only_item = self._get_only_found(found) if self.query and found.get(self.kind) else None
+        self.size_box.set_visible(not self.is_song_list and self.kind not in {ALL, LISTENED} and only_item is None)
+        self.sort_box.set_visible(self.kind not in {ALL, LISTS, LISTENED} and only_item is None)
         self.new_list_button.set_visible(self.kind == LISTS)
         self.shuffle_button.set_visible(self.kind == SONGS and not self.query and len(found[SONGS]) > 1)
         self.bar.set_visible(has_music or self.is_reading)
@@ -1897,9 +1936,13 @@ class CollectionPage:
         self.search_entry.set_sensitive(has_music)
         self.pictures_button.set_sensitive(has_music)
         self._update_picture_tools(len(unseen))
+        self._show_listened(self.kind == LISTENED)
 
         if self.adaptive.width:
             self._fit_bar(self.adaptive.width)  # the counts are wider now
+
+        if self.kind == LISTENED:
+            return
 
         if self.is_reviewing:
             found[ARTISTS] = self._find_unseen(found[ARTISTS])
@@ -1967,6 +2010,47 @@ class CollectionPage:
         self.card.set_visible(item is None)
         self.found_page.widget.set_visible(item is not None)
 
+    def _show_listened(self, is_shown):
+
+        self.listened_box.set_visible(is_shown)
+        self.listened_page.widget.set_visible(is_shown)
+
+        if not is_shown:
+            return
+
+        self.card.set_visible(False)
+        self.found_page.widget.set_visible(False)
+        self.listened_page.refresh()
+        self.listened_label.set_label(self.listened_page.total_text)
+        self.listened_label.set_visible(bool(self.listened_page.total_text))
+
+    def is_listened_shown(self):
+        return self.own_profile.page_id == "collection" and self.listened_page.widget.get_mapped()
+
+    def update_listened(self):
+        """More tags were read, or another song was listened to."""
+
+        if self._listened_timer_id:
+            GLib.source_remove(self._listened_timer_id)
+            self._listened_timer_id = 0
+
+        if self.is_listened_shown():
+            self.fill()
+
+        return GLib.SOURCE_REMOVE
+
+    def choose_listened_period(self, period_id):
+
+        periods = [period for period, _label in self.own_profile.get_periods()]
+
+        if period_id == self.listened_page.period_id:
+            return
+
+        self.listened_page.period_id = period_id
+        self.period_dropdown.set_selected(periods.index(period_id))
+        self.listened_page.scroll_to_top()
+        self.fill()
+
     def is_only_found_shown(self):
         return self.own_profile.page_id == "collection" and self.found_page.widget.get_visible()
 
@@ -1988,12 +2072,32 @@ class CollectionPage:
 
     def get_album_of(self, song):
         """The album that a song is inside of, or None."""
+        return self.get_album_with(song.file_path)
+
+    def get_album_with(self, file_path):
 
         if self._albums_by_path[0] is not self.items[ALBUMS]:
             self._albums_by_path = (self.items[ALBUMS], {
                 path: album for album in self.items[ALBUMS] for path in album.file_paths})
 
-        return self._albums_by_path[1].get(song.file_path)
+        return self._albums_by_path[1].get(file_path)
+
+    def find_song(self, file_path):
+        """A song of an album or a loose one, or None if it isn't here any more."""
+
+        if self._songs_by_path[:2] != (self.items[ALBUMS], self.items[SONGS]):
+            self._songs_by_path = (self.items[ALBUMS], self.items[SONGS], {
+                song.file_path: song for songs in self.get_all_songs() for song in songs})
+
+        return self._songs_by_path[2].get(file_path)
+
+    def has_song(self, file_path):
+        return self.find_song(file_path) is not None
+
+    def find_artist(self, name):
+
+        sort_name = fold(pick_artist(name, self.song_artists))[0]
+        return next((item for item in self.items[ARTISTS] if item.sort_name == sort_name), None)
 
     def _sort_tracks(self, file_paths):
         """In the order of their album. Until they are read, that of their names, which usually have their number."""
@@ -2442,7 +2546,7 @@ class CollectionPage:
             return
 
         self._set_items(summary)
-        kind = SONGS if not self.has_chosen_kind and not found[0] else self.kind
+        kind = SONGS if not self.has_chosen_kind and not found[0] else ALBUMS if self.kind == LISTENED else self.kind
         items, loader = self.items[kind], self.covers
 
         if kind == ARTISTS:
@@ -3087,8 +3191,8 @@ class CollectionPage:
             if self.own_profile.page_id != "collection" or window.get_focus() is not focus:
                 return False
 
-            if self.is_only_found_shown():
-                self.found_page.focus_first()
+            if self.is_only_found_shown() or self.is_listened_shown():
+                self.focus_first()
                 window.set_focus_visible(True)
                 return False
 
@@ -3151,6 +3255,9 @@ class CollectionPage:
         if self.is_only_found_shown():
             return self.found_page.focus_first()
 
+        if self.is_listened_shown():
+            return self.listened_page.focus_first()
+
         index = next((index for index, row in enumerate(self.rows) if not isinstance(row[0], Divider)), None)
 
         if index is None or not self.list_box.get_mapped():
@@ -3195,7 +3302,11 @@ class CollectionPage:
         if button.get_active() and not self._setting:
             has_places = not self.query and not self.is_reviewing
 
-            if has_places:
+            if LISTENED in {kind, self.kind}:
+                # It isn't a place of the list
+                self._left_place = None
+
+            if has_places and self.kind != LISTENED:
                 self._kind_places[self.kind] = (self.grouping, *self._get_first_in_sight(is_exact=True))
 
             self._is_kind_new = True
@@ -3205,11 +3316,15 @@ class CollectionPage:
             self.fill()
             grouping, first_item, top = self._kind_places.get(kind, (None, None, 0))
 
-            if has_places and first_item is not None and grouping == self.grouping:
+            if has_places and kind != LISTENED and first_item is not None and grouping == self.grouping:
                 self._put_in_place(first_item, top)
 
     def on_kind_clicked(self, _button):
         """The tab you were in already: to its top."""
+
+        if not self._is_kind_new and self.kind == LISTENED:
+            self.listened_page.scroll_to_top()
+            return
 
         if not self._is_kind_new and self.rows:
             self._go_to_row(0, self.places[0] if self.places else None)
@@ -3298,6 +3413,10 @@ class CollectionPage:
 
     def _put_in_place(self, first_item, top):
         """The row of this cover, this far from the top."""
+
+        if self.kind == LISTENED:
+            self.listened_page.show_from_value(top)
+            return
 
         self._held_place = (first_item, top)
         # Read again, an album may have another date or another year, and it's still the same one
@@ -3538,6 +3657,10 @@ class CollectionPage:
             yield from row.cells
 
     def _update_playing(self):
+
+        if self.is_listened_shown() and not self._listened_timer_id:
+            # The one that has just ended is written down by now, or in a moment
+            self._listened_timer_id = GLib.timeout_add(LISTENED_WAIT_MS, self.update_listened)
 
         for cell in self._get_cells():
             cell.update_playing()
@@ -3845,6 +3968,9 @@ class CollectionPage:
 
     def find_cover(self, album):
         """In the list, if it's in sight."""
+
+        if self.kind == LISTENED:
+            return self.listened_page.find_cover(album)
 
         if self.found_page.widget.get_visible():
             return self.found_page.find_cover(album)

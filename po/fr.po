@@ -24403,14 +24403,36 @@ msgstr "Albums que vous écoutez le plus"
 msgid "Artists you listen to most"
 msgstr "Artistes que vous écoutez le plus"
 
-msgid "Songs you listen to most"
-msgstr "Morceaux que vous écoutez le plus"
-
 msgid "When you listen most"
 msgstr "Quand vous écoutez le plus"
 
-msgid "You haven't listened to enough yet to tell your tastes."
-msgstr "Vous n'avez pas encore assez écouté pour connaître vos goûts."
+#: pynicotine/gtkgui/sdnews.py
+msgid "What you listen to, in “Your collection”"
+msgstr "Ce que vous écoutez, dans « Votre collection »"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
+msgstr "Les artistes, albums et morceaux que vous mettez le plus, et les derniers, dans l'onglet « Écouté »."
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Songs you repeat"
+msgstr "Morceaux que vous réécoutez"
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Last listened to"
+msgstr "Derniers écoutés"
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+#, python-format
+msgid "%s of what you listen to"
+msgstr "%s de ce que vous écoutez"
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(num)s play"
+msgid_plural "%(num)s plays"
+msgstr[0] "%(num)s écoute"
+msgstr[1] "%(num)s écoutes"
 
 msgid "You haven't listened to anything in the last 7 days"
 msgstr "Vous n'avez rien écouté ces 7 derniers jours"
@@ -24481,8 +24503,8 @@ msgid "Click the heart of a song. To put it in a list of yours, right-click it."
 msgstr "Cliquez sur le cœur d'un morceau. Pour l'ajouter à une de vos listes, faites un clic droit."
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "See it in Statistics › Listened to. It's written down only on this computer."
-msgstr "À voir dans Statistiques › Écouté. C'est noté uniquement sur cet ordinateur."
+msgid "See it in “Your collection” › Listened to. It's written down only on this computer."
+msgstr "À voir dans « Votre collection » › Écouté. C'est noté uniquement sur cet ordinateur."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "The player, with the waveform"
@@ -24553,8 +24575,8 @@ msgid "Where your music plays, what comes next and what's written down"
 msgstr "Où passe votre musique, ce qui vient ensuite et ce qui est noté"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "“Listened to”, in Statistics, starts again from zero"
-msgstr "« Écouté », dans Statistiques, repart de zéro"
+msgid "“Listened to”, in “Your collection”, starts again from zero"
+msgstr "« Écouté », dans « Votre collection », repart de zéro"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "The searches that show up under the search field"

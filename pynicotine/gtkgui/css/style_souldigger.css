@@ -4178,6 +4178,25 @@ button.sd-glimpse-number:hover, button.sd-glimpse-first-artist:hover, button.sd-
 button.sd-glimpse-number:active, button.sd-glimpse-first-artist:active, button.sd-glimpse-artist:active { background-color: var(--sd-press); }
 button.sd-glimpse-number:focus-visible { outline-offset: -2px; }
 .sd-glimpse + .sd-story-list { border-top: 1px solid var(--sd-glimpse-line); }
+
+/* ===== What you listen to, in Your collection ===== */
+/* 16 px from the card to the pictures, 8 of them outside what is pressed, as in the lists */
+box.sd-listened-artists { padding: 4px 8px; }
+.sd-listened-first, .sd-listened-artist { min-height: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
+.sd-listened-first { padding: 8px; }
+.sd-listened-artist { padding: 4px 8px; }
+button.sd-listened-first:hover, button.sd-listened-artist:hover { background-color: var(--sd-hover); }
+button.sd-listened-first:active, button.sd-listened-artist:active { background-color: var(--sd-press); }
+label.sd-listened-amount { color: var(--sd-t0); }
+label.sd-listened-share { margin-top: 4px; }
+.sd-listened-artist .sd-artist-circle label.sd-cover-initial { font-size: var(--sd-fs-body); }
+list.sd-listened-list { background: none; padding: 0 8px 8px 8px; }
+list.sd-listened-list > row { background: none; border-radius: 4px; padding: 0 8px; }
+list.sd-listened-list > row.sd-listened-day { padding: 16px 8px 4px 8px; }
+list.sd-listened-list > row.sd-listened-day:first-child { padding-top: 12px; }
+list.sd-listened-list > row.sd-listened-song { min-height: 48px; }
+list.sd-listened-list > row.activatable:hover { background-color: var(--sd-hover); }
+list.sd-listened-list > row.activatable:active { background-color: var(--sd-press); }
 image.sd-stats-story-flag { -gtk-icon-size: 20px; }
 image.sd-stats-tile.sd-stats-story-icon { min-width: 40px; min-height: 40px; -gtk-icon-size: 20px; }
 .sd-stats-cover.sd-small-cover image { -gtk-icon-size: 16px; }

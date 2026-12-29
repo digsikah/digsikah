@@ -1117,13 +1117,12 @@ class OwnProfileView:
         self.stats_menu_button.set_create_popup_func(self._fill_stats_menu)
 
         self.direction_box = self._segmented(
-            (("up", _("Uploads")), ("down", _("Downloads")), ("played", _("Listened to"))), self.direction,
-            self.on_direction_toggled)
+            (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
 
         # What the page is about, in a row of its own as in the other sections, and the period beside it, quieter
         self.period_dropdown = create_dropdown(
-            [label for _period, label in self._get_periods()], valign=Gtk.Align.CENTER,
-            get_details=self._get_period_days)
+            [label for _period, label in self.get_periods()], valign=Gtk.Align.CENTER,
+            get_details=self.get_period_days)
         self.period_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Period")])
         self.period_dropdown.connect("notify::selected", self.on_period_selected)
         self.selectors_box = Gtk.Box(spacing=8)
@@ -1163,13 +1162,12 @@ class OwnProfileView:
 
         section = Gio.Menu()
 
-        for label, action_name, is_shown in (
-            (_("Customize"), "customize", is_stats), (_("Export as CSV…"), "export", self.direction != "played")
+        for label, action_name in (
+            *([(_("Customize"), "customize")] if is_stats else []), (_("Export as CSV…"), "export")
         ):
-            if is_shown:
-                item = Gio.MenuItem.new(label, f"sdstats.{action_name}")
-                item.set_icon(Gio.ThemedIcon.new(get_menu_icon(label)))
-                section.append_item(item)
+            item = Gio.MenuItem.new(label, f"sdstats.{action_name}")
+            item.set_icon(Gio.ThemedIcon.new(get_menu_icon(label)))
+            section.append_item(item)
 
         menu.append_section(None, section)
 
@@ -1201,11 +1199,11 @@ class OwnProfileView:
         self.filter_box.set_margin_start(8 if parent is self.selectors_box else 0)
 
     @staticmethod
-    def _get_periods():
+    def get_periods():
         return ("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))
 
-    def _get_period_days(self):
-        return [format_period(self.source.get_period(period)) for period, _label in self._get_periods()]
+    def get_period_days(self):
+        return [format_period(self.source.get_period(period)) for period, _label in self.get_periods()]
 
     def _create_neighbor_buttons(self):
         """From one artist to the next one, without going back to the list."""
@@ -1292,8 +1290,7 @@ class OwnProfileView:
             self.toolbar_clamp.maximum = maximum
             self.toolbar_clamp.queue_resize()
 
-        # What you listen to isn't a transfer
-        self.history_button.set_visible(self.page_id == "stats" and self.direction != "played")
+        self.history_button.set_visible(self.page_id == "stats")
 
         if self.page_id != "collection":
             self.collection_page.manage_link.set_visible(False)
@@ -1389,9 +1386,6 @@ class OwnProfileView:
         self.stats_page.filters = dict(filters or {})
         self.source.load()
 
-        if self.direction == "played" and (self.page_id != "stats" or not self.source.has_plays):
-            self.direction = "up"
-
         self._update_selectors()
         window = self.users_view.window.widget
         focus_widget = window.get_focus()
@@ -1484,13 +1478,10 @@ class OwnProfileView:
         self._setting_toggle = True
 
         for button in _children(self.direction_box):
-            if button.sd_value == "played":
-                button.set_visible(self.page_id == "stats" and self.source.has_plays)
-
             if button.sd_value == self.direction and not button.get_active():
                 button.set_active(True)
 
-        self.period_dropdown.set_selected([period for period, _label in self._get_periods()].index(self.period))
+        self.period_dropdown.set_selected([period for period, _label in self.get_periods()].index(self.period))
         self._setting_toggle = False
 
     def go_back(self):
@@ -1838,6 +1829,10 @@ class OwnProfileView:
     def _on_statistics_changed(self):
         """More tags were read."""
 
+        if self.page_id == "collection":
+            self.collection_page.update_listened()
+            return
+
         if self.page_id not in {"stats", "profile"}:
             return
 
@@ -1878,7 +1873,7 @@ class OwnProfileView:
     def on_period_selected(self, dropdown, _pspec):
 
         if not self._setting_toggle:
-            self.set_period(self._get_periods()[dropdown.get_selected()][0])
+            self.set_period(self.get_periods()[dropdown.get_selected()][0])
 
     def set_period(self, period):
 
