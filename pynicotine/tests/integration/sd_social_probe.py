@@ -508,12 +508,14 @@ def main():
 
             page = window.chatrooms.pages["Jazz"]
             dropdown = page.sd_filter_dropdown
+            is_tinted = dropdown.has_css_class("sd-on")
             model = dropdown.get_model()
             choices = list(page.sd_filter_keys)
             dropdown.set_selected(0)
             is_same_list = dropdown.get_model() is model
+            is_plain = not dropdown.has_css_class("sd-on")
             page.sd_set_filter("FR")
-            return ["DE" in choices, is_same_list]
+            return ["DE" in choices, is_same_list, is_tinted, is_plain]
 
         def change_ban(is_banned):
             for username in ("other", "laia"):
