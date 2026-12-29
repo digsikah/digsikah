@@ -1154,8 +1154,13 @@ class MainWindow(Window):
             self.userbrowse.sd_show_home()
             return
 
+        previous_page_id = self.current_page_id
+
         self.show_tab(page)
         self.notebook.set_current_page(page)
+
+        if getattr(self, "sd_chrome", None) is not None:
+            self.sd_chrome.after_main_page_change(previous_page_id)
 
     def show_tab(self, page):
 

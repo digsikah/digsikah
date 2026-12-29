@@ -2027,8 +2027,23 @@ class SouldiggerChrome:
 
         if sub_page_id != page_id:
             self.window.change_main_page(self.window.tabs[sub_page_id].page)
-            buttons = self.sub_buttons[sub_page_id]
-            buttons[sub_page_id][0].get_parent().slide_from(buttons[page_id][0])
+
+    def after_main_page_change(self, previous_page_id):
+        """Between two pages of a section, the piece of their selector slides however you go: a click on it, the speeds
+        of the status bar, the palette, a notification, back…"""
+
+        page_id = self.current_page_id
+
+        if self._left_overlay:
+            # From Settings, Help or your profile: the selector wasn't on the screen
+            return
+
+        buttons = self.sub_buttons.get(page_id, {})
+
+        if previous_page_id != page_id and previous_page_id in buttons:
+            buttons[page_id][0].get_parent().slide_from(buttons[previous_page_id][0])
+
+        self.chat_sidebar.slide_chat_view(previous_page_id, page_id)
 
     # Status bar: "● Connected · You share 4,212 files (38 locked) · minimum…" … ↓ ↑ #
 
