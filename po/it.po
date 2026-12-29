@@ -21094,6 +21094,22 @@ msgstr "Il giorno record"
 msgid "Card options"
 msgstr "Opzioni della scheda"
 
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Sposta a sinistra"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Sposta a destra"
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Only you can see them"
+msgstr "Le vedi solo tu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you, from where or at what time."
+msgstr "Nessun altro può vedere chi scarica da te, da dove o a che ora."
+
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
 msgstr "Nascondi questa scheda"
@@ -24375,19 +24391,3 @@ msgstr "Sposta all'inizio"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Sposta alla fine"
-
-#: pynicotine/gtkgui/widgets/sdboard.py
-msgid "Move left"
-msgstr "Sposta a sinistra"
-
-#: pynicotine/gtkgui/widgets/sdboard.py
-msgid "Move right"
-msgstr "Sposta a destra"
-
-#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Only you can see them"
-msgstr "Le vedi solo tu"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Nobody else can see who downloads from you, from where or at what time."
-msgstr "Nessun altro può vedere chi scarica da te, da dove o a che ora."

@@ -18681,6 +18681,22 @@ msgstr "Egun errekorra"
 msgid "Card options"
 msgstr "Txartelaren aukerak"
 
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Eraman ezkerrera"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Eraman eskuinera"
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Only you can see them"
+msgstr "Zuk bakarrik ikusten dituzu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you, from where or at what time."
+msgstr "Beste inork ezin du ikusi nork deskargatzen dizun, nongoa den edo zein ordutan."
+
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
 msgstr "Ezkutatu txartel hau"
@@ -21962,19 +21978,3 @@ msgstr "Eraman hasierara"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Eraman amaierara"
-
-#: pynicotine/gtkgui/widgets/sdboard.py
-msgid "Move left"
-msgstr "Eraman ezkerrera"
-
-#: pynicotine/gtkgui/widgets/sdboard.py
-msgid "Move right"
-msgstr "Eraman eskuinera"
-
-#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Only you can see them"
-msgstr "Zuk bakarrik ikusten dituzu"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Nobody else can see who downloads from you, from where or at what time."
-msgstr "Beste inork ezin du ikusi nork deskargatzen dizun, nongoa den edo zein ordutan."

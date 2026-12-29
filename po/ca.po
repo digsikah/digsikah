@@ -20290,6 +20290,22 @@ msgstr "El dia rècord"
 msgid "Card options"
 msgstr "Opcions de la targeta"
 
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Mou a l'esquerra"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Mou a la dreta"
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Only you can see them"
+msgstr "Només les veus tu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you, from where or at what time."
+msgstr "Ningú més no pot veure qui et baixa, d'on és ni a quines hores."
+
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
 msgstr "Amaga aquesta targeta"
@@ -23571,19 +23587,3 @@ msgstr "Mou al principi"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Mou al final"
-
-#: pynicotine/gtkgui/widgets/sdboard.py
-msgid "Move left"
-msgstr "Mou a l'esquerra"
-
-#: pynicotine/gtkgui/widgets/sdboard.py
-msgid "Move right"
-msgstr "Mou a la dreta"
-
-#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Only you can see them"
-msgstr "Només les veus tu"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Nobody else can see who downloads from you, from where or at what time."
-msgstr "Ningú més no pot veure qui et baixa, d'on és ni a quines hores."
