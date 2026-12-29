@@ -38,6 +38,8 @@ from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdcoverfinder import CoverFinder
+from pynicotine.gtkgui.sdgenrepanel import Genre
+from pynicotine.gtkgui.sdgenrepanel import GenrePanel
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdplayer import FailedMark
@@ -702,6 +704,7 @@ class CollectionPage:
         self._before_search = None   # what the list showed, and where, before you wrote in the field
         self.rows = []
         self.places = []
+        self.genres = []         # [Genre], for the panel with all of them
         self.place_buttons = []
         self.jumped_place = None  # it stays marked while it's where the jump left it
         self.shown_place = None
@@ -749,6 +752,7 @@ class CollectionPage:
         self.artist_order = options["collection_artists"] if options["collection_artists"] in ARTIST_ORDERS else NAME
         self.covers_name = options["collection_covers"] if options["collection_covers"] in COVER_SIZES else "large"
 
+        self.genre_panel = GenrePanel(self.pictures, self.on_genre_chosen)
         self.manage_link = own_profile.create_link(_("Manage the files in Shared folders"), own_profile.show_shares)
         self.manage_link.set_valign(Gtk.Align.CENTER)
 
@@ -1421,7 +1425,9 @@ class CollectionPage:
         self.first_small_row = None
         self.rows = []
         self.places = []
+        self.genres = []
         self.small_genres = set()
+        self.genre_panel.close()  # what it goes to isn't there any more
 
         flow = []
 
@@ -1440,6 +1446,10 @@ class CollectionPage:
 
                 self.places.append(Place(title, len(self.rows), 0, count))
 
+                if self.grouping == GENRES:
+                    self._add_genre(title, section.name, section.items, self.places[-1],
+                                    is_others=section.name is None)
+
             flow += section.items
             self.rows += [section.items[index:index + num_columns]
                           for index in range(0, len(section.items), num_columns)]
@@ -1451,6 +1461,10 @@ class CollectionPage:
                 first_places.setdefault(self._get_mark(item), divmod(index, num_columns))
 
             self.places = [Place(title, *place) for title, place in first_places.items()]
+
+        elif self.kind == SONGS and self.grouping == GENRES and not self.is_song_list:
+            for pile in flow:
+                self._add_genre(pile.title, pile.name, pile.songs, pile, is_others=pile.name is None)
 
         if small_items:
             self._add_small_rows(small_items)
@@ -1467,6 +1481,24 @@ class CollectionPage:
 
         self._expect_first_rows()
         show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(self.rows))
+
+    def _add_genre(self, title, name, items, target, is_others=False):
+        """name: None for the ones that aren't a genre. is_others: the genres that are too small to have a place of their
+        own are inside of it, and are found by what you type. target: the Place or the PileItem that it goes to."""
+
+        self.genres.append(Genre(
+            title, len(items), count_text(len(items), self.kind), items, target, is_genre=name is not None))
+
+        small_genres = {}
+
+        for item in items if is_others else ():
+            if item.genre:
+                small_genres.setdefault(item.genre, []).append(item)
+
+        for genre, genre_items in small_genres.items():
+            self.genres.append(Genre(
+                genre, len(genre_items), count_text(len(genre_items), self.kind), genre_items,
+                target if isinstance(target, PileItem) else None, is_small=True))
 
     def _split_artists(self, items):
         """(those with albums, those you only have loose songs by). There are usually many more of the second ones, and
@@ -1486,6 +1518,9 @@ class CollectionPage:
 
         if not self.query:
             self.places.append(Place(_("Only songs"), len(self.rows), 0, count))
+
+            if self.grouping == GENRES:
+                self._add_genre(_("Only songs"), None, items, self.places[-1])
 
         self.first_small_row = len(self.rows)
         self.rows += [items[index:index + self.num_small_columns]
@@ -1765,6 +1800,12 @@ class CollectionPage:
         self._update_note()
 
         if not has_places:
+            # The piles of songs don't have sections, but there can be as many genres as there are among the albums
+            has_genres = len(self.genres) > 1 and len(self.rows) > 1
+            self.more_label.set_label(_("All genres") if has_genres else _("More"))
+            self.more_button.set_halign(Gtk.Align.END)
+            self.more_button.set_hexpand(True)
+            self.more_button.set_visible(has_genres)
             return
 
         for place in self.places:
@@ -2049,6 +2090,11 @@ class CollectionPage:
             self._popup_letters()
             return
 
+        if self.genres:
+            self.genre_panel.popup(self.header, self.more_button, self.genres, self.shown_place,
+                                   self._get_width() - 2 * MARGIN * get_ui_scale() - 2)
+            return
+
         menu = Gio.Menu()
 
         for index, place in enumerate(self.places):
@@ -2060,6 +2106,22 @@ class CollectionPage:
             menu.append_item(item)
 
         popup_menu_at(self.more_button, menu)
+
+    def on_genre_chosen(self, genre):
+
+        if isinstance(genre.target, PileItem):
+            self.open_item(genre.target)
+
+        elif genre.target is not None:
+            self.jump_to(genre.target)
+
+        else:
+            # Among the others: the first of its covers, that is under its name
+            item = genre.items[0]
+            index = next((index for index, row in enumerate(self.rows) if any(other is item for other in row)), None)
+
+            if index is not None:
+                self._point_at(item, index)
 
     def _popup_letters(self):
         """The letters side by side, as the jump list of Windows: one under the other wouldn't fit in a low window."""

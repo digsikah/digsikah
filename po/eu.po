@@ -21424,3 +21424,68 @@ msgstr "Aste honetan"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "This month"
 msgstr "Hilabete honetan"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Filter genres"
+msgstr "Iragazi generoak"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "By groups"
+msgstr "Taldeka"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Sort by name"
+msgstr "Ordenatu izenaren arabera"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+#, python-format
+msgid "No genre with “%s”"
+msgstr "Ez dago “%s” duen generorik"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "More genres"
+msgstr "Genero gehiago"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Rap and hip-hop"
+msgstr "Rapa eta hip-hopa"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Reggae, dub and ska"
+msgstr "Reggaea, duba eta skaa"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Rock, punk and metal"
+msgstr "Rocka, punka eta metala"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Dance and pop"
+msgstr "Dancea eta popa"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Electro and breaks"
+msgstr "Electroa eta breaksa"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Drum & bass and bass"
+msgstr "Drum & bassa eta bassa"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "House and techno"
+msgstr "Housea eta technoa"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Downtempo and ambient"
+msgstr "Downtempoa eta ambienta"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Soul, funk and jazz"
+msgstr "Soula, funka eta jazza"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Latin and world"
+msgstr "Latinoa eta mundukoa"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Classical and soundtracks"
+msgstr "Klasikoa eta soinu-bandak"

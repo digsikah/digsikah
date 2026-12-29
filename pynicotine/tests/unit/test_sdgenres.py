@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The groups of the genres in "Your collection"."""
+
+from unittest import TestCase
+
+from pynicotine.sdgenres import get_family
+from pynicotine.sdgenres import group_genres
+from pynicotine.sdgenres import split_columns
+
+
+class GenresTest(TestCase):
+
+    def test_families(self):
+        """The same genre however it's written, and the words that would send it to another family."""
+
+        for family, genres in {
+            "rap": ("Hip-Hop", "hip hop", "HipHop", "Jazz Rap", "Trap", "G-Funk", "Latin Rap"),
+            "reggae": ("Dub", "Dancehall", "Ska Punk", "Roots Reggae"),
+            "rock": ("Rock", "Pop Rock", "Nu Metal", "Oi!", "Hardcore Punk", "Dream Pop", "Metalcore"),
+            "dance": ("Dance", "Eurodance", "Euro House", "Happy Hardcore", "Synth-Pop", "Pop", "K-Pop"),
+            "electro": ("Electro", "Elektro", "Electro Swing", "Big Beat", "Glitch Hop", "Electronic"),
+            "bass": ("Drum & Bass", "Drum'n'Bass", "DnB", "Dubstep", "UK Garage", "Ragga Jungle"),
+            "house": ("House", "Dub Techno", "Psytrance", "Hardcore", "Hardtek", "Tekno"),
+            "chill": ("Trip-Hop", "Downtempo", "Lo-Fi", "Ambient"),
+            "soul": ("Soul", "R&B", "Acid Jazz", "Funk", "Popcorn"),
+            "latin": ("Cumbia Electrónica", "Reggaetón", "Rumba Catalana", "World Music"),
+            "classical": ("Classical", "Música Clàssica", "Soundtrack"),
+            None: ("", "Podcast", "Xyz")
+        }.items():
+            for genre in genres:
+                with self.subTest(genre):
+                    self.assertEqual(get_family(genre), family)
+
+    def test_group_genres(self):
+        """What there is more of goes first, and what nobody knows at the end."""
+
+        self.assertEqual(group_genres({"Dub": 3, "Xyz": 90, "Trap": 2, "Rap": 8, "Ska": 3}),
+                         [("rap", ["Rap", "Trap"]), ("reggae", ["Dub", "Ska"]), (None, ["Xyz"])])
+        self.assertEqual(group_genres({}), [])
+
+    def test_split_columns(self):
+
+        self.assertEqual(split_columns([5, 3, 1, 1, 9], 3), [0, 1, 2, 2, 2])
+        self.assertEqual(split_columns([], 3), [])

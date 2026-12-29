@@ -184,6 +184,12 @@ class CollectionPageTest(TestCase):
         self.assertGreater(results["steady"]["small genres"][1], 3)
         self.assertGreater(results["steady"]["large genres"][1], 3)
 
+        # Every genre is in the panel, and those of "Other genres" only when you look for them
+        self.assertEqual(results["genre_panel"], {
+            "is_inside": True, "has_focus": True, "shown": [24, 24], "current": ["A name " * 12],
+            "is_marked": [True, False],
+            "small": ["Small 139"], "empty": [0, True], "by_name": ["A name " * 12, "Other genres"],
+            "chosen": ["Genre 07", True]})
         self.assertEqual(results["small_genres"], ["Other genres", ["Small 138", "Small 139"], " · 2005"])
 
         self.assertEqual(results["playing"], [["collection", "songs", "", False, [[True, True]]],

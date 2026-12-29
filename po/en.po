@@ -18824,3 +18824,68 @@ msgstr "This week"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "This month"
 msgstr "This month"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Filter genres"
+msgstr "Filter genres"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "By groups"
+msgstr "By groups"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Sort by name"
+msgstr "Sort by name"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+#, python-format
+msgid "No genre with “%s”"
+msgstr "No genre with “%s”"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "More genres"
+msgstr "More genres"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Rap and hip-hop"
+msgstr "Rap and hip-hop"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Reggae, dub and ska"
+msgstr "Reggae, dub and ska"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Rock, punk and metal"
+msgstr "Rock, punk and metal"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Dance and pop"
+msgstr "Dance and pop"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Electro and breaks"
+msgstr "Electro and breaks"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Drum & bass and bass"
+msgstr "Drum & bass and bass"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "House and techno"
+msgstr "House and techno"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Downtempo and ambient"
+msgstr "Downtempo and ambient"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Soul, funk and jazz"
+msgstr "Soul, funk and jazz"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Latin and world"
+msgstr "Latin and world"
+
+#: pynicotine/gtkgui/sdgenrepanel.py
+msgid "Classical and soundtracks"
+msgstr "Classical and soundtracks"

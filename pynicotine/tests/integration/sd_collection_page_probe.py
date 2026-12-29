@@ -505,6 +505,34 @@ def main():
         # Under "Other genres", which one is each
         page.grouping_buttons["genres"].set_active(True)
         yield 400
+        # All the genres: in groups, by name, and one of the small ones by what you type
+        panel = page.genre_panel
+        results["genre_panel"] = genre_panel = {}
+        adjustment.set_value(0)
+        yield 200
+        page.more_button.emit("clicked")
+        yield 400
+        genre_panel["is_inside"] = panel.popover.get_child().get_width() <= page.scrolled.get_width() - 2 * 32
+        genre_panel["has_focus"] = panel.popover.get_root().get_focus().is_ancestor(panel.entry)
+        genre_panel["shown"] = [len(panel.shown_lines), len(page.places)]
+        genre_panel["current"] = [line.genre.title for line in panel.shown_lines if line.has_css_class("sd-current")]
+        genre_panel["is_marked"] = [page.more_button.has_css_class("sd-open")]
+        panel.entry.set_text("small 139")
+        yield 200
+        genre_panel["small"] = [line.genre.title for line in panel.shown_lines]
+        panel.entry.set_text("nothing like it")
+        yield 200
+        genre_panel["empty"] = [len(panel.shown_lines), panel.empty_label.get_visible()]
+        panel.entry.set_text("")
+        panel.order_buttons["name"].set_active(True)
+        yield 200
+        genre_panel["by_name"] = [panel.shown_lines[0].genre.title, panel.shown_lines[-1].genre.title]
+        panel.order_buttons["families"].set_active(True)
+        panel.entry.set_text("genre 07")
+        panel.entry.emit("activate")
+        yield 1000
+        genre_panel["chosen"] = [page.shown_place.title, panel.popover is None]
+        genre_panel["is_marked"].append(page.more_button.has_css_class("sd-open"))
         page.jump_to(page.places[-1])
         yield 800
         row = next(row for row in page._get_rows()  # pylint: disable=protected-access
