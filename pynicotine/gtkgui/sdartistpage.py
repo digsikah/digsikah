@@ -347,7 +347,7 @@ class ArtistPage:
         """What is over the picture, or under the initial."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        box.append(limit_lines(new_label(self.artist, css_classes=("sd-subtitle",), wrap=True)))
+        box.append(limit_lines(new_label(self.artist, css_classes=("sd-title",), wrap=True)))
 
         if summary := self._get_summary():
             box.append(new_label(summary, css_classes=("sd-body", "sd-artist-summary"), wrap=True))

@@ -316,7 +316,8 @@ label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
                                                           titles above cards, empty screens
      Subtitle      20  600   .sd-subtitle                 section titles, the person's name, the boxes of your
                                                           profile, of an artist and of an album
-     Title         28  600   .sd-title                    page title (Settings, Help, assistant) */
+     Title         28  600   .sd-title                    page title (Settings, Help, assistant), the name of
+                                                          an artist in their page */
 .sd-caption, .sd-small { font-size: var(--sd-fs-small); }
 .sd-list     { font-size: var(--sd-fs-list); }
 .sd-list-strong { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t00); }
