@@ -209,6 +209,62 @@ class CoverButtonTest(TestCase):
 
 
 @skipUnless(Gtk.init_check(), "No display")
+class HiddenWindowTest(TestCase):
+    """The player window is open but isn't seen until the cover arrives. It can't be left so."""
+
+    def setUp(self):
+
+        from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
+
+        self.owner = PlayerWindow
+        self.window = Mock(flight=None, rows=(Gtk.Box(), Gtk.Box()), _flight_id=None, _reveal_id=None)
+        self.window._reveal = lambda: PlayerWindow._reveal(self.window)
+        self.window._set_cloaked = self.set_cloaked
+        self.set_cloaked(False)
+        PlayerWindow._hide_until_landing(self.window)
+
+    def set_cloaked(self, is_cloaked):
+        self.window._is_cloaked = is_cloaked
+
+    def check(self, is_seen):
+
+        self.assertEqual(self.window._is_cloaked, not is_seen)
+        self.assertEqual([row.has_css_class("sd-arriving") for row in self.window.rows], [not is_seen] * 2)
+
+    def test_it_is_seen_when_the_cover_arrives(self):
+
+        self.check(False)
+        self.owner._on_flying_in(self.window)
+        self.check(False)
+        self.owner._on_flown_in(self.window)
+        self.check(True)
+
+    def test_it_is_seen_though_no_cover_comes(self):
+
+        with patch("pynicotine.gtkgui.sdplayerwindow.LONGEST_HIDE_TIME", 20):
+            self.owner._reveal(self.window)
+            self.owner._hide_until_landing(self.window)
+            self.check(False)
+            end_time = time.monotonic() + 5
+
+            while self.window._is_cloaked and time.monotonic() < end_time:
+                GLib.MainContext.default().iteration(False)
+
+        self.check(True)
+        self.assertIsNone(self.window._reveal_id)
+
+    def test_closed_on_the_way_it_does_not_flash(self):
+
+        self.owner._stop_flight(self.window, is_closing=True)
+        self.check(False)
+        self.assertIsNone(self.window._reveal_id)
+
+        # Opened again
+        self.owner._stop_flight(self.window)
+        self.check(True)
+
+
+@skipUnless(Gtk.init_check(), "No display")
 class CoverClickTest(TestCase):
     """A click puts the main window over the player's before it arrives: what counts is what the button said."""
 

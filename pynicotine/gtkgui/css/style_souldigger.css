@@ -2775,6 +2775,9 @@ button.sd-player-cover.sd-away:active image.sd-player-cover-veil { color: var(--
 .sd-player-window .sd-album-artist label.sd-player-large-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-player-window .sd-player-large-cover { border-radius: 8px 8px 0 0; transform-origin: bottom left; transition: opacity 167ms ease-out, transform 250ms cubic-bezier(0, 0, 0, 1); }
 .sd-player-window .sd-player-large-cover.sd-arriving { opacity: 0; transform: scale(0.8); transition: none; }
+/* What is under the cover appears when it arrives from the bar */
+.sd-player-window .sd-player-row { transition: opacity 167ms ease-out; }
+.sd-player-window .sd-player-row.sd-arriving { opacity: 0; transition: none; }
 /* Its window buttons. Over any cover, on a dark plate of their own, so the cover isn't darkened */
 .sd-player-window-buttons > * { opacity: 0; transition: opacity 167ms cubic-bezier(0, 0, 0, 1); }
 window.sd-player-window:hover .sd-player-window-buttons > *, .sd-player-window-buttons:focus-within > * { opacity: 1; }
@@ -2791,6 +2794,10 @@ menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button,
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { color: oklch(from var(--sd-accent) 0.78 c h); background-color: rgba(32, 32, 32, 0.8); }
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { background-color: rgba(64, 64, 64, 0.9); }
+/* With the time that's left. The text needs a plate a bit darker, and out of the cover, more contrast */
+.sd-player-window-buttons > menubutton.sd-icon-button.sd-timed > button { padding: 0 8px; }
+.sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-timed > button:not(:hover) { background-color: rgba(32, 32, 32, 0.86); }
+.sd-player-window-buttons:not(.sd-over-cover) > menubutton.sd-icon-button.sd-timed > button { color: color-mix(in oklab, var(--sd-accent) 65%, var(--sd-t0)); }
 popover.sd-equalizer > contents { padding: 16px; }
 popover.sd-player-volume > contents { padding: 8px 16px 8px 8px; }
 popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }

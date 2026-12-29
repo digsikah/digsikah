@@ -394,6 +394,51 @@ class PlayerTest(TestCase):
             line.show_text("It can't be played")
             self.assertFalse(line.rest_label.get_visible())
 
+    def test_the_time_left_is_next_to_the_moon(self):
+        """Over the list it's next to the title, instead of how many songs there are. Off, there's only the moon."""
+
+        songs = self._create_songs(2)
+        player = self._play(songs, broken=())
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine.gtkgui import sdplayerwindow
+        from pynicotine.sdsleep import OFF, SONG
+
+        sdplayerwindow.config.sections["souldigger"]["player_waveform"] = False
+        window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())  # it goes with the player
+        player.window_view, now = window, [0]
+        player.sleep._get_time = lambda: now[0]
+        label, button = window.sleep_label, window.sleep_button
+
+        for is_list in (False, True):
+            with self.subTest(is_list=is_list):
+                window.show_list(is_list)
+                off_box = window.window_buttons if is_list else window.sleep_box
+                self.assertEqual((label.get_visible(), button.get_parent()), (False, off_box))
+
+                player.set_sleep("15")
+                self.assertEqual((label.get_text(), label.get_visible()), ("15 min", True))
+                self.assertEqual(button.get_parent(), window.sleep_title_box if is_list else window.sleep_box)
+                self.assertFalse(window.count_label.get_visible())
+
+                now[0] += 14 * 60 + 40
+                player._update()
+                self.assertEqual(label.get_text(), "1 min")
+
+                # When the song ends: what's left of it, if it's known
+                player.set_sleep(SONG)
+                player._duration, player._position = 246, 60
+                window.update_sleep_time()
+                self.assertEqual(label.get_text(), "4 min")
+                player._duration = None
+                window.update_sleep_time()
+                self.assertFalse(label.get_visible())
+
+                player.set_sleep(OFF)
+                self.assertFalse(button.has_css_class("sd-timed"))
+                self.assertEqual(button.get_parent(), off_box)
+                self.assertTrue(window.count_label.get_visible())
+
     def test_the_waveform_is_between_two_lines(self):
         """With the usual bar there are none, and the window is as tall as before."""
 

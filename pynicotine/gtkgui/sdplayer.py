@@ -7,6 +7,7 @@ A thin bar above the status bar to listen to what you already have (finished dow
 the album, the loose songs of your collection or the folder, in order or shuffled, and its cover opens the same player
 in a window of its own (sdplayerwindow.py). No playlists to save. Off by default (Settings › General › Player)."""
 
+import math
 import os
 import random
 import re
@@ -935,6 +936,17 @@ class MiniPlayer:
 
         self._tell_file()
 
+    def get_minutes_to_sleep(self):
+        """At least one. None if it's off, or when the song ends and its length isn't known."""
+
+        if self.sleep.choice != SONG:
+            return self.sleep.get_minutes_left()
+
+        if not self._duration:
+            return None
+
+        return max(1, math.ceil((self._duration - (self._position or 0)) / 60))
+
     def _sleep_after_song(self):
 
         if self.sleep.choice != SONG:
@@ -1272,6 +1284,9 @@ class MiniPlayer:
 
         if self._update_sleep(backend, state):
             state = self._last_state = sdaudio.PAUSED
+
+        if self.sleep.is_on and self.window_view is not None:
+            self.window_view.update_sleep_time()
 
         is_playing = (state in {sdaudio.PLAYING, sdaudio.LOADING})
 

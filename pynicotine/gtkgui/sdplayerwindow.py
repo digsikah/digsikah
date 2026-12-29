@@ -49,6 +49,7 @@ from pynicotine.gtkgui.widgets.sdcoverflight import get_screen_place
 from pynicotine.gtkgui.widgets.sdcoverflight import is_in_sight
 from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
 from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
+from pynicotine.gtkgui.widgets.sdcoverflight import START_TIME
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -72,6 +73,8 @@ FADE_TIME = 167              # ms
 FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
 FRAME_TIME = 16
+REVEAL_TIME = 240            # the cover is almost there, and hides all but the texts of the window
+LONGEST_HIDE_TIME = 1000     # whatever happens, the window you've opened is seen
 NUM_LANDING_FRAMES = 3       # with the cover in its place under the one that travels
 COVER_RADIUS = 8             # that of the window, over it
 SEEK_STEP = 5                 # seconds, with the arrows
@@ -274,6 +277,8 @@ class PlayerWindow(Window):
         self._waveform_path = None
         self.flight = None        # the cover on its way from the bar, or back
         self._flight_id = None
+        self._reveal_id = None    # while the window is open but not seen yet
+        self._is_cloaked = False
         self.reader = SongReader()
         self.covers = None        # for the large one, with the pixels this screen needs
         self.is_loose = False     # the list: loose songs, or the ones of an album or a folder
@@ -290,15 +295,19 @@ class PlayerWindow(Window):
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(body, "sd-player")
         body.append(self._create_stage())
-        body.append(self._create_texts())
         # The waveform is between two lines. The usual bar is thin, and needs none
         self.waveform_lines = [Gtk.Separator(margin_start=MARGIN, margin_end=MARGIN) for _index in range(2)]
         self.waveform_lines[0].set_margin_top(8)  # and what the text has under its letters
 
-        for line, box in zip(self.waveform_lines, (self._create_position(), self._create_controls())):
+        for line in self.waveform_lines:
             add_css_class(line, "sd-waveform-line")
-            body.append(line)
-            body.append(box)
+
+        self.rows = (self._create_texts(), self.waveform_lines[0], self._create_position(), self.waveform_lines[1],
+                     self._create_controls())
+
+        for row in self.rows:
+            add_css_class(row, "sd-player-row")
+            body.append(row)
 
         widget.set_child(FixedColumn(body))  # as wide as the cover, whatever the title
 
@@ -345,8 +354,12 @@ class PlayerWindow(Window):
             item.set_action_and_target_value("sdplayer.sleep", GLib.Variant("s", choice))
             menu.append_item(item)
 
-        self.sleep_button = Gtk.MenuButton(icon_name="sd-fl-weather-moon-symbolic", menu_model=menu,
-                                           focus_on_click=False, has_tooltip=True)
+        self.sleep_label = new_label(css_classes=("sd-small", "numeric"), ellipsize=False)
+        self.sleep_label.set_visible(False)
+        content = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+        content.append(Gtk.Image(icon_name="sd-fl-weather-moon-symbolic"))
+        content.append(self.sleep_label)
+        self.sleep_button = Gtk.MenuButton(child=content, menu_model=menu, focus_on_click=False, has_tooltip=True)
         self.sleep_button.insert_action_group("sdplayer", actions)
         self.sleep_button.connect("query-tooltip", self._on_sleep_tooltip)
         self.sleep_button.get_popover().connect("closed", self._on_sleep_menu_closed)
@@ -373,6 +386,8 @@ class PlayerWindow(Window):
         """With the pointer, the keyboard doesn't stay on it: the buttons would stay over the cover."""
 
         def leave():
+            self._place_sleep_button()
+
             if not self.widget.get_focus_visible():
                 self.play_button.grab_focus()
 
@@ -380,9 +395,17 @@ class PlayerWindow(Window):
 
         GLib.idle_add(leave)
 
-    def _place_sleep_button(self, is_list):
+    def _place_sleep_button(self):
+        """Over the list, with the time left it's next to the title, instead of how many songs there are: with the
+        window buttons, that are only seen with the pointer, it would be alone in the middle."""
 
-        box = self.window_buttons if is_list else self.sleep_box
+        if self.sleep_button.get_popover().get_visible():
+            # Once it's closed: the menu would go with the button
+            return
+
+        is_on = self.player.sleep.is_on
+        self.count_label.set_visible(not is_on)
+        box = self.sleep_box if not self.is_list else self.sleep_title_box if is_on else self.window_buttons
 
         if self.sleep_button.get_parent() != box:
             self.sleep_button.get_parent().remove(self.sleep_button)
@@ -403,6 +426,22 @@ class PlayerWindow(Window):
         sleep = self.player.sleep
         self.sleep_action.set_state(GLib.Variant("s", sleep.choice))
         (add_css_class if sleep.is_on else remove_css_class)(self.sleep_button, "sd-on")
+        self.update_sleep_time()
+        self._place_sleep_button()
+
+    def update_sleep_time(self):
+        """How long the music goes on, next to the moon."""
+
+        minutes = self.player.get_minutes_to_sleep()
+        text = _("%s min") % minutes if minutes is not None else ""
+
+        if text == self.sleep_label.get_text():
+            return
+
+        self.sleep_label.set_text(text)
+        self.sleep_label.set_visible(bool(text))
+        (add_css_class if text else remove_css_class)(self.sleep_button, "sd-timed")
+        set_name(self.sleep_button, ", ".join(part for part in (_("Sleep timer"), text) if part))
 
     def _create_stage(self):
 
@@ -447,6 +486,9 @@ class PlayerWindow(Window):
         header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN, margin_end=120)
         header.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
         self.count_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        self.sleep_title_box = Gtk.Box(valign=Gtk.Align.CENTER)
+        add_css_class(self.sleep_title_box, "sd-player-window-buttons")
+        header.append(self.sleep_title_box)
         header.append(self.count_label)
 
         factory = Gtk.SignalListItemFactory()
@@ -788,7 +830,7 @@ class PlayerWindow(Window):
         self.stage.set_transition_duration(FADE_TIME if animations_enabled() else 0)
         self.stage.set_visible_child_name("list" if is_list else "cover")
         (remove_css_class if is_list else add_css_class)(self.window_buttons, "sd-over-cover")
-        self._place_sleep_button(is_list)
+        self._place_sleep_button()
         self._update_view_button()
 
         if self.is_visible():
@@ -850,8 +892,12 @@ class PlayerWindow(Window):
 
                 if start is not None and texture is not None and can_fly():
                     self.cover.set_opacity(0)
+                    self._hide_until_landing()
 
-                    if self.cover.picture is None:
+                    if self.cover.key == self._shown_path and self.cover.picture is not None:
+                        texture = self.cover.picture.texture  # as sharp as it will be there
+
+                    elif self.cover.picture is None:
                         # The large one is still being read: it isn't a grey tile when the other arrives
                         self.cover.show_texture(self._shown_path, texture)
                 else:
@@ -877,7 +923,7 @@ class PlayerWindow(Window):
     def on_close_request(self, *_args):
 
         self._remember_position()
-        self._stop_flight()
+        self._stop_flight(is_closing=True)
         self.waveforms.stop()
 
         if not self._fly_out():
@@ -894,6 +940,52 @@ class PlayerWindow(Window):
         add_css_class(self.cover, "sd-arriving")
         GLib.timeout_add(FRAME_TIME, remove_css_class, self.cover, "sd-arriving")
 
+    def _set_cloaked(self, is_cloaked):
+        """Open for GTK, which paints it, and for Windows, but not on the screen."""
+
+        def call(_user32, handle, wintypes):
+
+            from ctypes import byref, sizeof, windll  # pylint: disable=import-outside-toplevel
+
+            value = wintypes.BOOL(is_cloaked)
+            windll.dwmapi.DwmSetWindowAttribute(handle, 13, byref(value), sizeof(value))  # DWMWA_CLOAK
+
+        self._is_cloaked = is_cloaked
+        self._call_windows(call)
+
+    def _hide_until_landing(self):
+        """The cover travels alone, as when it goes back: the window would be there before it, with a hole."""
+
+        self.widget.realize()  # its window of Windows
+        self._set_cloaked(True)
+
+        for row in self.rows:
+            add_css_class(row, "sd-arriving")
+
+        self._reveal_id = GLib.timeout_add(LONGEST_HIDE_TIME, self._reveal)
+
+    def _reveal(self):
+
+        if self._reveal_id is not None:
+            GLib.source_remove(self._reveal_id)
+            self._reveal_id = None
+
+        if self._is_cloaked:
+            self._set_cloaked(False)
+
+        for row in self.rows:
+            remove_css_class(row, "sd-arriving")
+
+        return GLib.SOURCE_REMOVE
+
+    def _on_flying_in(self):
+
+        self.on_cover_here(True, True)
+
+        if self._reveal_id is not None:
+            GLib.source_remove(self._reveal_id)
+            self._reveal_id = GLib.timeout_add(round(START_TIME * 1000) + REVEAL_TIME, self._reveal)
+
     def _fly_in(self, texture, start):
 
         self._flight_id = None
@@ -901,16 +993,18 @@ class PlayerWindow(Window):
 
         if end is None or not is_same_screen(start, end):
             self.cover.set_opacity(1)
+            self._reveal()
             self._grow_cover()
             self.on_cover_here(True, False)
             return GLib.SOURCE_REMOVE
 
         self.flight = CoverFlight(
             texture, start, end, FLY_IN_TIME,
-            on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in)
+            on_start=self._on_flying_in, on_land=self._on_flown_in)
         return GLib.SOURCE_REMOVE
 
     def _on_flown_in(self):
+        self._reveal()
         self.cover.set_opacity(1)
         self._finish_flight(self.cover)
 
@@ -961,7 +1055,8 @@ class PlayerWindow(Window):
         if flight is not None:
             widget.add_tick_callback(on_frame)
 
-    def _stop_flight(self):
+    def _stop_flight(self, is_closing=False):
+        """is_closing: if it wasn't seen yet, it won't be now."""
 
         if self._flight_id is not None:
             GLib.source_remove(self._flight_id)
@@ -972,6 +1067,13 @@ class PlayerWindow(Window):
             self.flight = None
 
         self.cover.set_opacity(1)
+
+        if not is_closing:
+            self._reveal()
+
+        elif self._reveal_id is not None:
+            GLib.source_remove(self._reveal_id)
+            self._reveal_id = None
 
     def destroy(self):
 
@@ -1071,6 +1173,9 @@ class PlayerWindow(Window):
 
     def is_covered(self):
         """Open, but with another window over it, even if it's only a part."""
+
+        if self._is_cloaked:
+            return False
 
         def call(user32, handle, wintypes):
 
