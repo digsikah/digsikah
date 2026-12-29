@@ -21704,3 +21704,12 @@ msgstr "Aktibatu kanpaia artista baten orrian, eta abisua jasoko duzu zerbait at
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "argitalpena, albuma, kanpaia, abisua, MusicBrainz"
+
+msgid "Waveform of the song"
+msgstr "Abestiaren uhin-forma"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "Erreproduzigailuaren leihoko barrak zati bakoitza zein ozen dagoen erakusten du"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "soinua, bolumena, SoundCloud, posizioa, barra, waveform"

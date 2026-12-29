@@ -52,7 +52,7 @@ def get_headroom(gains):
     return get_level(-max(0, *gains))
 
 
-class _Windows(ComCaller):
+class Windows(ComCaller):
     """What there is in the DLLs, and how it's called. It raises OSError where it's missing."""
 
     # pylint: disable=invalid-name
@@ -127,15 +127,115 @@ class _Windows(ComCaller):
         self.Gains = ctypes.c_float * (3 * len(BANDS))
 
 
-class _Song(threading.Thread):
+class SongFile:
+    """A file that Windows decodes, piece by piece, into samples of 32 bits."""
+
+    UNITS = 10_000_000   # of 100 ns, in a second
+    FIRST_AUDIO, WHOLE_FILE, ALL_STREAMS = 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFE
+
+    def __init__(self, windows, file_path):
+
+        self.windows = windows
+        self.file_path = file_path
+        self.duration = None
+        self._reader = None
+        self._format = None
+        self._is_started = False   # something of the file has been read
+        self._is_read = False      # all of it
+
+    def _open_file(self):
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        reader, media_type = ctypes.c_void_p(), ctypes.c_void_p()
+        windows.check(windows.mfreadwrite.MFCreateSourceReaderFromURL(
+            ctypes.c_wchar_p(self.file_path), None, ctypes.byref(reader)))
+        self._reader = reader
+        first_audio = ctypes.c_uint32(self.FIRST_AUDIO)
+
+        # A cover inside the file can be a stream too
+        windows.call(reader, 4, ctypes.c_uint32(self.ALL_STREAMS), ctypes.c_int(0))
+        windows.call(reader, 4, first_audio, ctypes.c_int(1))
+        windows.check(windows.mfplat.MFCreateMediaType(ctypes.byref(media_type)))
+
+        try:
+            windows.call(media_type, 24, ctypes.byref(windows.MAJOR_TYPE), ctypes.byref(windows.AUDIO))
+            windows.call(media_type, 24, ctypes.byref(windows.SUBTYPE), ctypes.byref(windows.FLOAT))
+            windows.call(reader, 7, first_audio, None, media_type)
+        finally:
+            windows.release(media_type)
+
+        media_type = ctypes.c_void_p()
+        windows.call(reader, 6, first_audio, ctypes.byref(media_type))
+        channels, rate = ctypes.c_uint32(), ctypes.c_uint32()
+
+        try:
+            windows.call(media_type, 7, ctypes.byref(windows.NUM_CHANNELS), ctypes.byref(channels))
+            windows.call(media_type, 7, ctypes.byref(windows.SAMPLE_RATE), ctypes.byref(rate))
+        finally:
+            windows.release(media_type)
+
+        block = 4 * channels.value
+        self._format = windows.WaveFormat(3, channels.value, rate.value, rate.value * block, block, 32, 0)
+
+        value = windows.PropVariant()
+
+        try:
+            windows.call(reader, 12, ctypes.c_uint32(self.WHOLE_FILE), ctypes.byref(windows.DURATION),
+                         ctypes.byref(value))
+            self.duration = value.value / self.UNITS
+        except OSError:
+            pass  # the tags usually say it
+
+    def _read_sample(self):
+        """Its time, and the sample itself, if there's any: whoever asks for it releases it."""
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        flags, timestamp, sample = ctypes.c_uint32(), ctypes.c_longlong(), ctypes.c_void_p()
+        windows.call(self._reader, 9, ctypes.c_uint32(self.FIRST_AUDIO), ctypes.c_uint32(0), None,
+                     ctypes.byref(flags), ctypes.byref(timestamp), ctypes.byref(sample))
+        self._is_started = True
+
+        if flags.value & 1:
+            windows.release(sample)
+            raise OSError("the file can't be read any further")
+
+        if flags.value & 2:
+            self._is_read = True
+
+        return timestamp.value / self.UNITS, sample
+
+    def _read_data(self):
+        """The time of the next piece, and its bytes, if there are any."""
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        seconds, sample = self._read_sample()
+
+        if not sample:
+            return seconds, b""
+
+        media_buffer = ctypes.c_void_p()
+
+        try:
+            windows.call(sample, 41, ctypes.byref(media_buffer))
+            data, num_bytes = ctypes.c_void_p(), ctypes.c_uint32()
+            windows.call(media_buffer, 3, ctypes.byref(data), None, ctypes.byref(num_bytes))
+
+            try:
+                return seconds, ctypes.string_at(data, num_bytes.value)
+            finally:
+                windows.call(media_buffer, 4)
+        finally:
+            windows.release(media_buffer)
+            windows.release(sample)
+
+
+class _Song(SongFile, threading.Thread):
     """A file that sounds through the equalizer. It has a thread to itself, that decodes a little ahead of the sound;
     the others only leave here what they want, and read where it is."""
 
     AHEAD = 1.5          # seconds decoded before they sound: enough for the window to be busy meanwhile
     WAIT = 0.03
     MAX_TIME_ERROR = 1   # seconds
-    UNITS = 10_000_000   # of 100 ns, in a second
-    FIRST_AUDIO, WHOLE_FILE, ALL_STREAMS = 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFE
     MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
 
     # Methods of the voices of XAudio2
@@ -143,27 +243,22 @@ class _Song(threading.Thread):
 
     def __init__(self, windows, file_path, gains, volume):
 
-        super().__init__(name="DigsikahEqualizer", daemon=True)
-        self.windows = windows
-        self.file_path = file_path
+        threading.Thread.__init__(self, name="DigsikahEqualizer", daemon=True)
+        SongFile.__init__(self, windows, file_path)
         self.gains = gains
         self.volume = volume
         self.is_wanted = False     # to sound: otherwise it's paused
         self.seek_to = None
         self.state = "loading"     # as the ones of sdaudio
         self.position = 0
-        self.duration = None
         self._must_end = False
         self._wake = threading.Event()
-        self._reader = self._engine = self._effect = None
+        self._engine = self._effect = None
         self._master = self._submix = self._voice = None
-        self._format = None
         self._buffers = deque()    # they must stay in memory until they have sounded
         self._start_time = None    # of the first sample that this voice was given
         self._asked_time = None    # where it was asked to go
         self._num_given = 0        # samples, since then
-        self._is_started = False   # something of the file has been read
-        self._is_read = False
         self._is_sounding = False
         self._applied = None
 
@@ -208,49 +303,6 @@ class _Song(threading.Thread):
             windows.ole32.CoUninitialize()
 
     # Opening #
-
-    def _open_file(self):
-
-        windows, ctypes = self.windows, self.windows.ctypes
-        reader, media_type = ctypes.c_void_p(), ctypes.c_void_p()
-        windows.check(windows.mfreadwrite.MFCreateSourceReaderFromURL(
-            ctypes.c_wchar_p(self.file_path), None, ctypes.byref(reader)))
-        self._reader = reader
-        first_audio = ctypes.c_uint32(self.FIRST_AUDIO)
-
-        # A cover inside the file can be a stream too
-        windows.call(reader, 4, ctypes.c_uint32(self.ALL_STREAMS), ctypes.c_int(0))
-        windows.call(reader, 4, first_audio, ctypes.c_int(1))
-        windows.check(windows.mfplat.MFCreateMediaType(ctypes.byref(media_type)))
-
-        try:
-            windows.call(media_type, 24, ctypes.byref(windows.MAJOR_TYPE), ctypes.byref(windows.AUDIO))
-            windows.call(media_type, 24, ctypes.byref(windows.SUBTYPE), ctypes.byref(windows.FLOAT))
-            windows.call(reader, 7, first_audio, None, media_type)
-        finally:
-            windows.release(media_type)
-
-        media_type = ctypes.c_void_p()
-        windows.call(reader, 6, first_audio, ctypes.byref(media_type))
-        channels, rate = ctypes.c_uint32(), ctypes.c_uint32()
-
-        try:
-            windows.call(media_type, 7, ctypes.byref(windows.NUM_CHANNELS), ctypes.byref(channels))
-            windows.call(media_type, 7, ctypes.byref(windows.SAMPLE_RATE), ctypes.byref(rate))
-        finally:
-            windows.release(media_type)
-
-        block = 4 * channels.value
-        self._format = windows.WaveFormat(3, channels.value, rate.value, rate.value * block, block, 32, 0)
-
-        value = windows.PropVariant()
-
-        try:
-            windows.call(reader, 12, ctypes.c_uint32(self.WHOLE_FILE), ctypes.byref(windows.DURATION),
-                         ctypes.byref(value))
-            self.duration = value.value / self.UNITS
-        except OSError:
-            pass  # the tags usually say it
 
     def _open_sound(self):
 
@@ -383,49 +435,12 @@ class _Song(threading.Thread):
         self._open_voice()
         self._asked_time = seconds
 
-    def _read_sample(self):
-        """Its time, and the sample itself, if there's any: whoever asks for it releases it."""
-
-        windows, ctypes = self.windows, self.windows.ctypes
-        flags, timestamp, sample = ctypes.c_uint32(), ctypes.c_longlong(), ctypes.c_void_p()
-        windows.call(self._reader, 9, ctypes.c_uint32(self.FIRST_AUDIO), ctypes.c_uint32(0), None,
-                     ctypes.byref(flags), ctypes.byref(timestamp), ctypes.byref(sample))
-        self._is_started = True
-
-        if flags.value & 1:
-            windows.release(sample)
-            raise OSError("the file can't be read any further")
-
-        if flags.value & 2:
-            self._is_read = True
-
-        return timestamp.value / self.UNITS, sample
-
     def _read(self):
         """Decodes one more piece of the file and leaves it in the queue of the voice."""
 
-        windows, ctypes = self.windows, self.windows.ctypes
-        seconds, sample = self._read_sample()
+        seconds, data = self._read_data()
 
-        if not sample:
-            return
-
-        media_buffer = ctypes.c_void_p()
-
-        try:
-            windows.call(sample, 41, ctypes.byref(media_buffer))
-            data, num_bytes = ctypes.c_void_p(), ctypes.c_uint32()
-            windows.call(media_buffer, 3, ctypes.byref(data), None, ctypes.byref(num_bytes))
-
-            try:
-                piece = ctypes.create_string_buffer(ctypes.string_at(data, num_bytes.value), num_bytes.value)
-            finally:
-                windows.call(media_buffer, 4)
-        finally:
-            windows.release(media_buffer)
-            windows.release(sample)
-
-        if not num_bytes.value:
+        if not data:
             return
 
         if self._start_time is None:
@@ -434,8 +449,8 @@ class _Song(threading.Thread):
             self._start_time = self._asked_time if is_wrong else seconds
             self._num_given = 0
 
-        self._num_given += num_bytes.value // self._format.block
-        self._submit(piece)
+        self._num_given += len(data) // self._format.block
+        self._submit(self.windows.ctypes.create_string_buffer(data, len(data)))
 
     def _submit(self, piece):
 
@@ -450,7 +465,7 @@ class EqualizedPlayer:
 
     def __init__(self):
 
-        self._windows = _Windows()
+        self._windows = Windows()
         self._song = None
         self._volume = 0.7
         self._gains = (0,) * len(BANDS)

@@ -63,6 +63,7 @@ from pynicotine.utils import open_folder_path
 from pynicotine import sdaudio
 from pynicotine import sdautostart
 from pynicotine import sdsounds
+from pynicotine import sdwaveform
 from pynicotine.sdlegal import get_copyright_lines
 from pynicotine.sdlegal import get_source_url
 from pynicotine.sdprivacy import DONATION_URL
@@ -127,6 +128,7 @@ OPTION_ICONS = {
     'Small player': "sd-headphones-symbolic",
     'Open songs with': "sd-fl-play-circle-symbolic",
     'Continue with the next song': "sd-fl-next-symbolic",
+    'Waveform of the song': "sd-waveform-symbolic",
     'Check for new versions': "sd-retry-symbolic",
     "Show what's new after an update": "sd-fl-news-symbolic",
     "What's new": "sd-sparkle-symbolic",
@@ -772,7 +774,12 @@ class SouldiggerSettings:
                Row("switch", _("Continue with the next song"),
                    _("When one ends, the small player goes on with the folder"),
                    "souldigger", "player_end", off_on=("stop", "next"),
-                   sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
+                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
+               *([Row("switch", _("Waveform of the song"),
+                      _("The bar in the player's window shows how loud each part of the song is"),
+                      "souldigger", "player_waveform", apply=self._apply_waveform,
+                      sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
+                 if sdwaveform.is_available() else [])]
               if sdaudio.is_available() else []),
             # Everything about updates in one place, as PowerToys › General
             group(_("Updates")),
@@ -2680,6 +2687,13 @@ class SouldiggerSettings:
 
         if player is not None:
             player.update_enabled()
+
+    def _apply_waveform(self):
+
+        player = getattr(self.application.window, "sd_player", None)
+
+        if player is not None and player.window_view is not None:
+            player.window_view.update_waveform()
 
     @staticmethod
     def _apply_artist_pictures():

@@ -24147,3 +24147,12 @@ msgstr "Activez la cloche sur la page d'un artiste et vous recevrez un avis quan
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "sortie, album, cloche, avis, MusicBrainz"
+
+msgid "Waveform of the song"
+msgstr "Forme d'onde du morceau"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "La barre de la fenêtre du lecteur montre l'intensité sonore de chaque passage"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "son, volume, SoundCloud, position, barre, waveform"

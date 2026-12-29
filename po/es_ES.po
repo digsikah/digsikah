@@ -23631,3 +23631,12 @@ msgstr "Activa la campana en la página de un artista y recibirás un aviso cuan
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "lanzamiento, álbum, campana, aviso, MusicBrainz"
+
+msgid "Waveform of the song"
+msgstr "Forma de onda de la canción"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "La barra de la ventana del reproductor muestra lo fuerte que suena cada parte"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "sonido, volumen, SoundCloud, posición, barra, waveform"

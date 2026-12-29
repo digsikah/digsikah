@@ -19101,3 +19101,12 @@ msgstr "Turn on the bell on an artist's page, and you'll get a notice when they 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "release, album, bell, MusicBrainz"
+
+msgid "Waveform of the song"
+msgstr "Waveform of the song"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "The bar in the player's window shows how loud each part of the song is"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "sound, loudness, SoundCloud, position, bar"

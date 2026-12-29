@@ -18,6 +18,7 @@ def get_option_keywords():
         _("Language"): _("translation, Catalan, Spanish, English"),
         _("Check for new versions"): _("update, upgrade"),
         _("What's new"): _("changes, news, history"),
+        _("Waveform of the song"): _("sound, loudness, SoundCloud, position, bar"),
         _("Theme"): _("dark, light, mode, night, black, white"),
         _("Accent color"): _("highlight, tone, appearance"),
         _("Font size"): _("letter, zoom, scale, bigger, smaller, read"),

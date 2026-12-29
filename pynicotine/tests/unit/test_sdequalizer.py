@@ -205,7 +205,7 @@ class WindowsSongTest(TestCase):
     def test_it_goes_on_from_the_point_asked_for(self):
 
         # pylint: disable=protected-access
-        windows = sdequalizer._Windows()
+        windows = sdequalizer.Windows()
         windows.ole32.CoInitializeEx(None, 0)
         windows.check(windows.mfplat.MFStartup(0x20070, 1))
         self.addCleanup(windows.mfplat.MFShutdown)

@@ -24640,3 +24640,12 @@ msgstr "Schalte auf der Seite eines Künstlers die Glocke ein und erfahre, wenn 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "Veröffentlichung, Album, Glocke, Hinweis, MusicBrainz"
+
+msgid "Waveform of the song"
+msgstr "Wellenform des Songs"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "Die Leiste im Player-Fenster zeigt, wie laut jede Stelle ist"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "Ton, Lautstärke, SoundCloud, Position, Leiste, Waveform"

@@ -22,6 +22,7 @@ from gi.repository import GObject
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
+from pynicotine import sdwaveform
 from pynicotine.config import config
 from pynicotine.gtkgui.sdcollectionpage import SONGS
 from pynicotine.gtkgui.sdcollectionpage import count_text
@@ -48,6 +49,7 @@ from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.sdwaveform import WaveformScale
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -259,6 +261,8 @@ class PlayerWindow(Window):
         self.player = player
         self.on_visible = on_visible
         self.on_cover_here = on_cover_here
+        self.waveforms = sdwaveform.WaveformReader(call_from_thread)
+        self._waveform_path = None
         self.flight = None        # the cover on its way from the bar, or back
         self._flight_id = None
         self.reader = SongReader()
@@ -291,6 +295,7 @@ class PlayerWindow(Window):
         widget.connect("notify::visible", self._on_visible)
 
         player.file_callbacks.append(self.update)
+        self.update_waveform()
         self.update()
 
     # What it's made of #
@@ -395,7 +400,7 @@ class PlayerWindow(Window):
         ignore_wheel(self.position_scale)
         self._follow(player.position_scale, self.position_scale, "sensitive")
 
-        self.position_scale.set_hexpand(True)
+        self.waveform = WaveformScale(self.position_scale)
         position_label = Gtk.Label(xalign=0)
         duration_label = Gtk.Label(xalign=1)
 
@@ -410,7 +415,7 @@ class PlayerWindow(Window):
 
         box = Gtk.Box(spacing=8, margin_top=8, margin_start=MARGIN, margin_end=MARGIN)
         box.append(position_label)
-        box.append(self.position_scale)
+        box.append(self.waveform.widget)
         box.append(duration_button)
         return box
 
@@ -562,6 +567,43 @@ class PlayerWindow(Window):
 
         self._update_next()
         self.equalizer_popover.update()
+
+        if self.is_visible():
+            self._show_waveform()
+
+    def update_waveform(self):
+        """The option changed in Settings."""
+
+        is_enabled = config.sections["souldigger"]["player_waveform"] and sdwaveform.is_available()
+        self.waveform.set_enabled(is_enabled)
+        self._waveform_path = None
+
+        if not is_enabled:
+            self.waveforms.stop()
+            self.waveform.show(())
+
+        elif self.is_visible():
+            self._show_waveform()
+
+    def _show_waveform(self):
+        """The one of the song that comes next is read too, so that it's there from its first second. While nobody
+        sees this window, none is."""
+
+        player = self.player
+        file_path = self._shown_path
+
+        if file_path is None or not config.sections["souldigger"]["player_waveform"]:
+            return
+
+        if file_path != self._waveform_path:
+            self._waveform_path = file_path
+            self.waveform.show(self.waveforms.get(file_path) or ())
+
+        self.waveforms.read((file_path, *player.get_next_files()[:1]), self._on_waveform_read)
+
+    def _on_waveform_read(self, file_path, levels):
+        if file_path == self._waveform_path:
+            self.waveform.show(levels)
 
     def _show_cover(self):
         """The one before stays until this one is read: in an album they are the same."""
@@ -717,6 +759,7 @@ class PlayerWindow(Window):
 
         super().present()
         self._raise()
+        self._show_waveform()
 
         if start is not None:
             # A frame later, when it's in its place
@@ -734,6 +777,7 @@ class PlayerWindow(Window):
 
         self._remember_position()
         self._stop_flight()
+        self.waveforms.stop()
 
         if not self._fly_out():
             self.hide()
@@ -819,6 +863,8 @@ class PlayerWindow(Window):
     def destroy(self):
 
         self._stop_flight()
+        self.waveforms.stop()
+        self.waveform.destroy()
 
         if self.update in self.player.file_callbacks:
             self.player.file_callbacks.remove(self.update)
