@@ -3715,9 +3715,11 @@ image.sd-template-row-icon {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
-/* A room: as big as the picture of a person, but square and with an icon. Its colour comes from .sd-person-colour-N */
-box.sd-room-picture { min-width: 32px; min-height: 32px; border-radius: 4px; }
-box.sd-room-picture.sd-room-picture-private {
+/* A room: as big as the picture of a person, but square, with an icon and the same colour for all of them */
+box.sd-room-picture {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }

@@ -37,7 +37,6 @@ from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdaddicon import AddIcon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
-from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
@@ -2384,9 +2383,8 @@ def get_room_icon_name(room_name, is_private=False):
 
 
 class RoomPicture:
-    """A room in the lists and headers: the speech bubbles on a colour that is always the same for the same name. People
-    have a letter in a circle, so neither the drawing nor the shape takes a room for a person. A private room has a lock
-    on the accent colour."""
+    """A room in the lists and headers: the speech bubbles in a square of the accent colour, the same for all of them; a
+    private room has a lock. People have a letter in a circle of their own colour, so a room isn't taken for one."""
 
     def __init__(self, room_name="", is_private=False):
 
@@ -2395,17 +2393,9 @@ class RoomPicture:
         self.widget.set_hexpand(False)  # or the icon, which does expand, would push the name away
         self.icon = Gtk.Image(hexpand=True, visible=True)
         self.widget.append(self.icon)
-        self._colour_class = None
         self.set_room(room_name, is_private)
 
     def set_room(self, room_name, is_private=False):
-
-        if self._colour_class is not None:
-            remove_css_class(self.widget, self._colour_class)
-
-        self._colour_class = (
-            "sd-room-picture-private" if is_private else f"sd-person-colour-{get_colour_index(room_name)}")
-        add_css_class(self.widget, self._colour_class)
         self.icon.set_from_icon_name(get_room_icon_name(room_name, is_private))
 
 
