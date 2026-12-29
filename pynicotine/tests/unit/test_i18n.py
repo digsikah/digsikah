@@ -363,14 +363,16 @@ class I18nTest(TestCase):
                 (r"[Tt]orn\w+ a escanejar", "Reescaneja"), (r"[Uu]neix-te", "Entra"),
                 (r"\b[Cc]onnectors?\b", "complement"),
                 (r"Cancel·la(t|da)", "Aturada"), (r"^(Mostra|Mira) (el|les) .*(perfil|carpetes) de %s", "Obre"),
-                (r"^Porta(-ho|-les| les| dades)\b|'ha portat res", "Importa")
+                (r"^Porta(-ho|-les| les| dades)\b|'ha portat res", "Importa"),
+                (r"^Barreja\b", "Aleatori")
             ),
             "es": (
                 (r"[Rr]e+stable[cz]", "Restaurar"), (r"^Olvidar", "Limpiar"),
                 (r"[Ee]n línea|[Ff]uera de línea", "Conectado"),
                 (r"[Vv]olver a escanear", "Reescanear"), (r"[Uu]nirse|[Úú]nete|[Aa]bandonar", "Entrar, Salir"),
                 (r"\b[Pp]lugins?\b", "complemento"), (r"[Ii]nterrumpi", "Detener"), (r"[Rr]enombrar", "Cambiar nombre"),
-                (r"\b[Tt]raer(l[oa]s)?\b|[Tt]raído", "Importar")
+                (r"\b[Tt]raer(l[oa]s)?\b|[Tt]raído", "Importar"),
+                (r"^Mezclar\b", "Aleatorio")
             ),
             "fr": (
                 (r"\b([Tt]u|[Tt]on|[Tt]es|[Tt]oi)\b", "vous"), (r"^Oublier", "Effacer"), (r"^Enlever", "Retirer"),
