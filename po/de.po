@@ -22569,10 +22569,6 @@ msgstr "CD %s"
 msgid "More by %s"
 msgstr "Mehr von %s"
 
-#: pynicotine/gtkgui/sdalbumsongs.py
-msgid "Pause “%s”"
-msgstr "„%s“ pausieren"
-
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Play “%s”"
 msgstr "„%s“ abspielen"
@@ -24916,3 +24912,23 @@ msgstr "An den Anfang verschieben"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "An das Ende verschieben"
+
+#: pynicotine/gtkgui/sdalbumsongs.py
+msgid "Pause “%s”"
+msgstr "„%s“ pausieren"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Newest first"
+msgstr "Neueste zuerst"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Oldest first"
+msgstr "Älteste zuerst"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "With their songs"
+msgstr "Mit den Songs"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show all albums"
+msgstr "Alle Alben anzeigen"

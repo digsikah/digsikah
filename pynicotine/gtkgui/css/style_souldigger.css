@@ -120,6 +120,7 @@
     --sd-fs-small: 12px;
     --sd-fs-list: 12px;
     --sd-fs-body: 14px;
+    --sd-fs-large: 18px;
     --sd-fs-subtitle: 20px;
     --sd-fs-title: 28px;
     --sd-fs-tab: 13px;                     /* Top tabs */
@@ -316,8 +317,9 @@ label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
      Body          14  400   .sd-body                     Settings, long texts to read
      Body Strong   14  600   .sd-body-strong              titles of the other boxes and of dialogs, group
                                                           titles above cards, empty screens
-     Subtitle      20  600   .sd-subtitle                 section titles, the person's name, the boxes of your
-                                                          profile, of an artist and of an album
+     Body Large    18  600   .sd-large-strong             titles of the boxes of your profile, of an artist and of
+       Strong                                             an album, and of the groups in Statistics and the collection
+     Subtitle      20  600   .sd-subtitle                 section titles, the person's name
      Title         28  600   .sd-title                    page title (Settings, Help, assistant), the name of
                                                           an artist in their page */
 .sd-caption, .sd-small { font-size: var(--sd-fs-small); }
@@ -325,6 +327,7 @@ label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
 .sd-list-strong { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t00); }
 .sd-body     { font-size: var(--sd-fs-body); }
 .sd-body-strong { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
+.sd-large-strong { font-size: var(--sd-fs-large); font-weight: 600; color: var(--sd-t00); }
 .sd-subtitle { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-title    { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); }
 .sd-strong   { font-weight: 600; }
@@ -4051,7 +4054,7 @@ window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width
 }
 
 /* ===== Statistics: a board of cards that can be moved, hidden and clicked ===== */
-label.sd-board-group { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
+label.sd-board-group { font-size: var(--sd-fs-large); font-weight: 600; color: var(--sd-t00); }
 button.sd-board-group-button { margin: -7px 0 -9px -4px; }
 box.sd-board-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 8px 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
 .sd-board-card menubutton.sd-board-menu > button { color: var(--sd-t2); }
@@ -4126,7 +4129,7 @@ button.sd-glimpse-number, box.sd-glimpse-number { padding: 12px 8px 12px 12px; b
 .sd-glimpse-number:first-child { padding-left: 16px; }
 .sd-glimpse-number:last-child { padding-right: 16px; }
 .sd-glimpse-number:not(:first-child) { border-left: 1px solid var(--sd-glimpse-line); }
-.sd-glimpse-number label.sd-subtitle { min-height: 28px; }
+.sd-glimpse-number label.sd-large-strong { min-height: 28px; }
 .sd-glimpse-country { margin-top: 4px; }
 .sd-glimpse-country image { -gtk-icon-size: 16px; -gtk-icon-shadow: 1px 0 rgba(0, 0, 0, .2), -1px 0 rgba(0, 0, 0, .2), 0 1px rgba(0, 0, 0, .2), 0 -1px rgba(0, 0, 0, .2); }
 .sd-glimpse-numbers:last-child > :first-child { border-bottom-left-radius: 4px; }
@@ -4135,7 +4138,7 @@ button.sd-glimpse-number, box.sd-glimpse-number { padding: 12px 8px 12px 12px; b
 button.sd-glimpse-first-artist, box.sd-glimpse-first-artist { margin: 8px 4px 8px 8px; padding: 8px; }
 button.sd-glimpse-artist, box.sd-glimpse-artist { padding: 4px 8px; margin: 0 8px 0 0; }
 button.sd-glimpse-first-artist, box.sd-glimpse-first-artist, button.sd-glimpse-artist, box.sd-glimpse-artist { min-height: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
-.sd-glimpse-first-artist label.sd-subtitle, .sd-glimpse-first-artist label.sd-body-strong { margin-top: 4px; }
+.sd-glimpse-first-artist label.sd-large-strong, .sd-glimpse-first-artist label.sd-body-strong { margin-top: 4px; }
 .sd-glimpse-artists label.sd-glimpse-title { padding: 16px 8px 0 8px; }
 .sd-glimpse-artists grid { margin-bottom: 12px; }
 .sd-glimpse-artist .sd-artist-circle label.sd-cover-initial { font-size: var(--sd-fs-body); }
