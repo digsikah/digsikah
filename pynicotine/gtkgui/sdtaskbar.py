@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""What Windows shows with the pointer over Digsikah in the taskbar, while there is a song in the player: its cover, with
-its name over it, and buttons. Without a song, it's the window in small, as Windows does by itself.
+"""What Windows shows with the pointer over Digsikah in the taskbar, while there is a song in the player: its cover,
+with its name over it, and buttons. Without a song, it's the window in small, as Windows does by itself.
 
 The picture and the icons are ours; their size, the title above and the shape of the buttons are Windows'."""
 

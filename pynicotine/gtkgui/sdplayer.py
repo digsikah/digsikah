@@ -768,7 +768,9 @@ class MiniPlayer:
             return GLib.SOURCE_REMOVE
 
         return self.on_media_key({
-            sdtaskbar.PREVIOUS: "previous", sdtaskbar.NEXT: "next", sdtaskbar.TOGGLE: "pause" if self.is_playing else "play"
+            sdtaskbar.PREVIOUS: "previous",
+            sdtaskbar.TOGGLE: "pause" if self.is_playing else "play",
+            sdtaskbar.NEXT: "next"
         }[button])
 
     def _update_media_keys(self):
