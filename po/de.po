@@ -21698,10 +21698,6 @@ msgstr "Nach hinten verschieben"
 msgid "Hide this card"
 msgstr "Diese Karte ausblenden"
 
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Weltkarte in den Statistiken"
-
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
 msgid "%(num)s country"

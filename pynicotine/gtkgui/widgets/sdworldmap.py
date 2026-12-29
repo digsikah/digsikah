@@ -21,8 +21,10 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 WORLD = (0.0, 0.0, 800.0, 350.0)
-MIN_VIEW_WIDTH = 190       # to see a country well: closer, the borders look like broken lines
-CLOSEST_WIDTH = 100        # for whoever wants to come closer, to tell the smallest ones apart
+MIN_VIEW_WIDTH = 190       # to see a country well, with its part of the world around it...
+SMALL_VIEW_WIDTH = 12      # ...and one so small that from there it would be a dot, such as Malta
+SMALL_CONTEXT = 18         # between them, this many times the size of the country
+CLOSEST_WIDTH = 10         # for whoever wants to come closer: enough to see the shape of the smallest islands
 ZOOM_STEP = 1.6
 WHEEL_STEP = 1.25
 MOVE_THRESHOLD = 6         # effective pixels, until a press is a drag and not a click
@@ -35,6 +37,10 @@ SMALL_SIZE = 24            # a country up to this size is also chosen from aroun
 REACH = 8                  # ...this far from its edges, where there is nothing else to choose
 TINY_SIZE = 8              # inside a larger neighbour, these ones have a little room of their own too
 TINY_REACH = 5
+SPECK = 0.9                # on the map: a country up to this size can't be seen with the whole world in sight...
+DOT_SIZE = 3               # ...so it's a dot this wide on the screen, always the same, until its shape is larger
+# Palestine is in two pieces: the small one can be chosen from around it too
+GAZA = ("PS-GAZA", (473.3, 121.6, 0.7, 1.0))
 
 
 class Country(NamedTuple):
@@ -73,11 +79,21 @@ def get_view(box):
     x, y, width, height = box
     _left, _top, world_width, world_height = WORLD
     ratio = world_width / world_height
-    view_width = min(world_width, max(MIN_VIEW_WIDTH, width * CONTEXT, height * CONTEXT * ratio))
+    min_width = max(SMALL_VIEW_WIDTH, min(MIN_VIEW_WIDTH, max(width, height) * SMALL_CONTEXT))
+    view_width = min(world_width, max(min_width, width * CONTEXT, height * CONTEXT * ratio))
     view_height = view_width / ratio
     left = max(0.0, min(world_width - view_width, x + (width - view_width) / 2))
     top = max(0.0, min(world_height - view_height, y + (height - view_height) / 2))
     return left, top, view_width, view_height
+
+
+def get_dot(box, width):
+    """A circle this wide where a country is."""
+
+    x, y, box_width, box_height = box
+    builder = Gsk.PathBuilder.new()
+    builder.add_circle(Graphene.Point().init(x + box_width / 2, y + box_height / 2), width / 2)
+    return builder.to_path()
 
 
 def get_level_ranges(maximum):
@@ -415,12 +431,18 @@ class WorldMap(Gtk.Widget):
         painted = [country for country in reversed(get_countries()) if country.code in self.values]
         exact = next((country.code for country in painted if country.path.in_fill(point, Gsk.FillRule.WINDING)), None)
         ui_scale = get_ui_scale()
+        places = [(country.code, country.box) for country in painted]
+
+        if "PS" in self.values and GAZA[1][3] * scale >= DOT_SIZE * get_ui_scale():
+            places.append(GAZA)
+
         boxes = {
-            country.code: ((left + country.box[0] * scale) / ui_scale, (top + country.box[1] * scale) / ui_scale,
-                           country.box[2] * scale / ui_scale, country.box[3] * scale / ui_scale)
-            for country in painted
+            code: ((left + box_x * scale) / ui_scale, (top + box_y * scale) / ui_scale,
+                   width * scale / ui_scale, height * scale / ui_scale)
+            for code, (box_x, box_y, width, height) in places
         }
-        return get_nearest_small((pos_x / ui_scale, pos_y / ui_scale), boxes, exact)
+        nearest = get_nearest_small((pos_x / ui_scale, pos_y / ui_scale), boxes, exact)
+        return "PS" if nearest == GAZA[0] else nearest
 
     def _on_released(self, _gesture, _num_press, pos_x, pos_y):
 
@@ -498,6 +520,7 @@ class WorldMap(Gtk.Widget):
         snapshot.append_fill(self._empty_land, winding, colours["land"])
         borders = Gsk.Stroke.new(0.8 / scale)
         marked = []
+        dots = []
 
         snapshot.append_stroke(self._empty_land, borders, colours["border"])
 
@@ -517,12 +540,22 @@ class WorldMap(Gtk.Widget):
             snapshot.append_fill(country.path, winding, colour)
             snapshot.append_stroke(country.path, borders, colours["border"])
 
-            if country.code in (self.selected, self.highlighted):
+            size = max(country.box[2:])
+
+            if size <= SPECK and size * scale < DOT_SIZE * get_ui_scale():
+                dots.append((country, colour))
+            elif country.code in (self.selected, self.highlighted):
                 marked.append(country)
 
         for country in marked:
             # Over the borders of the neighbours
             snapshot.append_stroke(country.path, Gsk.Stroke.new(1.6 / scale), colours["mark"])
+
+        for country, colour in dots:
+            dot = get_dot(country.box, DOT_SIZE * get_ui_scale() / scale)
+            is_marked = country.code in (self.selected, self.highlighted)
+            snapshot.append_stroke(dot, Gsk.Stroke.new(1.6 / scale), colours["mark" if is_marked else "border"])
+            snapshot.append_fill(dot, winding, colour)
 
         snapshot.restore()
 

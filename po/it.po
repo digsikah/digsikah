@@ -21175,10 +21175,6 @@ msgstr "Sposta dopo"
 msgid "Hide this card"
 msgstr "Nascondi questa scheda"
 
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Mappa del mondo in Statistiche"
-
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
 msgid "%(num)s country"
