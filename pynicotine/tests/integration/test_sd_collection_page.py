@@ -267,7 +267,8 @@ class CollectionPageTest(TestCase):
             "is_marked": [True, False],
             "small": ["Small 139"], "empty": [0, True], "by_name": ["A name " * 12, "Other genres"],
             "chosen": ["Genre 07", True]})
-        self.assertEqual(results["small_genres"], ["Other genres", ["Small 138", "Small 139"], " · 2005"])
+        self.assertEqual(results["small_genres"], [
+            "Other genres", [" · Small 138", " · Small 138"], "Small 138", "300 albums · 1 song"])
 
         self.assertEqual(results["playing"], [["collection", "songs", "", False, [[True, True]]],
                                               ["album", "songs", "", True, []]])

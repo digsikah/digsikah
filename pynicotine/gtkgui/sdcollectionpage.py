@@ -189,8 +189,6 @@ MAX_TIMED_SONGS = 3000                      # how long they are is read from the
 GAP = 16
 MARGIN = 16
 TEXTS_HEIGHT = 6 + 20 + 16
-NAME_HEIGHT = 20
-NAME_GAP = 8
 TITLE_HEIGHT = 48
 TITLE_MARGIN = 8
 GENRE_TITLE_HEIGHT = 56  # with a button at its end: as much under it as over it, once you jump there
@@ -754,7 +752,6 @@ class CollectionRow(Gtk.Box):
         self.cells = []
         self.grid = None
         self.beside_box = self.beside_grid = None
-        self.names_grid = None
         self.title_line = self.title_box = self.title_label = self.title_count = None
         self.title_button = self.genre_button = None
         self.main_title = self.beside_title = self.beside_label = self.beside_count = None
@@ -1007,37 +1004,11 @@ class CollectionRow(Gtk.Box):
             self.beside_label.set_label(divider.title)
             self.beside_count.set_label(divider.count)
 
-    def _show_names(self, items):
-        """What is over the covers: "Grime" over the first of its two albums, as far as the second one ends."""
-
-        if self.names_grid is not None:
-            self.remove(self.names_grid)
-            self.names_grid = None
-
-        names = self.page.get_names(items) if items else ()
-
-        if not names:
-            return
-
-        self.names_grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, margin_start=MARGIN, margin_end=MARGIN,
-                                   margin_bottom=NAME_GAP)
-
-        for column in range(self.page.num_columns):
-            # All the columns, or a short row would have wider ones
-            self.names_grid.attach(Gtk.Box(), column, 0, 1, 1)
-
-        for column, num_columns, name in names:
-            label = new_label(name, css_classes=("sd-body-strong",))
-            full_text_when_cut(label)
-            self.names_grid.attach(label, column, 1, num_columns, 1)
-
-        self.insert_child_after(self.names_grid, self.title_box)
-
     def paint_titles(self, snapshot, view):
 
         success, point = self.compute_point(view, Graphene.Point())
 
-        for widget in (self.title_line, self.title_box, self.album_header, self.names_grid):
+        for widget in (self.title_line, self.title_box, self.album_header):
             if success and widget is not None and widget.get_visible():
                 snapshot.save()
                 snapshot.translate(point)
@@ -1068,8 +1039,6 @@ class CollectionRow(Gtk.Box):
 
         if self.beside_box is not None:
             self.beside_box.set_visible(is_beside)
-
-        self._show_names(() if is_title or is_beside else items)
 
         if is_title:
             return
@@ -2074,7 +2043,10 @@ class CollectionPage:
 
     def get_item_note(self, item):
         """After whose it is: the year or, by what you listen to, how much or since when. Of a song, only what it's
-        sorted by: anywhere else, nothing says what it's there for."""
+        sorted by: anywhere else, nothing says what it's there for. Under "Other genres", which one it is."""
+
+        if item.genre and item.genre in self.small_genres:
+            return item.genre
 
         played = self._get_played(item) if self.is_by_plays() and not isinstance(item, PileItem) else None
 
@@ -2894,8 +2866,7 @@ class CollectionPage:
             height = TRACK_HEIGHT if self.is_track_row(index) else SONG_HEIGHT
             return height + (LIST_MARGIN if index == len(self.rows) - 1 else 0)
 
-        names_height = NAME_HEIGHT + NAME_GAP if index < len(self.rows) and self.get_names(self.rows[index]) else 0
-        return names_height + self.cover_size + TEXTS_HEIGHT + GAP
+        return self.cover_size + TEXTS_HEIGHT + GAP
 
     def is_out_of_sight(self, index):
         return self._num_first_rows is not None and index >= self._num_first_rows
@@ -2982,24 +2953,6 @@ class CollectionPage:
 
         letter = next((char for char in item.sort_name if char.isalnum()), "").upper()
         return letter if letter.isalpha() else "0–9" if letter.isdigit() else "—"
-
-    def get_names(self, items):
-        """[(column, columns, name)]: under "Other genres", which one is each. Nothing for the rest."""
-
-        names = []
-
-        if items[0].genre not in self.small_genres or not any(self.small_genres):
-            return names
-
-        for column, item in enumerate(items):
-            name = item.genre or _("No genre")
-
-            if names and names[-1][2] == name:
-                names[-1] = (names[-1][0], names[-1][1] + 1, name)
-            else:
-                names.append((column, 1, name))
-
-        return names
 
     def _fill_not_found(self, found):
 
