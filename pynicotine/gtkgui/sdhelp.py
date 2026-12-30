@@ -185,6 +185,10 @@ def get_topics():
             (_("What you listen to"),
              _("The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it "
                "off or clear it in Settings › Player.")),
+            (_("To use another username"),
+             _("Click your initial, at the top right, and choose “Sign out”. The password is deleted from this "
+               "computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next "
+               "will see them. If there are two of you, use two Windows accounts.")),
             (_("To move to another computer"),
              _("Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah "
                "opens for the first time. Your groups, locks, wishes, history and settings come back; your password "

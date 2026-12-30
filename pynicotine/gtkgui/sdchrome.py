@@ -1803,6 +1803,11 @@ class SouldiggerChrome:
         username = (core.users.login_username if core.users is not None else None) or \
             ("" if config.need_config() else config.sections["server"]["login"])
 
+        settings = getattr(self.window.application, "sd_settings", None)
+
+        if settings is not None:
+            settings.update_account()
+
         self.me_initial.set_text(get_initial(username) if username else "")
         self.me_nobody_icon.set_visible(not username)
 

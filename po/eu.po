@@ -8741,10 +8741,6 @@ msgstr ""
 msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
 msgstr "Dena kanpaira ere joaten da, 30 egunez. Giltzarrapodun deskargak han bakarrik agertzen dira"
 
-#: pynicotine/gtkgui/sdsettings.py:923
-msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
-msgstr "Zure izena Soulseek-en. Ezin da aldatu: beste bat izateko, kontu berri bat behar da"
-
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
 msgid "Password"
 msgstr "Pasahitza"
@@ -8752,11 +8748,6 @@ msgstr "Pasahitza"
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Saioa"
-
-#: pynicotine/gtkgui/sdsettings.py:927
-msgid "Disconnects from Soulseek. You'll need your password to sign in again"
-msgstr ""
-"Soulseek-etik deskonektatzen da. Zure pasahitza beharko duzu berriro sartzeko"
 
 #: pynicotine/gtkgui/sdsettings.py:928
 msgid "Sign out"
@@ -18328,10 +18319,6 @@ msgid "account, change, security"
 msgstr "kontua, aldatu, segurtasuna"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "sign out, log out, disconnect, account"
-msgstr "itxi, irten, deskonektatu, kontua"
-
-#: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "port, firewall, router, test, connection"
 msgstr "ataka, suebakia, routerra, egiaztatu, konexioa"
 
@@ -22302,3 +22289,49 @@ msgstr "Zure zerrendak eta beste abestiak, elkarrekin"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat da, eskuinean."
+
+#, python-format
+msgid "Sign out of %s?"
+msgstr "%s erabiltzailearen saioa amaitu nahi duzu?"
+
+msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
+msgstr "Berriro sartzeko pasahitza beharko duzu, eta Soulseek-ek ezin du berreskuratu: idatzi lehenago."
+
+msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
+msgstr "Transferentziak gelditu egiten dira. Elkarrizketak eta jarraitzen dituzun erabiltzaileak hemen geratzen dira, eta gero sartzen denak ikusiko ditu."
+
+msgid "If the username doesn't exist, it's created with this password."
+msgstr "Erabiltzaile-izena ez bada existitzen, pasahitz honekin sortzen da."
+
+msgid "Sign in to Soulseek"
+msgstr "Hasi saioa Soulseek-en"
+
+msgid "Your name on Soulseek. It can't be changed"
+msgstr "Zure izena Soulseek-en. Ezin da aldatu"
+
+msgid "To leave this account or sign in with another one"
+msgstr "Kontu honetatik irteteko edo beste batekin sartzeko"
+
+msgid "You're signed out. To search and download, sign in."
+msgstr "Saioa amaitu duzu. Bilatzeko eta deskargatzeko, hasi saioa."
+
+msgid "This username already exists and the password is wrong."
+msgstr "Erabiltzaile hau badago lehendik, eta pasahitza ez da zuzena."
+
+msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
+msgstr "Erabiltzaile-izen honek ez du balio: letrak (A-Z), zenbakiak eta zuriuneak bakarrik."
+
+msgid "sign out, log out, disconnect, account, switch user"
+msgstr "itxi, irten, deskonektatu, kontua, erabiltzailea aldatu"
+
+msgid "To use another username"
+msgstr "Beste erabiltzaile-izen bat erabiltzeko"
+
+msgid "Click your initial, at the top right, and choose “Sign out”. The password is deleted from this computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next will see them. If there are two of you, use two Windows accounts."
+msgstr "Egin klik zure inizialean, goian eskuinean, eta aukeratu «Amaitu saioa». Pasahitza ordenagailu honetatik ezabatzen da. Elkarrizketak, jarraitzen dituzun erabiltzaileak eta zain dauden deskargak geratzen dira, eta gero sartzen denak ikusiko ditu. Bi pertsona bazarete, erabili Windows-eko bi kontu."
+
+msgid "Switch users"
+msgstr "Aldatu erabiltzailea"
+
+msgid "Click your initial, at the top right, and choose “Sign out”."
+msgstr "Egin klik zure inizialean, goian eskuinean, eta aukeratu «Amaitu saioa»."

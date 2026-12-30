@@ -76,7 +76,7 @@ def get_option_keywords():
         _("People in your groups can send you folders"): _("receive, files, accept"),
         _("Username"): _("account, name, login, nickname"),
         _("Password"): _("account, change, security"),
-        _("Session"): _("sign out, log out, disconnect, account"),
+        _("Session"): _("sign out, log out, disconnect, account, switch user"),
         _("Can others connect to you?"): _("port, firewall, router, test, connection"),
         _("Open the port automatically (UPnP)"): _("router, firewall, NAT, forwarding"),
         _("Connect only through"): _("VPN, interface, network, adapter"),

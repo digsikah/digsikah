@@ -8741,10 +8741,6 @@ msgstr ""
 msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
 msgstr "Tout va aussi dans la cloche, pendant 30 jours. Ce qui est verrouillé n'apparaît que là"
 
-#: pynicotine/gtkgui/sdsettings.py:923
-msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
-msgstr "Votre nom sur Soulseek. Il ne peut pas changer : pour un autre, il faut un nouveau compte"
-
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
 msgid "Password"
 msgstr "Mot de passe"
@@ -8753,15 +8749,9 @@ msgstr "Mot de passe"
 msgid "Session"
 msgstr "Session"
 
-#: pynicotine/gtkgui/sdsettings.py:927
-msgid "Disconnects from Soulseek. You'll need your password to sign in again"
-msgstr ""
-"Se déconnecte de Soulseek. Vous aurez besoin de votre mot de passe pour vous "
-"reconnecter"
-
 #: pynicotine/gtkgui/sdsettings.py:928
 msgid "Sign out"
-msgstr "Se déconnecter"
+msgstr "Fermer la session"
 
 #: pynicotine/gtkgui/sdsettings.py:930
 msgid "Can others connect to you?"
@@ -20771,10 +20761,6 @@ msgid "account, change, security"
 msgstr "compte, changer, sécurité"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "sign out, log out, disconnect, account"
-msgstr "déconnexion, déconnecter, quitter, compte"
-
-#: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "port, firewall, router, test, connection"
 msgstr "port, pare-feu, routeur, tester, connexion"
 
@@ -24745,3 +24731,49 @@ msgstr "Vos listes et vos autres morceaux, ensemble"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "Dans « Votre collection », l'onglet Morceaux a les deux. Ce que vous écoutez est un bouton, à droite."
+
+#, python-format
+msgid "Sign out of %s?"
+msgstr "Fermer la session de %s ?"
+
+msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
+msgstr "Pour revenir, il vous faudra le mot de passe, et Soulseek ne peut pas le récupérer : notez-le avant."
+
+msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
+msgstr "Les transferts s'arrêtent. Vos conversations et les utilisateurs que vous suivez restent ici, et le prochain utilisateur les verra."
+
+msgid "If the username doesn't exist, it's created with this password."
+msgstr "Si le nom d'utilisateur n'existe pas, il est créé avec ce mot de passe."
+
+msgid "Sign in to Soulseek"
+msgstr "Se connecter à Soulseek"
+
+msgid "Your name on Soulseek. It can't be changed"
+msgstr "Votre nom sur Soulseek. Il ne peut pas être modifié"
+
+msgid "To leave this account or sign in with another one"
+msgstr "Pour quitter ce compte ou en utiliser un autre"
+
+msgid "You're signed out. To search and download, sign in."
+msgstr "Vous avez fermé la session. Pour chercher et télécharger, connectez-vous."
+
+msgid "This username already exists and the password is wrong."
+msgstr "Cet utilisateur existe déjà et le mot de passe est incorrect."
+
+msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
+msgstr "Ce nom d'utilisateur n'est pas valide : uniquement des lettres (A-Z), des chiffres et des espaces."
+
+msgid "sign out, log out, disconnect, account, switch user"
+msgstr "déconnexion, déconnecter, quitter, compte, fermer la session, changer d'utilisateur"
+
+msgid "To use another username"
+msgstr "Pour utiliser un autre nom d'utilisateur"
+
+msgid "Click your initial, at the top right, and choose “Sign out”. The password is deleted from this computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next will see them. If there are two of you, use two Windows accounts."
+msgstr "Cliquez sur votre initiale, en haut à droite, et choisissez « Fermer la session ». Le mot de passe est effacé de cet ordinateur. Vos conversations, les utilisateurs que vous suivez et les téléchargements en attente restent, et le prochain utilisateur les verra. Si vous êtes deux, utilisez deux comptes Windows."
+
+msgid "Switch users"
+msgstr "Changez d'utilisateur"
+
+msgid "Click your initial, at the top right, and choose “Sign out”."
+msgstr "Cliquez sur votre initiale, en haut à droite, et choisissez « Fermer la session »."

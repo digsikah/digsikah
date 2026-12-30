@@ -8696,10 +8696,6 @@ msgstr ""
 msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
 msgstr "Tutto va anche nella campanella, per 30 giorni. I download con lucchetto escono solo lì"
 
-#: pynicotine/gtkgui/sdsettings.py:923
-msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
-msgstr "Il tuo nome su Soulseek. Non si può cambiare: per averne un altro, serve un nuovo account"
-
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
 msgid "Password"
 msgstr "Password"
@@ -8707,10 +8703,6 @@ msgstr "Password"
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Sessione"
-
-#: pynicotine/gtkgui/sdsettings.py:927
-msgid "Disconnects from Soulseek. You'll need your password to sign in again"
-msgstr "Si disconnette da Soulseek. Ti servirà la password per rientrare"
 
 #: pynicotine/gtkgui/sdsettings.py:928
 msgid "Sign out"
@@ -20741,10 +20733,6 @@ msgid "account, change, security"
 msgstr "account, cambiare, sicurezza"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "sign out, log out, disconnect, account"
-msgstr "uscire, disconnettere, account"
-
-#: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "port, firewall, router, test, connection"
 msgstr "porta, firewall, router, verificare, connessione"
 
@@ -24715,3 +24703,49 @@ msgstr "Le tue liste e gli altri brani, insieme"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "In «La tua collezione», la scheda Brani ha entrambi. Quello che ascolti è un pulsante, a destra."
+
+#, python-format
+msgid "Sign out of %s?"
+msgstr "Vuoi uscire dall'account di %s?"
+
+msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
+msgstr "Per rientrare ti servirà la password, e Soulseek non può recuperarla: prima annotala."
+
+msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
+msgstr "I trasferimenti si fermano. Le conversazioni e gli utenti che segui restano qui, e li vedrà chi accede dopo."
+
+msgid "If the username doesn't exist, it's created with this password."
+msgstr "Se il nome utente non esiste, viene creato con questa password."
+
+msgid "Sign in to Soulseek"
+msgstr "Accedi a Soulseek"
+
+msgid "Your name on Soulseek. It can't be changed"
+msgstr "Il tuo nome su Soulseek. Non si può cambiare"
+
+msgid "To leave this account or sign in with another one"
+msgstr "Per uscire da questo account o usarne un altro"
+
+msgid "You're signed out. To search and download, sign in."
+msgstr "Sei uscito dall'account. Per cercare e scaricare, accedi."
+
+msgid "This username already exists and the password is wrong."
+msgstr "Questo utente esiste già e la password non è corretta."
+
+msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
+msgstr "Questo nome utente non è valido: solo lettere (A-Z), numeri e spazi."
+
+msgid "sign out, log out, disconnect, account, switch user"
+msgstr "uscire, disconnettere, account, cambiare utente"
+
+msgid "To use another username"
+msgstr "Per usare un altro nome utente"
+
+msgid "Click your initial, at the top right, and choose “Sign out”. The password is deleted from this computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next will see them. If there are two of you, use two Windows accounts."
+msgstr "Fai clic sulla tua iniziale, in alto a destra, e scegli «Esci dall'account». La password viene eliminata da questo computer. Le conversazioni, gli utenti che segui e i download in attesa restano, e li vedrà chi accede dopo. Se siete in due, usate due account di Windows."
+
+msgid "Switch users"
+msgstr "Cambia utente"
+
+msgid "Click your initial, at the top right, and choose “Sign out”."
+msgstr "Fai clic sulla tua iniziale, in alto a destra, e scegli «Esci dall'account»."

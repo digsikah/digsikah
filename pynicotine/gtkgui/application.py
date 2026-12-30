@@ -79,6 +79,7 @@ class Application:
 
         self.window = None
         self.fast_configure = None
+        self.sign_in_dialog = None
         self.chat_history = None
         self.room_list = None
         self.file_properties = None
@@ -592,8 +593,12 @@ class Application:
 
     def on_sign_out(self, *_args):
 
-        from pynicotine.gtkgui.sdsignin import ask_to_sign_out
-        ask_to_sign_out(self)
+        if config.need_config():
+            self.on_fast_configure()
+            return
+
+        from pynicotine.gtkgui.sdsignin import create_sign_out_dialog
+        create_sign_out_dialog(self).present()
 
     def on_soulseek_privileges(self, *_args):
         core.users.request_check_privileges(should_open_url=True)
@@ -660,7 +665,13 @@ class Application:
         if config.sections["server"]["login"] and not is_first_run:
             # You've already been through the assistant: only the account is missing
             from pynicotine.gtkgui.sdsignin import SignInDialog
-            SignInDialog(self, invalid_password=invalid_password, invalid_username=invalid_username).present()
+
+            if self.sign_in_dialog is not None:
+                self.sign_in_dialog.close()
+
+            self.sign_in_dialog = SignInDialog(
+                self, invalid_password=invalid_password, invalid_username=invalid_username)
+            self.sign_in_dialog.present()
             return
 
         if self.fast_configure is None:

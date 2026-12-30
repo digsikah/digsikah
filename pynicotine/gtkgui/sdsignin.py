@@ -16,7 +16,7 @@ from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
-def ask_to_sign_out(application):
+def create_sign_out_dialog(application):
     """The password can't be recovered, and signing out forgets it: it asks first."""
 
     def on_response(_dialog, response_id, _data):
@@ -27,16 +27,16 @@ def ask_to_sign_out(application):
             if chrome is not None:
                 chrome.update_me_button()
 
-            SignInDialog(application).present()
+            application.on_fast_configure()
 
-    OptionDialog(
+    return OptionDialog(
         application=application,
         title=_("Sign out of %s?") % config.sections["server"]["login"],
         message=_("You'll need the password to come back, and Soulseek can't recover it: write it down first.") + "\n\n"
         + _("Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."),
         buttons=[("cancel", _("Cancel")), ("sign-out", _("Sign out"))],
         callback=on_response
-    ).present()
+    )
 
 
 class SignInDialog(Dialog):

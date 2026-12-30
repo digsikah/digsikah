@@ -24,6 +24,10 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (19, [
+            ("sd-fl-sign-out-symbolic", _("Switch users"),
+             _("Click your initial, at the top right, and choose “Sign out”."))
+        ]),
         (18, [
             ("sd-fl-text-bullet-list-symbolic", _("Your lists and your other songs, together"),
              _("In “Your collection”, the Songs tab has both. What you listen to is a button on the right."))

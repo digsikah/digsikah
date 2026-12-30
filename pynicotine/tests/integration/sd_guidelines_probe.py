@@ -337,6 +337,8 @@ def main():
             from pynicotine.gtkgui.sdlegaldialog import ThirdPartyDialog
             from pynicotine.gtkgui.sdrenameview import NameFormatDialog
             from pynicotine.gtkgui.sdnews import WhatsNewDialog
+            from pynicotine.gtkgui.sdsignin import SignInDialog
+            from pynicotine.gtkgui.sdsignin import create_sign_out_dialog
             from pynicotine.gtkgui.sdwishdialog import WishDialog
 
             return (("message", show_message), ("three-buttons", show_three_buttons), ("notice", show_notice),
@@ -344,6 +346,9 @@ def main():
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
+                    ("sign-out", lambda: create_sign_out_dialog(application)),
+                    ("sign-in", lambda: SignInDialog(application)),
+                    ("sign-in-error", lambda: SignInDialog(application, invalid_password=True)),
                     ("clean-tags", create_clean_tags),
                     ("wish-edit", show_edit_wish),
                     ("picture", show_picture_editor), ("picture-empty", lambda: show_picture_editor(is_empty=True)),
@@ -473,7 +478,9 @@ def main():
         for name, create in get_dialogs():
             yield f"dialog-{name}", lambda create=create: show_dialog(create)
 
-        yield "wizard", lambda: (close_dialogs(), application.on_fast_configure())
+        # The assistant is only for the first time, with no account yet
+        yield "wizard", lambda: (close_dialogs(), config.sections["server"].update(login=""),
+                                 application.on_fast_configure())
 
     original_init = mainwindow.MainWindow.__init__
 
