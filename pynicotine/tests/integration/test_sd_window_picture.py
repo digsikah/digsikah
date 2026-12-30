@@ -50,25 +50,28 @@ class WindowPictureTest(TestCase):
         data = b"".join((b"\xff\xff\xff\xff" if row % 8 == 0 else b"\x00\x00\x00\xff") * size for row in range(size))
         picture = GdkPixbuf.Pixbuf.new_from_bytes(
             GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8, size, size, size * 4)
-        pixels = make_smaller(picture, 50, 90)
+        pixels = make_smaller(picture, 50, 90, is_dark=True)
 
         self.assertEqual((pixels.get_width(), pixels.get_height()), (50, 50))
         middle = pixels.read_pixel_bytes().get_data()[25 * pixels.get_rowstride() + 25 * 4]
         self.assertGreater(middle, 10)
-        self.assertLess(middle, 60)
+        self.assertLess(middle, 130)
 
-    def test_pale_letters_get_their_contrast_back(self):
+    def test_letters_are_not_left_pale(self):
 
-        from pynicotine.gtkgui.sdwindowpicture import sharpen  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdwindowpicture import make_smaller  # pylint: disable=import-outside-toplevel
 
-        # A pale column over a dark background
-        data = b"".join(b"\x78\x78\x78\xff" if x == 4 else b"\x20\x20\x20\xff" for _y in range(6) for x in range(9))
-        picture = sharpen(GdkPixbuf.Pixbuf.new_from_bytes(
-            GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8, 9, 6, 36))
-        data = picture.read_pixel_bytes().get_data()
-        self.assertGreater(data[36 * 3 + 4 * 4], 0x90)
-        self.assertEqual(data[36 * 3 + 4 * 7], 0x20)  # Where it's flat, the same as before
-        self.assertEqual(set(data[3::4]), {255})
+        # One column of letters of every four, over what is behind
+        for is_dark, letters, behind, gain in ((True, 0xf0, 0x20, 1.3), (False, 0x20, 0xf7, 1.1)):
+            with self.subTest(is_dark=is_dark):
+                row = b"".join(bytes([letters if x < 40 and x % 4 == 0 else behind] * 3 + [255]) for x in range(80))
+                picture = make_smaller(GdkPixbuf.Pixbuf.new_from_bytes(
+                    GLib.Bytes.new(row * 80), GdkPixbuf.Colorspace.RGB, True, 8, 80, 80, 320), 20, 20, is_dark)
+                data, start = picture.read_pixel_bytes().get_data(), 10 * picture.get_rowstride()
+                plain = behind + (letters - behind) / 4
+                self.assertGreater(abs(data[start + 5 * 4] - behind), abs(plain - behind) * gain)
+                self.assertAlmostEqual(data[start + 15 * 4], behind, delta=2)  # Where there are none, the same colour
+                self.assertEqual(set(data[3::4]), {255})
 
     def test_the_window_is_whole_and_opaque(self):
 

@@ -4,8 +4,8 @@
 """The window in small that Windows shows with the pointer over Digsikah in the taskbar.
 
 By itself, Windows makes it smaller by skipping pixels, and the text is left as loose dots. Here each pixel is the
-average of all those that it stands for, so that words can still be made out. The average leaves thin letters pale, and
-they get their contrast back.
+average of all those that it stands for, so that words can still be made out. The letters count for more than what is
+behind them: thin as they are, the plain average leaves them pale.
 
 Windows keeps the last one and doesn't say when it's looked at, so Explorer tells when it shows the window that has it,
 or that of Alt+Tab: only then is it drawn again, and every second while it's in sight. The rest of the time it costs
@@ -34,6 +34,7 @@ VIEWER_CLASSES = {"Xaml_WindowedPopupClass", "XamlExplorerHostIslandWindow", "Ta
                   "MultitaskingViewFrame"}
 REFRESH_TIME = 1000  # milliseconds
 MAX_REFRESHES = 30   # In a row, in case Explorer leaves its window there without showing it
+WEIGHTS = {True: 2, False: 1.3}  # With more in the light mode, the shades of white would be lost
 BACKGROUNDS = {True: "#202020", False: "#e1e6eb"}  # Under it: with Mica, the window is see-through
 
 
@@ -76,29 +77,29 @@ def draw_window(window, scale=1, content=None):
         data, GdkPixbuf.Colorspace.RGB, True, 8, texture.get_width(), texture.get_height(), stride)
 
 
-def make_smaller(picture, max_width, max_height):
-    """As large as it fits there, with its shape."""
+def make_smaller(picture, max_width, max_height, is_dark):
+    """As large as it fits there, with its shape. The colour of the letters counts for more: light, or dark."""
 
     ratio = min(max_width / picture.get_width(), max_height / picture.get_height(), 1)
     width, height = max(1, int(picture.get_width() * ratio)), max(1, int(picture.get_height() * ratio))
-    return picture.scale_simple(width, height, GdkPixbuf.InterpType.BILINEAR)
+    power = WEIGHTS[is_dark]
+    weigh = [round(255 * (value / 255) ** power) for value in range(256)]
+    restore = [round(255 * (value / 255) ** (1 / power)) for value in range(256)]
+
+    if not is_dark:
+        weigh, restore = ([255 - value for value in reversed(values)] for values in (weigh, restore))
+
+    picture = change_values(picture, bytes(weigh))
+    picture = picture.scale_simple(width, height, GdkPixbuf.InterpType.BILINEAR)
+    return change_values(picture, bytes(restore))
 
 
-def sharpen(picture):
-    """Each pixel, further from the four around it. Only for small and opaque pictures."""
+def change_values(picture, table):
 
-    width, height, stride = picture.get_width(), picture.get_height(), picture.get_rowstride()
-    data = picture.read_pixel_bytes().get_data()
-    data = b"".join(data[row * stride:row * stride + width * 4] for row in range(height))
-    row = width * 4
-    left, right = data[:4] + data[:-4], data[4:] + data[-4:]
-    above, below = data[:row] + data[:-row], data[row:] + data[-row:]
-    # What each sum becomes, from -4 * 255 to 8 * 255. The negative ones are read from the end
-    values = bytes(min(255, total // 4) for total in range(8 * 255 + 1)) + bytes(4 * 255)
-    data = bytes([values[8 * own - a - b - c - d]
-                  for own, a, b, c, d in zip(data, left, right, above, below, strict=True)])
+    data = picture.read_pixel_bytes().get_data().translate(table)  # What is opaque stays so
     return GdkPixbuf.Pixbuf.new_from_bytes(
-        GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8, width, height, row)
+        GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8,
+        picture.get_width(), picture.get_height(), picture.get_rowstride())
 
 
 class WindowPicture:
@@ -268,7 +269,7 @@ class WindowPicture:
     def send_small(self, max_width, max_height):
 
         picture = draw_window(self.window, content=self._content)
-        bitmap = self._create_bitmap(sharpen(make_smaller(picture, max_width, max_height)))
+        bitmap = self._create_bitmap(make_smaller(picture, max_width, max_height, is_dark_mode()))
 
         try:
             self._dwmapi.DwmSetIconicThumbnail(self._handle, bitmap, 0)
