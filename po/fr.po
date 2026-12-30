@@ -19048,6 +19048,10 @@ msgid "Uploads denied · see what they wanted"
 msgstr "Envois refusés · voir ce qu'ils voulaient"
 
 #: souldigger D-561/D-567/D-643
+msgid "Uploads denied"
+msgstr "Envois refusés"
+
+#: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
 msgstr "Leechers bloqués"
 

@@ -35,6 +35,7 @@ from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_time_ago
 from pynicotine.sdmissing import get_search_text
+from pynicotine.sdsongs import get_song_title
 from pynicotine.search import SearchMode
 from pynicotine.utils import humanize
 from pynicotine.transfers import TransferStatus
@@ -43,14 +44,6 @@ from pynicotine.utils import encode_path
 
 def _bold(text):
     return f"<b>{escape(str(text))}</b>"
-
-
-def _song_name(virtual_path):
-    """"Artist\\Album\\01 Teardrop.flac" → "01 Teardrop": what you'd recognise, without the folders."""
-
-    name = virtual_path.replace("/", "\\").rpartition("\\")[2]
-    stem, dot, _extension = name.rpartition(".")
-    return stem if dot and stem else name
 
 
 def get_refused_songs(username, timestamp):
@@ -67,7 +60,7 @@ def get_refused_songs(username, timestamp):
     songs = []
 
     for virtual_path in database.get_refused_uploads(username, since, until):
-        song = _song_name(virtual_path)
+        song = get_song_title(virtual_path)
 
         if song not in songs:
             songs.append(song)
@@ -82,6 +75,9 @@ RING_MS = 600
 NUM_FIRST_ROWS = 20
 NUM_NEXT_ROWS = 4
 
+# The people a group shows when it opens: the last ones, so it doesn't bury the other notices. "Show 1 more" would
+# take the room of that one
+MAX_PEOPLE = 5
 FOLLOWED_HEIGHT = 140  # px, two people and a piece of the next one, so it's clear that there are more
 MARK_SEEN_DELAY = 400  # ms, a little more than a group takes to open
 
@@ -454,8 +450,8 @@ class ActivityBell:
 
     def _create_group(self, group):
 
-        key = group[-1][0]["id"]
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.sd_group_id = key = group[-1][0]["id"]
         box.sd_button = button = self._create_item(group[0])
 
         chevron = Gtk.Image(icon_name="sd-chevron-down-symbolic")
@@ -464,12 +460,28 @@ class ActivityBell:
         button.get_child().append(self._first_line_cell(chevron))
         box.append(button)
 
-        # The people of a group in a box of their own, from the title of the group to its chevron, so it's clear where
-        # it ends
+        # The people of a group hang from a thin line under its icon, so it's clear where it ends without a box
         box.sd_people = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        add_css_class(box.sd_people, "sd-activity-people")
-        revealer = Gtk.Revealer(child=box.sd_people, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+        box.sd_more_people = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        more_revealer = Gtk.Revealer(child=box.sd_more_people, transition_duration=333,
+                                     transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+        box.sd_more_button = Gtk.Button(halign=Gtk.Align.START)
+        add_css_class(box.sd_more_button, "flat")
+        add_css_class(box.sd_more_button, "sd-activity-more")
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(content, "sd-activity-people")
+
+        # The button folds while they come out: gone at once, what is below would go up before going down
+        box.sd_more_line = Gtk.Revealer(child=box.sd_more_button, transition_duration=167,
+                                        transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+
+        for child in (box.sd_people, more_revealer, box.sd_more_line):
+            content.append(child)
+
+        revealer = Gtk.Revealer(child=content, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
         box.append(revealer)
+        box.sd_is_whole = False
 
         def show_revealed():
 
@@ -484,14 +496,34 @@ class ActivityBell:
 
             button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
 
+        def show_whole(is_whole):
+
+            box.sd_is_whole = is_whole
+            box.sd_more_line.set_reveal_child(not is_whole and box.sd_more_people.get_first_child() is not None)
+            more_revealer.set_reveal_child(is_whole)
+
         def toggle():
 
             self.expanded_groups.symmetric_difference_update({key})
-            show_revealed()
+            is_open = key in self.expanded_groups
 
-            if key in self.expanded_groups:
+            if is_open:
+                # It always opens with the last ones, out of sight until here
+                show_whole(False)
+
+            show_revealed()
+            self._show_group_detail(box)
+
+            if is_open:
                 self._follow_opening(box, revealer)
 
+        def on_more(*_args):
+
+            show_whole(True)
+            # Its button goes away: the keyboard goes on from the first of those that come out
+            box.sd_more_people.get_first_child().grab_focus()
+
+        box.sd_more_button.connect("clicked", on_more)
         show_revealed()
         button.sd_toggle = toggle
         return box
@@ -502,18 +534,36 @@ class ActivityBell:
         num_users = len(group)
         markup = ngettext("%(num)s person who doesn't share", "%(num)s people who don't share", num_users) % {
             "num": _bold(humanize(num_users))}
-        # Without a time: it's at the end of the day whenever the last one came, and each person has theirs
-        detail = _("Uploads denied · see what they wanted")
         summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item, _text in group),
                    "data": first["data"], "time": first["time"], "is_group": True,
                    "also_ids": [item_id for item, _text in group for item_id in (
                        item["id"], *item.get("also_ids", ()))]}
-        self._update_item(box.sd_button, (summary, (markup, detail, None)))
+        self._update_item(box.sd_button, (summary, (markup, self._get_group_detail(box), None)))
 
         people = [(("item", item["id"]), self._create_person, self._update_item, (item, text)) for item, text in group]
+        num_first = MAX_PEOPLE if num_users > MAX_PEOPLE + 1 else num_users
+        num_more = num_users - num_first
 
-        for _new_row in self._fill(box.sd_people, people):
-            pass
+        for people_box, rows in ((box.sd_people, people[:num_first]), (box.sd_more_people, people[num_first:])):
+            for _new_row in self._fill(people_box, rows):
+                pass
+
+        box.sd_more_line.set_reveal_child(num_more > 0 and not box.sd_is_whole)
+        box.sd_more_button.set_label(ngettext("Show %(num)s more", "Show %(num)s more", num_more) % {
+            "num": humanize(num_more)})
+
+    def _get_group_detail(self, box):
+
+        # Without a time: it's at the end of the day whenever the last one came, and each person has theirs. Once open,
+        # what they wanted is right below
+        is_open = box.sd_group_id in self.expanded_groups
+        return _("Uploads denied") if is_open else _("Uploads denied · see what they wanted")
+
+    def _show_group_detail(self, box):
+
+        detail = box.sd_button.sd_detail
+        detail.sd_shown_text = text = tie_words(self._get_group_detail(box), last_letters=8)
+        detail.set_text(text)
 
     def _follow_opening(self, box, revealer):
         """A group at the end of the list opens out of sight: the list goes up with it until the first people show, and
@@ -574,7 +624,7 @@ class ActivityBell:
             lead.add_overlay(button.sd_dot)
             row.append(lead)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2 if is_person else 4, hexpand=True)
         button.sd_title = Gtk.Label(xalign=0, use_markup=True)
         add_css_class(button.sd_title, "sd-activity-title")
 
@@ -583,7 +633,7 @@ class ActivityBell:
             button.sd_title.set_ellipsize(Pango.EllipsizeMode.END)
             button.sd_title.set_hexpand(True)
             button.sd_time = Gtk.Label(xalign=1)
-            add_css_class(button.sd_time, "sd-t2")
+            add_css_class(button.sd_time, "sd-t3")
             add_css_class(button.sd_time, "sd-small")
             title_line = Gtk.Box(spacing=8)
             title_line.append(button.sd_title)
@@ -616,7 +666,7 @@ class ActivityBell:
         if button.sd_is_person:
             # The title of the group already says what happened to them
             num_files = item["data"].get("files", 0)
-            markup = _bold(item["data"].get("user", ""))
+            markup = escape(item["data"].get("user", ""))
             detail = as_line_start(ngettext("shares %(num)s file", "shares %(num)s files", num_files) % {
                 "num": humanize(num_files)})
             button.sd_time.set_text(as_line_start(format_time_ago(item["time"])))
@@ -642,7 +692,8 @@ class ActivityBell:
                 texts.remove(button.sd_songs_label)
 
             button.sd_songs = songs
-            button.sd_songs_label = self._create_songs_label(songs)
+            button.sd_songs_label = (
+                self._create_person_songs(songs) if button.sd_is_person else self._create_songs_label(songs))
 
             if button.sd_songs_label is not None:
                 texts.insert_child_after(button.sd_songs_label, texts.get_first_child())
@@ -667,6 +718,7 @@ class ActivityBell:
             if hasattr(child, "sd_people"):
                 yield child.sd_button
                 yield from cls._get_item_buttons(child.sd_people)
+                yield from cls._get_item_buttons(child.sd_more_people)
 
             elif hasattr(child, "sd_item_ids"):
                 yield child
@@ -707,13 +759,40 @@ class ActivityBell:
         if len(songs) <= self.MAX_SONGS_SHOWN:
             return full_text_when_cut(label)
 
+        label.set_tooltip_text(self._get_songs_tooltip(songs))
+        return label
+
+    def _create_person_songs(self, songs):
+        """"Teardrop and 3 more" under a person of a group: the first is cut, how many more there are is not."""
+
+        if not songs:
+            return None
+
+        line = Gtk.Box(spacing=4)
+        first = Gtk.Label(label=songs[0], xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        add_css_class(first, "sd-t2")
+        add_css_class(first, "sd-small")
+        line.append(first)
+
+        if len(songs) == 1:
+            full_text_when_cut(first)
+            return line
+
+        more = Gtk.Label(label=_("and %s more") % humanize(len(songs) - 1), xalign=0)
+        add_css_class(more, "sd-t3")
+        add_css_class(more, "sd-small")
+        line.append(more)
+        line.set_tooltip_text(self._get_songs_tooltip(songs))
+        return line
+
+    def _get_songs_tooltip(self, songs):
+
         tooltip = "\n".join(songs[:self.MAX_SONGS_TOOLTIP])
 
         if len(songs) > self.MAX_SONGS_TOOLTIP:
             tooltip += "\n" + _("and %s more") % humanize(len(songs) - self.MAX_SONGS_TOOLTIP)
 
-        label.set_tooltip_text(tooltip)
-        return label
+        return tooltip
 
     def on_item_clicked(self, button):
 

@@ -14924,6 +14924,10 @@ msgid "Uploads denied · see what they wanted"
 msgstr ""
 
 #: souldigger D-561/D-567/D-643
+msgid "Uploads denied"
+msgstr ""
+
+#: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
 msgstr ""
 
