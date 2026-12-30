@@ -186,6 +186,10 @@ EXPECTED = {
         ["own-profile", "artist", "", 1], ["own-profile", "album", "", 1], ["own-profile", "album", "", 2],
         ["own-profile", "album", "", 1], "two", ["own-profile", "album", "", 1],
         ["own-profile", "artist", "", 1], ["main", "downloads", 0]],
+    "collection-from-history": [
+        ["main", "downloads", 0], ["own-profile", "history", "", 1], ["own-profile", "album", "", 2],
+        ["own-profile", "history", "", 1], ["main", "downloads", 0], ["own-profile", "album", "", 0], "one",
+        ["own-profile", "album", "", 0]],
     "statistics-denied-history": [
         # Who it was filtered by, and whether only the denied requests show
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["own-profile", "history", "someone", 1],

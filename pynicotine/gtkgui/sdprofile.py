@@ -1335,8 +1335,9 @@ class OwnProfileView:
             self.history_user = None
             self.direction, self.period = self._before_person
 
-    def show(self, page_id=None, history_user=None, direction=None, filters=None):
-        """filters: what Statistics starts with, {kind: value}."""
+    def show(self, page_id=None, history_user=None, direction=None, filters=None, is_section_kept=False):
+        """filters: what Statistics starts with, {kind: value}. is_section_kept: how you leave Your collection is
+        already remembered."""
 
         album = self._hold_album_page(page_id or self.page_id)
         left_item = None
@@ -1347,7 +1348,7 @@ class OwnProfileView:
 
             self.collection_page.keep_place()
 
-            if page_id not in COLLECTION_PAGES:
+            if page_id not in COLLECTION_PAGES and not is_section_kept:
                 self._keep_section()
 
             if self.page_id == "collection":
@@ -1639,6 +1640,10 @@ class OwnProfileView:
 
     def show_place_state(self, state):
 
+        if state[0] not in COLLECTION_PAGES:
+            # Before its album and its artist are changed for those of the other place
+            self._keep_section()
+
         (page_id, stats_position, collection_view, self.collection_page.awaited_position,
          self.history_filter, direction, self.period, self.opened_from_person,
          self._before_person, filters, self.history_user, self.history_only_refused, stats_return_filters,
@@ -1646,7 +1651,7 @@ class OwnProfileView:
          trail, self.collection_page.album, self.collection_page.is_album_from_profile) = state
         self.collection_page.trail = list(trail)
         self.collection_page.return_to_view(collection_view)
-        self.show(page_id, direction=direction, filters=filters)
+        self.show(page_id, direction=direction, filters=filters, is_section_kept=True)
         self.stats_return_filters = stats_return_filters
         self.entry_page = entry_page
 

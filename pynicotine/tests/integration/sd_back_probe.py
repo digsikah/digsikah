@@ -450,6 +450,16 @@ def main():
                 (back, None),
                 (lambda: results["collection-from-player"].append(own.collection_page.album.title), None),
                 (back, None), (back, None)]),
+            # "Go to album" from History and back; then the tab of the collection opens that album as you left it
+            ("collection-from-history", [
+                (lambda: by_tab(window.downloads_page), None),
+                # No album has been open yet, as when the program starts
+                (lambda: (fill_collection(), setattr(own.collection_page, "album", None),
+                          users.show_transfer_history("up")), None),
+                (lambda: users.show_from_player(lambda page, _is_here: page.show_album(albums[0])), None),
+                (back, None), (back, None),
+                (lambda: click_tab("collection"), None),
+                (lambda: results["collection-from-history"].append(own.collection_page.album.title), None)]),
             # The denied requests of Statistics, filtered by someone: only theirs, and back to Statistics as it was.
             # From the menu, History starts clean
             ("statistics-denied-history", [
