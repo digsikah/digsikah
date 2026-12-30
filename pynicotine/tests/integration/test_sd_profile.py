@@ -190,8 +190,12 @@ class ProfileTest(TestCase):
         # Searched by a song, only that one; without the search, it's open as it was left
         self.assertEqual(steps["searched"], [[1, 3, True]])
         self.assertEqual(steps["cleared"], [[3, 3, True]])
-        # Some of its files weren't sent
-        self.assertEqual(steps["result"], "2 of 3 done")
+        # Some of its files weren't sent: the icon says it too
+        self.assertEqual(steps["result"], ["2 of 3 done", "dim", "sd-fl-dismiss-circle-symbolic"])
+
+    def test_denied_files_step_back_only_beside_others(self):
+        """A list with nothing but denied files, and one with something else."""
+        self.assertEqual(self.results["dims_denied"], [False, True])
 
     def test_likes_shows_them_all(self):
         """Is there a section, and how many it has."""

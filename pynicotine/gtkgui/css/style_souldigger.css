@@ -3890,7 +3890,9 @@ label.sd-t2.sd-banned-line { color: var(--sd-t3); }
    the album was still the brightest thing in it. The buttons of the row keep their colour. The class goes on the
    cells: the row can't be marked from code without GTK crashing */
 columnview > listview > row > cell.sd-banned-row label,
-columnview > listview > row > cell.sd-banned-row treeexpander > expander { color: var(--sd-t2); }
+columnview > listview > row > cell.sd-banned-row treeexpander > expander,
+columnview.sd-profile-history-view > listview > row > cell.sd-denied-row label,
+columnview.sd-profile-history-view > listview > row > cell.sd-denied-row treeexpander > expander { color: var(--sd-t2); }
 columnview > listview > row > cell.sd-banned-row button label { color: inherit; }
 columnview > listview > row > cell.sd-banned-row progressbar > trough > progress {
     background-color: color-mix(in srgb, var(--sd-t3) 60%, transparent);
