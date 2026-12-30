@@ -704,6 +704,7 @@ class _Song(SongFile, threading.Thread):
     MAX_PIECES = 20      # of those, at once: meanwhile it doesn't listen
     MAX_QUEUED = 60      # pieces waiting in the voice: with more than 64, XAudio2 gives an error
     SENT_TIME = 0.2      # seconds in each of them, at least, while there's enough decoded
+    SHORTEST_FADE = 1    # second, when the next one wasn't ready in time
     MAX_SILENCE = 15     # seconds that are left out before the song that comes in
     FADE_WAIT = 0.01     # the volume goes in steps: this small, they aren't heard
     MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
@@ -794,14 +795,16 @@ class _Song(SongFile, threading.Thread):
                 or self.seek_to is not None or next_song.state != "paused" or self._fade is None):
             return
 
-        start, leaving, entering = self._fade
+        start, duration = self._fade
         seconds_left = self._get_time_ahead(self._num_played)
 
         if self._num_played < start or seconds_left <= 0:
             return
 
-        self._fade_start, self.fade_seconds = self._num_played, min(leaving, seconds_left)
-        next_song.set(fade_seconds=min(entering, seconds_left), is_wanted=True)
+        # Both take the same: if one changed faster, it would be heard as a jump
+        seconds = min(seconds_left, max(self.SHORTEST_FADE, duration - (self._num_played - start) / self._format.rate))
+        self._fade_start, self.fade_seconds = self._num_played, seconds
+        next_song.set(fade_seconds=seconds, is_wanted=True)
         self.is_leaving = True
 
     def _plan_fade(self, seconds):
@@ -817,12 +820,12 @@ class _Song(SongFile, threading.Thread):
             self.goes_on = goes_on(powers, piece_time)
 
         if fade is not None:
-            self._fade = (start + fade.start * self._format.rate, fade.leaving, fade.entering)
+            self._fade = start + fade.start * self._format.rate, fade.duration
         elif powers:
             # Only silence is left
-            self._fade = 0, seconds, 0
+            self._fade = 0, 0
         else:
-            self._fade = self._num_given - seconds * self._format.rate, seconds, seconds
+            self._fade = self._num_given - seconds * self._format.rate, seconds
 
     def run(self):
 

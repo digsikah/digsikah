@@ -19,10 +19,6 @@ END_TIME = 8               # seconds: what counts as the end of a song
 SMOOTH_TIME = 1            # between two beats it isn't going away
 STEADY_TIME = 2            # without being louder, backwards: it was only going away from here on
 RISE = 10 ** (1 / 10)
-LEAVING_TIME = 1           # of a song that goes away by itself: with less, it's only its last note
-SHORTEST_FADE = 3
-LONGEST_LEAVING = 8         # it's low already, and there's no hurry to take it away
-SHORT_ENTRY = 1.5          # over a song that is already low, the next one doesn't have to wait
 
 
 class PowerMeter:
@@ -60,8 +56,7 @@ class PowerMeter:
 class Fade(NamedTuple):
 
     start: float      # seconds, from where it was measured
-    leaving: float    # how long the song takes to go...
-    entering: float   # ...and the next one to be heard whole
+    duration: float
 
 
 def _get_last(powers, limit):
@@ -93,7 +88,10 @@ def _get_strength(powers, piece_time):
 
 
 def plan_fade(powers, seconds, piece_time=PIECE_TIME):
-    """powers: of the last part of a song, until its end. seconds: how long a fade is. None if there's only silence."""
+    """powers: of the last part of a song, until its end. seconds: how long a fade is. None if there's only silence.
+
+    The next song comes in as slowly as this one goes away, so that both together are always as loud. They're even when
+    this one begins to go away by itself, or in time for the fade to end with it."""
 
     powers = powers[:_get_last(powers, SILENCE)]
 
@@ -104,13 +102,8 @@ def plan_fade(powers, seconds, piece_time=PIECE_TIME):
     powers = powers[:_get_last(powers, max(SILENCE, strength * INAUDIBLE))]
     end = len(powers) * piece_time
     low = _get_last(powers, strength * LOW) * piece_time
-
-    if end - low < LEAVING_TIME:
-        # It ends at once: it goes away while the other one comes in
-        return Fade(max(0, end - seconds), min(seconds, end), min(seconds, end))
-
-    leaving = min(end, LONGEST_LEAVING, max(SHORTEST_FADE, end - low))
-    return Fade(min(low, end - leaving), leaving, SHORT_ENTRY)
+    start = max(0, min(low, end - seconds / 2) - seconds / 2)
+    return Fade(start, min(seconds, end - start))
 
 
 def goes_on(powers, piece_time=PIECE_TIME):
