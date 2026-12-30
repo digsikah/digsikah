@@ -63,8 +63,10 @@ def record(folder):
         taken = [round((moment - click) * 1000) for moment in all_times if -0.05 < moment - click < 0.9]
         print("PROBE taken", name[6:], taken)
 
+        first = max((moment for moment, _pixels in frames if moment <= click), default=0)
+
         for moment, pixels in frames:
-            if -0.05 < moment - click < 0.9:
+            if first <= moment < click + 0.9:
                 data = bytearray(pixels)
                 data[0::4], data[2::4], data[3::4] = pixels[2::4], pixels[0::4], b"\xff" * (len(data) // 4)
                 picture = GdkPixbuf.Pixbuf.new_from_bytes(
