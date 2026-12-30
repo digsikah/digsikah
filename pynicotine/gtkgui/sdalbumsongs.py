@@ -389,16 +389,14 @@ class AlbumHeader(Gtk.Box):
 
 
 class AlbumBlock(Gtk.Box):
-    """An album with all its songs beside it, in the page of its artist: its cover, as large as their picture, and
-    under it a ▶ and what it is. They stay in sight while its songs go by."""
+    """An album with all its songs beside it, in the page of its artist: its cover, smaller than their picture, that
+    comes first, and under it a ▶ and what it is. They stay in sight while its songs go by."""
 
     __gtype_name__ = "DigsikahAlbumBlock"
 
-    COVER_SIZE = 288
-    SMALL_COVER_SIZE = 224
-    MIN_WIDTH = 640  # with less, the small cover: the titles of the songs need the rest
+    COVER_SIZE = 232  # with less, how long the album is would be cut
 
-    def __init__(self, page, album, width):
+    def __init__(self, page, album):
         """page: the ArtistPage. Its songs come with show_songs(); until then, there is their room."""
 
         super().__init__()
@@ -406,7 +404,7 @@ class AlbumBlock(Gtk.Box):
         self.album = album
         self.song_list = None
         collection_page = page.collection_page
-        self.cover = Cover()
+        self.cover = Cover(self.COVER_SIZE)
         # Only for the pointer: with the keyboard, its name does the same
         self.cover_button = Gtk.Button(child=self.cover, focusable=False)
         add_css_class(self.cover_button, "flat")
@@ -440,20 +438,12 @@ class AlbumBlock(Gtk.Box):
         names.append(self.name_button)
 
         self.side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.side.set_size_request(self.COVER_SIZE, -1)
         self.side.append(self.cover_button)
         self.side.append(names)
         self.append(StickyColumn(self.side, page.widget))
-        self.set_width(width)
+        collection_page.show_large_cover(self.cover, album, self.COVER_SIZE)
         self.show_songs([])
-
-    def set_width(self, width):
-
-        size = self.COVER_SIZE if width >= self.MIN_WIDTH else self.SMALL_COVER_SIZE
-
-        if size != self.cover.size:
-            self.cover.set_size(size)
-            self.side.set_size_request(size, -1)
-            self.page.collection_page.show_large_cover(self.cover, self.album, size)
 
     def show_songs(self, songs):
 

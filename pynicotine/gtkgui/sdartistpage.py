@@ -170,9 +170,6 @@ class ArtistPage:
             if self.own_profile.page_id == "artist" and self.artist is not None:
                 self._fill()
 
-        for block in self.album_blocks:
-            block.set_width(self._get_music_width() + 2 * MARGIN)
-
         for cell in self.album_cells:
             cell.width = self._get_cover_size()
             cell.cell.cover.set_size(cell.width)
@@ -727,7 +724,7 @@ class ArtistPage:
         add_css_class(self.albums_header, "sd-only-header")
 
         for album in self.albums:
-            block = AlbumBlock(self, album, self._get_music_width() + 2 * MARGIN)
+            block = AlbumBlock(self, album)
             add_css_class(block, "sd-card")
             add_css_class(block, "sd-album-block")
             self.album_blocks.append(block)

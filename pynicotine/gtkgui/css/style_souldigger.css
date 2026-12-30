@@ -4399,7 +4399,7 @@ box.sd-album-header { padding: 16px 16px 8px 16px; }
 .sd-album-block > list.sd-album-songs > row:last-child { border-radius: 0; }
 /* Its letters on the line of a first song */
 .sd-album-block > list.sd-album-songs > row:first-child > box.sd-album-disc { margin-top: 8px; }
-box.sd-album-names { padding: 12px 16px; }
+box.sd-album-names { padding: 12px 4px 12px 16px; }  /* Nothing is drawn where the cover ends: the letters may get there */
 box.sd-album-names > button.sd-album-artist { margin-bottom: 4px; }  /* The middle of its letters, on that of the ring */
 /* The ring of the player, larger: it has a cover over it */
 button.sd-album-play { min-width: 40px; min-height: 40px; padding: 0; border: none; border-radius: 20px; background: none; color: var(--sd-t0);
