@@ -105,7 +105,7 @@ def director(folder):
     user32.MoveWindow(other, 0, 0, 1010, 700, True)
     time.sleep(1)
 
-    for size in ("maximized",):
+    for size in ("floating", "maximized"):
         if size == "maximized":
             for handle in (ours, other):
                 user32.ShowWindow(handle, 3)
@@ -114,34 +114,17 @@ def director(folder):
         for label, handle, hidden in (("ours", ours, other), ("other", other, ours)):
             user32.SetCursorPos(500, 20)
             user32.ShowWindow(hidden, 6)
-            user32.ShowWindow(handle, 9)
+            if user32.IsIconic(handle):
+                user32.ShowWindow(handle, 9)
             time.sleep(1.2)
 
-            for turn in "12":
+            for turn in "12345":
                 film(f"{label}-{size}-min{turn}", post(handle, 0xF020))
                 time.sleep(0.5)
                 film(f"{label}-{size}-res{turn}", post(handle, 0xF120))
                 time.sleep(0.7)
 
-    # As a person does it, with the pointer over the icon
-    for label, handle, hidden, icon in (("ours", ours, other, 687), ("other", other, ours, 731)):
-        user32.ShowWindow(hidden, 6)
-        user32.ShowWindow(handle, 9)
-        time.sleep(1.2)
-        point(icon)
-        time.sleep(1.2)
-
-        for turn in "12":
-            film(f"{label}-click-min{turn}", click)
-            print("PROBE iconic", user32.IsIconic(handle), flush=True)
-            time.sleep(1)
-            film(f"{label}-click-res{turn}", click)
-            print("PROBE iconic", user32.IsIconic(handle), flush=True)
-            time.sleep(1)
-
-        user32.SetCursorPos(500, 20)
-        time.sleep(1)
-
+    return
     from gi.repository import GdkPixbuf, GLib
 
     for name, start, frames in kept:
@@ -224,16 +207,9 @@ def drive(folder):
         follow(sdminimizeanimation.MinimizeAnimation, name)
 
     from pynicotine.gtkgui.widgets import sdmica, sdminimized
-    keep = sdminimized.keep_styles
-
-    def keep_styles(widget):
-        print("PROBE did", now(), "keep", widget.is_suspended(), widget.get_css_classes(), int(widget.get_state_flags()),
-              "took", 0, flush=True)
-        result = keep(widget)
-        print("PROBE did", now(), "kept", widget.get_css_classes(), int(widget.get_state_flags()), "took", 0, flush=True)
-        return result
-
-    sdminimized.keep_styles = keep_styles
+    if os.environ.get("SD_OLD"):
+        keep = sdminimized.keep_styles
+        sdminimized.keep_styles = lambda widget, is_max: keep(widget, is_max) if is_max else False
     for name in ("_update_flyouts", "_update_clip", "apply", "_turn_on_if_ready"):
         follow(sdmica, name)
     for name in ("on_window_active_changed", "save_window_state", "set_urgency_hint", "on_cancel_auto_away"):
@@ -362,12 +338,16 @@ class ProbeTest(unittest.TestCase):
         folder = tempfile.mkdtemp()
         prepare(folder)
         environment = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONPATH": os.getcwd()}
-        program = subprocess.Popen([sys.executable, __file__, "drive", folder], env=environment)
-        time.sleep(14)
-        try:
-            subprocess.run([sys.executable, __file__, "director", folder], env=environment, timeout=150, check=False)
-        finally:
-            program.kill()
+        for old in ("1", ""):
+            print("PROBE film", "OLD" if old else "NEW", "at 0 frames 0 []", flush=True)
+            program = subprocess.Popen([sys.executable, __file__, "drive", folder], env={**environment, "SD_OLD": old})
+            time.sleep(14)
+            try:
+                subprocess.run([sys.executable, __file__, "director", folder], env=environment, timeout=100, check=False)
+            finally:
+                program.kill()
+                subprocess.run(["taskkill", "/im", "notepad.exe", "/f"], check=False)
+                time.sleep(2)
 
 
 if __name__ == "__main__":

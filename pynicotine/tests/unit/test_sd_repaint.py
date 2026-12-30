@@ -286,12 +286,14 @@ class MinimizedTest(TestCase):
         run_until(lambda: window.get_state_flags() & Gtk.StateFlags.BACKDROP)
         self.assertTrue(window.get_state_flags() & Gtk.StateFlags.BACKDROP)
 
-    def test_small_window_stays_as_it_is(self):
+    def test_small_window_looks_active_too(self):
 
         window = self.Window(child=Gtk.Label(label="x"))
         self.addCleanup(window.destroy)
         sdminimized.install(window)
+        window.set_state_flags(Gtk.StateFlags.BACKDROP, False)
         window.is_minimized = True
         window.notify("suspended")
         run_until(lambda: False, 0.2)
         self.assertFalse(window.has_css_class("maximized"))
+        self.assertFalse(window.get_state_flags() & Gtk.StateFlags.BACKDROP)
