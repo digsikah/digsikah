@@ -1128,6 +1128,10 @@ class SouldiggerChrome:
             if label and not self._is_settings_visible() and place[1].id == self.current_page_id:
                 return label
 
+        if self._is_collection_place(place) and self._is_whole_collection_shown() and place[2][0] == COLLECTION:
+            # "Back to Your collection" wouldn't say where: its tab, or what you were searching for
+            return self.window.sd_users.own_profile.collection_page.get_view_label(place[2][2])
+
         if place[0] == "overlay":
             label = self.overlay_places.get(place[1], (None, None, None))[0]
             return label(place[2]) if callable(label) else label
@@ -1165,6 +1169,9 @@ class SouldiggerChrome:
             return username or titles.get(view_id, _("Following"))
 
         return group_label
+
+    def _is_whole_collection_shown(self):
+        return self.is_in_collection() and self.window.sd_users.own_profile.is_whole_collection()
 
     def _get_back_text(self):
         """Where the back button leads, in the same order as go_back(). None if there's nowhere to go."""
@@ -1964,27 +1971,51 @@ class SouldiggerChrome:
             users_view.show_own_profile(page_id)
 
     def show_collection(self):
-        """From its tab: as you left it, and from the album or the artist on screen, back to all of it."""
+        """From its tab: as you left it. From inside, one step each time: from the album or the artist on screen to all
+        of it, to the top of the list, and to the first of its tabs. Back undoes each one."""
 
         own_profile = self.window.sd_users.own_profile
         is_here = self.is_in_collection()
-        left_place = self._current_place() if is_here and not own_profile.is_whole_collection() else None
+        left_places = [place for place in self.back_stack if self._is_collection_place(place)] if is_here else []
+        left_place = self._current_place() if is_here else None
         self._navigating_by_tab = True
 
         try:
-            if is_here:
-                own_profile.show(COLLECTION)
+            if not is_here:
+                if self.collection_state is not None:
+                    self.window.sd_users.show_own_place_state(self.collection_state)
+                else:
+                    self.window.sd_users.show_own_profile(COLLECTION)
 
-            elif self.collection_state is not None:
-                self.window.sd_users.show_own_place_state(self.collection_state)
+            elif not own_profile.is_whole_collection():
+                own_profile.show(COLLECTION)
+                left_places.append(left_place)
+
+            elif own_profile.collection_page.go_to_top():
+                if left_places and left_places[-1] == left_place:
+                    # The same list, as you leave it now
+                    left_places.pop()
+
+                left_places.append(left_place)
+
+            elif own_profile.collection_page.go_to_first_kind():
+                if not left_places or left_places[-1] != left_place:
+                    # Or else the click before this one left it further down, and that is where back goes
+                    left_places.append(left_place)
+
             else:
-                self.window.sd_users.show_own_profile(COLLECTION)
+                # Already at its start: only the tab answers
+                return
 
             own_profile.set_section()
         finally:
             self._navigating_by_tab = False
 
-        self._start_again(left_place)
+        self._start_again(*left_places[-20:])
+
+    def _is_collection_place(self, place):
+        return (place[0] == "overlay" and place[1] == "own-profile" and place[2] is not None
+                and self.window.sd_users.own_profile.is_section_page(place[2][0]))
 
     def _go_to_start(self, group_id):
         """The tab where you already are, clicked again: to the first screen of its section. Back returns to what you
@@ -2012,15 +2043,13 @@ class SouldiggerChrome:
         elif self._current_place() != left_place:
             self._start_again(left_place)
 
-    def _start_again(self, left_place=None):
+    def _start_again(self, *left_places):
         """Choosing a section forgets where you had been, except what you had open in that same section."""
 
         self.back_stack.clear()
         self.forward_stack.clear()
 
-        if left_place is not None:
-            self.back_stack.append(left_place)
-
+        self.back_stack.extend(left_places)
         self.update_back_button()
 
     def on_group_pressed(self, _gesture, _num_press, _x, _y, button):
@@ -2049,9 +2078,7 @@ class SouldiggerChrome:
             self._is_knocked = False
 
         if group_id == COLLECTION:
-            if button.get_active() or not self.window.sd_users.own_profile.is_whole_collection():
-                self.show_collection()
-
+            self.show_collection()
             self._set_active_group(COLLECTION)
             return
 
