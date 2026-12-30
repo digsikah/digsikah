@@ -197,16 +197,17 @@ class CollectionPageTest(TestCase):
         # [the tab, the header, "Sort by", the sizes, how many, the rows]: of the songs by their artist, only two
         found = ["all", False, False, False, 11, [
             ["Albums", "1", ""], ["albums", 1], ["Artists", "1", ""], ["artists", 1],
-            ["Songs", "9", "songs"], *[["songs", 1]] * 4]]
+            ["Songs", "9", "songs"], *[["songs", 2]] * 4]]
         self.assertEqual(results["piles"], {
             "has_menu": True,
             "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
             "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
-            "from_player": ["House", True], "search": [4, True, False],
-            "click": [[0, True], [1, True], False], "by_date": [9, True],
+            "from_player": ["House", True], "search": [2, True, False],
+            "click": [[0, True], [1, True], False], "by_date": [5, True],
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
             "by_album": {
-                "titles": [[0, "Own"], [5, "Other songs"]], "num_songs": [4, 11], "in_order": True,
+                "titles": [[0, "Own"], [3, "Other songs"]], "num_songs": [4, 7], "in_order": True,
+                "columns": [[0, 2], [1, 3]], "is_sorted_by_you": False,
                 "details": "Artist 0 · 2000 · 4 songs", "are_tracks": [True, True, False], "played": [True],
                 "opened": ["album", True], "back": ["songs", "artist 0"]},
             "found_album": ["album", True], "not_found": ["all", True, False], "after_reset": ["songs", "", False],

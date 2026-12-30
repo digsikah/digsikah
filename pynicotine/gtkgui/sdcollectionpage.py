@@ -175,7 +175,8 @@ SONG_HEIGHT = 52
 TRACK_HEIGHT = 32
 ALBUM_HEADER_HEIGHT = 16 + BLOCK_COVER_SIZE + 12
 ALBUM_LINE_MARGIN = 12                      # over the line between two albums
-ALBUM_COLUMN_WIDTH = 800                    # of the list, at least: narrower, the album goes under the title
+SONG_COLUMNS_WIDTH = 960                    # of the list, at least, for two columns of songs
+MIN_SPLIT_SONGS = 4                         # with fewer, one under the other
 PLAYED_WIDTH = 96
 SONG_DURATION_WIDTH = 36                    # of one of more than ten minutes: the hearts are one under the other
 LIST_MARGIN = 4                             # over the first song, and under the last one
@@ -521,8 +522,9 @@ def get_list_icon(item):
 
 
 class SongCell(SongTile):
-    """A song by date or in a search, in a line of its own: its cover, its name and whose it is, its album, its year and
-    how long it is. With is_track, it's under the header of its album, that already says most of it: only its number."""
+    """A song by date or in a search, as those of a list of yours: its cover, its name, whose it is and its album, its
+    year and how long it is. With is_track, it's under the header of its album, that already says most of it: only its
+    number."""
 
     __gtype_name__ = "DigsikahSongCell"
 
@@ -543,7 +545,6 @@ class SongCell(SongTile):
         self.number_label.set_visible(is_track)
         self.title_label = full_text_when_cut(new_label(css_classes=("sd-body",)))
         self.artist_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        self.album_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
         self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
         self.failed_mark = FailedMark()
@@ -563,17 +564,14 @@ class SongCell(SongTile):
 
         title_line.append(self.bars)
         title_line.append(self.failed_mark)
-        # Half and half, so that the albums are one under the other
-        self.columns = Gtk.Box(spacing=12, homogeneous=True, hexpand=True)
-        self.columns.append(self.texts)
-        self.columns.append(self.album_label)
+        self.texts.set_hexpand(True)
         self.year_label, self.duration_label = (
             new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False) for _index in range(2))
         self.year_label.set_visible(not is_track)
         self.duration_label.set_size_request(SONG_DURATION_WIDTH, -1)
         self.heart = HeartButton(lambda: self.page.lists.toggle_favorite(self.item.file_path))
 
-        for widget in (self.number_label, self.cover_box, self.columns, self.year_label, self.heart,
+        for widget in (self.number_label, self.cover_box, self.texts, self.year_label, self.heart,
                        self.duration_label):
             self.cell.append(widget)
 
@@ -607,7 +605,7 @@ class SongCell(SongTile):
         return self.cover_box.get_width()
 
     def paint_texts(self, snapshot):
-        self.cell.snapshot_child(self.columns, snapshot)
+        self.cell.snapshot_child(self.texts, snapshot)
 
     def show_item(self, item, last_line=""):
 
@@ -625,16 +623,13 @@ class SongCell(SongTile):
             self.dot_label.set_visible(bool(artist))
             self.artist_label.set_visible(bool(artist))
         else:
-            artist = get_artist_text(item) if self.page.has_album_column else self.page.get_item_text(item)
+            artist = self.page.get_item_text(item)
             self.cell.cover.show_album(item.key, item, self.page.get_song_covers())
-            self.album_label.set_label(item.album_title or "")
             self.year_label.set_label(last_line)
             # By what you listen to, it's how many times, or how long ago
             self.year_label.set_size_request(
-                PLAYED_WIDTH if self.page.grouping == PLAYED else YEAR_WIDTH, -1)
+                PLAYED_WIDTH if self.page.is_by_plays() else YEAR_WIDTH, -1)
 
-        # A loose one has no album to say: its title may take all the line
-        self.album_label.set_visible(not self.is_track and self.page.has_album_column and bool(item.album_title))
         self.artist_label.set_label(artist)
         set_name(self, ", ".join(filter(None, (item.title, artist))))
         self.update_heart()
@@ -940,7 +935,7 @@ class CollectionPage:
         self._album_songs = (None, [])  # (albums, their songs), for the search
         self._albums_by_path = (None, {})
         self._songs_by_path = (None, None, {})
-        self.found_songs = []        # by a search of everything: more than the ones in sight
+        self.found_songs = []        # by a search, in their order: more than the ones in sight
         self.row_kinds = None        # what is in each row, when there are a few of each
         self.is_song_list = False    # the loose songs one by one, not in piles
         self._piles = (None, None, [])  # (songs, grouping, their piles)
@@ -966,7 +961,7 @@ class CollectionPage:
         self.small_genres = set()
         self.num_columns = 6
         self.num_small_columns = 4
-        self.has_album_column = True
+        self.num_song_columns = 1
         self.track_paths = frozenset()  # of the songs that are under the header of their album
         self.first_small_row = None  # from there on, the artists you only have a few songs by
         self.cover_size = self.cell_width = COVER_SIZES["large"]
@@ -1387,11 +1382,11 @@ class CollectionPage:
         size = sizes["small" if self.kind == ALL else self.covers_name]
         num_columns = max(2, round((width + GAP) / (size + GAP)))
         self.num_small_columns = max(1, int((width + GAP) / (SMALL_WIDTH + GAP)))
-        had_album_column = self.has_album_column
-        self.has_album_column = width >= ALBUM_COLUMN_WIDTH
+        old_song_columns = self.num_song_columns
+        self.num_song_columns = 2 if width >= SONG_COLUMNS_WIDTH else 1
         self.cell_width = (width - GAP * (num_columns - 1)) / num_columns
         fitted = (num_columns, int(self.cell_width))
-        is_changed = fitted != (self.num_columns, self.cover_size) or had_album_column != self.has_album_column
+        is_changed = fitted != (self.num_columns, self.cover_size) or old_song_columns != self.num_song_columns
         self.num_columns, self.cover_size = fitted
         return is_changed
 
@@ -1630,7 +1625,9 @@ class CollectionPage:
 
         if not isinstance(item, PileItem):
             artist = get_artist_text(item)
-            return f"{artist} · {item.album_title}" if item.is_song and item.album_title else artist
+            # One with the name of its artist isn't said twice
+            has_album = item.is_song and item.album_title and item.album_title.casefold() != artist.casefold()
+            return f"{artist} · {item.album_title}" if has_album else artist
 
         duration = self.get_duration(item.songs)
 
@@ -1687,8 +1684,7 @@ class CollectionPage:
         self._update_note()
 
         if self.track_paths and self._shown is not None and self.own_profile.page_id == "collection":
-            tracks = [item.file_path for row in self.rows for item in row
-                      if not isinstance(item, Divider) and item.file_path in self.track_paths]
+            tracks = [song.file_path for song in self.found_songs if song.file_path in self.track_paths]
             albums = [row[0].album for row in self.rows if isinstance(row[0], Divider) and row[0].album is not None]
 
             if tracks != [path for album in albums for path in self._sort_tracks(
@@ -1885,13 +1881,17 @@ class CollectionPage:
             self.has_played = has_played
             self._set_kind(self.kind)
 
+    def is_by_plays(self):
+        """Songs found are in the order of the search, whatever the rest is sorted by."""
+        return self.grouping == PLAYED and not (self.query and self.kind in {ALL, SONGS})
+
     def _get_played(self, item):
         return self.played_songs.get(item.file_paths)
 
     def get_item_note(self, item):
         """After whose it is: the year or, by what you listen to, how much or since when."""
 
-        played = self._get_played(item) if self.grouping == PLAYED and not isinstance(item, PileItem) else None
+        played = self._get_played(item) if self.is_by_plays() and not isinstance(item, PileItem) else None
 
         if played is None or not played.last_at:
             return str(item.year or "")
@@ -1973,7 +1973,9 @@ class CollectionPage:
         self.is_song_list = self.kind == SONGS and (bool(self.query) or not self.get_piles())
         only_item = self._get_only_found(found) if self.query and found.get(self.kind) else None
         self.size_box.set_visible(not self.is_song_list and self.kind not in {ALL, LISTENED} and only_item is None)
-        self.sort_box.set_visible(self.kind not in {ALL, LISTS, LISTENED} and only_item is None)
+        # The songs found go by albums, those of an artist in the order of their career: there's nothing to choose
+        self.sort_box.set_visible(self.kind not in {ALL, LISTS, LISTENED} and only_item is None and not (
+            self.kind == SONGS and bool(self.query)))
         self.new_list_button.set_visible(self.kind == LISTS)
         self.shuffle_button.set_visible(self.kind == SONGS and not self.query and len(found[SONGS]) > 1)
         self.bar.set_visible(has_music or self.is_reading)
@@ -1997,7 +1999,7 @@ class CollectionPage:
                     "num": humanize(len(unseen))})
 
         shown = (id(self.items[ALBUMS]), self.kind, self.grouping, self.query, self.num_columns, self.cover_size,
-                 self.num_small_columns, self.has_album_column, len(unseen) if self.is_reviewing else None, is_various,
+                 self.num_small_columns, self.num_song_columns, len(unseen) if self.is_reviewing else None, is_various,
                  date.today() if self.grouping in {RECENT, PLAYED} else None,
                  self.played_songs.state if self.grouping == PLAYED else None,
                  tuple((item.title, item.key) for item in self.items[LISTS]) if self.kind in {ALL, LISTS} else None)
@@ -2166,9 +2168,6 @@ class CollectionPage:
         duration = sum(song.duration or 0 for song in songs) if None not in songs else 0
         return get_artist_text(album), str(album.year or ""), count, format_duration(duration) if duration else ""
 
-    def _get_group_mark(self, album):
-        return album.added_at if self.grouping == RECENT else get_artist_text(album).casefold()
-
     def _split_by_album(self, songs):
         """([(album, its songs)], the other ones), of a search. What was found by who it's by, or by its genre, is a lot
         of the same album: together, its cover is said only once. What was found by its title is one here and another
@@ -2188,18 +2187,26 @@ class CollectionPage:
                 groups.append((album, [by_path[path] for path in self._sort_tracks(
                     [path for path in album.file_paths if path in by_path])]))
 
-        if self.grouping not in {YEARS, PLAYED}:
-            # Those that came the same day, or are by the same artist, in the order of their career, as everywhere
-            first_places = {}
+        # Those by the same artist, in the order of their career, as everywhere
+        first_places = {}
 
-            for index, (album, _songs) in enumerate(groups):
-                first_places.setdefault(self._get_group_mark(album), index)
+        for index, (album, _songs) in enumerate(groups):
+            first_places.setdefault(get_artist_text(album).casefold(), index)
 
-            groups.sort(key=lambda group: (
-                first_places[self._get_group_mark(group[0])], get_release_order(group[0].year, group[0].title)))
+        groups.sort(key=lambda group: (
+            first_places[get_artist_text(group[0]).casefold()], get_release_order(group[0].year, group[0].title)))
 
         self.track_paths = frozenset(song.file_path for _album, album_songs in groups for song in album_songs)
         return groups, [song for song in songs if song.file_path not in self.track_paths]
+
+    def _split_songs(self, songs):
+        """The rows of a few songs, as in the back of a sleeve: the first half at the left and the rest beside it."""
+
+        if self.num_song_columns == 1 or len(songs) < MIN_SPLIT_SONGS:
+            return [[song] for song in songs]
+
+        num_rows = (len(songs) + 1) // 2
+        return [songs[index::num_rows] for index in range(num_rows)]
 
     def _add_found_songs(self, songs):
 
@@ -2207,12 +2214,14 @@ class CollectionPage:
 
         for album, album_songs in groups:
             self.rows.append([Divider(album.title, "", album=album)])
-            self.rows += [[song] for song in album_songs]
+            self.rows += self._split_songs(album_songs)
 
         if groups and others:
             self.rows.append([Divider(_("Other songs"), "")])
 
-        self.rows += [[song] for song in others]
+        self.rows += [others[index:index + self.num_song_columns]
+                      for index in range(0, len(others), self.num_song_columns)]
+        self.found_songs = [song for _album, album_songs in groups for song in album_songs] + others
 
     def _fill_found(self, found):
         """A few of each, the best ones, and the way to the rest of them."""
@@ -2234,12 +2243,12 @@ class CollectionPage:
             if not items:
                 continue
 
-            num_columns = 1 if kind == SONGS else self.num_columns
+            num_columns = self.num_song_columns if kind == SONGS else self.num_columns
             num_rows = MAX_FOUND_ROWS[kind]
 
             if kind == SONGS:
                 num_titles = sum(has_title(item, self.query) for item in items)
-                num_rows = min(num_rows, max(MIN_FOUND_SONG_ROWS, num_titles))
+                num_rows = min(num_rows, max(MIN_FOUND_SONG_ROWS, math.ceil(num_titles / num_columns)))
                 # In a tall window, all those that fit
                 num_rows = max(num_rows, self._get_num_fitting_songs())
 
@@ -2253,9 +2262,11 @@ class CollectionPage:
                 num_items = len(items)
                 self.shown_kind = kind
 
-            for index in range(0, min(len(items), num_items), num_columns):
-                self.rows.append(items[index:index + num_columns])
-                self.row_kinds.append(kind)
+            items = items[:num_items]
+            rows = self._split_songs(items) if kind == SONGS else [
+                items[index:index + num_columns] for index in range(0, len(items), num_columns)]
+            self.rows += rows
+            self.row_kinds += [kind] * len(rows)
 
         self._show_rows()
 
@@ -2277,10 +2288,12 @@ class CollectionPage:
         small_items = [item for section in arrange_items(small_items, self.grouping, is_flat=True)
                        for item in section.items]
         self.num_shown = len(items) + len(small_items)
-        num_columns = 1 if self.is_song_list else self.num_columns
+        num_columns = self.num_song_columns if self.is_song_list else self.num_columns
 
         if self.kind == SONGS and not self.is_song_list:
             sections = [Section(None, self.get_piles())]
+        elif self.is_song_list and self.query:
+            sections = [Section(None, items)]
         elif self.kind == LISTS:
             sections = [Section(None, items)]
         else:
@@ -2439,7 +2452,7 @@ class CollectionPage:
             return "small-artists", self.num_small_columns, 0
 
         if self.is_song_row(index):
-            return TRACKS if self.is_track_row(index) else SONGS, 1, 0
+            return TRACKS if self.is_track_row(index) else SONGS, self.num_song_columns, 0
 
         if self.row_kinds is not None and self.row_kinds[index] == ARTISTS:
             return "found-artists", self.num_columns, self.cover_size
