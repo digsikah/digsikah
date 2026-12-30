@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""What Windows shows with the pointer over Digsikah in the taskbar, while there is a song in the player: its cover,
-with its name over it, and buttons. Without a song, it's the window in small, as Windows does by itself.
+"""The buttons of the player that Windows shows under the window in small, with the pointer over Digsikah in the
+taskbar, while there is a song.
 
-The picture and the icons are ours; their size, the title above and the shape of the buttons are Windows'."""
+The icons are ours; the title above and the shape of the buttons are Windows'. The window in small is in
+sdwindowpicture.py."""
 
 import sys
 
@@ -12,29 +13,16 @@ from gi.repository import Gdk
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.logfacility import log
 
-# Everything in the picture is measured for this width, which is how large Windows shows it
-PICTURE_WIDTH = 156
-TEXT_MARGIN = 8
-TEXT_BOTTOM = 6
-TEXT_SIZE = 12
-LINE_HEIGHT = 16
-NOTE_SIZE = 40
-NOTE_SHIFT = 1.4  # Its drawing is at the left of its square
-NO_COVER_COLOR = "#454b53"  # Apart from the grey that Windows has around it
 DISABLED_ALPHA = 0.36
-COVER_CENTER = 0.25  # of what doesn't fit, how much is cut at the top: faces and titles tend to be there
 
 PREVIOUS, TOGGLE, NEXT, HEART = BUTTONS = range(0x5D01, 0x5D05)
 
 WM_COMMAND = 0x0111
-WM_DWMSENDICONICTHUMBNAIL = 0x0323
 THBN_CLICKED = 0x1800
-DWMWA_FORCE_ICONIC_REPRESENTATION, DWMWA_HAS_ICONIC_BITMAP, DWMWA_DISALLOW_PEEK = 7, 10, 11
 THBF_DISABLED, THBF_HIDDEN = 0x1, 0x8
 SM_CXSMICON = 49
 CLSID_TASKBAR_LIST = "56fdf344-fd6d-11d0-958a-006097c9a090"
@@ -49,104 +37,30 @@ def get_color(text):
     return color
 
 
-# Pictures #
-
-def _render(snapshot, width, height, memory_format):
+def draw_icon(widget, icon_name, size, color):
     """With the processor, so that it doesn't matter whether the window is minimized. Returns bytes and stride."""
 
-    node = snapshot.to_node()
-    renderer = Gsk.CairoRenderer()
-    renderer.realize_for_display(Gdk.Display.get_default())
-
-    try:
-        texture = renderer.render_texture(node, Graphene.Rect().init(0, 0, width, height))
-    finally:
-        renderer.unrealize()
-
-    downloader = Gdk.TextureDownloader.new(texture)
-    downloader.set_format(memory_format)
-    data, stride = downloader.download_bytes()
-    return data.get_data(), stride
-
-
-def _append_text(snapshot, widget, text, weight, color, y_pos, width):
-
-    layout = widget.create_pango_layout(text)
-    description = layout.get_context().get_font_description().copy()
-    description.set_absolute_size(TEXT_SIZE * Pango.SCALE)
-    description.set_weight(weight)
-    layout.set_font_description(description)
-    layout.set_width(int(width * Pango.SCALE))
-    layout.set_ellipsize(Pango.EllipsizeMode.END)
-    layout.set_single_paragraph_mode(True)
-
-    snapshot.save()
-    snapshot.translate(Graphene.Point().init(TEXT_MARGIN, y_pos + (LINE_HEIGHT - layout.get_pixel_size()[1]) / 2))
-    snapshot.append_layout(layout, get_color(color))
-    snapshot.restore()
-
-
-def _append_icon(snapshot, widget, icon_name, size, color):
+    bounds = Graphene.Rect().init(0, 0, size, size)
+    snapshot = Gtk.Snapshot()
+    # Without anything painted in its corners, the picture would be cut to what there is
+    snapshot.append_color(get_color("rgba(0,0,0,0)"), bounds)
 
     icon = Gtk.IconTheme.get_for_display(widget.get_display()).lookup_icon(
         icon_name, None, size, 1, Gtk.TextDirection.NONE, Gtk.IconLookupFlags.FORCE_SYMBOLIC)
     icon.snapshot_symbolic(snapshot, size, size, [color] * 4)
 
+    renderer = Gsk.CairoRenderer()
+    renderer.realize_for_display(Gdk.Display.get_default())
 
-def draw_picture(widget, width, height, title, artist, texture):
-    """The cover from side to side, and over it, where it gets darker, the title and the artist."""
+    try:
+        texture = renderer.render_texture(snapshot.to_node(), bounds)
+    finally:
+        renderer.unrealize()
 
-    scale = width / PICTURE_WIDTH
-    full_height = height / scale
-    bounds = Graphene.Rect().init(0, 0, PICTURE_WIDTH, full_height)
-    snapshot = Gtk.Snapshot()
-    snapshot.scale(scale, scale)
-    snapshot.append_color(get_color(NO_COVER_COLOR), bounds)
-
-    lines = [line for line in ((title, Pango.Weight.SEMIBOLD, "#ffffff"),
-                               (artist, Pango.Weight.NORMAL, "rgba(255,255,255,0.82)")) if line[0]]
-
-    if texture is not None:
-        cover_scale = max(PICTURE_WIDTH / texture.get_width(), full_height / texture.get_height())
-        cover_width, cover_height = texture.get_width() * cover_scale, texture.get_height() * cover_scale
-        snapshot.push_clip(bounds)
-        snapshot.append_scaled_texture(texture, Gsk.ScalingFilter.TRILINEAR, Graphene.Rect().init(
-            (PICTURE_WIDTH - cover_width) / 2, (full_height - cover_height) * COVER_CENTER, cover_width, cover_height))
-        snapshot.pop()
-
-        stops = []
-
-        for offset, alpha in ((0.25, 0), (0.7, 0.8), (1, 0.87)):
-            stop = Gsk.ColorStop()
-            stop.offset = offset
-            stop.color = get_color(f"rgba(0,0,0,{alpha})")
-            stops.append(stop)
-
-        snapshot.append_linear_gradient(
-            bounds, Graphene.Point().init(0, 0), Graphene.Point().init(0, full_height), stops)
-    else:
-        top = (full_height - TEXT_BOTTOM - LINE_HEIGHT * len(lines) - NOTE_SIZE) / 2
-        snapshot.save()
-        snapshot.translate(Graphene.Point().init((PICTURE_WIDTH - NOTE_SIZE) / 2 + NOTE_SHIFT, max(0, top)))
-        _append_icon(snapshot, widget, "sd-music-note-symbolic", NOTE_SIZE, get_color("rgba(255,255,255,0.6)"))
-        snapshot.restore()
-
-    y_pos = full_height - TEXT_BOTTOM - LINE_HEIGHT * len(lines)
-
-    for text, weight, color in lines:
-        _append_text(snapshot, widget, text, weight, color, y_pos, PICTURE_WIDTH - 2 * TEXT_MARGIN)
-        y_pos += LINE_HEIGHT
-
-    return _render(snapshot, width, height, Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED)
-
-
-def draw_icon(widget, icon_name, size, color):
-
-    snapshot = Gtk.Snapshot()
-    # Without anything painted in its corners, the picture would be cut to what there is
-    snapshot.append_color(get_color("rgba(0,0,0,0)"), Graphene.Rect().init(0, 0, size, size))
-    _append_icon(snapshot, widget, icon_name, size, color)
-    return _render(snapshot, size, size, Gdk.MemoryFormat.B8G8R8A8)
+    downloader = Gdk.TextureDownloader.new(texture)
+    downloader.set_format(Gdk.MemoryFormat.B8G8R8A8)
+    data, stride = downloader.download_bytes()
+    return data.get_data(), stride
 
 
 # Windows #
@@ -163,7 +77,6 @@ class TaskbarPlayer:
         self.window = window
         self.on_button = on_button
         self.is_open = False
-        self.song = "", "", None      # title, artist and cover
         self.state = False, False, None, False  # playing, with a next one, favorite (None: it can't be), failed
         self._handle = None
         self._icons = {}
@@ -192,8 +105,8 @@ class TaskbarPlayer:
 
         # Copies of its own of the libraries: the types said here are only for here
         pointer, number, unsigned = ctypes.c_void_p, ctypes.c_int, ctypes.c_size_t
-        self._user32, self._gdi32, self._dwmapi, self._comctl32 = (
-            ctypes.WinDLL(name) for name in ("user32", "gdi32", "dwmapi", "comctl32"))
+        self._user32, self._gdi32, self._comctl32 = (
+            ctypes.WinDLL(name) for name in ("user32", "gdi32", "comctl32"))
         result = ctypes.c_ssize_t
         self._procedure_type = ctypes.WINFUNCTYPE(
             result, pointer, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM, unsigned, unsigned)
@@ -209,9 +122,6 @@ class TaskbarPlayer:
         self._user32.CreateIconIndirect.restype = pointer
         self._user32.DestroyIcon.argtypes = (pointer,)
         self._user32.GetDpiForWindow.argtypes = (pointer,)
-        self._dwmapi.DwmSetIconicThumbnail.argtypes = (pointer, pointer, wintypes.DWORD)
-        self._dwmapi.DwmSetWindowAttribute.argtypes = (pointer, wintypes.DWORD, pointer, wintypes.DWORD)
-        self._dwmapi.DwmInvalidateIconicBitmaps.argtypes = (pointer,)
 
         self._procedure = self._procedure_type(self._on_message)
         # Windows says so when it makes the button of the window: also after being next to the clock, or if the taskbar
@@ -241,10 +151,6 @@ class TaskbarPlayer:
                 self._shown = None
                 self._update()
 
-            elif message == WM_DWMSENDICONICTHUMBNAIL and self.is_open:
-                self.send_picture((lparam >> 16) & 0xFFFF, lparam & 0xFFFF)
-                return 0
-
             elif message == WM_COMMAND and (wparam >> 16) & 0xFFFF == THBN_CLICKED and wparam & 0xFFFF in BUTTONS:
                 self.on_button(wparam & 0xFFFF)
                 return 0
@@ -256,21 +162,14 @@ class TaskbarPlayer:
 
     # What it shows #
 
-    def show(self, title, artist, texture, is_playing, has_next, is_favorite, is_failed):
+    def show(self, is_playing, has_next, is_favorite, is_failed):
 
-        song = title, artist, texture
-        is_same_song = self.is_open and song == self.song
-        self.song = song
         self.state = is_playing, has_next, is_favorite, is_failed
         self.is_open = True
         self._update()
 
-        if not is_same_song and self._handle:
-            self._dwmapi.DwmInvalidateIconicBitmaps(self._handle)
-
     def hide(self):
 
-        self.song = "", "", None
         self.is_open = False
         self._update()
 
@@ -287,12 +186,6 @@ class TaskbarPlayer:
 
         if shown == self._shown or (not self.is_open and not self.has_buttons):
             return
-
-        ctypes = self._ctypes
-        is_open = self._wintypes.BOOL(self.is_open)
-
-        for attribute in (DWMWA_FORCE_ICONIC_REPRESENTATION, DWMWA_HAS_ICONIC_BITMAP, DWMWA_DISALLOW_PEEK):
-            self._dwmapi.DwmSetWindowAttribute(self._handle, attribute, ctypes.byref(is_open), 4)
 
         try:
             self._update_buttons(look)
@@ -406,18 +299,6 @@ class TaskbarPlayer:
             ctypes.memmove(bits.value + row * width * 4, data[row * stride:row * stride + width * 4], width * 4)
 
         return bitmap
-
-    def send_picture(self, width, height):
-
-        if not width or not height:
-            return
-
-        bitmap = self._create_bitmap(width, height, *draw_picture(self.window, width, height, *self.song))
-
-        try:
-            self._dwmapi.DwmSetIconicThumbnail(self._handle, bitmap, 0)
-        finally:
-            self._gdi32.DeleteObject(bitmap)
 
     def destroy(self):
 

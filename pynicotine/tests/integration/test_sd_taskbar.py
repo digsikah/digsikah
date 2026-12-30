@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The player in the taskbar of Windows: its picture and the state of its buttons."""
+"""The player in the taskbar of Windows: its icons and the state of its buttons."""
 
 import json
 import os
@@ -19,11 +19,8 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 
-from gi.repository import Gdk   # noqa: E402  # pylint: disable=wrong-import-position
-from gi.repository import GLib  # noqa: E402  # pylint: disable=wrong-import-position
-from gi.repository import Gtk   # noqa: E402  # pylint: disable=wrong-import-position
+from gi.repository import Gtk  # noqa: E402  # pylint: disable=wrong-import-position
 
-WIDTH, HEIGHT = 250, 176
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_taskbar_data")
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
@@ -39,30 +36,16 @@ class TaskbarTest(TestCase):
         self.window.realize()
         self.addCleanup(self.window.destroy)
 
-    def draw(self, title, artist, texture):
+    def test_an_icon_is_drawn_whole(self):
 
         from pynicotine.gtkgui import sdtaskbar  # pylint: disable=import-outside-toplevel
 
-        data, stride = sdtaskbar.draw_picture(self.window, WIDTH, HEIGHT, title, artist, texture)
-        self.assertEqual(len(data), stride * HEIGHT)
-        return lambda x_pos, y_pos: data[y_pos * stride + x_pos * 4]
+        data, stride = sdtaskbar.draw_icon(
+            self.window, "sd-heart-filled-symbolic", 24, sdtaskbar.get_color("#ffffff"))
 
-    def test_the_name_can_be_read_over_a_white_cover(self):
-
-        white = Gdk.MemoryTexture.new(
-            2, 2, Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED, GLib.Bytes.new(b"\xff" * 16), 8)
-        get_blue = self.draw("Title", "Artist", white)
-
-        # At the edge, where there are no letters: the cover at the top, and dark from where the title starts
-        self.assertGreater(get_blue(2, 2), 250)
-        self.assertLess(get_blue(2, round(72 * WIDTH / 156)), 118)
-        self.assertLess(get_blue(2, HEIGHT - 1), 60)
-
-    def test_without_a_cover_or_a_name(self):
-
-        for title, artist in (("", ""), ("A very long title that doesn't fit in there", "Artist"), ("03", "")):
-            with self.subTest(title=title):
-                self.assertLess(self.draw(title, artist, None)(2, 2), 90)
+        self.assertEqual(len(data), stride * 24)
+        self.assertEqual(data[3], 0)                     # Nothing in the corner
+        self.assertGreater(data[12 * stride + 12 * 4 + 3], 250)  # The heart in the middle
 
     def test_buttons(self):
 
@@ -94,7 +77,7 @@ class TaskbarTest(TestCase):
         self.addCleanup(ui_config.stop)
 
         player = sdtaskbar.TaskbarPlayer(self.window, Mock())
-        player.show("Title", "Artist", None, True, True, False, False)
+        player.show(True, True, False, False)
         player.hide()
         player.destroy()
 
@@ -125,4 +108,4 @@ class TaskbarTest(TestCase):
             results = json.load(file_handle)
 
         self.assertEqual(results, {
-            "errors": [], "pictures": [[200, 141]], "with a song": [True, True, "Silence"], "closed": False})
+            "errors": [], "with a song": [True, True], "closed": False})
