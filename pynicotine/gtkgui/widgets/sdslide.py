@@ -60,6 +60,10 @@ def bezier(x1, y1, x2, y2):
     return ease
 
 
+# For what crosses a part of the screen: a piece of a selector, a page, the bar of a list. Not WinUI's
+# (0.55, 0.55, 0, 1): it covers more than half of the way in three frames, and in something large that looks like a
+# leap. This one is halfway as soon, at an even pace
+EASE_EVEN = bezier(0.25, 0.1, 0.25, 1)
 EASE_AWAY = bezier(0.3, 0, 1, 1)          # speeds up
 EASE_GROW = bezier(0, 0, 0, 1)            # Windows' "fast out, slow in"
 EASE_SHRINK = bezier(0.1, 0.9, 0.2, 1.0)  # c_frame2 of WinUI's NavigationView

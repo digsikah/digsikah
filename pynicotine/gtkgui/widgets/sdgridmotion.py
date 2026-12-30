@@ -7,9 +7,11 @@ already as it ends up; this widget, over it, paints the covers on their way ther
 from typing import NamedTuple
 
 from gi.repository import Graphene
+from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdpagemotion import flatten
 from pynicotine.gtkgui.widgets.sdslide import bezier
 
 DURATION = 0.333                  # seconds, and the curve: those of Windows for what goes from one point to another
@@ -74,10 +76,21 @@ class GridMotion(Gtk.Widget):
 
     def go(self, pieces, texts):
 
-        self._new_pieces = pieces
+        # An image of each one, already of its size. Painted from the whole picture, each cover was made small again in
+        # every frame, and only 25 of them came in a second
+        self._old_pieces = {key: self._flatten(piece) if key not in pieces else piece
+                            for key, piece in self._old_pieces.items()}
+        self._new_pieces = {key: self._flatten(piece) for key, piece in pieces.items()}
         self._new_texts = texts
         self._motion.start()
         self.queue_draw()
+
+    def _flatten(self, piece):
+
+        snapshot = Gtk.Snapshot()
+        piece.paint(snapshot)
+        node = flatten(self, snapshot.to_node(), Gsk.ScalingFilter.LINEAR)
+        return piece._replace(paint=lambda snapshot: node is not None and snapshot.append_node(node))
 
     def finish(self):
         """Straight to the end."""

@@ -23,6 +23,8 @@ class PageTurnTest(WindowTest):
         super().setUp()
 
         # A busy computer would give up, as it should: here it always gets to the end
+        self.longest_paint = sdpageturn.LONGEST_PAINT
+
         for name in ("LONGEST_GAP", "LONGEST_PAINT"):
             patcher = patch.object(sdpageturn, name, 10)
             patcher.start()
@@ -155,6 +157,11 @@ class PageTurnTest(WindowTest):
         wait(300)
         self.assertEqual(self.distances, [])
         self.assertFalse(self.turn.is_turning())
+
+    def test_a_page_full_of_covers(self):
+        """Its image takes 30 or 40 ms, only once: that's no slow computer."""
+
+        self.assertGreater(self.longest_paint, 0.05)
 
     def test_a_slow_computer(self):
 

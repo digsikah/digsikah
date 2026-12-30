@@ -18,8 +18,8 @@ from gi.repository import Gtk
 
 import pynicotine
 
-from pynicotine.gtkgui.widgets.sdcharts import EASE
 from pynicotine.gtkgui.widgets.sdcharts import Glide
+from pynicotine.gtkgui.widgets.sdslide import EASE_GROW
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_grab_cursor
@@ -479,7 +479,7 @@ class WorldMap(Gtk.Widget):
             (pos_y - top) / scale + (widget_height - height * new_scale) / 2 / new_scale - pos_y / new_scale, width)
         self._is_explored = view != WORLD
         self._hide_bubble()
-        self._go_to_view(view, get_zoom(self._view, view), self.ZOOM_DURATION, EASE)
+        self._go_to_view(view, get_zoom(self._view, view), self.ZOOM_DURATION, EASE_GROW)
 
     def _on_wheel(self, controller, _delta_x, delta_y):
 

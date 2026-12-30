@@ -7,13 +7,11 @@ All of them share one clock, and a bar is only touched when its end reaches anot
 downloading costs little more than before. If the frames come late all the same, the bars jump, as with the animations
 off."""
 
-from time import monotonic
-
 from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sdmotion import LONGEST_FRAME
-from pynicotine.gtkgui.widgets.sdslide import EASE_GROW
+from pynicotine.gtkgui.widgets.sdslide import EASE_EVEN
 
 DURATION = 0.25  # ControlNormalAnimationDuration of WinUI
 
@@ -63,9 +61,10 @@ class SmoothBars:
         settings = Gtk.Settings.get_default()
         return settings is None or settings.props.gtk_enable_animations
 
-    def _on_tick(self, *_args):
+    def _on_tick(self, _widget, frame_clock):
 
-        now = monotonic()
+        # When the frame is for, not when its turn came, which varies: each step would too
+        now = frame_clock.get_frame_time() / 1000000
         is_late = self._last_time is not None and now - self._last_time > LONGEST_FRAME
         is_first = self._last_time is None
         self._last_time = now
@@ -87,7 +86,7 @@ class SmoothBars:
                 progress_bar.set_fraction(end)
                 continue
 
-            fraction = start + (end - start) * EASE_GROW(progress)
+            fraction = start + (end - start) * EASE_EVEN(progress)
             pixel = round(fraction * progress_bar.get_width())
 
             if pixel != last_pixel:

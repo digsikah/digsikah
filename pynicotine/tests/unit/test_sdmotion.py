@@ -5,7 +5,9 @@ from unittest import TestCase
 from unittest.mock import Mock
 from unittest.mock import patch
 
+from pynicotine.gtkgui.widgets import sdjumpmotion
 from pynicotine.gtkgui.widgets import sdmotion
+from pynicotine.gtkgui.widgets import sdpageturn
 from pynicotine.gtkgui.widgets import sdselector
 
 
@@ -203,3 +205,10 @@ class SelectorPaceTest(TestCase):
 
         self.assertLess(max(steps), 0.2)
         self.assertGreater(sdselector.EASE(0.08 / sdselector.DURATION), 0.5)
+
+    def test_the_same_pace_for_what_moves_together(self):
+        """A page, a jump in a list and the piece of the selector that starts it."""
+
+        for module in (sdpageturn, sdjumpmotion):
+            self.assertIs(module.EASE, sdselector.EASE)
+            self.assertEqual(module.DURATION, sdselector.DURATION)

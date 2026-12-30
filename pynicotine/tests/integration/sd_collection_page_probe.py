@@ -673,9 +673,13 @@ def main():
         yield 500
         page.jump_to(page.places[len(page.place_buttons) - 1])
         has_moved = False
+        new_part_height = 0
 
         for _try in range(400):
             has_moved = has_moved or page.jump_motion.is_moving()
+
+            if page.jump_motion._new_part is not None:
+                new_part_height = page.jump_motion._new_part.get_bounds().get_height()
 
             if has_moved and not page.jump_motion.is_moving():
                 break
@@ -684,6 +688,8 @@ def main():
 
         yield 300
         results["jump"] = (has_moved, page.scrolled.get_opacity(), get_marked() == page.place_buttons[-1].title)
+        # The covers of the other part come in with it, not at the end
+        results["jump_new_part"] = new_part_height > page.scrolled.get_height() / 2
 
         # Esc: first the search, back to where the list was, and then the page
         def get_list_place():

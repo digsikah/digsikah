@@ -81,7 +81,7 @@ class Spinner(Gtk.Widget):
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
-        now = GLib.get_monotonic_time()
+        now = self.get_frame_clock().get_frame_time()
 
         if not self._is_spinning or self._waiting_since is None or now - self._waiting_since < self.APPEAR_TIME:
             return

@@ -4,20 +4,17 @@
 """The pieces Statistics draws: a bar that fills up to a fraction, in the CSS "color" it has, and a list that fades at
 its edge. Drawn with GTK's snapshot, never with cairo."""
 
-from time import monotonic
-
 from gi.repository import Gdk
-from gi.repository import GLib
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import animations_enabled
-from pynicotine.gtkgui.widgets.sdslide import bezier
+from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdslide import EASE_EVEN
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
-EASE = bezier(0, 0, 0, 1)  # Windows' "fast out, slow in"
-DURATION = 0.4
+DURATION = 0.25  # seconds, as the pieces of the selectors
 
 
 class Glide:
@@ -31,16 +28,15 @@ class Glide:
         self.value = value
         self.goal = value
         self.duration = duration
-        self.ease = EASE
+        self.ease = EASE_EVEN
         self._start_value = value
-        self._started_at = 0
-        self._tick_id = None
-        # Off the screen there are no frames: it would stay halfway
-        widget.connect("unmap", lambda *_args: self.is_moving and self.finish())
+        self._is_stopping = False
+        # Off the screen there are no frames: it goes to its goal
+        self._motion = Motion(widget, duration, self._on_step, self._on_end, delays_work=False)
 
     def go(self, goal, animate=True):
 
-        if goal == self.goal and self._tick_id is not None:
+        if goal == self.goal and self.is_moving:
             return
 
         self.goal = goal
@@ -50,21 +46,19 @@ class Glide:
             return
 
         self._start_value = self.value
-        self._started_at = monotonic()
-
-        if self._tick_id is None:
-            self._tick_id = self.widget.add_tick_callback(self._on_tick)
+        self._motion.duration = self.duration
+        self._motion.start(is_ready=True)
 
     @property
     def is_moving(self):
-        return self._tick_id is not None
+        return self._motion.is_running()
 
     def stop(self):
         """It stays where it is."""
 
-        if self._tick_id is not None:
-            self.widget.remove_tick_callback(self._tick_id)
-            self._tick_id = None
+        self._is_stopping = True
+        self._motion.stop()
+        self._is_stopping = False
 
     def finish(self):
 
@@ -72,19 +66,14 @@ class Glide:
         self.value = self.goal
         self.on_change(self.value)
 
-    def _on_tick(self, *_args):
-
-        progress = min(1.0, (monotonic() - self._started_at) / self.duration)
-
-        if progress >= 1:
-            self._tick_id = None
-            self.value = self.goal
-            self.on_change(self.value)
-            return GLib.SOURCE_REMOVE
-
+    def _on_step(self, progress):
         self.value = self._start_value + (self.goal - self._start_value) * self.ease(progress)
         self.on_change(self.value)
-        return GLib.SOURCE_CONTINUE
+
+    def _on_end(self):
+        if not self._is_stopping:
+            self.value = self.goal
+            self.on_change(self.value)
 
 
 class FadingScroll(Gtk.ScrolledWindow):

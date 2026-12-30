@@ -104,10 +104,10 @@ class PlayingRing(Gtk.Box):
             self._tick_id = 0
             self.queue_draw()
 
-    def _on_frame(self, *_args):
+    def _on_frame(self, _widget, frame_clock):
 
         self.queue_draw()
-        now = monotonic()
+        now = frame_clock.get_frame_time() / 1000000
 
         if now - self._started_at < CROSS_TIME and self._get_strength(now) > 0:
             return GLib.SOURCE_CONTINUE
@@ -127,8 +127,8 @@ class PlayingRing(Gtk.Box):
         Gtk.Box.do_snapshot(self, snapshot)
 
         if self._tick_id:
-            now = monotonic()
-            self._paint_light(snapshot, min(1, (now - self._started_at) / CROSS_TIME), self._get_strength(now))
+            now = self.get_frame_clock().get_frame_time() / 1000000
+            self._paint_light(snapshot, min(1, max(0, now - self._started_at) / CROSS_TIME), self._get_strength(now))
 
     def _paint_light(self, snapshot, progress, strength):
 
