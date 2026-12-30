@@ -614,6 +614,7 @@ class ColumnTreeView:
         # On Windows the list could stay empty after rows arrived, or after coming back to a tab, until it was scrolled.
         # Anchor it again to the first row in those cases
         self._scroll_top_idle_id = None
+        self._stay_at_top_idle_id = None
         self._connect(self.widget, "map", self.on_map)
 
         # For a list that fills up downwards, as a chat: it opens at its end, and stays there while rows arrive if you
@@ -682,6 +683,10 @@ class ColumnTreeView:
         if self._scroll_top_idle_id is not None:
             GLib.source_remove(self._scroll_top_idle_id)
             self._scroll_top_idle_id = None
+
+        if self._stay_at_top_idle_id is not None:
+            GLib.source_remove(self._stay_at_top_idle_id)
+            self._stay_at_top_idle_id = None
 
         if self._scroll_end_idle_id is not None:
             GLib.source_remove(self._scroll_end_idle_id)
@@ -2910,6 +2915,10 @@ class ColumnTreeView:
         if self._keep_top_timer_id is None and self._vadjustment.get_value() > 0:
             return
 
+        if self._stay_at_top_idle_id is None:
+            # After all the changes of this round, but before they are drawn
+            self._stay_at_top_idle_id = GLib.idle_add(self._stay_at_top, priority=GLib.PRIORITY_HIGH_IDLE)
+
         if self._keep_top_timer_id is not None:
             GLib.source_remove(self._keep_top_timer_id)
 
@@ -2918,6 +2927,18 @@ class ColumnTreeView:
     def _stop_keeping_top(self):
         self._keep_top_timer_id = None
         self._queue_scroll_top()
+        return False
+
+    def _stay_at_top(self):
+        """The rows have just changed. GTK goes on from the row that was first, wherever it is now: until the list was
+        laid out again, it was drawn with a gap on top, or empty, and the rows seemed to vanish and come back."""
+
+        self._stay_at_top_idle_id = None
+
+        if (self._vadjustment.get_value() <= 0 and self._row_to_show is None
+                and not (self.follows_end and self._wants_end) and self.view_model.get_n_items()):
+            self.widget.scroll_to(0, None, Gtk.ListScrollFlags.NONE, None)
+
         return False
 
     def _queue_scroll_top(self):
