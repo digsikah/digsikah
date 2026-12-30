@@ -1204,8 +1204,10 @@ class WorldProgress(Gtk.Box):
     __gtype_name__ = "SdStatsWorldProgress"
 
     MAX_TOOLTIP_NAMES = 12
+    MIN_METER_WIDTH = 120
 
-    def __init__(self):
+    def __init__(self, on_country_clicked):
+        """on_country_clicked(code): the first one or the latest one, that is a link."""
 
         super().__init__(spacing=12, margin_start=16, margin_end=16, margin_bottom=12)
         self.set_tooltip_text(
@@ -1214,14 +1216,41 @@ class WorldProgress(Gtk.Box):
         self.count_label = new_label(css_classes=("sd-small",), ellipsize=False)
         self.meter = Meter()
         self.news_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        # "The latest one: Vietnam", with the country as a link
+        self.before_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        self.country_label = new_label(css_classes=("sd-small",), ellipsize=False)
+        self.country_button = Gtk.Button(child=self.country_label, valign=Gtk.Align.CENTER)
+        self.after_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        self.country_box = Gtk.Box(spacing=4)
+        self._country = None
+        self._width = None
 
-        for widget in (self.count_label, self.meter, self.news_label):
+        for css_class in ("flat", "sd-link", "sd-inline-link"):
+            add_css_class(self.country_button, css_class)
+
+        self.country_button.connect("clicked", lambda *_args: on_country_clicked(self._country))
+
+        for widget in (self.before_label, self.country_button, self.after_label):
+            self.country_box.append(widget)
+
+        for widget in (self.count_label, self.meter, self.news_label, self.country_box):
             self.append(widget)
+
+    def _show_country(self, text, code):
+        """text: what is said of a country, with %s where its name goes."""
+
+        before, _name, after = text.partition("%s")
+        self._country = code
+        self.before_label.set_label(before.strip())
+        self.country_label.set_label(get_country_name(code))
+        self.after_label.set_label(after.strip())
+        self.after_label.set_visible(bool(after.strip()))
 
     def set_countries(self, first_days, today, is_up):
         """first_days: {country: day of its first file}, the first one at the beginning."""
 
-        names = [get_country_name(code) for code in first_days]
+        codes = list(first_days)
+        names = [get_country_name(code) for code in codes]
         month_start = today.replace(day=1).toordinal()
         new_names = [name for name, day in zip(names, first_days.values()) if day >= month_start]
         self.count_label.set_markup(
@@ -1239,21 +1268,42 @@ class WorldProgress(Gtk.Box):
             self.count_label.set_markup("<span weight='600'>%s</span> %s" % (
                 GLib.markup_escape_text(_("World complete!")), GLib.markup_escape_text(text % humanize(len(names)))))
             self.count_label.set_tooltip_text(_("The latest one: %s") % names[-1])
-            text = ""
         elif len(names) == 1:
-            text = _("The first one: %s") % names[0]
-        elif names and len(new_names) in {0, len(names)}:
-            # None this month, or all of them in the first month: that number would say nothing
-            text = _("The latest one: %s") % names[-1]
-        else:
-            text = ngettext("%(num)s new this month", "%(num)s new this month", len(new_names)) % {
-                "num": humanize(len(new_names))} if names else ""
+            self._show_country(_("The first one: %s"), codes[0])
+        elif names:
+            self._show_country(_("The latest one: %s"), codes[-1])
 
+        # None this month, or all of them in the first month: that number would say nothing
         has_number = 0 < len(new_names) < len(names) and not is_complete
-        self.news_label.set_label(text)
-        self.news_label.set_visible(bool(text))
+        self.country_box.set_visible(bool(names) and not is_complete)
+        self.news_label.set_label(ngettext(
+            "%(num)s new this month", "%(num)s new this month", len(new_names)) % {
+                "num": humanize(len(new_names))} if has_number else "")
         self.news_label.set_tooltip_text(
             ", ".join(new_names[-self.MAX_TOOLTIP_NAMES:]) if has_number else None)
+        self._update_news()
+
+    def set_width(self, width):
+        """How wide the card leaves it."""
+
+        self._width = width
+        self._update_news()
+
+    def _update_news(self):
+        """How many are new is only said when there's room for the bar too: otherwise, in the tooltip of the latest."""
+
+        text = self.news_label.get_label()
+        has_room = True
+        self.news_label.set_visible(bool(text))  # hidden, it would measure nothing
+
+        if text and self._width is not None:
+            widgets = (self.count_label, self.news_label, self.country_box)
+            taken = sum(widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for widget in widgets)
+            spaces = len(widgets) * self.get_spacing() + self.get_margin_start() + self.get_margin_end()
+            has_room = self._width - taken - spaces >= self.MIN_METER_WIDTH * get_ui_scale()
+
+        self.news_label.set_visible(bool(text) and has_room)
+        self.country_button.set_tooltip_text(f"{text}\n{self.news_label.get_tooltip_text()}" if not has_room else None)
 
 
 class StatisticsPage:
@@ -1417,7 +1467,7 @@ class StatisticsPage:
                                        margin_bottom=12)
             self.map_box.add_overlay(MapZoomButtons(self.map))
             self.map_legend = MapLegend()
-            self.world_progress = WorldProgress()
+            self.world_progress = WorldProgress(self._show_world_country)
             self.map_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             self.map_box.set_vexpand(True)
             self.map_side.append(self.map_box)
@@ -1437,6 +1487,7 @@ class StatisticsPage:
         if self.map is not None:
             self.map_side.set_visible(has_map)
             self.map_legend.set_visible(has_map)
+            self.world_progress.set_width(width - list_width)
             set_css_class(self.lists["country"], "sd-stats-beside", has_map)
 
         self.lists["country"].set_hexpand(not has_map)
@@ -1476,6 +1527,24 @@ class StatisticsPage:
             self.filters[kind] = value
 
         self._fill()
+
+    def _show_world_country(self, code):
+        """The first country or the latest one: of the whole history, so it may not be in what the page shows now."""
+
+        if self.filters.get("country") == code:
+            self.map.show_selected_again()
+            return
+
+        if code not in self.counts["country"]:
+            # With the other filters, nothing would be left: only this one
+            self.filters.clear()
+
+        self.filters["country"] = code
+
+        if any(transfer.country == code for transfer in self._transfers):
+            self._fill()
+        else:
+            self._show_all_time()
 
     def _on_album_clicked(self, key):
 

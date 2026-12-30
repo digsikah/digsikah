@@ -35,6 +35,8 @@ WHEEL_STEP = 1.25
 MOVE_THRESHOLD = 6         # effective pixels, until a press is a drag and not a click
 CONTEXT = 2.6              # how much of the neighbours is seen around the chosen country
 CURVE = 1.2                # how much a trip goes up to see the way, as a plane does, instead of along the ground
+CLOSER_STEP = 1.25         # whoever came closer by hand only comes a little closer to a country chosen from there
+HOP = 1.18                 # between neighbours the map goes up at least this much, so that it's seen coming closer
 TRAVEL_EASE = bezier(0.3, 0, 0.1, 1)  # it leaves gently and arrives more gently still
 TRACE_EASE = bezier(0.45, 0, 0.55, 1)
 MAIN_PIECE = 0.3           # next to the longest piece: the light goes along these ones, and the islands just light up
@@ -210,6 +212,36 @@ def get_zoom(start, goal):
         return tuple(first + (last - first) * amount for first, last in zip(start, goal))
 
     return get_view_at
+
+
+def get_closer_view(view, box):
+    """From a view that was chosen by hand: the same part of the world, around a country and a little closer to it.
+    Never closer than from the list, or going from one neighbour to another would end up too close."""
+
+    width = min(view[2], max(get_view(box)[2], view[2] / CLOSER_STEP))
+    height = width * WORLD[3] / WORLD[2]
+    return limit_view(box[0] + (box[2] - width) / 2, box[1] + (box[3] - height) / 2, width)
+
+
+def get_hop(start, goal):
+    """The way to a country that is seen from almost as close as now: up a little and down on it. Going only sideways,
+    or not moving at all, it would look chosen all at once. As get_trip()."""
+
+    get_view_at, length = get_trip(start, goal)
+    highest = max(get_view_at(step / 20)[2] for step in range(21))
+    missing = max(0, math.log(HOP * goal[2] / highest))
+
+    if missing == 0:
+        return get_view_at, length
+
+    def get_higher_view_at(progress):
+
+        left, top, width, height = get_view_at(progress)
+        higher_width = width * math.exp(missing * math.sin(math.pi * progress) ** 2)
+        higher_height = height * higher_width / width
+        return limit_view(left + (width - higher_width) / 2, top + (height - higher_height) / 2, higher_width)
+
+    return get_higher_view_at, length
 
 
 def get_trip(start, goal):
@@ -413,11 +445,11 @@ class WorldMap(Gtk.Widget):
     def can_zoom_out(self):
         return self._goal_view[2] < WORLD[2] - 0.01
 
-    def _travel_to(self, view):
+    def _travel_to(self, view, is_country=False):
         """To another place: a country, or the whole world."""
 
         shortest, longest = self.TRAVEL_DURATIONS
-        get_view_at, length = get_trip(self._view, view)
+        get_view_at, length = (get_hop if is_country else get_trip)(self._view, view)
         self._go_to_view(view, get_view_at, min(longest, shortest + length / 10), TRAVEL_EASE)
 
     def _go_to_view(self, view, get_view_at, duration, ease):
@@ -435,13 +467,26 @@ class WorldMap(Gtk.Widget):
 
         box = next((country.box for country in get_countries() if country.code == self.selected), None)
 
-        if self._is_explored and (box is None or has_box(self._goal_view, box)):
-            # Whoever came closer by hand goes from one neighbour to another without losing the place
+        if self._is_explored and box is None:
             self._trace.go(1.0)
             return
 
+        if self._is_explored and has_box(self._goal_view, box):
+            # Whoever came closer by hand goes from one neighbour to another without losing the place
+            view = get_closer_view(self._goal_view, box)
+        else:
+            self._is_explored = False
+            view = get_view(box)
+
+        self._travel_to(view, is_country=box is not None)
+
+    def show_selected_again(self):
+        """Back to the chosen country, with its light, from wherever the map is."""
+
         self._is_explored = False
-        self._travel_to(get_view(box))
+        self._trace.stop()
+        self._trace.value = 0.0
+        self._show_selected()
 
     def show_world(self):
 
@@ -570,14 +615,17 @@ class WorldMap(Gtk.Widget):
 
         self._view = self._get_view_at(progress) if progress < 1 else self._goal_view
 
-        if progress >= 1 and self._trace.value == 0:
+        is_at_country = progress >= 1 and self._trace.value == 0
+
+        if is_at_country:
             # Once there: with the map moving, the light couldn't be followed
             self._trace.go(1.0)
 
         if self._bubble.get_visible():
             self.queue_allocate()
 
-        if progress >= 1 and self._is_explored and self._pointer is not None and self._drag_view is None:
+        if (progress >= 1 and not is_at_country and self._is_explored and self._pointer is not None
+                and self._drag_view is None):
             # After coming closer with the wheel, the name is back without having to move the pointer
             self._show_pointed()
 
