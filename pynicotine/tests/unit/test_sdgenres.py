@@ -45,6 +45,9 @@ class GenresTest(TestCase):
         self.assertEqual(group_genres({"Dub": 3, "Xyz": 90, "Trap": 2, "Rap": 8, "Ska": 3}),
                          [("rap", ["Rap", "Trap"]), ("reggae", ["Dub", "Ska"]), (None, ["Xyz"])])
         self.assertEqual(group_genres({}), [])
+        # The order of the page, and after it the rest
+        self.assertEqual([family for family, _genres in group_genres(
+            {"Xyz": 9, "Rap": 8, "Dub": 3, "Soul": 5}, ["reggae", "soul"])], ["reggae", "soul", "rap", None])
 
     def test_split_columns(self):
 

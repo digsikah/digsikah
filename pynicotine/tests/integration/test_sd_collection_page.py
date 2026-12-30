@@ -269,6 +269,14 @@ class CollectionPageTest(TestCase):
             "chosen": ["Genre 07", True]})
         self.assertEqual(results["small_genres"], [
             "Other genres", [" · Small 138", " · Small 138"], "Small 138", "300 albums · 1 song"])
+        self.assertEqual(results["families"], {
+            "places": [["Rock, punk and metal", "162 albums"], ["Reggae, dub and ska", "60 albums"],
+                       ["Rap and hip-hop", "41 albums"], ["More genres", "7 albums"], ["No genre", "30 albums"]],
+            "more": [True, "All genres"], "menu": True,
+            "panel": ["Punk", "Metal", "Oi!", "Dub", "Rap", "Trap", "Xyz", "No genre"],
+            # The first genre of a section, with its title over it; another one, at its row
+            "chosen": [["Reggae, dub and ska", "Reggae, dub and ska", []],
+                       ["Rock, punk and metal", "Album 160", ["Oi!"]]]})
 
         self.assertEqual(results["playing"], [["collection", "songs", "", False, [[True, True]]],
                                               ["album", "songs", "", True, []]])

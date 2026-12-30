@@ -37,7 +37,9 @@ CONTROLS = {
     "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box",
     "popover.menu modelbutton.sd-mi-dot > box",
     # The people of a group in Activity, under the title of its line: 12 + 16 of the icon + 16
-    ".sd-activity-people"
+    ".sd-activity-people",
+    # The capitals of an initial of 48 in the middle of its circle: not a space
+    ".sd-artist-circle.sd-artist-circle-large label.sd-cover-initial"
 }
 
 # Still off the scale; take them out of here when they are put right (no new ones)

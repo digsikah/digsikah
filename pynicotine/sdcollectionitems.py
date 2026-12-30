@@ -18,6 +18,7 @@ from pynicotine.sdcollection import DISC_IN_TITLE_PATTERN
 from pynicotine.sdcollection import get_album_folder
 from pynicotine.sdcollection import group_albums
 from pynicotine.sdfind import fold
+from pynicotine.sdgenres import group_genres
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import get_album_artist
 from pynicotine.sdstats import get_song_title
@@ -58,6 +59,7 @@ _SIGNS_AT_START = re.compile(r"^[\W_]+")
 _IN_BRACKETS = re.compile(r"\s*[(\[][^()\[\]]*[)\]]")
 MAX_COVER_SONGS = 24  # looked at, for the four covers of a pile
 MIN_GENRE_ITEMS = 3  # with fewer, a genre goes to "Other genres": rows of one cover are mostly gaps
+MIN_FAMILIES = 3     # with fewer, the page goes by genres: all of it would be in one or two sections
 NO_NAME_RANK = 7  # of what a search only finds by its genre or its year
 VARIOUS = "V.A."  # whose a compilation is, in any language; its whole name goes under the pointer
 _VARIOUS_NAMES = ("various artists", "varios artistas", "diversos artistes")
@@ -895,6 +897,36 @@ def _arrange_played(items, get_played, is_flat):
         return [Section(None, [item for found in sections.values() for item in found])]
 
     return [Section(name, found) for name, found in sections.items() if found]
+
+
+def get_family_order(albums, artists):
+    """The families of genres that the page goes by, first the one with more albums: the same order for the albums and
+    for the artists, that would have another one. Empty, if there are too few."""
+
+    families = []
+
+    for items in (albums, artists):
+        families += [family for family, _genres in group_genres(Counter(item.genre for item in items if item.genre))
+                     if family is not None and family not in families]
+
+    return families if len(families) >= MIN_FAMILIES else []
+
+
+def arrange_families(items, order):
+    """The sections by genres, with those alike together: with one for each genre, the page was mostly titles and gaps.
+    In each one, first the genre with more, and its artists by name. Their names: the family, None for the genres that
+    nobody knows, and "" for what has no genre."""
+
+    genres = {}
+
+    for item in sorted(items, key=_by_artist):
+        genres.setdefault(item.genre or "", []).append(item)
+
+    without_genre = genres.pop("", [])
+    sections = [Section(family, [item for genre in names for item in genres[genre]])
+                for family, names in group_genres({genre: len(found) for genre, found in genres.items()}, order)]
+
+    return sections + ([Section("", without_genre)] if without_genre else [])
 
 
 def arrange_items(items, grouping, is_flat=False, min_genre_items=MIN_GENRE_ITEMS, get_played=None):

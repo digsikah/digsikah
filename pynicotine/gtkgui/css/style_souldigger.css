@@ -4138,7 +4138,8 @@ listview.sd-stats-shelf > row { padding: 0 12px 0 0; margin: 0; background: none
 listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { background: none; }
 .sd-stats-cover { border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t2); }
 .sd-stats-cover image { -gtk-icon-size: 32px; color: var(--sd-td); }
-.sd-stats-cover label.sd-cover-initial { font-size: var(--sd-fs-title); font-weight: 600; }
+/* Its capitals in the middle: the line of a letter has more room over them than under */
+.sd-stats-cover label.sd-cover-initial { font-size: var(--sd-fs-title); font-weight: 600; padding-bottom: 2px; }
 /* An album without its cover: what to do about it, over its empty place. And the covers to choose from */
 .sd-missing-cover image { color: var(--sd-td); }
 button.sd-cover-choice { padding: 8px; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
@@ -4191,7 +4192,7 @@ button.sd-glimpse-first-artist, box.sd-glimpse-first-artist, button.sd-glimpse-a
 .sd-glimpse-first-artist label.sd-large-strong, .sd-glimpse-first-artist label.sd-body-strong { margin-top: 4px; }
 .sd-glimpse-artists label.sd-glimpse-title { padding: 16px 8px 0 8px; }
 .sd-glimpse-artists grid { margin-bottom: 12px; }
-.sd-glimpse-artist .sd-artist-circle label.sd-cover-initial { font-size: var(--sd-fs-body); }
+.sd-glimpse-artist .sd-artist-circle label.sd-cover-initial { font-size: var(--sd-fs-body); padding-bottom: 1px; }
 button.sd-glimpse-number:hover, button.sd-glimpse-first-artist:hover, button.sd-glimpse-artist:hover { background-color: var(--sd-hover); }
 button.sd-glimpse-number:active, button.sd-glimpse-first-artist:active, button.sd-glimpse-artist:active { background-color: var(--sd-press); }
 button.sd-glimpse-number:focus-visible { outline-offset: -2px; }
@@ -4207,7 +4208,7 @@ button.sd-listened-first:hover, button.sd-listened-artist:hover { background-col
 button.sd-listened-first:active, button.sd-listened-artist:active { background-color: var(--sd-press); }
 label.sd-listened-amount { color: var(--sd-t0); }
 label.sd-listened-share { margin-top: 4px; }
-.sd-listened-artist .sd-artist-circle label.sd-cover-initial { font-size: var(--sd-fs-body); }
+.sd-listened-artist .sd-artist-circle label.sd-cover-initial { font-size: var(--sd-fs-body); padding-bottom: 1px; }
 list.sd-listened-list { background: none; padding: 0 8px 8px 8px; }
 list.sd-listened-list > row { background: none; border-radius: 4px; padding: 0 8px; }
 list.sd-listened-list > row.sd-listened-day { padding: 16px 8px 4px 8px; }
@@ -4403,8 +4404,8 @@ button.sd-artist-picture:active > * { filter: brightness(.9); }
 image.sd-album-artist-arrow { -gtk-icon-size: 12px; color: var(--sd-t2); }
 /* The artists: a photo, or an initial as the people without one, that is as large as its circle lets it */
 .sd-stats-cover.sd-artist-circle { border-radius: 9999px; background: none; }
-.sd-artist-circle.sd-artist-circle-small label.sd-cover-initial { font-size: 13px; }
-.sd-artist-circle.sd-artist-circle-large label.sd-cover-initial { font-size: 48px; }
+.sd-artist-circle.sd-artist-circle-small label.sd-cover-initial { font-size: 13px; padding-bottom: 1px; }
+.sd-artist-circle.sd-artist-circle-large label.sd-cover-initial { font-size: 48px; padding-bottom: 3px; }
 separator.sd-collection-line { min-height: 1px; background-color: var(--sd-l3); }
 button.sd-artist-cell { padding: 0; margin: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
 button.sd-artist-cell:hover, button.sd-artist-cell:active { background: none; }

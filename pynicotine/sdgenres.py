@@ -75,9 +75,9 @@ def get_family(genre):
     return next((family for family, pattern in _RULES if pattern.search(name)), None)
 
 
-def group_genres(genres):
+def group_genres(genres, order=()):
     """[(family or None, [genre, ...])], from {genre: how many}: first the family and the genre with more, and at the
-    end the ones that nobody knows."""
+    end the ones that nobody knows. order: the families that go first, whatever they have."""
 
     families = {}
 
@@ -85,7 +85,8 @@ def group_genres(genres):
         families.setdefault(get_family(genre), []).append(genre)
 
     return sorted(families.items(), key=lambda found: (
-        found[0] is None, -sum(genres[genre] for genre in found[1]), FAMILIES.index(found[0]) if found[0] else 0))
+        found[0] is None, order.index(found[0]) if found[0] in order else len(order),
+        -sum(genres[genre] for genre in found[1]), FAMILIES.index(found[0]) if found[0] else 0))
 
 
 def split_columns(heights, num_columns):
