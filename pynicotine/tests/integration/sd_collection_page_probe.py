@@ -38,6 +38,7 @@ def main():
     from pynicotine.events import events  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdcollectionpage  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.sdartistcell import ArtistCell  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets import sdhere  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import ArtistItem  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
@@ -811,11 +812,52 @@ def main():
         genre_panel["is_marked"].append(page.more_button.has_css_class("sd-open"))
         page.jump_to(page.places[-1])
         yield 800
-        row = next(row for row in page._get_rows()  # pylint: disable=protected-access
-                   if row.names_grid is not None and row.get_mapped())
-        results["small_genres"] = [
-            page.places[-1].title, [child.get_label() for child in row.names_grid if isinstance(child, Gtk.Label)][:2],
-            row.cells[0].cell.labels[2].get_label()]
+        results["small_genres"] = [page.places[-1].title, [
+            cell.cell.labels[2].get_label() for row in page._get_rows()  # pylint: disable=protected-access
+            for cell in row.cells if cell.item is not None and cell.item.genre in page.small_genres][:2]]
+        page.show_kind("artists")
+        yield 400
+        artist = page.items["artists"][0]
+        cell = ArtistCell(page, 100)
+        small_cell = ArtistCell(page, is_small=True)
+
+        for each in (cell, small_cell):
+            each.show_item(artist, "Small 138")
+            results["small_genres"].append(each.cell.labels[1].get_label())
+
+        # With enough families, the sections are theirs, and the panel is the way to each genre
+        page.show_kind("albums")
+        yield 400
+        old_summary = summary
+        names = (["Punk"] * 100 + ["Metal"] * 60 + ["Oi!"] * 2 + ["Dub"] * 60 + ["Rap"] * 40 + ["Trap"] * 1
+                 + ["Xyz"] * 7 + [""] * 30)
+        summary = {**summary, "items": ([album._replace(genre=names[number])
+                                         for number, album in enumerate(create_albums())], [loose_song])}
+        page.refresh()
+        yield 800
+        results["families"] = families = {
+            "places": [(place.title, place.count) for place in page.places],
+            "more": [page.more_button.get_visible(), page.more_label.get_label()]}
+        page.more_button.emit("clicked")
+        yield 400
+        families["panel"] = [line.genre.title for line in panel.shown_lines]
+        families["menu"] = page.popup_genre_menu(panel.shown_lines[0], "Oi!", 0, 0)
+        yield 200
+        panel.close()
+        families["chosen"] = []
+
+        for name in ("Dub", "Oi!"):
+            page.on_genre_chosen(next(genre for genre in page.genres if genre.title == name))
+            yield 900
+            top_row = min((row for row in page._get_rows()  # pylint: disable=protected-access
+                           if row.compute_bounds(page.scrolled)[1].get_y() > -20), key=lambda row: row.index)
+            items = page.rows[top_row.index]
+            families["chosen"].append([page.shown_place.title, items[0].title, sorted({
+                page.get_item_note(item) for item in items if not isinstance(item, sdcollectionpage.Divider)})])
+
+        summary = old_summary
+        page.refresh()
+        yield 800
 
         # From the player to what is playing: a loose one, even if a search leaves it out, and one of an album
         results["playing"] = []

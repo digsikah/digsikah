@@ -151,18 +151,20 @@ class ArtistCell(Gtk.Button):
         """Of what paint_cover() paints, from the left of the cell."""
         return self.cover_box.get_width() if self.is_small else self.cell.get_width()
 
-    def show_item(self, item, _last_line=""):
+    def show_item(self, item, last_line=""):
+        """last_line: what is said of them instead of how much you have by them. In a small row, nothing."""
 
         self.item = item
+        last_line = "" if self.is_small else last_line
         counts = get_artist_counts(item)
         self.cell.cover.show_artist(item.name, self.page.pictures)
 
         is_short = not self.is_small and self.page.cover_size < SHORT_WIDTH
 
-        for label, text in zip(self.cell.labels, (item.name, get_artist_counts(item, is_short))):
+        for label, text in zip(self.cell.labels, (item.name, last_line or get_artist_counts(item, is_short))):
             label.set_label(text)
 
-        set_name(self, ", ".join(filter(None, (item.name, counts))))
+        set_name(self, ", ".join(filter(None, (item.name, last_line, counts))))
         self.update_playing()
 
     def point_out(self):

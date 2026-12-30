@@ -54,6 +54,7 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdcoverfinder import CoverFinder
 from pynicotine.gtkgui.sdgenrepanel import Genre
 from pynicotine.gtkgui.sdgenrepanel import GenrePanel
+from pynicotine.gtkgui.sdgenrepanel import get_family_title
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import stand_on_line
@@ -126,6 +127,7 @@ from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import PileItem
 from pynicotine.sdcollectionitems import Section
+from pynicotine.sdcollectionitems import arrange_families
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdcollectionitems import count_words
@@ -136,6 +138,7 @@ from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import find_same_album
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_release_order
+from pynicotine.sdcollectionitems import get_family_order
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import has_title
 from pynicotine.sdcollectionitems import pick_artist
@@ -189,8 +192,6 @@ MAX_TIMED_SONGS = 3000                      # how long they are is read from the
 GAP = 16
 MARGIN = 16
 TEXTS_HEIGHT = 6 + 20 + 16
-NAME_HEIGHT = 20
-NAME_GAP = 8
 TITLE_HEIGHT = 48
 TITLE_MARGIN = 8
 GENRE_TITLE_HEIGHT = 56  # with a button at its end: as much under it as over it, once you jump there
@@ -754,7 +755,6 @@ class CollectionRow(Gtk.Box):
         self.cells = []
         self.grid = None
         self.beside_box = self.beside_grid = None
-        self.names_grid = None
         self.title_line = self.title_box = self.title_label = self.title_count = None
         self.title_button = self.genre_button = None
         self.main_title = self.beside_title = self.beside_label = self.beside_count = None
@@ -964,7 +964,8 @@ class CollectionRow(Gtk.Box):
 
         for label in filter(None, (self.title_label, self.title_count, self.beside_label, self.beside_count)):
             # Its capitals at the height of those of the button
-            label.set_margin_bottom(4 if divider.genre or self.page.row_kinds is not None else 0)
+            label.set_margin_bottom(
+                4 if divider.genre or self.page.families or self.page.row_kinds is not None else 0)
 
         self.title_box.set_margin_bottom(MARGIN if divider.genre or divider.tools else TITLE_MARGIN)
 
@@ -1007,37 +1008,11 @@ class CollectionRow(Gtk.Box):
             self.beside_label.set_label(divider.title)
             self.beside_count.set_label(divider.count)
 
-    def _show_names(self, items):
-        """What is over the covers: "Grime" over the first of its two albums, as far as the second one ends."""
-
-        if self.names_grid is not None:
-            self.remove(self.names_grid)
-            self.names_grid = None
-
-        names = self.page.get_names(items) if items else ()
-
-        if not names:
-            return
-
-        self.names_grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, margin_start=MARGIN, margin_end=MARGIN,
-                                   margin_bottom=NAME_GAP)
-
-        for column in range(self.page.num_columns):
-            # All the columns, or a short row would have wider ones
-            self.names_grid.attach(Gtk.Box(), column, 0, 1, 1)
-
-        for column, num_columns, name in names:
-            label = new_label(name, css_classes=("sd-body-strong",))
-            full_text_when_cut(label)
-            self.names_grid.attach(label, column, 1, num_columns, 1)
-
-        self.insert_child_after(self.names_grid, self.title_box)
-
     def paint_titles(self, snapshot, view):
 
         success, point = self.compute_point(view, Graphene.Point())
 
-        for widget in (self.title_line, self.title_box, self.album_header, self.names_grid):
+        for widget in (self.title_line, self.title_box, self.album_header):
             if success and widget is not None and widget.get_visible():
                 snapshot.save()
                 snapshot.translate(point)
@@ -1068,8 +1043,6 @@ class CollectionRow(Gtk.Box):
 
         if self.beside_box is not None:
             self.beside_box.set_visible(is_beside)
-
-        self._show_names(() if is_title or is_beside else items)
 
         if is_title:
             return
@@ -1144,7 +1117,8 @@ class CollectionPage:
         self.jumped_place = None  # it stays marked while it's where the jump left it
         self.shown_place = None
         self.num_shown = 0
-        self.small_genres = set()
+        self.small_genres = set()  # inside of "Other genres"
+        self.families = []         # the order of the sections by genres, when each one is of a few alike
         self.num_columns = 6
         self.num_small_columns = 4
         self.num_song_columns = 1
@@ -1195,7 +1169,7 @@ class CollectionPage:
         self.artist_order = options["collection_artists"] if options["collection_artists"] in ARTIST_ORDERS else NAME
         self.covers_name = options["collection_covers"] if options["collection_covers"] in COVER_SIZES else "large"
 
-        self.genre_panel = GenrePanel(self.pictures, self.on_genre_chosen)
+        self.genre_panel = GenrePanel(self.pictures, self.on_genre_chosen, self.popup_genre_menu)
         self.manage_link = own_profile.create_link(_("Manage the files in Shared folders"), own_profile.show_shares)
         self.manage_link.set_valign(Gtk.Align.CENTER)
 
@@ -1380,6 +1354,7 @@ class CollectionPage:
         self.places_box = SelectorBar(spacing=4, hexpand=True)
         content = Gtk.Box(spacing=8)
         self.more_label = _new_place_label(_("More"))
+        self.more_label.set_xalign(1)  # next to its arrow, also with the room for the semibold
         content.append(self.more_label)
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", css_classes=["sd-field-arrow"]))
         self.more_button = PlaceButton(content)
@@ -2075,7 +2050,10 @@ class CollectionPage:
 
     def get_item_note(self, item):
         """After whose it is: the year or, by what you listen to, how much or since when. Of a song, only what it's
-        sorted by: anywhere else, nothing says what it's there for."""
+        sorted by: anywhere else, nothing says what it's there for. In a section with more than one genre, which one."""
+
+        if item.genre and (self.families or item.genre in self.small_genres):
+            return item.genre
 
         played = self._get_played(item) if self.is_by_plays() and not isinstance(item, PileItem) else None
 
@@ -2150,6 +2128,9 @@ class CollectionPage:
         is_various = self.is_various and self.kind == ALBUMS and bool(various)
         self.various_box.set_visible(self.kind == ALBUMS and bool(various))
         self.various_count.set_label(humanize(len(various)))
+        self.various_count.set_visible(bool(self.query))  # as in the tabs
+        self.various_button.set_tooltip_text(
+            _("Various artists") if self.query else f"{_('Various artists')} · {count_text(len(various), ALBUMS)}")
         self._set_active(self.various_button, is_various)
 
         if is_various:
@@ -2481,6 +2462,7 @@ class CollectionPage:
         self.track_paths = frozenset()
         self.places, self.genres = [], []
         self.small_genres = set()
+        self.families = []
         self.first_small_row = None
         self.shown_kind = ALL
         self.found_songs = found[SONGS]
@@ -2539,6 +2521,7 @@ class CollectionPage:
         self.track_paths = frozenset()
         self.places, self.genres, self.found_songs = [], [], []
         self.small_genres = set()
+        self.families = []
         self.genre_albums = {}
         self.first_small_row = None
         self.shown_kind = SONGS
@@ -2616,8 +2599,12 @@ class CollectionPage:
         self.num_shown = len(items) + len(small_items)
         num_columns = self.num_columns
 
+        families = self._get_families()
+
         if self.is_song_list:
             sections = [Section(None, items)]
+        elif families:
+            sections = arrange_families(items, families)
         else:
             sections = arrange_items(
                 items, self.grouping, is_flat=bool(self.query),
@@ -2630,13 +2617,14 @@ class CollectionPage:
         self.places = []
         self.genres = []
         self.small_genres = set()
+        self.families = families
         self.genre_albums = {}
         self.genre_panel.close()  # what it goes to isn't there any more
 
         flow = []
 
         for section in sections:
-            if self.grouping == GENRES and section.name is None and not self.query:
+            if self.grouping == GENRES and section.name is None and not self.query and not families:
                 self.small_genres = {item.genre for item in section.items}
 
             title = self._get_section_title(section.name) if len(sections) > 1 or section.name is not None else None
@@ -2654,8 +2642,11 @@ class CollectionPage:
 
                 self.places.append(Place(title, len(self.rows), 0, count))
 
-                if self.grouping == GENRES:
-                    self._add_genre(title, section.name, section.items, self.places[-1],
+                if families and section.name != "":
+                    self._add_family_genres(section.items)
+
+                elif self.grouping == GENRES:
+                    self._add_genre(title, section.name or None, section.items, self.places[-1],
                                     is_others=section.name is None)
 
             flow += section.items
@@ -2712,6 +2703,29 @@ class CollectionPage:
             self.genres.append(Genre(
                 genre, len(genre_items), count_text(len(genre_items), self.kind), genre_items,
                 target if isinstance(target, PileItem) else None, is_small=True))
+
+    def _add_family_genres(self, items):
+        """The ones in a section, that are only found in the panel: they have no title of their own."""
+
+        genres = {}
+
+        for item in items:
+            genres.setdefault(item.genre, []).append(item)
+
+        for genre, genre_items in genres.items():
+            self.genres.append(Genre(
+                genre, len(genre_items), count_text(len(genre_items), self.kind), genre_items, None))
+
+            if self.kind == ALBUMS:
+                self.genre_albums.setdefault(genre, genre_items)
+
+    def _get_families(self):
+        """The order of the sections, if what is sorted by genres goes by families. Not what you search."""
+
+        if self.grouping != GENRES or self.query or self.kind not in {ALBUMS, ARTISTS}:
+            return []
+
+        return get_family_order(self.items[ALBUMS], self._split_artists(self.items[ARTISTS])[0])
 
     def _split_artists(self, items):
         """(those with albums, those you only have loose songs by). There are usually many more of the second ones, and
@@ -2895,8 +2909,7 @@ class CollectionPage:
             height = TRACK_HEIGHT if self.is_track_row(index) else SONG_HEIGHT
             return height + (LIST_MARGIN if index == len(self.rows) - 1 else 0)
 
-        names_height = NAME_HEIGHT + NAME_GAP if index < len(self.rows) and self.get_names(self.rows[index]) else 0
-        return names_height + self.cover_size + TEXTS_HEIGHT + GAP
+        return self.cover_size + TEXTS_HEIGHT + GAP
 
     def is_out_of_sight(self, index):
         return self._num_first_rows is not None and index >= self._num_first_rows
@@ -2952,8 +2965,10 @@ class CollectionPage:
         elif kind == SONGS and not self.get_piles():
             loader = self.get_song_covers()
 
+        families = self._get_families() if kind != SONGS else []
         first_items = (self.get_piles() if kind == SONGS else []) or [
-            item for section in arrange_items(items, self.grouping, get_played=self._get_played)
+            item for section in (arrange_families(items, families) if families else arrange_items(
+                items, self.grouping, get_played=self._get_played))
             for item in section.items]
 
         def on_read(key):
@@ -2965,6 +2980,9 @@ class CollectionPage:
             loader.get(item.key, item, lambda _textures, key=item.key: on_read(key))
 
     def _get_section_title(self, name):
+
+        if self.families:
+            return get_family_title(name) if name != "" else _("No genre")
 
         if self.grouping == YEARS:
             return f"{name}–{name + 9}" if name is not None else _("No year")
@@ -2983,24 +3001,6 @@ class CollectionPage:
 
         letter = next((char for char in item.sort_name if char.isalnum()), "").upper()
         return letter if letter.isalpha() else "0–9" if letter.isdigit() else "—"
-
-    def get_names(self, items):
-        """[(column, columns, name)]: under "Other genres", which one is each. Nothing for the rest."""
-
-        names = []
-
-        if items[0].genre not in self.small_genres or not any(self.small_genres):
-            return names
-
-        for column, item in enumerate(items):
-            name = item.genre or _("No genre")
-
-            if names and names[-1][2] == name:
-                names[-1] = (names[-1][0], names[-1][1] + 1, name)
-            else:
-                names.append((column, 1, name))
-
-        return names
 
     def _fill_not_found(self, found):
 
@@ -3155,7 +3155,8 @@ class CollectionPage:
 
         widths = [self._get_natural_width(button) for button in self.place_buttons]
 
-        if sum(widths) + spacing * (len(widths) - 1) <= available:
+        # By families, there's always a way to each genre
+        if not self.families and sum(widths) + spacing * (len(widths) - 1) <= available:
             return
 
         num_shown = 0 if self.grouping == NAME else self._get_num_fitting(widths, available, spacing)
@@ -3179,7 +3180,7 @@ class CollectionPage:
 
         text = self.more_label.get_label()
         self.more_button.set_visible(True)
-        self.more_label.set_label(_("More"))
+        self.more_label.set_label(self._get_more_text())
         more_width = self._get_natural_width(self.more_button)
         num_shown = len(widths)
 
@@ -3193,6 +3194,9 @@ class CollectionPage:
 
         self.more_label.set_label(text)
         return num_shown
+
+    def _get_more_text(self):
+        return _("All genres") if self.families else _("More")
 
     @staticmethod
     def _get_natural_width(widget):
@@ -3273,7 +3277,7 @@ class CollectionPage:
         shown = self.places.index(place)
 
         is_hidden = shown >= len(self.place_buttons)
-        self.more_label.set_label(self.places[shown].title if is_hidden else _("More"))
+        self.more_label.set_label(self.places[shown].title if is_hidden else self._get_more_text())
 
         for index, button in enumerate((*self.place_buttons, self.more_button)):
             button.set_active(index == shown or (is_hidden and button is self.more_button))
@@ -3425,7 +3429,7 @@ class CollectionPage:
 
         if self.genres:
             self.genre_panel.popup(self.header, self.more_button, self.genres, self.shown_place,
-                                   self._get_width() - 2 * MARGIN * get_ui_scale() - 2)
+                                   self._get_width() - 2 * MARGIN * get_ui_scale() - 2, families=self.families)
             return
 
         menu = Gio.Menu()
@@ -3455,11 +3459,15 @@ class CollectionPage:
             self.jump_to(genre.target)
 
         else:
-            # Among the others: the first of its covers, that is under its name
+            # Among others: the first of its covers, that is under its name
             item = genre.items[0]
             index = next((index for index, row in enumerate(self.rows) if any(other is item for other in row)), None)
+            place = next((place for place in self.places if place.row == index), None) if self.families else None
 
-            if index is not None:
+            if place is not None and self.rows[index][0] is item:
+                self.jump_to(place)  # with the title over it
+
+            elif index is not None:
                 self._point_at(item, index)
 
     def _popup_letters(self):
@@ -4528,6 +4536,7 @@ class CollectionPage:
     def play_genre(self, genre):
         """Its albums as they are on the page, each one in its order."""
 
+        self.genre_panel.close()
         albums = self.genre_albums.get(genre, ())
 
         def read():
@@ -4541,6 +4550,7 @@ class CollectionPage:
         threading.Thread(target=read, name="DigsikahGenreOrder", daemon=True).start()
 
     def shuffle_genre(self, genre):
+        self.genre_panel.close()
         self.shuffle([file_path for album in self.genre_albums.get(genre, ()) for file_path in album.file_paths])
 
     # Next, or at the end of the queue #

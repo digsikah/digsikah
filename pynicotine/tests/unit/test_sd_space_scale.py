@@ -35,7 +35,9 @@ CONTROLS = {
     "button.sd-board-group-button",  # Its 32 px centred on the letters of a title of 18
     # A menu item with its icon column, like WinUI's MenuFlyoutItem: 12 + icon 16 + 12
     "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box",
-    "popover.menu modelbutton.sd-mi-dot > box"
+    "popover.menu modelbutton.sd-mi-dot > box",
+    # The capitals of an initial of 48 in the middle of its circle: not a space
+    ".sd-artist-circle.sd-artist-circle-large label.sd-cover-initial"
 }
 
 # Still off the scale; take them out of here when they are put right (no new ones)

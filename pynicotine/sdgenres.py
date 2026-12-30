@@ -24,10 +24,10 @@ _RULES = [(family, re.compile(rf"\b(?:{words})\b")) for family, words in (
     (CHILL, r"trip ?hop|down ?tempo|ambient|chill ?(?:out|wave|hop)?|lounge|lo ?fi(?! house)|idm|new age|"
             r"easy listening|psy ?(?:bient|dub|chill)|drone|illbient|vapor ?wave|balearic|meditat\w+|"
             r"field recordings?|hauntology"),
-    (DANCE, r"euro ?(?:dance|house|disco|beat|pop)|italo ?(?:disco|dance|house)?|happy hardcore|hands up|(?:synth|"
-            r"electro|dance) ?pop|synthwave|hi nrg|makina|bakalao|nu disco|edm|big ?room|dancefloor|nightcore|"
+    (DANCE, r"euro ?(?:dance|house|disco|beat|pop)|italo ?(?:disco|dance|house)?|hands up|(?:synth|"
+            r"electro|dance) ?pop|synthwave|hi nrg|nu disco|edm|big ?room|dancefloor|nightcore|"
             r"(?:retro|out)(?:wave|run)|darksynth|melbourne bounce"),
-    (HOUSE, r"hard ?bass|electro ?house|ghetto ?tech|ragga ?tek"),
+    (HOUSE, r"happy hardcore|makina|bakalao|hard ?bass|electro ?house|ghetto ?tech|ragga ?tek"),
     (ELECTRO, r"electro ?swing|glitch(?: ?hop)?|big ?beat|electro ?clash|break ?beats?|breaks|ebm|elektro|"
               r"electro(?! (?:latino|cumbia|industrial))|folktronica|indietronica|nu ?breaks?|chip ?tune|8 ?bit|"
               r"broken beat|new ?beat|leftfield|complextro|plunderphonics|mash ?ups?"),
@@ -75,9 +75,9 @@ def get_family(genre):
     return next((family for family, pattern in _RULES if pattern.search(name)), None)
 
 
-def group_genres(genres):
+def group_genres(genres, order=()):
     """[(family or None, [genre, ...])], from {genre: how many}: first the family and the genre with more, and at the
-    end the ones that nobody knows."""
+    end the ones that nobody knows. order: the families that go first, whatever they have."""
 
     families = {}
 
@@ -85,7 +85,8 @@ def group_genres(genres):
         families.setdefault(get_family(genre), []).append(genre)
 
     return sorted(families.items(), key=lambda found: (
-        found[0] is None, -sum(genres[genre] for genre in found[1]), FAMILIES.index(found[0]) if found[0] else 0))
+        found[0] is None, order.index(found[0]) if found[0] in order else len(order),
+        -sum(genres[genre] for genre in found[1]), FAMILIES.index(found[0]) if found[0] else 0))
 
 
 def split_columns(heights, num_columns):

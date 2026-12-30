@@ -20,12 +20,13 @@ class GenresTest(TestCase):
             "reggae": ("Dub", "Dancehall", "Ska Punk", "Roots Reggae", "Digidub", "Two-Tone"),
             "rock": ("Rock", "Pop Rock", "Nu Metal", "Oi!", "Hardcore Punk", "Dream Pop", "Metalcore",
                      "Cançó d'autor", "Rockabilly", "Krautrock"),
-            "dance": ("Dance", "Eurodance", "Euro House", "Happy Hardcore", "Synth-Pop", "Pop", "K-Pop",
+            "dance": ("Dance", "Eurodance", "Euro House", "Synth-Pop", "Pop", "K-Pop",
                       "EDM", "Big Room", "Retrowave"),
             "electro": ("Electro", "Elektro", "Electro Swing", "Big Beat", "Glitch Hop", "Electronic",
                         "Folktronica", "Chiptune"),
             "bass": ("Drum & Bass", "Drum'n'Bass", "DnB", "Dubstep", "UK Garage", "Ragga Jungle", "Techstep"),
-            "house": ("House", "Dub Techno", "Psytrance", "Hardcore", "Hardtek", "Tekno", "Hardbass", "Hard Bass",
+            "house": ("House", "Dub Techno", "Psytrance", "Hardcore", "Happy Hardcore", "Makina",
+                      "Hardtek", "Tekno", "Hardbass", "Hard Bass",
                       "Electro House", "Rave"),
             "chill": ("Trip-Hop", "Downtempo", "Lo-Fi", "Ambient"),
             "soul": ("Soul", "R&B", "Acid Jazz", "Funk", "Popcorn"),
@@ -44,6 +45,9 @@ class GenresTest(TestCase):
         self.assertEqual(group_genres({"Dub": 3, "Xyz": 90, "Trap": 2, "Rap": 8, "Ska": 3}),
                          [("rap", ["Rap", "Trap"]), ("reggae", ["Dub", "Ska"]), (None, ["Xyz"])])
         self.assertEqual(group_genres({}), [])
+        # The order of the page, and after it the rest
+        self.assertEqual([family for family, _genres in group_genres(
+            {"Xyz": 9, "Rap": 8, "Dub": 3, "Soul": 5}, ["reggae", "soul"])], ["reggae", "soul", "rap", None])
 
     def test_split_columns(self):
 

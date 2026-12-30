@@ -20,6 +20,7 @@ from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
@@ -157,12 +158,14 @@ class GenreLine(Gtk.Button):
 
 class GenrePanel:
 
-    def __init__(self, pictures, on_chosen):
-        """pictures: the CoverLoader of the artists. on_chosen(genre)."""
+    def __init__(self, pictures, on_chosen, on_menu):
+        """pictures: the CoverLoader of the artists. on_chosen(genre). on_menu(line, title, pos_x, pos_y)."""
 
         self.covers = CoverLoader(max_covers=MAX_COVERS, size=2 * COVER_SIZE)
         self.pictures = pictures
         self.on_chosen = on_chosen
+        self.on_menu = on_menu
+        self.families = ()  # the ones that go first
         self.popover = None
         self.button = None
         self.entry = None
@@ -179,14 +182,16 @@ class GenrePanel:
         order = config.sections["souldigger"]["collection_genre_list"]
         self.order = order if order in ORDERS else FAMILIES
 
-    def popup(self, parent, button, genres, current, width, gap=-1):
+    def popup(self, parent, button, genres, current, width, gap=-1, families=()):
         """Under parent, as wide as what is there, in pixels. button: it's marked while this is open.
-        gap: the line under the header of the box is its upper edge, and it's 8 px from the button all the same."""
+        families: the order of the page. gap: the line under the header of the box is its upper edge, and it's 8 px from
+        the button all the same."""
 
         self.close()
         scale = get_ui_scale()
         inner_width = math.ceil((width - 2) / scale) - 2 * PADDING  # its border doesn't grow
         self.genres = genres
+        self.families = families
         self.button = button
         self.lines = {}
 
@@ -240,6 +245,7 @@ class GenrePanel:
         for genre in genres:
             line = GenreLine(genre, genre.target is not None and genre.target is current, self.covers, self.pictures)
             line.connect("clicked", self._on_clicked)
+            add_context_click(line, lambda pos_x, pos_y, line=line: self.on_menu(line, line.genre.title, pos_x, pos_y))
             self.lines[id(genre)] = line
 
         self._fill()
@@ -348,7 +354,8 @@ class GenrePanel:
 
         by_title = {genre.title: genre for genre in found}
         groups = [(get_family_title(family), [by_title[title] for title in titles])
-                  for family, titles in group_genres({title: genre.num_items for title, genre in by_title.items()})]
+                  for family, titles in group_genres(
+                      {title: genre.num_items for title, genre in by_title.items()}, self.families)]
         columns = split_columns([GROUP_HEIGHT + LINE_HEIGHT * len(genres) for _title, genres in groups],
                                 len(self.columns))
 

@@ -19,6 +19,7 @@ from pynicotine.sdcollectionitems import RECENT
 from pynicotine.sdcollectionitems import THIS_MONTH
 from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
+from pynicotine.sdcollectionitems import arrange_families
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import count_words
 from pynicotine.sdcollectionitems import ListItem
@@ -34,6 +35,7 @@ from pynicotine.sdcollectionitems import find_artist_transfers
 from pynicotine.sdcollectionitems import find_same_album
 from pynicotine.sdcollectionitems import find_same_genre
 from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdcollectionitems import get_family_order
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcollectionitems import pick_artist
@@ -311,6 +313,20 @@ class CollectionItemsTest(TestCase):
 
         # Only one keeps its name
         self.assertEqual([name for name, _titles in get_titles(arrange_items(albums[:4], GENRES))], ["Dub", "Jazz"])
+
+    def test_genres_by_families(self):
+        """The same order for albums and artists. In each one, first the genre with more; what has none, at the end."""
+
+        albums = create_albums(("B", "1", 2000, "Punk"), ("A", "2", 2000, "Metal"), ("A", "3", 2000, "Punk"),
+                               ("A", "4", 2000, ""), ("A", "5", 2000, "Xyz"), ("A", "6", 2000, "Dub"),
+                               ("A", "7", 2000, "Rap"), ("B", "8", 2000, "Rap"))
+        order = get_family_order(albums, create_albums(("A", "9", 2000, "Soul"), ("A", "10", 2000, "Dub")))
+        self.assertEqual(order, ["rock", "rap", "reggae", "soul"])
+        self.assertEqual(get_titles(arrange_families(albums, order)), [
+            ("rock", ["3", "1", "2"]), ("rap", ["7", "8"]), ("reggae", ["6"]), (None, ["5"]), ("", ["4"])])
+
+        # Too few of them, and those that nobody knows aren't one more
+        self.assertEqual(get_family_order(albums[:2] + albums[3:6], []), [])
 
     def test_artists_without_case_or_accents(self):
 
