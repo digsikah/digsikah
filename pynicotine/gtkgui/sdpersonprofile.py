@@ -24,6 +24,7 @@ from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfollowicon import FollowIcon
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
+from pynicotine.gtkgui.widgets.sdpersonpicture import get_picture
 from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
@@ -393,9 +394,9 @@ class PersonProfileView:
         return numbers, "\n".join(part for part in (" · ".join((text, *parts[:1])), *details, tooltip) if part)
 
     def get_picture(self, username):
-        """Their picture, or None if they have none or it can't be read."""
+        """Their picture, the last one they sent if they're offline, or None if they have none or it can't be read."""
 
-        picture_bytes = self.users_view.pictures.get(username)
+        picture_bytes = get_picture(username)
 
         if not picture_bytes:
             return None

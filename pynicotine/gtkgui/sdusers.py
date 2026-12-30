@@ -32,6 +32,7 @@ from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
 from pynicotine.gtkgui.widgets.sdnote import Note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
+from pynicotine.gtkgui.widgets.sdpersonpicture import keep_picture
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -256,7 +257,6 @@ class UsersView:
         self.discover_page = None
         self.selected_username = None
         self.descriptions = {}      # username: description from their profile
-        self.pictures = {}          # username: picture bytes
         self._saved_num_files = {}  # username: how many files the list of theirs saved on disk has
         self._news = {}             # username: [(folder path, files, first seen)] of the last 30 days
         self._refresh_timer_id = None
@@ -841,8 +841,8 @@ class UsersView:
         self.descriptions[username] = (msg.description or "").strip()
         self.person_profile.on_user_info_response(msg)
 
-        if msg.picture:
-            self.pictures[username] = msg.picture
+        if username != (core.users.login_username or config.sections["server"]["login"]):
+            keep_picture(username, msg.picture)
 
         if username == self.selected_username:
             self.queue_refresh()
