@@ -55,7 +55,7 @@ SMALL_BUTTON_CLASSES = {
 SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar"}
 # Their text is what someone wrote or chose, not the name of an action, or a link in a text
 CONTENT_BUTTON_CLASSES = {
-    "sd-text-preview", "sd-link", "link", "sd-wizard-inline-link", "sd-album-artist",
+    "sd-text-preview", "sd-link", "link", "sd-album-artist",
     "sd-inline-text", "sd-inline-add"  # A text of your profile, or what to write there: a click turns it into a field
 }
 ACCENT_CLASSES = {"suggested-action", "sd-primary"}

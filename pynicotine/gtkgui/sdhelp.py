@@ -190,7 +190,7 @@ def get_topics():
                "computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next "
                "will see them. If there are two of you, use two Windows accounts.")),
             (_("To move to another computer"),
-             _("Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah "
+             _("Take your latest backup there (Settings › Tools › Backup) and choose “Digsikah backup” when Digsikah "
                "opens for the first time. Your groups, locks, wishes, history and settings come back; your password "
                "and pending downloads don't. Copy your music yourself.")),
             (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
@@ -261,7 +261,7 @@ def get_topics():
                 "If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."))
          ])]),
         ("locks", _("Locks"),
-         _("With locks, you can share everything but keep your gems for whoever you choose."), [(None, [
+         _("With locks, you can share everything and choose who can download each folder."), [(None, [
              (_("What others see"),
               _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "
                 "“Request access” button.")),
@@ -272,8 +272,8 @@ def get_topics():
                 "Then, in “Who has access…”, add people or one of your groups: they download it without asking.")),
              # Locking everything is widely disliked in the community
              (_("How much you can lock"),
-              _("At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but "
-                "most of your music stays open to everyone, as Soulseek has always been.")
+              _("At most %(limit)s of what you share, by size, can have a lock. Most of what you share "
+                "stays open to everyone, as Soulseek has always been.")
               % {"limit": human_percent(round(LOCK_LIMIT * 100))}),
              (_("When someone asks you for access"),
               _("They can leave you a message. With one click, you give them access for the same time as last time "

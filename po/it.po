@@ -5335,14 +5335,6 @@ msgstr ""
 "Se chiudi il programma, chi stava scaricando da te resta a metà. Per questo "
 "Digsikah resta nell'area di notifica."
 
-#: pynicotine/gtkgui/sdhelp.py:171
-msgid ""
-"With locks, you can share everything but keep your gems for whoever you "
-"choose."
-msgstr ""
-"Con i lucchetti puoi condividere tutto ma tenere le tue chicche per chi "
-"scegli."
-
 #: pynicotine/gtkgui/sdhelp.py:172 pynicotine/gtkgui/sdprofile.py:851
 msgid "What others see"
 msgstr "Cosa vedono gli altri"
@@ -9360,7 +9352,7 @@ msgstr "Banna…"
 
 #: pynicotine/gtkgui/sdwizard.py:106
 msgid "Welcome to Digsikah"
-msgstr "Benvenuto in Digsikah"
+msgstr "Ti diamo il benvenuto in Digsikah"
 
 #: pynicotine/gtkgui/sdwizard.py:142 pynicotine/gtkgui/sdwizard.py:293
 msgid "Your folders"
@@ -15151,9 +15143,6 @@ msgstr[1] "%(num)s di %(total)s completati"
 #~ msgid "Show me"
 #~ msgstr "Mostramelo"
 
-#~ msgid "Guided tour"
-#~ msgstr "Tour guidato"
-
 #~ msgid "Set as connected"
 #~ msgstr "Imposta come connesso"
 
@@ -20020,11 +20009,6 @@ msgstr "Non puoi mettere così tanti lucchetti"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
-msgstr "Al massimo il %(limit)s di ciò che condividi può avere un lucchetto. Soulseek funziona perché tutti condividono: tieni i tuoi gioielli sotto lucchetto e lascia il resto aperto a tutti."
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
 msgid "Right now, %(percent)s of what you share is locked."
 msgstr "In questo momento, il %(percent)s di ciò che condividi ha un lucchetto."
 
@@ -20032,11 +20016,6 @@ msgstr "In questo momento, il %(percent)s di ciò che condividi ha un lucchetto.
 #, python-format
 msgid "How much you can lock"
 msgstr "Quanto puoi chiudere con il lucchetto"
-
-#: pynicotine/gtkgui/sdhelp.py
-#, python-format
-msgid "At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
-msgstr "Al massimo il %(limit)s di ciò che condividi, in dimensione, può avere un lucchetto. I tuoi gioielli restano protetti, ma la maggior parte della tua musica resta aperta a tutti, come Soulseek è sempre stato."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Name your folders well"
@@ -23642,9 +23621,6 @@ msgstr "recuperare, copia, computer nuovo, annullare"
 msgid "To move to another computer"
 msgstr "Per passare a un altro computer"
 
-msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
-msgstr "Porta lì l'ultimo backup (Impostazioni › Strumenti › Backup) e scegli «Ripristina un backup» quando il programma si apre per la prima volta. Tornano i gruppi, i lucchetti, i desideri, la cronologia e le impostazioni; la password e i download in attesa no. La musica la devi copiare tu."
-
 #, python-format
 msgid "%s shared folder"
 msgid_plural "%s shared folders"
@@ -24960,3 +24936,127 @@ msgstr "Cambia utente"
 
 msgid "Click your initial, at the top right, and choose “Sign out”."
 msgstr "Fai clic sulla tua iniziale, in alto a destra, e scegli «Esci dall'account»."
+
+#: pynicotine/gtkgui/sdhelp.py:171
+msgid "With locks, you can share everything and choose who can download each folder."
+msgstr "Con i lucchetti puoi condividere tutto e scegliere chi può scaricare ogni cartella."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares, so the rest stays open to everyone."
+msgstr "Al massimo il %(limit)s di ciò che condividi può avere un lucchetto. Soulseek funziona perché tutti condividono, perciò il resto rimane aperto a tutti."
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "At most %(limit)s of what you share, by size, can have a lock. Most of what you share stays open to everyone, as Soulseek has always been."
+msgstr "Al massimo il %(limit)s di ciò che condividi, in dimensione, può avere un lucchetto. La maggior parte resta aperta a tutti, come Soulseek è sempre stato."
+
+msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Digsikah backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
+msgstr "Porta lì l'ultimo backup (Impostazioni › Strumenti › Backup) e scegli «Backup di Digsikah» quando il programma si apre per la prima volta. Tornano i gruppi, i lucchetti, i desideri, la cronologia e le impostazioni; la password e i download in attesa no. La musica la devi copiare tu."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Sign in with your Soulseek account or choose a new one."
+msgstr "Accedi con il tuo account Soulseek o scegline uno nuovo."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Write it down: Soulseek can't recover it."
+msgstr "Annotala: Soulseek non può recuperarla."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "And don't reuse one from another site: it's sent without encryption."
+msgstr "E non usarne una di un altro sito: viene inviata senza cifratura."
+
+#: pynicotine/gtkgui/sdwizard.py:1
+msgid "SoulseekQt or Nicotine+…"
+msgstr "SoulseekQt o Nicotine+…"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Digsikah backup…"
+msgstr "Backup di Digsikah…"
+
+#: pynicotine/gtkgui/sdwizard.py:1
+msgid "We found Nicotine+ on this computer"
+msgstr "Abbiamo trovato Nicotine+ su questo computer"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "This way there's more music for everyone"
+msgstr "Così c'è più musica per tutti"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "Suggested · %s"
+msgstr "Suggerita · %s"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You already share enough to download"
+msgstr "Condividi già abbastanza per scaricare"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "You need %s more file to download"
+msgid_plural "You need %s more files to download"
+msgstr[0] "Ti manca %s file per scaricare"
+msgstr[1] "Ti mancano %s file per scaricare"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "In %(days)s day you'll need %(num)s files to download"
+msgid_plural "In %(days)s days you'll need %(num)s files to download"
+msgstr[0] "Tra %(days)s giorno ti serviranno %(num)s file per scaricare"
+msgstr[1] "Tra %(days)s giorni ti serviranno %(num)s file per scaricare"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Each album is on the computer of someone who chose to share it."
+msgstr "Ogni album è sul computer di qualcuno che ha scelto di condividerlo."
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "That's why we ask everyone for at least %s file."
+msgid_plural "That's why we ask everyone for at least %s files."
+msgstr[0] "Per questo chiediamo a tutti almeno %s file."
+msgstr[1] "Per questo chiediamo a tutti almeno %s file."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "How do you want to see Digsikah?"
+msgstr "Come vuoi vedere Digsikah?"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "A tab with your music by artists and albums"
+msgstr "Una scheda con la tua musica per artisti e album"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You can start now"
+msgstr "Ora puoi iniziare"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Guided tour"
+msgstr "Tour guidato"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "It takes 2 minutes, and it's also in Help (F1)"
+msgstr "Dura 2 minuti ed è anche nella Guida (F1)"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "You share %s"
+msgstr "Condividi %s"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "And also what you download"
+msgstr "E anche ciò che scarichi"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The connection works well"
+msgstr "La connessione funziona bene"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The port is open: other people can reach you"
+msgstr "La porta è aperta: gli altri utenti possono raggiungerti"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The port is closed"
+msgstr "La porta è chiusa"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You can download, but fewer people will be able to download from you"
+msgstr "Puoi scaricare, ma meno persone potranno scaricare da te"
