@@ -115,6 +115,7 @@ class ActivityBell:
         self.update_timer_id = None
         self.expanded_groups = set()
         self.fill_id = None
+        self.is_filled = False
 
         self.dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
         add_css_class(self.dot, "sd-bell-dot")
@@ -138,7 +139,7 @@ class ActivityBell:
         add_css_class(self.button, "sd-icon-button")
 
         # Filled before it shows, so it comes out at its size
-        self.button.set_create_popup_func(lambda *_args: self.populate())
+        self.button.set_create_popup_func(self.on_button_opening)
 
         # The bell swings once, less each time, when the pointer comes in (not while it stays). Only the bell moves; the
         # dot of new things stays in its corner, like WinUI's InfoBadge
@@ -274,10 +275,22 @@ class ActivityBell:
         if settings is not None:
             settings.update_values()
 
+    def on_button_opening(self, *_args):
+        self.populate()
+        self.is_filled = True
+
     def on_popover_visible(self, *_args):
 
-        if self.popover.get_visible():
-            self.update_button()
+        if not self.popover.get_visible():
+            return
+
+        self.update_button()
+
+        if not self.is_filled:
+            # Opened without its button
+            self.populate()
+
+        self.is_filled = False
 
     def on_mark_all_read(self, *_args):
         core.activity.mark_all_seen()
