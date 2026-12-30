@@ -4769,6 +4769,10 @@ class AlbumPage:
 
     def _update_playing(self):
 
+        # Its other albums too: an album goes on with the one below, and one that was playing would stay marked
+        for cell in self.other_cells:
+            cell.update_playing()
+
         if self.song_list is None:
             return
 

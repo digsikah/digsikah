@@ -107,6 +107,7 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
         # On a cover too, the dots of what is paused are where the bars stood
         self.assertEqual(results["cover_bars"], [[[19, True]] * 4, [[19, False]] * 4])
+        self.assertEqual(results["other_marks"], [False, True, False])
         self.assertEqual(results["cover_marks"], [[True, True], [False, False]])
         song = results["song"]
         self.assertTrue(song["is_chosen"])
