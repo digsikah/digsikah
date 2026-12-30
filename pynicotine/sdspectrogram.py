@@ -33,11 +33,10 @@ _modules = {}
 def _import():
 
     if "numpy" not in _modules:
-        from pynicotine.sdcheck import _add_frozen_library_path  # pylint: disable=import-outside-toplevel
-        _add_frozen_library_path()
+        from pynicotine.sdcheck import load_numpy  # pylint: disable=import-outside-toplevel
 
         try:
-            import numpy  # pylint: disable=import-outside-toplevel
+            numpy = load_numpy()
             import soundfile  # pylint: disable=import-outside-toplevel
 
         except (ImportError, OSError):
