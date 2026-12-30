@@ -783,6 +783,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.window.search_entry.grab_focus()
         return True
 
+    def sd_go_to_start(self):
+        """A new search. The ones you have open stay."""
+
+        if self.sd_new_search_page is None or self.get_current_page() is not self.sd_new_search_page:
+            self.on_new_search_tab()
+
     def on_close_new_search_tab(self, *_args):
 
         if self.sd_new_search_page is not None:

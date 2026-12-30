@@ -671,6 +671,7 @@ class SouldiggerSettings:
         self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.sidebar, "sd-settings-sidebar")
         self.sidebar.connect("row-selected", self.on_section_selected)
+        self.sidebar.connect("row-activated", lambda _list_box, list_row: self.sidebar_line.knock(list_row))
 
         # Small screens (1280×720, or 1366×768 at 125 %): the sections scroll instead of making the window taller
         # than the screen; with room, the list is as tall as it needs, also in the narrow-window flyout. The pill of the
