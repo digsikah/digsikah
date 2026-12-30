@@ -28,6 +28,8 @@ from pynicotine.gtkgui.sdlayout import nav_list
 from pynicotine.gtkgui.sdlayout import selector_bar
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
+from pynicotine.gtkgui.sdlayout import beside_name
+from pynicotine.gtkgui.sdlayout import digsikah_mark
 from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import TitleViews
@@ -2023,11 +2025,12 @@ class ChatSidebar:
         row.set_child(box)
         name_label = full_text_when_cut(Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=3, visible=True))
         add_css_class(name_label, "sd-inbox-name")
-        top.append(name_label)
         row.sd_name_label = name_label
 
         if core.souldigger is not None and core.souldigger.uses_souldigger(name):
-            top.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=True))
+            top.append(beside_name(name_label, digsikah_mark()))
+        else:
+            top.append(name_label)
 
         # A pinned conversation says so beside the time, as in WhatsApp
         row.sd_pin_icon = Gtk.Image(icon_name="sd-fl-pin-symbolic", visible=False, tooltip_text=_("Pinned"))

@@ -6929,10 +6929,6 @@ msgstr "Il suo profilo è vuoto."
 msgid "Connect to see their profile."
 msgstr "Connettiti per vedere il suo profilo."
 
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They're offline. You'll see their profile when they connect."
-msgstr "È disconnesso. Vedrai il suo profilo quando si connette."
-
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
 msgstr "Non ha risposto. Forse si è appena disconnesso."
@@ -22221,10 +22217,6 @@ msgstr[1] "%(num)s brani"
 msgid "Your music as covers"
 msgstr "La tua musica in copertine"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e gli altri brani. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con «Mostra la collezione»."
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
 msgstr "Non hai ancora parlato con nessuno"
@@ -24756,3 +24748,11 @@ msgstr[1] "Cerca le %(num)s che mancano…"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection” › Artists, the picture button can add them for you."
 msgstr "In «La tua collezione» › Artisti, il pulsante della foto può aggiungerle per te."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "You'll see their profile when they connect."
+msgstr "Vedrai il suo profilo quando si connette."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
+msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e gli altri brani. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con un clic sul suo titolo."

@@ -2120,7 +2120,9 @@ image.sd-users-news-icon { color: var(--sd-accent); }
 label.sd-users-news-name { color: var(--sd-t00); }
 label.sd-users-news-count { color: var(--sd-accent); font-size: var(--sd-fs-small); }
 .sd-avatar.sd-avatar-small { min-width: 20px; min-height: 20px; font-size: var(--sd-fs-small); }
-image.sd-users-mark { color: var(--sd-accent); }
+/* Uses Digsikah: the same beside every name, also in the lists whose icons are grey */
+image.sd-users-mark, list.sd-chat-list > row image.sd-users-mark { color: var(--sd-accent); -gtk-icon-size: 12px; }
+.sd-same-line image.sd-users-mark { margin-top: 2px; }
 image.sd-users-bell { color: var(--sd-t2); -gtk-icon-size: 12px; }
 button.sd-users-follow { min-height: 32px; }
 .sd-avatar.sd-avatar-card {
@@ -2203,7 +2205,6 @@ button.sd-requested-card:active { background: var(--sd-tile-press); }
 button.sd-requested-card:disabled label { color: var(--sd-t00); }
 button.sd-requested-card:disabled label.sd-t2, button.sd-requested-card:disabled image { color: var(--sd-t2); }
 button.sd-requested-card .sd-stats-cover image { -gtk-icon-size: 20px; }
-image.sd-accent-icon { color: var(--sd-accent); }
 label.sd-star-on, image.sd-star-on { color: var(--sd-accent); font-size: 14px; }
 label.sd-star-off, image.sd-star-off { color: var(--sd-t2); font-size: 14px; }
 /* ← in the title bar while Settings is open (as in Windows 11 apps) */
@@ -3432,15 +3433,15 @@ button.sd-inline-text:hover image.sd-inline-pencil, button.sd-inline-text:focus-
 button.sd-inline-add { padding: 0 8px; margin: 0 -8px; font-weight: normal; }
 button.sd-inline-add label, button.sd-inline-add image { color: var(--sd-t2); }
 .sd-inline-field { margin: 0 -8px; }
-/* The city, in the middle of its line: as wide as its name, and without a place for the pencil */
-.sd-inline-city .sd-inline-field { margin: 0; }
+/* The city: as wide as its name, that starts where the one over it does, and without a place for the pencil */
+.sd-inline-city .sd-inline-field { margin: 0 0 0 -8px; }
 /* The line stays as tall as it was: the 24 px to click go 2 px over it and under it */
-.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0; padding: 0 8px; }
+.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0 -2px -8px; padding: 0 8px; }
 entry.sd-inline-removable { padding-right: 32px; }  /* Its ✕ */
 button.sd-inline-remove { min-width: 24px; min-height: 24px; padding: 0; margin-right: 4px; }
 button.sd-inline-remove image { -gtk-icon-size: 12px; }
 /* Who sees each part, at the right of its title: the last thing of the line, at the same edge as the texts */
-menubutton.sd-visibility-tag { margin: -4px -8px -4px 0; }
+menubutton.sd-visibility-tag { margin: -2px -8px -6px 0; }  /* on the line of the title, which has bigger letters */
 .sd-inline-city menubutton.sd-visibility-tag { margin: 0; }
 .sd-main menubutton.sd-visibility-tag > button { min-height: 24px; padding: 0 8px; border-radius: 4px; background: none; border-color: transparent; box-shadow: none; font-weight: normal; }
 menubutton.sd-visibility-tag > button:hover, menubutton.sd-visibility-tag > button:checked { background-color: var(--sd-tile-hover); }
@@ -3557,6 +3558,42 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 
 /* ===== Your profile: sheet on the left, the cards of your activity on the right ===== */
 .sd-profile-left > separator { margin: 0; }
+.sd-own-sheet { --sd-sheet-line: var(--sd-l1); --sd-ring: var(--sd-card); }
+@media (prefers-color-scheme: dark) { .sd-own-sheet { --sd-sheet-line: rgba(255, 255, 255, .084); } }  /* As the box of Statistics beside it */
+window.sd-mica .sd-own-sheet { --sd-ring: var(--sd-fly); }  /* There a card is a veil, and what's behind would show through */
+.sd-own-sheet.sd-profile-card { padding: 0; }
+.sd-own-sheet > separator { background-color: var(--sd-sheet-line); }
+/* The band of your picture, with the picture over its edge and your name beside it, under the band. It ends where the
+   covers beside it start */
+.sd-profile-band { min-height: 85px; border-radius: 3px 3px 0 0; }
+.sd-profile-band-shade { background-image: linear-gradient(to bottom, rgba(0, 0, 0, .1), rgba(0, 0, 0, .3)); }
+.sd-profile-header { min-height: 181px; }
+.sd-profile-ring { margin: 53px 0 16px 16px; border-radius: 9999px; background-color: var(--sd-ring); box-shadow: 0 0 0 4px var(--sd-ring); }
+/* Over the picture's band, dark in both modes so the pencil is seen over any picture */
+button.sd-profile-edit { min-width: 32px; min-height: 32px; padding: 0; margin: 8px; border: none; border-radius: 4px; color: #fff; background-color: rgba(0, 0, 0, .45); box-shadow: none; }
+button.sd-profile-edit:hover { background-color: rgba(0, 0, 0, .6); }
+button.sd-profile-edit:active { background-color: rgba(0, 0, 0, .7); }
+/* In someone else's, as tall as the headers beside it, with ··· on it */
+.sd-person-sheet .sd-profile-band { min-height: 48px; }
+.sd-person-sheet .sd-profile-header { min-height: 144px; }
+.sd-person-sheet .sd-profile-ring { margin-top: 16px; }
+menubutton.sd-over-band > button { color: #fff; background-color: rgba(0, 0, 0, .45); }
+menubutton.sd-over-band > button:hover { background-color: rgba(0, 0, 0, .6); }
+menubutton.sd-over-band > button:active, menubutton.sd-over-band > button:checked { background-color: rgba(0, 0, 0, .7); }
+.sd-profile-names { padding: 8px 16px 16px 144px; }
+label.sd-user-card-name.sd-profile-name.sd-long-name { font-size: var(--sd-fs-body); min-height: 28px; }  /* The line of the short ones */
+.sd-profile-body { padding: 16px; }
+label.sd-profile-foot { padding: 12px 16px; }
+/* An artist you like with their picture, or a genre: as large as the picture asks for */
+/* The letter is said here too: they are measured before being in the window, to fill the lines */
+.sd-profile-like, label.sd-profile-name { font-family: "Segoe UI Variable Text", "Segoe UI", "Twemoji Country Flags", sans-serif; }
+.sd-profile-like { min-height: 24px; padding: 0 12px; border-radius: 12px; color: var(--sd-t0); background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent); }
+.sd-profile-like.sd-with-picture { min-height: 32px; padding: 0 10px 0 4px; border-radius: 16px; }
+.sd-profile-like.sd-removable, .sd-profile-like.sd-with-picture.sd-removable { padding-right: 4px; }
+button.sd-profile-like-button { min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 16px; box-shadow: none; background: none; font-weight: normal; }
+button.sd-profile-like-button:hover > .sd-profile-like { background-color: color-mix(in srgb, var(--sd-t00) 11%, transparent); }
+button.sd-profile-like-remove { min-width: 20px; min-height: 20px; padding: 0; border-radius: 9999px; }
+button.sd-profile-like-remove image { -gtk-icon-size: 12px; }
 /* In yours, the titles and what you write at 14, over the lines under your name at 12 */
 .sd-own-sheet .sd-profile-section { font-size: var(--sd-fs-body); }
 .sd-own-sheet label.sd-profile-tag { font-size: var(--sd-fs-small); }
@@ -3583,6 +3620,11 @@ box.sd-dash-header { min-height: 49px; border-radius: 4px 4px 0 0; background-co
 /* What it heads comes in boxes of its own, under it */
 .sd-dash-box.sd-only-header > box.sd-dash-header { border-radius: 4px; box-shadow: none; }
 box.sd-dash-header.sd-plain-header { background-color: transparent; }  /* One toned header per box */
+/* A title that opens its page. The text stays where it would be without the button */
+button.sd-title-button { min-height: 32px; min-width: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
+button.sd-title-button image { -gtk-icon-size: 12px; color: var(--sd-t2); }
+button.sd-title-button:hover image { color: var(--sd-t00); }
+button.sd-title-button + label.sd-dash-note { margin-top: 2px; }
 label.sd-dash-note { margin-top: 4px; margin-bottom: 0; }  /* Its letters stand on the line of those of the title, that are larger */
 button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
 button.sd-dash-link.sd-dash-link-start { margin-left: -4px; }  /* Under a text: its letters start where those do */

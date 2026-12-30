@@ -583,6 +583,32 @@ def stand_on_line(box):
     align(box)
 
 
+def digsikah_mark(visible=True):
+    """What says that someone uses Digsikah too, the same everywhere: our logo, small and in the accent color, right
+    after their name. White and at the end of the row it seemed one more state, like the grey ring of "offline"."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    text = _("Uses Digsikah")
+    mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=text, visible=visible)
+    mark.update_property([Gtk.AccessibleProperty.LABEL], [text])
+    mark.add_css_class("sd-users-mark")
+    return mark
+
+
+def beside_name(name_label, mark, hexpand=True):
+    """A name with its mark right after it, also when the name is short and the row is wide. A long name is cut and the
+    mark stays whole."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    name_label.set_hexpand(False)
+    box = Gtk.Box(spacing=8, hexpand=hexpand, visible=True)
+    box.append(name_label)
+    box.append(mark)
+    return box
+
+
 def first_line_icon(icon_name):
     """The icon at the start of a text that can take more than one line, level with its first line (an icon at the top
     of its row stays higher than the text: it's smaller than the line). It takes its height from the size of the

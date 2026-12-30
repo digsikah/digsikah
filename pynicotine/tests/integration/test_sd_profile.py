@@ -147,9 +147,9 @@ class ProfileTest(TestCase):
         """Neither your collection nor your statistics say "Only you", in your profile or while you edit it."""
         self.assertEqual(self.results["only_you"], [0, 0])
 
-    def test_done_is_where_edit_was(self):
-        """At the right of the title, one in the place of the other and as wide; not on the other pages."""
-        self.assertEqual(self.results["edit_buttons"], [True, True, True, False])
+    def test_done_takes_you_back_to_edit(self):
+        """One or the other, never both, and with "Done" the focus returns to the pencil."""
+        self.assertEqual(self.results["edit_buttons"], [True, False, False, True, True, False])
 
     def test_your_collection_as_covers(self):
 
@@ -206,3 +206,13 @@ class ProfileTest(TestCase):
 
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])
+
+    def test_titles_open_their_page(self):
+        self.assertEqual(self.results["titles"], ["collection", "stats", 0])
+
+    def test_band_ends_where_the_covers_start(self):
+        """The two of them on one line, with and without albums that you recommend."""
+
+        for (num_recommended, distance), expected in zip(self.results["band"], (1, 0)):
+            self.assertEqual(num_recommended, expected)
+            self.assertLessEqual(abs(distance), 1)

@@ -230,7 +230,7 @@ def main():
             # The box of the profile that leads to Statistics, and back
             own.show("profile")
             box = own.profile_box.get_last_child().get_last_child()
-            box.get_first_child().get_last_child().emit("clicked")
+            box.get_first_child().get_first_child().emit("clicked")
             results["statistics_link"] = [own.page_id]
             own.go_back()
             results["statistics_link"].append(own.page_id)
@@ -248,6 +248,8 @@ def main():
             results["long_text"]["own"] = own_long_text
             check_recommended()
             check_editing(own, wait)
+            check_band(own, wait)
+            check_titles(own, wait)
             finish()
 
         def check_collection_page(own, wait):
@@ -312,7 +314,7 @@ def main():
             steps["not_an_album"] = page.show_folder("/m")
             # With the same menu as there
             with patch.object(sdcollectionpage, "popup_menu_at") as popup:
-                button = own.latest_covers[0]
+                button = own.recommended_covers[0]
                 steps["profile_menu"] = [own._popup_album_menu(button, folder, 0, 0)  # pylint: disable=protected-access
                                          for folder in ("/m/7", "/m")] + [popup.call_count]
             own.show("collection")
@@ -356,6 +358,58 @@ def main():
                 steps.append(ring.get_mapped())
 
             core.users.login_status = login_status
+
+        def check_band(own, wait):
+            """How far the end of the picture's band is from the covers beside it, with and without albums you recommend."""
+
+            from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
+
+            options = config.sections["souldigger"]
+            recommended = options["profile_recommended"]
+            results["band"] = []
+            own.show("profile")
+            files = ("/m/1/1.flac", "/m/1/2.flac")
+            item = create_items(
+                [("/m/1", list(files))], [], dict.fromkeys(files, FileTags("Dub", "Artist", "Title", None, 1990)),
+                {})[0][0]
+
+            summary = {"files": 1, "bytes": 1, "num_albums": 1, "formats": [], "titles": {}, "albums": [],
+                       "latest": [(item, item.title, item.artist)]}
+
+            with patch("pynicotine.gtkgui.sdprofile.get_collection_summary", return_value=summary):
+                for paths in (recommended, []):
+                    options["profile_recommended"] = paths
+                    own.refresh()
+                    wait(400)
+                    band = next(widget for widget in walk(own.profile_box) if widget.has_css_class("sd-profile-band"))
+                    _done, band_bounds = band.compute_bounds(own.profile_box)
+                    _done, cover_bounds = own.latest_covers[0].compute_bounds(own.profile_box)
+                    results["band"].append([len(paths), round(
+                        band_bounds.get_y() + band_bounds.get_height() - cover_bounds.get_y())])
+
+            options["profile_recommended"] = recommended
+
+        def check_titles(own, wait):
+            """The titles of the boxes on the right open their page, but not while you edit."""
+
+            def get_titles():
+                return [widget for widget in walk(own.profile_box) if widget.has_css_class("sd-title-button")]
+
+            results["titles"] = []
+
+            with patch("pynicotine.gtkgui.sdprofile.collection_pending", return_value=True):
+                for index in range(2):
+                    own.show("profile")
+                    own.refresh()
+                    wait(200)
+                    get_titles()[index].emit("clicked")
+                    results["titles"].append(own.page_id)
+
+                own.show("edit")
+                wait(200)
+                results["titles"].append(len(get_titles()))
+
+            own.show("profile")
 
         def check_likes(own):
             """Likes shows them all, and says what goes there when there are none."""
@@ -547,7 +601,7 @@ def main():
             texts = get_texts(own.edit_music_box)
             # The albums you recommend come first, and those do have who sees them
             results["only_you"] = [texts[texts.index(_("Your collection")):].count(only_you)]
-            results["edit_buttons"] = [own.edit_stack.get_visible_child() is own.done_button]
+            results["edit_buttons"] = [own.done_button.get_visible(), own.edit_button.get_mapped()]
             others = own.seen_by_others
 
             def is_format_seen():
@@ -559,15 +613,13 @@ def main():
             others.selector.get_last_child().set_active(True)
             results["collection"].append(is_format_seen())
             wait(300)
-            widths = [own.edit_stack.get_width()]
             own.done_button.emit("clicked")
             wait(300)
-            widths.append(own.edit_stack.get_width())
             results["collection"].append(own.page_id)
-            results["edit_buttons"] += [own.edit_stack.get_visible_child() is own.edit_button,
-                                        widths[0] == widths[1] > 0]
+            results["edit_buttons"] += [own.done_button.get_visible(), own.edit_button.get_mapped(),
+                                        own.widget.get_root().get_focus() is own.edit_button]
             own.show("stats")
-            results["edit_buttons"].append(own.edit_stack.get_visible())
+            results["edit_buttons"].append(own.done_button.get_visible())
             own.show("profile")
             results["only_you"].append(get_texts(own.profile_box).count(only_you))
 

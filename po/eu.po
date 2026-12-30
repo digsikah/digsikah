@@ -6975,10 +6975,6 @@ msgstr "Haren profila hutsik dago."
 msgid "Connect to see their profile."
 msgstr "Konektatu haren profila ikusteko."
 
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They're offline. You'll see their profile when they connect."
-msgstr "Deskonektatuta dago. Konektatzen denean ikusiko duzu haren profila."
-
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
 msgstr "Ez du erantzun. Agian deskonektatu berri da."
@@ -19808,10 +19804,6 @@ msgstr[1] "%(num)s abesti"
 msgid "Your music as covers"
 msgstr "Zure musika azaletan"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "«Zure bilduma» atalak zure albumak, artistak eta beste abestiak erakusten ditu. Bilaketak dena batera aurkitzen du, baita albumen barruko abestiak ere. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira. Haren fitxa Ezarpenak › Itxura atalean ezkuta dezakezu, eta zure profiletik ireki, «Erakutsi bilduma» botoiarekin."
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
 msgstr "Oraindik ez duzu inorekin hitz egin"
@@ -22343,3 +22335,11 @@ msgstr[1] "Bilatu falta diren %(num)s…"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection” › Artists, the picture button can add them for you."
 msgstr "«Zure bilduma» › Artistak atalean, argazkiaren botoiak jar ditzake."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "You'll see their profile when they connect."
+msgstr "Konektatzen denean ikusiko duzu haren profila."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
+msgstr "«Zure bilduma» atalak zure albumak, artistak eta beste abestiak erakusten ditu. Bilaketak dena batera aurkitzen du, baita albumen barruko abestiak ere. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira. Haren fitxa Ezarpenak › Itxura atalean ezkuta dezakezu, eta zure profiletik ireki, izenburuan klik eginda."

@@ -6987,10 +6987,6 @@ msgstr "Das Profil ist leer."
 msgid "Connect to see their profile."
 msgstr "Verbinde dich, um das Profil zu sehen."
 
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They're offline. You'll see their profile when they connect."
-msgstr "Offline. Du siehst das Profil, sobald die Person online ist."
-
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
 msgstr "Keine Antwort. Vielleicht ist die Person gerade offline gegangen."
@@ -22736,10 +22732,6 @@ msgstr[1] "%(num)s Songs"
 msgid "Your music as covers"
 msgstr "Deine Musik als Cover"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "„Deine Sammlung“ zeigt deine Alben, deine Künstler und deine weiteren Songs. Die Suche findet alles auf einmal, auch die Songs in den Alben. Ein Ort zum Anschauen und Anhören: Verwaltet werden die Dateien unter „Freigegebene Ordner“. Du kannst den Tab unter Einstellungen › Aussehen ausblenden und sie über dein Profil mit „Sammlung anzeigen“ öffnen."
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
 msgstr "Du hast noch mit niemandem geschrieben"
@@ -25271,3 +25263,11 @@ msgstr[1] "Die %(num)s fehlenden suchen…"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection” › Artists, the picture button can add them for you."
 msgstr "Unter „Deine Sammlung“ › Künstler kann die Schaltfläche mit dem Bild sie für dich hinzufügen."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "You'll see their profile when they connect."
+msgstr "Du siehst das Profil, sobald die Person online ist."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
+msgstr "„Deine Sammlung“ zeigt deine Alben, deine Künstler und deine weiteren Songs. Die Suche findet alles auf einmal, auch die Songs in den Alben. Ein Ort zum Anschauen und Anhören: Verwaltet werden die Dateien unter „Freigegebene Ordner“. Du kannst den Tab unter Einstellungen › Aussehen ausblenden und sie über dein Profil mit einem Klick auf ihren Titel öffnen."

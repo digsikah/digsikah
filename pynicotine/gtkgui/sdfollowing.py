@@ -588,11 +588,10 @@ class FollowingPage(PeopleRecords):
         content, texts, top = picture_row_box(row.sd_avatar.widget)
         row.set_child(content)
         name = row.sd_name_label = sdlayout.full_text_when_cut(
-            Gtk.Label(label=username, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END))
+            Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END))
         add_css_class(name, "sd-person-name")
-        top.append(name)
-        row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False)
-        top.append(row.sd_logo)
+        row.sd_logo = sdlayout.digsikah_mark(visible=False)
+        top.append(sdlayout.beside_name(name, row.sd_logo))
         # When their last new folder came
         row.sd_time_label = Gtk.Label()
         add_css_class(row.sd_time_label, "sd-t2")
