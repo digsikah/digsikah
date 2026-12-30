@@ -10,6 +10,7 @@ import time
 
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -219,6 +220,75 @@ class LeechRulesTest(TestCase):
         core.leechrules.user_stats("another", 73)
         core.leechrules.user_stats("another", 0, source="peer")
         self.assertTrue(core.leechrules.is_denied("another"))
+
+    def test_a_false_number_never_lifts_the_block(self):
+        """The number of the server arrives again each time they ask for a file."""
+
+        for user, num_files in (("paperKettle1234", 640), ("someone", 1000)):
+            self.queue(user)
+            core.leechrules.user_stats(user, num_files)
+            core.leechrules.user_stats(user, 0, source="peer")
+            num_browsed = len(self.browsed)
+
+            self.queue(user, "Music\\other.flac")
+            core.leechrules.user_stats(user, num_files)
+            core.leechrules.user_stats(user, 5000)
+            self.assertTrue(core.leechrules.is_denied(user))
+            self.assertEqual(len(self.browsed), num_browsed)
+
+            # Later on they may share: their list is asked for again, and only it lifts the block
+            with patch("pynicotine.sdleech.FALSE_NUMBER_TIME", 0):
+                core.leechrules.user_stats(user, 5000)
+
+            self.assertEqual(self.browsed[num_browsed:], [user])
+            self.assertTrue(core.leechrules.is_held(user))
+            core.leechrules.user_stats(user, 60, source="peer")
+            self.assertFalse(core.leechrules.is_held(user))
+            self.assertFalse(core.leechrules.is_denied(user))
+
+    def test_a_false_number_is_remembered_after_a_disconnection(self):
+
+        self.queue("someone")
+        core.leechrules.user_stats("someone", 1000)
+        core.leechrules.user_stats("someone", 0, source="peer")
+        core.leechrules._server_disconnect(None)  # pylint: disable=protected-access
+
+        self.queue("someone", "Music\\other.flac")
+        self.assertTrue(core.leechrules.is_held("someone"))
+        core.leechrules.user_stats("someone", 73)
+        self.assertTrue(core.leechrules.is_held("someone"))
+
+    def test_possible_bot_that_declares_nothing_first(self):
+        """Denied with 0 files, and a moment later the server says 1000."""
+
+        self.queue("someone")
+        core.leechrules.user_stats("someone", 0)
+        core.leechrules.user_stats("someone", 0, source="peer")
+        self.assertTrue(core.leechrules.is_denied("someone"))
+
+        core.leechrules.user_stats("someone", 1000)
+        self.assertEqual(self.browsed, ["someone", "someone"])
+        self.assertTrue(core.leechrules.is_held("someone"))
+
+    def test_no_files_and_no_answer_waits(self):
+        """They say they share nothing and don't send their list: nothing is sent, and it's asked for again."""
+
+        self.queue("silent")
+        core.leechrules.user_stats("silent", 0)
+        self.assertTrue(core.leechrules.is_held("silent"))
+        self.assertFalse(core.leechrules.is_denied("silent"))
+
+        core.leechrules._ask_held_users()  # pylint: disable=protected-access
+        self.assertEqual(self.browsed, ["silent", "silent"])
+
+        # Nothing waiting any more
+        self.uploads.queued_users.clear()
+        core.leechrules._ask_held_users()  # pylint: disable=protected-access
+        self.assertEqual(self.browsed, ["silent", "silent"])
+
+        core.leechrules.user_stats("silent", 500, source="peer")
+        self.assertFalse(core.leechrules.is_held("silent"))
+        self.assertEqual(self.uploads.num_queue_checks, 1)
 
     def test_only_possible_bots_are_asked_for_their_list(self):
 
