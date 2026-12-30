@@ -4326,6 +4326,12 @@ button.sd-dash-album.sd-playing .sd-cover-box { border-radius: 4px; outline: 3px
 button.sd-dash-album.sd-playing .sd-cover-box .sd-stats-cover { outline: 2px solid var(--sd-win); outline-offset: -5px; }
 button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2),
 button.sd-dash-album.sd-playing .sd-cell-title > label { color: var(--sd-accent); }
+/* One of your lists. Its name stays white when it's playing: the accent isn't clear enough over its box */
+button.sd-dash-album.sd-list-cell { border-radius: 4px; background-color: var(--sd-tile); }
+button.sd-dash-album.sd-list-cell:hover { background-color: var(--sd-tile-hover); }
+button.sd-dash-album.sd-list-cell:active { background-color: var(--sd-tile-press); }
+box.sd-list-texts { color: var(--sd-tile); }  /* Only for ListCell.paint_texts(): each text has its own */
+button.sd-dash-album.sd-list-cell .sd-cell-title > label { color: var(--sd-t00); }
 /* You asked for what is already in front of you: the cover, or the picture of the user, beats once. Without animations, a wide ring */
 .sd-here-beat { animation: sd-here-beat 500ms cubic-bezier(0.33, 0, 0.67, 1); }
 @keyframes sd-here-beat { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
