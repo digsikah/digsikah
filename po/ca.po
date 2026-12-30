@@ -5181,10 +5181,7 @@ msgstr "Versions noves"
 msgid ""
 "Once a day, we ask GitHub for the latest version. GitHub sees your IP address"
 " and that you use Digsikah. You can turn it off in Settings › General."
-msgstr ""
-"Un cop al dia preguntem a GitHub quina és l'última versió. GitHub veu la teva"
-" adreça IP i que fas servir Digsikah. Ho pots apagar a Configuració › "
-"General."
+msgstr "Un cop al dia preguntem a GitHub quina és l'última versió. GitHub veu la teva adreça IP i que fas servir Digsikah. Ho pots desactivar a Configuració › General."
 
 #: pynicotine/gtkgui/sdhelp.py:111 pynicotine/gtkgui/sdsettings.py:931
 msgid "Check the connection"
@@ -6552,7 +6549,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:280
 msgid "They go to Wishes as “Pending”, with “Download automatically” off"
-msgstr "Passen a Desitjos com a «Pendent», amb «Baixa automàticament» apagat"
+msgstr "Passen a Desitjos com a «Pendent», amb «Baixa automàticament» desactivat"
 
 #: pynicotine/gtkgui/sdimportdialog.py:284
 msgid "The rooms you join automatically"
@@ -7258,9 +7255,7 @@ msgstr "Els altres veuen aquest text al teu perfil, amb qualsevol programa."
 msgid ""
 "While your profile is empty, others read: “%s” You can turn it off in "
 "Settings › Privacy."
-msgstr ""
-"Mentre el teu perfil sigui buit, els altres llegeixen: «%s» Ho pots apagar a "
-"Configuració › Privacitat."
+msgstr "Mentre el teu perfil sigui buit, els altres llegeixen: «%s» Ho pots desactivar a Configuració › Privacitat."
 
 #: pynicotine/gtkgui/sdprofile.py:879
 msgid "The artists I share most"
@@ -8239,7 +8234,7 @@ msgstr "Neteja els noms del que baixes"
 
 #: pynicotine/gtkgui/sdsettings.py:716
 msgid "Tidy names from the tags, without the junk others add. When it's off, the originals are kept"
-msgstr "Noms endreçats a partir de les etiquetes, sense brossa. Apagat, es queden els originals"
+msgstr "Noms endreçats a partir de les etiquetes, sense brossa. Desactivat, es queden els originals"
 
 #: pynicotine/gtkgui/sdsettings.py:719
 msgid "If it has no tags, clean up the original name"
@@ -8573,7 +8568,7 @@ msgstr "No molestis"
 msgid ""
 "Silences all notifications until you turn it off. They'll be waiting in the "
 "bell"
-msgstr "Silencia tots els avisos fins que ho apaguis. T'esperen a la campana"
+msgstr "Silencia tots els avisos fins que ho desactivis. T'esperen a la campana"
 
 #: pynicotine/gtkgui/sdsettings.py:881
 msgid "For notifications and messages"
@@ -11169,7 +11164,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/wishes.py:216
 msgid "If the switch is off, we ask you before downloading."
-msgstr "Si l'interruptor està apagat, et preguntem abans de baixar."
+msgstr "Si l'interruptor està desactivat, et preguntem abans de baixar."
 
 #: pynicotine/gtkgui/wishes.py:243
 msgid "Format"
@@ -11272,9 +11267,7 @@ msgstr[1] "El tenen %s usuaris."
 msgid ""
 "Since “Download automatically” is off, we'll wait for you to choose where to "
 "download it from."
-msgstr ""
-"Com que «Baixa automàticament» està apagat, esperem que triïs d'on el vols "
-"baixar."
+msgstr "Com que «Baixa automàticament» està desactivat, esperem que triïs d'on el vols baixar."
 
 #: pynicotine/gtkgui/wishes.py:426
 msgid ""
@@ -11401,7 +11394,7 @@ msgstr[1] "Afegeix %s desitjos"
 
 #: pynicotine/gtkgui/wishes.py:825
 msgid "Export Wishes"
-msgstr "Exporta desitjos"
+msgstr "Exporta els desitjos"
 
 #: pynicotine/headless/application.py:40
 msgid "No graphical environment available, using headless (no GUI) mode"
@@ -17364,10 +17357,7 @@ msgid ""
 "If someone asks, they get “Digsikah” and its version. If your profile is "
 "empty, others read “I use Digsikah, a client for the Soulseek network.” You"
 " can turn off both in Settings › Privacy."
-msgstr ""
-"Si algú ho pregunta, rep «Digsikah» i la seva versió. Si el teu perfil és "
-"buit, els altres llegeixen «Faig servir Digsikah, un client per a la xarxa "
-"Soulseek.» Pots apagar totes dues coses a Configuració › Privacitat."
+msgstr "Si algú ho pregunta, rep «Digsikah» i la seva versió. Si el teu perfil és buit, els altres llegeixen «Faig servir Digsikah, un client per a la xarxa Soulseek.» Pots desactivar totes dues coses a Configuració › Privacitat."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid ""
@@ -17398,13 +17388,7 @@ msgid ""
 "they're offline. Discover also keeps, for 30 days, which of your artists "
 "each user shares. Your Soulseek password is saved without encryption in the "
 "settings file: keep your Windows account safe."
-msgstr ""
-"Els xats es desen si no ho apagues (Configuració › Eines). Les últimes "
-"carpetes que has vist de cada usuari es guarden 30 dies, perquè les puguis "
-"veure quan no està connectat. Descobreix també guarda, 30 dies, quins "
-"dels teus artistes comparteix cada usuari. La teva contrasenya de Soulseek es "
-"desa sense xifrar al fitxer de configuració: protegeix el teu compte de "
-"Windows."
+msgstr "Els xats es desen si no ho desactives (Configuració › Eines). Les últimes carpetes que has vist de cada usuari es guarden 30 dies, perquè les puguis veure quan no està connectat. Descobreix també guarda, 30 dies, quins dels teus artistes comparteix cada usuari. La teva contrasenya de Soulseek es desa sense xifrar al fitxer de configuració: protegeix el teu compte de Windows."
 
 #: pynicotine/sdlegal.py
 msgid ""
@@ -18029,7 +18013,7 @@ msgid "The same album from several users"
 msgstr "El mateix àlbum de diversos usuaris"
 
 msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
-msgstr "Surt en una sola fila, amb quants usuaris el tenen i qui te'l donarà abans. Obre la fila per triar un usuari. En baixar-lo, Digsikah tria la còpia de més qualitat i, després, la que arriba abans. Si canvia l'edició o el nombre de pistes, queda a part. Ho pots apagar a Configuració › Cerca."
+msgstr "Surt en una sola fila, amb quants usuaris el tenen i qui te'l donarà abans. Obre la fila per triar un usuari. En baixar-lo, Digsikah tria la còpia de més qualitat i, després, la que arriba abans. Si canvia l'edició o el nombre de pistes, queda a part. Ho pots desactivar a Configuració › Cerca."
 
 msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off. It also checks the FLACs you already have: right-click them in Downloads or in Shared folders."
 msgstr "Amb el complement FLAC Detective (Configuració › Eines › Complements), fa aquesta comprovació automàticament quan acaba cada baixada, si «Comprova els fitxers quan s'acaben» està activat a Configuració › Baixades. Sense el complement, només comprova que cap fitxer no estigui tallat. També comprova els FLAC que ja tens: clic dret a sobre, a Baixades o a Carpetes compartides."
@@ -18378,7 +18362,7 @@ msgstr "Animacions"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Turn them off if your computer is slow. If they're off in Windows, they stay off"
-msgstr "Apaga-les si l'ordinador va lent. Si a Windows estan apagades, continuen apagades"
+msgstr "Desactiva-les si l'ordinador va lent. Si a Windows estan desactivades, continuen així"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "motion, movement, effects, slow, performance"
@@ -19104,7 +19088,7 @@ msgstr "Només música"
 
 #: pynicotine/gtkgui/search.py
 msgid "Start with “Only music” on"
-msgstr "Comença amb «Només música» encès"
+msgstr "Comença amb «Només música» activat"
 
 #: pynicotine/gtkgui/search.py
 msgid "Hides what isn't audio, like pictures and videos. A click on the chip shows it again"
@@ -20305,7 +20289,7 @@ msgstr "%s a la tarda"
 #: pynicotine/sddates.py
 #, python-format
 msgid "%s in the evening"
-msgstr "%s a la tarda"
+msgstr "%s al vespre"
 
 #: pynicotine/sddates.py
 #, python-format
@@ -20948,7 +20932,7 @@ msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "No s'ha obert: només s'obren enllaços web, de correu i slsk://"
 
 msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
-msgstr "No salta cap avís fins que ho apaguis. Els missatges t'esperen a Social, i la resta a la campana"
+msgstr "No salta cap avís fins que ho desactivis. Els missatges t'esperen a Social, i la resta a la campana"
 
 msgid "Only some: port %s is closed. Open it on your router, or try the option below"
 msgstr "Només alguns: el port %s és tancat. Obre'l al router o prova l'opció d'aquí sota"
@@ -21606,7 +21590,7 @@ msgstr "%(num)s de les teves %(total)s carpetes de música no compten per trobar
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 days, which of your artists each user shares. Your Soulseek password is saved without encryption in the settings file: keep your Windows account safe."
-msgstr "Els xats es desen si no ho apagues (Configuració › Eines). Les últimes carpetes que has vist de cada usuari es guarden 30 dies, perquè les puguis veure quan no està connectat. «Usuaris com tu» també guarda, 30 dies, quins dels teus artistes comparteix cada usuari. La teva contrasenya de Soulseek es desa sense xifrar al fitxer de configuració: protegeix el teu compte de Windows."
+msgstr "Els xats es desen si no ho desactives (Configuració › Eines). Les últimes carpetes que has vist de cada usuari es guarden 30 dies, perquè les puguis veure quan no està connectat. «Usuaris com tu» també guarda, 30 dies, quins dels teus artistes comparteix cada usuari. La teva contrasenya de Soulseek es desa sense xifrar al fitxer de configuració: protegeix el teu compte de Windows."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
@@ -23238,7 +23222,7 @@ msgstr "A petició: tothom ho veu i et demana accés. Invisible: només ho veu q
 
 #: pynicotine/gtkgui/sdbell.py
 msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
-msgstr "Les peticions, els desitjos trobats, els àlbums acabats i els missatges de quan no hi eres es queden aquí 30 dies."
+msgstr "Peticions, desitjos trobats, àlbums acabats i missatges de quan no hi eres es queden aquí 30 dies."
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Connect to find users with tastes like yours."
@@ -23486,7 +23470,7 @@ msgid "Save as M3U…"
 msgstr "Desa com a M3U…"
 
 msgid "Delete the list"
-msgstr "Elimina la llista"
+msgstr "Esborra la llista"
 
 msgid "The list couldn't be saved. Is there room on your disk?"
 msgstr "No s'ha pogut desar la llista. Hi ha lloc al disc?"
@@ -23504,17 +23488,17 @@ msgid "Rename the list"
 msgstr "Canvia el nom de la llista"
 
 msgid "“%s” deleted. Its songs are still in your collection"
-msgstr "«%s» eliminada. Les cançons continuen a la teva col·lecció"
+msgstr "«%s» esborrada. Les cançons continuen a la teva col·lecció"
 
 #. Translators: a song that you take out of the ones that come next
 msgid "Removed: %s"
 msgstr "Treta: %s"
 
 msgid "Removed from the list: %s"
-msgstr "Tret de la llista: %s"
+msgstr "S'ha tret de la llista: %s"
 
 msgid "The file couldn't be saved there"
-msgstr "No s'ha pogut desar el fitxer aquí"
+msgstr "No s'ha pogut desar el fitxer allà"
 
 msgid "Saved: %s"
 msgstr "Desat: %s"
@@ -23563,7 +23547,7 @@ msgid "What you listen to"
 msgstr "El que escoltes"
 
 msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › Player."
-msgstr "El reproductor apunta quines cançons has escoltat i quan. Ningú més ho veu. Ho pots apagar o esborrar a Configuració › Reproductor."
+msgstr "El reproductor apunta quines cançons has escoltat i quan. Ningú més ho veu. Ho pots desactivar o esborrar a Configuració › Reproductor."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Most listened to"
@@ -23642,7 +23626,7 @@ msgid "Remove from favorites"
 msgstr "Treu de Preferides"
 
 msgid "Removed from favorites: %s"
-msgstr "Tret de Preferides: %s"
+msgstr "Treta de Preferides: %s"
 
 msgid "Click the heart of the songs you like most."
 msgstr "Fes clic al cor de les cançons que més t'agradin."
@@ -23821,7 +23805,7 @@ msgid "Your order"
 msgstr "El teu ordre"
 
 msgid "Add songs from here, or by right-clicking any song or album."
-msgstr "Posa-hi cançons des d'aquí, o amb el clic dret en qualsevol cançó o àlbum."
+msgstr "Afegeix-hi cançons des d'aquí, o amb el clic dret en qualsevol cançó o àlbum."
 
 msgid "Fill your lists without leaving them"
 msgstr "Omple les llistes sense sortir-ne"

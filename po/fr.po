@@ -6474,7 +6474,7 @@ msgstr "Choisir une sauvegarde…"
 
 #: pynicotine/gtkgui/sdimportdialog.py:155
 msgid "Another folder or a backup"
-msgstr "Un autre dossier ou une copie"
+msgstr "Un autre dossier ou une sauvegarde"
 
 #: pynicotine/gtkgui/sdimportdialog.py:156
 msgid ""
@@ -9800,7 +9800,7 @@ msgstr "Type de fichier"
 
 #: pynicotine/gtkgui/search.py:1107 pynicotine/gtkgui/transfers.py:186
 msgid "Filename"
-msgstr "Nom de fichier"
+msgstr "Nom du fichier"
 
 #: pynicotine/gtkgui/search.py:1115 pynicotine/gtkgui/widgets/theme.py:619
 #: pynicotine/gtkgui/wishes.py:371
@@ -19044,8 +19044,8 @@ msgstr "Afficher toute l'activité"
 #, python-format
 msgid "%(artist)s: %(num)s album finished"
 msgid_plural "%(artist)s: %(num)s albums finished"
-msgstr[0] "%(artist)s : %(num)s album terminé"
-msgstr[1] "%(artist)s : %(num)s albums terminés"
+msgstr[0] "%(artist)s : %(num)s album terminé"
+msgstr[1] "%(artist)s : %(num)s albums terminés"
 
 #: pynicotine/gtkgui/sdactivitypage.py
 #, python-format
@@ -19393,7 +19393,7 @@ msgstr "%s · ouvrir le profil"
 
 #: souldigger D-692
 msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un album, un morceau, un livre ou toute autre chose que vous ne pouvez pas encore télécharger : personne ne l'a, ou seulement verrouillé. Digsikah continue de chercher et vous prévient quand quelqu'un l'a comme vous le demandez."
+msgstr "Un album, un morceau, un livre ou toute autre chose que vous ne pouvez pas encore télécharger : personne ne l'a, ou seulement verrouillé. Digsikah continue de chercher et vous prévient quand quelqu'un l'a comme vous le demandez."
 
 #: souldigger D-692
 msgid "Resume downloads"
@@ -21260,7 +21260,7 @@ msgstr "Déplacer vers la droite"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Only you can see them"
-msgstr "Vous seul(e) les voyez"
+msgstr "Visibles par vous uniquement"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nobody else can see who downloads from you or when"
@@ -21564,18 +21564,18 @@ msgstr "L'artiste qui les distingue"
 
 #, python-format
 msgid "%(percent)s of the users; elsewhere, %(others)s"
-msgstr "%(percent)s des utilisateurs ; ailleurs, %(others)s"
+msgstr "%(percent)s des utilisateurs ; ailleurs, %(others)s"
 
 msgid "Too early to tell"
 msgstr "Trop tôt pour le dire"
 
 #, python-format
 msgid "Users so far: %(num)s of %(minimum)s"
-msgstr "Utilisateurs pour l'instant : %(num)s sur %(minimum)s"
+msgstr "Utilisateurs pour l'instant : %(num)s sur %(minimum)s"
 
 #, python-format
 msgid "Users from other countries: %(num)s of %(minimum)s"
-msgstr "Utilisateurs d'autres pays : %(num)s sur %(minimum)s"
+msgstr "Utilisateurs d'autres pays : %(num)s sur %(minimum)s"
 
 msgid "With so few users, it could be by chance"
 msgstr "Avec si peu d'utilisateurs, ce pourrait être un hasard"
@@ -21610,12 +21610,12 @@ msgstr "Les pays du monde sont les 193 des Nations unies, le Vatican et la Pales
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
 msgid "The first one: %s"
-msgstr "Le premier : %s"
+msgstr "Le premier : %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
 msgid "The latest one: %s"
-msgstr "Le dernier : %s"
+msgstr "Le dernier : %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21626,7 +21626,7 @@ msgstr[1] "%(num)s nouveaux ce mois-ci"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "World complete!"
-msgstr "Le monde entier !"
+msgstr "Le monde entier !"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21672,7 +21672,7 @@ msgid "The other Soulseek programs only show text"
 msgstr "Les autres programmes Soulseek n'affichent que du texte"
 
 msgid "Only you"
-msgstr "Vous seul(e)"
+msgstr "Vous uniquement"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -22215,7 +22215,7 @@ msgstr "Aucun album ne correspond à « %s »"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No results for “%s”"
-msgstr "Aucun résultat ne correspond à « %s »"
+msgstr "Aucun résultat ne correspond à « %s »"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Go to album"
@@ -22227,14 +22227,14 @@ msgstr "Votre collection, en une seule recherche"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Type a name in “Your collection”: albums, artists and songs come up together."
-msgstr "Saisissez un nom dans « Votre collection » : albums, artistes et morceaux apparaissent ensemble."
+msgstr "Saisissez un nom dans « Votre collection » : albums, artistes et morceaux apparaissent ensemble."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No song with “%s”"
-msgstr "Aucun morceau ne correspond à « %s »"
+msgstr "Aucun morceau ne correspond à « %s »"
 
 msgid "But there are: %s"
-msgstr "Mais il y a : %s"
+msgstr "Mais il y a : %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Reading the tags of your files… %(num)s of %(total)s"
@@ -23241,7 +23241,7 @@ msgstr "Google Images"
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Look for one in the browser and copy it: it comes here by itself."
-msgstr "Cherchez-en une dans le navigateur et copiez-la : elle viendra ici toute seule."
+msgstr "Cherchez-en une dans le navigateur et copiez-la : elle viendra ici toute seule."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
@@ -23505,7 +23505,7 @@ msgstr "Et des pochettes aux albums que vous n'avez pas. Envoie leur nom et quel
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Remove the picture"
-msgstr "Supprimer la photo"
+msgstr "Retirer la photo"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Those added automatically, to change the ones you don't like"
@@ -23526,7 +23526,7 @@ msgstr "Plus tard"
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
 msgid "Searching for pictures: %(num)s of %(total)s"
-msgstr "Recherche de photos : %(num)s sur %(total)s"
+msgstr "Recherche de photos : %(num)s sur %(total)s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No new pictures found"
@@ -23550,7 +23550,7 @@ msgstr "Photos des artistes, toutes seules"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection” › Artists, “Search for pictures” can add them for you."
-msgstr "Dans « Votre collection » › Artistes, « Chercher des photos » peut les ajouter pour vous."
+msgstr "Dans « Votre collection » › Artistes, « Chercher des photos » peut les ajouter pour vous."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -23644,17 +23644,17 @@ msgstr "Vous les partagez déjà"
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "“%s” is already in your shared folders."
-msgstr "« %s » est déjà dans vos dossiers partagés."
+msgstr "« %s » est déjà dans vos dossiers partagés."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
-msgstr "« %(folder)s » est dans « %(shared_folder)s », que vous partagez déjà avec tout son contenu."
+msgstr "« %(folder)s » est dans « %(shared_folder)s », que vous partagez déjà avec tout son contenu."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "These are already in your shared folders: %s."
-msgstr "Ceux-ci sont déjà dans vos dossiers partagés : %s."
+msgstr "Ceux-ci sont déjà dans vos dossiers partagés : %s."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "The other folder has been added."
@@ -23669,12 +23669,12 @@ msgstr "Afficher"
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "“%s” contains one you already share"
-msgstr "« %s » en contient un que vous partagez déjà"
+msgstr "« %s » en contient un que vous partagez déjà"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks and access permissions stay the same."
-msgstr "« %(folder)s » s'affichera dans « %(shared_folder)s », et non plus à part. Les verrous et les accès restent les mêmes."
+msgstr "« %(folder)s » s'affichera dans « %(shared_folder)s », et non plus à part. Les verrous et les accès restent les mêmes."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "You already share folders inside"
@@ -23683,7 +23683,7 @@ msgstr "Vous partagez déjà des dossiers à l'intérieur"
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "These will be shown inside, and not apart: %s. Their locks and access permissions stay the same."
-msgstr "Ceux-ci s'afficheront à l'intérieur, et non plus à part : %s. Les verrous et les accès restent les mêmes."
+msgstr "Ceux-ci s'afficheront à l'intérieur, et non plus à part : %s. Les verrous et les accès restent les mêmes."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Add it"
@@ -23695,7 +23695,7 @@ msgstr "Les ajouter"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "It may not be this one: take a look"
-msgstr "Ce n'est peut-être pas celui-ci : à vérifier"
+msgstr "Ce n'est peut-être pas celui-ci : à vérifier"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Others can't download it until it's back. Its locks and access are the same. If you've moved it, tell us where it is now and they go with it."
@@ -23709,7 +23709,7 @@ msgstr "Le dossier partagé %s n'est pas disponible pour le moment. Son contenu 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "“%s” is missing"
-msgstr "« %s » manque"
+msgstr "« %s » manque"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -23953,7 +23953,7 @@ msgstr "Trier par nom"
 #: pynicotine/gtkgui/sdgenrepanel.py
 #, python-format
 msgid "No genre with “%s”"
-msgstr "Aucun genre ne correspond à « %s »"
+msgstr "Aucun genre ne correspond à « %s »"
 
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "More genres"
@@ -24014,17 +24014,17 @@ msgstr "Ajouter à la file d'attente"
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
 msgid "Playing next: %s"
-msgstr "À suivre : %s"
+msgstr "À suivre : %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
 msgid "Added to queue: %s"
-msgstr "Ajouté à la file d'attente : %s"
+msgstr "Ajouté à la file d'attente : %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
 msgid "Did you mean “%s”?"
-msgstr "Vouliez-vous dire « %s » ?"
+msgstr "Vouliez-vous dire « %s » ?"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Covers of the albums you don't have"
@@ -24037,7 +24037,7 @@ msgstr "Uniquement si les photos des artistes sont activées (Paramètres › T�
 #: pynicotine/gtkgui/sdgroups.py
 #, python-format
 msgid "%(user)s is no longer in “%(group)s”"
-msgstr "%(user)s n'est plus dans « %(group)s »"
+msgstr "%(user)s n'est plus dans « %(group)s »"
 
 #: pynicotine/gtkgui/sdgroups.py
 msgid "Access removed"
@@ -24072,7 +24072,7 @@ msgstr "Sur demande : tout le monde le voit et vous demande l'accès. Masqué�
 
 #: pynicotine/gtkgui/sdbell.py
 msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
-msgstr "Les demandes, les souhaits trouvés, les albums terminés et les messages reçus en votre absence restent ici 30 jours."
+msgstr "Demandes, souhaits trouvés, albums terminés et messages reçus en votre absence restent ici 30 jours."
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Connect to find users with tastes like yours."
@@ -24162,7 +24162,7 @@ msgstr "Cliquez sur son nom dans « Votre collection » et activez la cloche
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Turn on the bell on an artist's page, and you'll get a notice when they release something."
-msgstr "Activez la cloche sur la page d'un artiste et vous recevrez un avis quand il sortira un disque."
+msgstr "Activez la cloche sur la page d'un artiste et vous recevrez un avis quand il sortira quelque chose."
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
@@ -24285,7 +24285,7 @@ msgstr "Autres artistes téléchargés"
 #: pynicotine/gtkgui/sdglimpse.py
 #, python-format
 msgid "%(country)s: %(users)s"
-msgstr "%(country)s : %(users)s"
+msgstr "%(country)s : %(users)s"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
@@ -24311,7 +24311,7 @@ msgid "This list is empty"
 msgstr "Cette liste est vide"
 
 msgid "Right-click a song or an album of your collection and choose “Add to a list”."
-msgstr "Faites un clic droit sur un morceau ou un album de votre collection et choisissez « Ajouter à une liste »."
+msgstr "Faites un clic droit sur un morceau ou un album de votre collection et choisissez « Ajouter à une liste »."
 
 msgid "Add to a list"
 msgstr "Ajouter à une liste"
@@ -24323,41 +24323,41 @@ msgid "Delete the list"
 msgstr "Supprimer la liste"
 
 msgid "The list couldn't be saved. Is there room on your disk?"
-msgstr "Impossible d'enregistrer la liste. Reste-t-il de la place sur le disque ?"
+msgstr "Impossible d'enregistrer la liste. Reste-t-il de la place sur le disque ?"
 
 msgid "You already have a list called “%s”"
-msgstr "Vous avez déjà une liste appelée « %s »"
+msgstr "Vous avez déjà une liste appelée « %s »"
 
 msgid "Already in “%s”"
-msgstr "Déjà dans « %s »"
+msgstr "Déjà dans « %s »"
 
 msgid "Added to “%(list)s”: %(song)s"
-msgstr "Ajouté à « %(list)s » : %(song)s"
+msgstr "Ajouté à « %(list)s » : %(song)s"
 
 msgid "Rename the list"
 msgstr "Renommer la liste"
 
 msgid "“%s” deleted. Its songs are still in your collection"
-msgstr "« %s » supprimée. Ses morceaux restent dans votre collection"
+msgstr "« %s » supprimée. Ses morceaux restent dans votre collection"
 
 #. Translators: a song that you take out of the ones that come next
 msgid "Removed: %s"
-msgstr "Retiré : %s"
+msgstr "Retiré : %s"
 
 msgid "Removed from the list: %s"
-msgstr "Retiré de la liste : %s"
+msgstr "Retiré de la liste : %s"
 
 msgid "The file couldn't be saved there"
 msgstr "Impossible d'enregistrer le fichier à cet endroit"
 
 msgid "Saved: %s"
-msgstr "Enregistré : %s"
+msgstr "Enregistré : %s"
 
 msgid "Your lists of songs"
 msgstr "Vos listes de morceaux"
 
 msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Dans votre collection, faites un clic droit sur un morceau ou un album et choisissez « Ajouter à une liste ». Ou ouvrez la liste et cliquez sur « Ajouter des morceaux ». Vos listes sont dans Morceaux, au-dessus des autres morceaux, et peuvent être enregistrées en M3U pour d'autres lecteurs. Aucun fichier n'est déplacé, copié ni partagé à cause d'elles."
+msgstr "Dans votre collection, faites un clic droit sur un morceau ou un album et choisissez « Ajouter à une liste ». Ou ouvrez la liste et cliquez sur « Ajouter des morceaux ». Vos listes sont dans Morceaux, au-dessus des autres morceaux, et peuvent être enregistrées en M3U pour d'autres lecteurs. Aucun fichier n'est déplacé, copié ni partagé à cause d'elles."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -24379,13 +24379,13 @@ msgid "Remember what you listen to"
 msgstr "Noter ce que vous écoutez"
 
 msgid "Only on this computer: nobody else sees it"
-msgstr "Uniquement sur cet ordinateur : personne d'autre ne le voit"
+msgstr "Uniquement sur cet ordinateur : personne d'autre ne le voit"
 
 msgid "Clear what you've listened to"
 msgstr "Effacer ce que vous avez écouté"
 
 msgid "Done: there's nothing written down"
-msgstr "C'est fait : plus rien n'est noté"
+msgstr "C'est fait : plus rien n'est noté"
 
 msgid "What you've listened to, deleted"
 msgstr "Ce que vous avez écouté a été effacé"
@@ -24426,11 +24426,11 @@ msgstr "Quand vous écoutez le plus"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "What you listen to, in “Your collection”"
-msgstr "Ce que vous écoutez, dans « Votre collection »"
+msgstr "Ce que vous écoutez, dans « Votre collection »"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
-msgstr "Les artistes, albums et morceaux que vous mettez le plus, et les derniers, avec le bouton « Écouté »."
+msgstr "Les artistes, albums et morceaux que vous mettez le plus, et les derniers, avec le bouton « Écouté »."
 
 #: pynicotine/gtkgui/sdlistenedpage.py
 msgid "Songs you repeat"
@@ -24476,7 +24476,7 @@ msgid "Remove from favorites"
 msgstr "Retirer des favoris"
 
 msgid "Removed from favorites: %s"
-msgstr "Retiré des favoris : %s"
+msgstr "Retiré des favoris : %s"
 
 msgid "Click the heart of the songs you like most."
 msgstr "Cliquez sur le cœur des morceaux que vous préférez."
@@ -24522,7 +24522,7 @@ msgstr "Cliquez sur le cœur d'un morceau. Pour l'ajouter à une de vos listes, 
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "See it in “Your collection” › Listened to. It's written down only on this computer."
-msgstr "À voir dans « Votre collection » › Écouté. C'est noté uniquement sur cet ordinateur."
+msgstr "À voir dans « Votre collection » › Écouté. C'est noté uniquement sur cet ordinateur."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "The player, with the waveform"
@@ -24558,15 +24558,15 @@ msgstr "Déplacer à la fin"
 
 #: pynicotine/gtkgui/sdalbumsongs.py
 msgid "Pause “%s”"
-msgstr "Mettre « %s » en pause"
+msgstr "Mettre « %s » en pause"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Newest first"
-msgstr "Les plus récents d’abord"
+msgstr "Les plus récents d'abord"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Oldest first"
-msgstr "Les plus anciens d’abord"
+msgstr "Les plus anciens d'abord"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "With their songs"
@@ -24594,7 +24594,7 @@ msgstr "Où passe votre musique, ce qui vient ensuite et ce qui est noté"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "“Listened to”, in “Your collection”, starts again from zero"
-msgstr "« Écouté », dans « Votre collection », repart de zéro"
+msgstr "« Écouté », dans « Votre collection », repart de zéro"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "The searches that show up under the search field"
@@ -24614,11 +24614,11 @@ msgstr "lecture automatique, dossier, arrêter, file"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "All the albums of an artist, with their songs"
-msgstr "Tous les albums d’un artiste, avec les morceaux"
+msgstr "Tous les albums d'un artiste, avec les morceaux"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "On an artist's page, choose “With their songs”: one album under the other, ready to play."
-msgstr "Sur la page d’un artiste, choisissez « Avec les morceaux » : un album sous l’autre, prêts à écouter."
+msgstr "Sur la page d'un artiste, choisissez « Avec les morceaux » : un album sous l'autre, prêts à écouter."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Change what comes next"
@@ -24626,7 +24626,7 @@ msgstr "Changez ce qui vient ensuite"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back."
-msgstr "Dans la fenêtre du lecteur, ouvrez « À suivre » pour faire glisser des morceaux ou en retirer."
+msgstr "Dans la fenêtre du lecteur, ouvrez « À suivre » pour faire glisser des morceaux ou en retirer."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "From Search to your copy"
@@ -24634,7 +24634,7 @@ msgstr "De la recherche à votre copie"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
-msgstr "Clic droit sur un morceau avec ✓, puis « Ouvrir votre copie » : il apparaît dans Dossiers partagés."
+msgstr "Clic droit sur un morceau avec ✓, puis « Ouvrir votre copie » : il apparaît dans Dossiers partagés."
 
 msgid "Add songs"
 msgstr "Ajouter des morceaux"
@@ -24661,7 +24661,7 @@ msgid "Fill your lists without leaving them"
 msgstr "Remplissez vos listes sans les quitter"
 
 msgid "Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."
-msgstr "Ouvrez une liste et cliquez sur « Ajouter des morceaux ». « Trier par » la range par artiste, titre ou année."
+msgstr "Ouvrez une liste et cliquez sur « Ajouter des morceaux ». « Trier par » la range par artiste, titre ou année."
 
 #: pynicotine/sdlegal.py
 msgid "Names of the regions of each country"
@@ -24673,7 +24673,7 @@ msgstr "Modifier leur origine"
 
 #: pynicotine/gtkgui/sdplacetag.py
 msgid "All the artists from: %s"
-msgstr "Tous les artistes de cette région : %s"
+msgstr "Tous les artistes de cette région : %s"
 
 #: pynicotine/gtkgui/sdplacetag.py
 msgid "Only for this artist…"
@@ -24701,7 +24701,7 @@ msgstr "Chercher une région"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Uncheck all"
-msgstr "Tout décocher"
+msgstr "Tout désélectionner"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Sets of regions"
@@ -24744,4 +24744,4 @@ msgstr "Vos listes et vos autres morceaux, ensemble"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
-msgstr "Dans « Votre collection », l'onglet Morceaux a les deux. Ce que vous écoutez est un bouton, à droite."
+msgstr "Dans « Votre collection », l'onglet Morceaux a les deux. Ce que vous écoutez est un bouton, à droite."

@@ -21510,7 +21510,7 @@ msgstr "Ordenatu izenaren arabera"
 #: pynicotine/gtkgui/sdgenrepanel.py
 #, python-format
 msgid "No genre with “%s”"
-msgstr "Ez dago “%s” duen generorik"
+msgstr "Ez dago «%s» duen generorik"
 
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "More genres"
@@ -21804,7 +21804,7 @@ msgid "Waveform of the song"
 msgstr "Abestiaren uhin-forma"
 
 msgid "The bar in the player's window shows how loud each part of the song is"
-msgstr "Erreproduzigailuaren leihoko barrak zati bakoitza zein ozen dagoen erakusten du"
+msgstr "Erreproduzitzailearen leihoko barrak zati bakoitza zein ozen dagoen erakusten du"
 
 msgid "sound, loudness, SoundCloud, position, bar"
 msgstr "soinua, bolumena, SoundCloud, posizioa, barra, waveform"
@@ -21914,7 +21914,7 @@ msgid "Your lists of songs"
 msgstr "Zure abesti-zerrendak"
 
 msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Edo ireki zerrenda eta egin klik «Gehitu abestiak» botoian. Zerrendak Abestiak fitxan daude, beste abestien gainean, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
+msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Edo ireki zerrenda eta egin klik «Gehitu abestiak» botoian. Zerrendak Abestiak fitxan daude, beste abestien gainean, eta M3U fitxategi gisa gorde daitezke beste erreproduzitzaileetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -21954,7 +21954,7 @@ msgid "What you listen to"
 msgstr "Entzuten duzuna"
 
 msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › Player."
-msgstr "Erreproduzigailuak zein abesti entzun dituzun eta noiz apuntatzen du. Beste inork ez du ikusten. Ezarpenak › Erreproduzitzailea atalean desaktiba edo ezaba dezakezu."
+msgstr "Erreproduzitzaileak zein abesti entzun dituzun eta noiz apuntatzen du. Beste inork ez du ikusten. Ezarpenak › Erreproduzitzailea atalean desaktiba edo ezaba dezakezu."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Most listened to"
@@ -22183,7 +22183,7 @@ msgstr "Aldatu ondoren datorrena"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back."
-msgstr "Erreproduzigailuaren leihoan, ireki «Ondoren» abestiak arrastatzeko edo kentzeko."
+msgstr "Erreproduzitzailearen leihoan, ireki «Ondoren» abestiak arrastatzeko edo kentzeko. «Desegin» aukerak itzuli egiten ditu."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "From Search to your copy"
@@ -22258,7 +22258,7 @@ msgstr "Bilatu lurralde bat"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Uncheck all"
-msgstr "Desmarkatu denak"
+msgstr "Desautatu dena"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Sets of regions"

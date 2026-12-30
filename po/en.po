@@ -5032,7 +5032,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:865
 msgid "Pick someone on the left"
-msgstr ""
+msgstr "Choose someone on the left"
 
 #: pynicotine/gtkgui/sddiscover.py:866
 msgid "You'll see what they have that you don't, and what you have in common."
@@ -9003,7 +9003,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:323
 msgid "Share what you download too"
-msgstr ""
+msgstr "Also share what you download"
 
 #: pynicotine/gtkgui/sdwizard.py:324
 msgid "Recommended: this way the network works better for everyone."
@@ -15442,7 +15442,7 @@ msgstr[1] ""
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
-msgstr ""
+msgstr "Albums you don't have"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists you like"
@@ -15474,7 +15474,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Pick a room from the list."
-msgstr ""
+msgstr "Choose a room from the list."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "The last thing you saw there: %(user)s: %(message)s"
@@ -16026,7 +16026,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/widgets/sdcountrypicker.py
 msgid "Nobody found is from these countries, or we don't know their country yet. Pick other countries, or clear the chip."
-msgstr ""
+msgstr "Nobody found is from these countries, or we don't know their country yet. Choose other countries, or clear the chip."
 
 #: pynicotine/gtkgui/widgets/sdcountrypicker.py
 #, python-format
@@ -16133,7 +16133,7 @@ msgstr "Download folder to…"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a record"
-msgstr "Pick an album"
+msgstr "Choose an album"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You'll see its songs here before you download it."
@@ -18474,12 +18474,12 @@ msgstr[1] ""
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "Your music has travelled about %(distance)s: more than %(laps)s around the world"
-msgstr ""
+msgstr "Your music has traveled about %(distance)s: more than %(laps)s around the world"
 
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "Your downloads have travelled about %(distance)s: more than %(laps)s around the world"
-msgstr ""
+msgstr "Your downloads have traveled about %(distance)s: more than %(laps)s around the world"
 
 #: pynicotine/gtkgui/sdstories.py
 msgid "One trip for each user and day"
@@ -18548,7 +18548,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a folder"
-msgstr ""
+msgstr "Choose a folder"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You'll see its files here before you download it."
@@ -18584,7 +18584,7 @@ msgstr "And covers to the albums you don't have. Sends their name and a few titl
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Remove the picture"
-msgstr "Remove the picture"
+msgstr "Remove picture"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Those added automatically, to change the ones you don't like"
@@ -18680,7 +18680,7 @@ msgstr "More about each artist"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "With a large photo, where they're from, who you got them from and others of the same genre."
-msgstr "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "With a large picture, where they're from, who you got them from and others of the same genre."
 
 #: pynicotine/gtkgui/sdartistpage.py
 #, python-format
@@ -19676,7 +19676,7 @@ msgstr "Find a region"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Uncheck all"
-msgstr "Uncheck all"
+msgstr "Deselect all"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Sets of regions"
@@ -19720,3 +19720,13 @@ msgstr ""
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr ""
+
+msgid "Open the folder"
+msgstr "Open folder"
+
+msgid "The FLACs you download won't be checked any more. You can install it again whenever you want."
+msgstr "The FLACs you download won't be checked anymore. You can install it again whenever you want."
+
+#, python-format
+msgid "%s doesn't share this file any more"
+msgstr "%s doesn't share this file anymore"

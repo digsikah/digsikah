@@ -3589,7 +3589,7 @@ msgstr "Quién tiene acceso"
 
 #: pynicotine/gtkgui/myshares.py:242
 msgid "Requests"
-msgstr "Peticiones"
+msgstr "Solicitudes"
 
 #: pynicotine/gtkgui/myshares.py:294
 msgid "Shared folder"
@@ -3867,9 +3867,7 @@ msgstr "Grupo nuevo…"
 msgid ""
 "When you give someone access to something locked, or accept their request, "
 "they'll show up here."
-msgstr ""
-"Cuando des acceso a alguien a algo con candado, o aceptes su petición, "
-"aparecerá aquí."
+msgstr "Cuando des acceso a alguien a algo con candado, o aceptes su solicitud, aparecerá aquí."
 
 #: pynicotine/gtkgui/myshares.py:1679 pynicotine/gtkgui/sdgroups.py:132
 #: pynicotine/gtkgui/sdprofile.py:1850
@@ -3982,9 +3980,7 @@ msgstr "Ignorar solicitudes repetidas del mismo usuario durante 24 h"
 msgid ""
 "If someone asks for the same thing more than once a day, you only see the "
 "first request"
-msgstr ""
-"Si alguien te pide lo mismo más de una vez al día, solo ves la primera "
-"petición"
+msgstr "Si alguien te pide lo mismo más de una vez al día, solo ves la primera solicitud"
 
 #: pynicotine/gtkgui/myshares.py:2077
 msgid ""
@@ -4260,9 +4256,7 @@ msgstr "Nada nuevo"
 msgid ""
 "Here you'll see requests, found wishes, finished albums and messages from "
 "while you were away, for 30 days."
-msgstr ""
-"Aquí verás peticiones, deseos encontrados, álbumes terminados y mensajes de "
-"cuando no estabas, durante 30 días."
+msgstr "Aquí verás solicitudes, deseos encontrados, álbumes terminados y mensajes de cuando no estabas, durante 30 días."
 
 #: pynicotine/gtkgui/sdbell.py:243
 #, python-format
@@ -8266,7 +8260,7 @@ msgstr "Limpiar los nombres de lo que descargas"
 
 #: pynicotine/gtkgui/sdsettings.py:716
 msgid "Tidy names from the tags, without the junk others add. When it's off, the originals are kept"
-msgstr "Nombres ordenados a partir de las etiquetas, sin basura. Apagado, se quedan los originales"
+msgstr "Nombres ordenados a partir de las etiquetas, sin basura. Desactivado, se quedan los originales"
 
 #: pynicotine/gtkgui/sdsettings.py:719
 msgid "If it has no tags, clean up the original name"
@@ -9764,7 +9758,7 @@ msgstr "Tipo de archivo"
 
 #: pynicotine/gtkgui/search.py:1107 pynicotine/gtkgui/transfers.py:186
 msgid "Filename"
-msgstr "Nombre de archivo"
+msgstr "Nombre del archivo"
 
 #: pynicotine/gtkgui/search.py:1115 pynicotine/gtkgui/widgets/theme.py:619
 #: pynicotine/gtkgui/wishes.py:371
@@ -9922,8 +9916,8 @@ msgstr[1] "Ninguna canción, pero hay %(num)s archivos de otro tipo"
 #: pynicotine/gtkgui/search.py
 msgid "Show it"
 msgid_plural "Show them"
-msgstr[0] "Muéstralo"
-msgstr[1] "Muéstralos"
+msgstr[0] "Mostrarlo"
+msgstr[1] "Mostrarlos"
 
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
@@ -10143,7 +10137,7 @@ msgstr "Buscar el nombre del archivo"
 
 #: pynicotine/gtkgui/transfers.py:347
 msgid "Open folder"
-msgstr "Abrir carpeta"
+msgstr "Abrir la carpeta"
 
 #: pynicotine/gtkgui/transfers.py:363
 msgid "All finished"
@@ -13321,7 +13315,7 @@ msgstr "reconstruyendo las carpetas compartidas"
 
 #: pynicotine/shares.py:364
 msgid "rescanning shares"
-msgstr "volviendo a escanear las carpetas compartidas"
+msgstr "reescaneando las carpetas compartidas"
 
 #: pynicotine/shares.py:395
 #, python-format
@@ -15274,7 +15268,7 @@ msgstr "Todavía nada con candado."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Answered requests"
-msgstr "Peticiones respondidas"
+msgstr "Solicitudes respondidas"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -18040,7 +18034,7 @@ msgstr "%s tiene este archivo con candado"
 
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Their program got your request and said no. We can't tell if they've seen it."
-msgstr "Su programa ha recibido la petición y ha dicho que no. No podemos saber si el usuario la ha visto."
+msgstr "Su programa ha recibido la solicitud y ha dicho que no. No podemos saber si el usuario la ha visto."
 
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has it unlocked."
@@ -18916,7 +18910,7 @@ msgstr "Todo el mundo lo puede ver y descargar"
 
 #: pynicotine/gtkgui/sdusers.py:1429
 msgid "Download it now"
-msgstr "Descárgalo ahora"
+msgstr "Descargarlo ahora"
 
 #: pynicotine/gtkgui/myshares.py:2141
 msgid "Everyone sees it; to download it, they ask you"
@@ -19098,7 +19092,7 @@ msgstr "Di quién eres y qué te gusta."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Write it"
-msgstr "Escríbelo"
+msgstr "Escribirlo"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "What you ask of those who download from you."
@@ -19106,7 +19100,7 @@ msgstr "Qué pides a quienes te descargan."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Add some"
-msgstr "Añade alguno"
+msgstr "Añadir alguno"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Counting your shared files…"
@@ -19264,7 +19258,7 @@ msgstr "Te lo piden y tú decides"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Everyone sees what has a lock and can ask you for it in Requests. If they have locked things too, you can trade."
-msgstr "Todo el mundo ve lo que tiene candado y te lo puede pedir en Peticiones. Si el otro también tiene cosas con candado, podéis hacer un intercambio."
+msgstr "Todo el mundo ve lo que tiene candado y te lo puede pedir en Solicitudes. Si el otro también tiene cosas con candado, podéis hacer un intercambio."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Or open it to a group"
@@ -19294,7 +19288,7 @@ msgstr "todavía no abre nada"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Give access to something else"
-msgstr "Da acceso a otra cosa"
+msgstr "Dar acceso a otra cosa"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They already have everything you've locked."
@@ -21495,7 +21489,7 @@ msgid "Add a note"
 msgstr "Añadir una nota"
 
 msgid "No pending requests"
-msgstr "Ninguna petición pendiente"
+msgstr "Ninguna solicitud pendiente"
 
 msgid "Access to %(num)s of %(total)s"
 msgstr "Tiene acceso a %(num)s de %(total)s"
@@ -21602,7 +21596,7 @@ msgstr "Acceso pedido, pero quizá %s no se entere"
 
 #: pynicotine/gtkgui/sdstatus.py
 msgid "They use Digsikah, so your request is waiting for them there. If they give you access, we'll tell you."
-msgstr "Usa Digsikah: tu petición le espera allí. Si te da acceso, te avisaremos."
+msgstr "Usa Digsikah: tu solicitud le espera allí. Si te da acceso, te avisaremos."
 
 #: pynicotine/gtkgui/mainwindow.py
 msgid "Digsikah is still open"
@@ -21759,7 +21753,7 @@ msgstr "Tu nota"
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Add one"
-msgstr "Añade una"
+msgstr "Añadir una"
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "a free slot"
@@ -21893,7 +21887,7 @@ msgstr "Usuarios como tú"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Find users with your tastes"
-msgstr "Encuentra usuarios con tus gustos"
+msgstr "Buscar usuarios con tus gustos"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "You can start with users who have tastes like yours."
@@ -22131,8 +22125,8 @@ msgstr "Entonces lo ven todos"
 #, python-format
 msgid "%(num)s request waiting for an answer"
 msgid_plural "%(num)s requests waiting for an answer"
-msgstr[0] "%(num)s petición por responder"
-msgstr[1] "%(num)s peticiones por responder"
+msgstr[0] "%(num)s solicitud por responder"
+msgstr[1] "%(num)s solicitudes por responder"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Albums inside"
@@ -22761,7 +22755,7 @@ msgstr "Saltar"
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "Stop"
-msgstr "Parar"
+msgstr "Detener"
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "Use this one"
@@ -23150,7 +23144,7 @@ msgstr[1] "Las otras %(num)s carpetas se han añadido."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Show the folder"
-msgstr "Mostrármela"
+msgstr "Mostrar la carpeta"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -23261,7 +23255,7 @@ msgstr "%s ya tiene acceso"
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "Request from %s denied"
-msgstr "Petición de %s denegada"
+msgstr "Solicitud de %s denegada"
 
 #: pynicotine/gtkgui/application.py
 msgid "Shared folders up to date"
@@ -23392,12 +23386,12 @@ msgstr[1] "Tienes %(num)s de %(total)s canciones"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Download the missing one"
-msgstr "Descarga la que falta"
+msgstr "Descargar la que falta"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 #, python-format
 msgid "Download the other %s"
-msgstr "Descarga las %s"
+msgstr "Descargar las %s"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 #, python-format
@@ -23406,7 +23400,7 @@ msgstr "faltan %s"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Open it"
-msgstr "Ábrelo"
+msgstr "Abrirlo"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Shuffle all"
@@ -23558,7 +23552,7 @@ msgstr "A petición: todos lo ven y te piden acceso. Invisible: solo lo ve quien
 
 #: pynicotine/gtkgui/sdbell.py
 msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
-msgstr "Las peticiones, los deseos encontrados, los álbumes terminados y los mensajes de cuando no estabas se quedan aquí 30 días."
+msgstr "Las solicitudes, los deseos encontrados, los álbumes terminados y los mensajes de cuando no estabas se quedan aquí 30 días."
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Connect to find users with tastes like yours."
@@ -23806,7 +23800,7 @@ msgid "Save as M3U…"
 msgstr "Guardar como M3U…"
 
 msgid "Delete the list"
-msgstr "Eliminar la lista"
+msgstr "Borrar la lista"
 
 msgid "The list couldn't be saved. Is there room on your disk?"
 msgstr "No se ha podido guardar la lista. ¿Hay espacio en el disco?"
@@ -23824,14 +23818,14 @@ msgid "Rename the list"
 msgstr "Cambiar el nombre de la lista"
 
 msgid "“%s” deleted. Its songs are still in your collection"
-msgstr "«%s» eliminada. Sus canciones siguen en tu colección"
+msgstr "«%s» borrada. Sus canciones siguen en tu colección"
 
 #. Translators: a song that you take out of the ones that come next
 msgid "Removed: %s"
 msgstr "Quitada: %s"
 
 msgid "Removed from the list: %s"
-msgstr "Quitado de la lista: %s"
+msgstr "Se ha quitado de la lista: %s"
 
 msgid "The file couldn't be saved there"
 msgstr "No se ha podido guardar el archivo ahí"
@@ -23992,11 +23986,11 @@ msgstr "Tu música, a un clic. Si no quieres la pestaña, ocúltala en Configura
 #: pynicotine/gtkgui/sdrecordlist.py
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Download what's missing"
-msgstr "Descarga lo que falta"
+msgstr "Descargar lo que falta"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Download what's missing to…"
-msgstr "Descarga lo que falta a…"
+msgstr "Descargar lo que falta a…"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your favorite songs and your lists"
@@ -24187,7 +24181,7 @@ msgstr "Buscar un territorio"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Uncheck all"
-msgstr "Desmarcar todo"
+msgstr "Deseleccionar todo"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Sets of regions"
