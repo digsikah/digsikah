@@ -820,10 +820,15 @@ def sort_found(found, text):
         key=lambda pair: (pair[0], *get_order(pair[1])))] for kind, items in ranked.items()}
 
 
-def has_title(item, text):
-    """If all the words are in its own title, and not only in the name of its artist."""
+def has_title(item, text, has_brackets=True):
+    """If all the words are in its own title, and not only in the name of its artist. has_brackets: also in "(Ska-P
+    Remix)", that says who and not what."""
 
     title = fold(item.title)[0]
+
+    if not has_brackets:
+        title = _IN_BRACKETS.sub(" ", title)
+
     return all(word in title for word in fold(text)[0].split())
 
 
