@@ -63,5 +63,5 @@ jobs:
         run: python3 build-aux/windows/dependencies.py
 
       - name: Integration and unit tests
-        run: python3 -m unittest -v pynicotine.tests.unit.test_zz_film
+        run: python3 -m unittest -v pynicotine.tests.unit.test_zz_film pynicotine.tests.integration.test_sd_minimize_animation pynicotine.tests.integration.test_sd_taskbar
 

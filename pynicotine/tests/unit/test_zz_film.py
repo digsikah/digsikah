@@ -15,6 +15,9 @@ import unittest
 import wave
 
 
+ICON = 664
+
+
 def record(folder):
     """Every different picture of the screen, half as large, with its time."""
 
@@ -75,7 +78,6 @@ def steps(window, folder, log_event):
 
     import ctypes
     from ctypes import wintypes
-    from pynicotine.gtkgui.widgets import sdminimizeanimation as trial
 
     user32, dwmapi = ctypes.WinDLL("user32"), ctypes.WinDLL("dwmapi")
     for name in ("ShowWindow", "IsIconic", "GetWindowRect", "PostMessageW", "GetWindowLongW", "SetForegroundWindow"):
@@ -96,46 +98,60 @@ def steps(window, folder, log_event):
                 window.widget.get_width(), window.widget.get_height(), window.widget.is_maximized(),
                 window.widget.is_suspended())
 
-    # The reference: a window with a title bar of Windows
-    subprocess.Popen(["cmd", "/c", "start", "charmap"])
-    yield 2500
-    other = user32.FindWindowW(None, "Character Map")
-    print("PROBE reference", other, flush=True)
-    if other:
-        log_event("click ref-min")
-        user32.ShowWindow(other, 6)
-        yield 1200
-        log_event("click ref-res")
-        user32.ShowWindow(other, 9)
-        yield 1200
-        user32.PostMessageW(other, 0x10, 0, 0)
-        yield 500
+    player = window.sd_player
+    from pynicotine.config import config
+    config.sections["souldigger"].update(player_enabled=True)
+    player.update_enabled()
+    song = os.path.join(folder, "album", "a.wav")
+    player.play_file(song, [song])
+    yield 2000
+    player.toggle() if hasattr(player, "toggle") else None
 
-    trial.install(hwnd)
+    def mouse(x, y):
+        user32.SetCursorPos(x, y)
 
-    for name, variant, is_iconic, is_large in (
-            ("v0", 0, 0, 0), ("v1", 1, 0, 0), ("v2", 2, 0, 0), ("v3", 3, 0, 0), ("v2i", 2, 1, 0),
-            ("v1m", 1, 0, 1), ("v2m", 2, 0, 1)):
-        for attribute in (7, 10, 11):
-            dwmapi.DwmSetWindowAttribute(hwnd, attribute, ctypes.byref(ctypes.c_int(is_iconic)), 4)
-        trial.VARIANT[0] = variant
-        if is_large and not window.widget.is_maximized():
+    def click(x, y):
+        user32.SetCursorPos(x, y)
+        user32.mouse_event(2, 0, 0, 0, 0)
+        user32.mouse_event(4, 0, 0, 0, 0)
+
+    for name in ("float", "large"):
+        if name == "large":
             window.widget.maximize()
-            yield 1000
-        user32.SetForegroundWindow(hwnd)
-        yield 300
-        trial.LOG.clear()
-        print("PROBE look", name, "before", look(), flush=True)
-        log_event("click " + name + "-min")
-        window.widget.minimize()
-        yield 1200
-        log_event("click " + name + "-res")
-        user32.PostMessageW(hwnd, 0x112, 0xF120, 0)
-        yield 1500
-        print("PROBE look", name, "after", look(), flush=True)
-        start = trial.LOG[0][0] if trial.LOG else 0
-        for moment, *what in trial.LOG:
-            print("PROBE log", name, round((moment - start) * 1000), *what, flush=True)
+            yield 1200
+        for turn in ("1", "2"):
+            user32.SetForegroundWindow(hwnd)
+            yield 300
+            print("PROBE look", name, turn, look(), flush=True)
+            mouse(500, 300)
+            yield 200
+            log_event("click " + name + turn + "-min")
+            window.widget.minimize() if turn == "1" else click(ICON, 746)
+            yield 1200
+            if turn == "2":
+                # The window in small, while it's minimized
+                mouse(500, 500)
+                yield 300
+                mouse(ICON, 767)
+                yield 200
+                mouse(ICON, 746)
+                yield 700
+                log_event("click " + name + turn + "-hover")
+                yield 1200
+            log_event("click " + name + turn + "-res")
+            click(ICON, 746)
+            yield 1500
+            print("PROBE look", name, turn, look(), flush=True)
+
+    # To the tray from the taskbar: nothing should fly
+    window.widget.minimize()
+    yield 1200
+    log_event("click tray-hide")
+    window.hide()
+    yield 1200
+    log_event("click tray-show")
+    window.present()
+    yield 1500
 
 
 def drive(folder):
@@ -182,7 +198,7 @@ def prepare(folder):
 
     with open(os.path.join(folder, "config"), "w", encoding="utf-8") as handle:
         handle.write("[server]\nlogin = 'provaw'\npassw = 'x'\nauto_connect_startup = False\n[ui]\nwidth = 1000\n"
-                     "height = 690\ndark_mode = False\nsd_mica = True\n[souldigger]\nwhats_new_enabled = False\n"
+                     "height = 690\ndark_mode = True\nsd_mica = True\n[souldigger]\nwhats_new_enabled = False\n"
                      "window_size_set = True\n")
 
     for name in ("a.wav", "b.wav"):

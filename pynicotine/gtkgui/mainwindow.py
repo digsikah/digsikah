@@ -42,6 +42,7 @@ from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdminimizeanimation import create_minimize_animation
 from pynicotine.gtkgui.widgets.sdteachingtip import mark_as_seen
 from pynicotine.gtkgui.widgets.sdteachingtip import was_seen
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
@@ -211,6 +212,7 @@ class MainWindow(Window):
         ) = ui.load(scope=self, path="mainwindow.ui")
 
         super().__init__(widget=Gtk.ApplicationWindow(child=self.container))
+        self.sd_minimize_animation = create_minimize_animation(self.widget)
         self.header_bar.pack_end(self.header_end)
 
         if GTK_API_VERSION >= 4:
@@ -1719,7 +1721,14 @@ class MainWindow(Window):
 
         # Workaround for GTK issue where window size is wrong after restoring minimized window
         if GTK_API_VERSION >= 4 and sys.platform == "win32" and self.widget.is_suspended():
+            if self.sd_minimize_animation is not None:
+                # It's about to be hidden: it doesn't come back from the taskbar for that
+                self.sd_minimize_animation.is_paused = True
+
             self.widget.unminimize()
+
+            if self.sd_minimize_animation is not None:
+                self.sd_minimize_animation.is_paused = False
 
         super().hide()
 
