@@ -522,16 +522,22 @@ def main():
 
         results["favorites"] = favorites = [get_favorites()]
 
-        # The block that comes out above doesn't move the row from under the pointer, on a long page or on a short one
+        # The block that comes out doesn't move the row from under the pointer: beside it, and in a narrow window, where
+        # it's above, on a long page or on a short one
         def get_row_top():
             row = artist_page.song_rows["/none/loose.flac"]
             return row.compute_point(artist_page.widget, Graphene.Point())[1].y
 
         results["row_moves"] = row_moves = []
         adjustment = artist_page.widget.get_vadjustment()
+        wide_width = artist_page.width * sdcollectionpage.get_ui_scale()
+        results["favorites_columns"] = favorites_columns = []
 
-        for is_short in (False, True):
-            artist_page.box.get_last_child().get_last_child().set_visible(not is_short)
+        for width, is_short in ((wide_width, False), (wide_width * 0.55, False), (wide_width * 0.55, True)):
+            artist_page.on_width(width)
+            music_column = artist_page.albums_box.get_parent()
+            favorites_columns.append(artist_page.favorites_box.get_parent() is music_column)
+            music_column.get_last_child().set_visible(not is_short)
             adjustment.set_value(0)
             yield 300
 
@@ -542,9 +548,19 @@ def main():
                 yield 300
                 row_moves.append([round(get_row_top() - top), adjustment.get_value() > 0])
 
+        artist_page.on_width(wide_width)
+        yield 300
         artist_page.song_rows["/none/loose.flac"].sd_heart.emit("clicked")
         yield 300
         favorites.append(get_favorites())
+
+        # In the side column, its heart only takes its room when it's in sight
+        row = artist_page.favorites_list.get_row_at_index(0)
+        hearts = results["narrow_hearts"] = [row.sd_heart.get_visible()]
+        row.set_state_flags(Gtk.StateFlags.PRELIGHT, False)
+        hearts.append(row.sd_heart.get_visible())
+        row.unset_state_flags(Gtk.StateFlags.PRELIGHT)
+        hearts.append(row.sd_heart.get_visible())
         album_paths = [file_path for album in artist_page.albums for file_path in album.file_paths][:6]
 
         for file_path in album_paths:

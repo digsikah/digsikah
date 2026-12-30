@@ -492,7 +492,8 @@ class SongLine(Gtk.Box):
         self.append(self.texts)
         self.failed_mark = FailedMark()
         self.append(self.failed_mark)
-        self.append(Gtk.Box(hexpand=True))
+        self.rest = Gtk.Box(hexpand=True)
+        self.append(self.rest)
         self.heart = HeartButton(lambda: self.lists.toggle_favorite(self.file_path))
         self.append(self.heart)
         self.duration_label = new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
@@ -514,6 +515,22 @@ class SongLine(Gtk.Box):
 
     def show_duration(self, duration):
         self.duration_label.set_label(format_time(duration) if duration else "")
+
+    def give_room_to_texts(self):
+        """In a side column: no duration, and the heart takes its room only when it's in sight (show_heart_of)."""
+
+        self.texts.set_hexpand(True)
+        self.rest.set_visible(False)
+        self.duration_label.set_visible(False)
+        self.heart.set_visible(False)
+
+
+HEART_STATES = Gtk.StateFlags.PRELIGHT | Gtk.StateFlags.SELECTED | Gtk.StateFlags.FOCUS_VISIBLE
+
+
+def show_heart_of(row, *_args):
+    """While you point at the row, or it's the chosen one."""
+    row.sd_heart.set_visible(bool(row.get_state_flags() & HEART_STATES))
 
 
 def create_song_row(line, item, artist):
@@ -611,17 +628,22 @@ class ArtistSongs(Gtk.ListBox):
 
     __gtype_name__ = "DigsikahArtistSongs"
 
-    def __init__(self, page, songs, durations, name):
-        """songs: [ArtistSong]. durations: {path: seconds}, of those that are known."""
+    def __init__(self, page, songs, durations, name, is_narrow=False):
+        """songs: [ArtistSong]. durations: {path: seconds}, of those that are known. is_narrow: your favorites, in the
+        column of the left, where their names need all the room."""
 
         super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
         self.page = page
         self.songs = songs
+        self.is_narrow = is_narrow
         self.song_rows = {}
         self.duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
 
         for css_class in ("sd-rows", "sd-album-songs", "sd-artist-songs"):
             add_css_class(self, css_class)
+
+        if is_narrow:
+            add_css_class(self, "sd-favorites")
 
         set_name(self, name)
 
@@ -639,9 +661,14 @@ class ArtistSongs(Gtk.ListBox):
         line = SongLine(self.page.collection_page.lists)
         self.duration_sizes.add_widget(line.duration_label)
         line.show_song(song.item, " · ".join(filter(None, (
-            song.item.album_title, str(song.item.year or ""), others))), duration,
+            song.item.album_title, "" if self.is_narrow else str(song.item.year or ""), others))), duration,
                        self.page.collection_page.get_song_covers())
         row = create_song_row(line, song.item, others)
+
+        if self.is_narrow:
+            line.give_room_to_texts()
+            row.connect("state-flags-changed", show_heart_of)
+
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
         self.song_rows[song.file_path] = row
         return row

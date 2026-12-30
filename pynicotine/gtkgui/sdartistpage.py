@@ -299,7 +299,8 @@ class ArtistPage:
             right.append(self._build_albums())
 
         self.favorites_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
-        right.append(self.favorites_box)
+        # Short lines: a single one was lost in the wide column
+        (right if self.is_stacked else left).append(self.favorites_box)
         self._fill_favorites()
 
         if self._get_loose_songs():
@@ -1101,7 +1102,8 @@ class ArtistPage:
                 for file_path in dict.fromkeys(paths) if file_path in items]
 
     def _fill_favorites(self):
-        """After the albums, that stay where they are when there is a new one."""
+        """In the left column, under whose they are. In a narrow window, after the albums: they don't move when there is
+        a new one."""
 
         release_children(self.favorites_box)
         self.favorites_list = None
@@ -1120,7 +1122,8 @@ class ArtistPage:
 
         shown_songs = songs if self.is_showing_favorites else songs[:MAX_FAVORITES]
         box = self.own_profile.create_dash_box(_("Favorites"), controls)
-        self.favorites_list = ArtistSongs(self, shown_songs, self._get_durations(), _("Favorites"))
+        self.favorites_list = ArtistSongs(self, shown_songs, self._get_durations(), _("Favorites"),
+                                          is_narrow=not self.is_stacked)
         self.favorites_list.connect("row-selected", self._on_favorite_selected)
         box.append(self.favorites_list)
         self.favorites_box.append(box)
@@ -1154,7 +1157,7 @@ class ArtistPage:
         if self.favorites_box is None:
             return
 
-        is_below = self.loose_list is not None and self.loose_list.get_state_flags() & Gtk.StateFlags.PRELIGHT
+        is_below = self.is_stacked and self.loose_list is not None and self.loose_list.get_state_flags() & Gtk.StateFlags.PRELIGHT
         height = self._get_favorites_height()
         self._fill_favorites()
         self._update_hearts()
