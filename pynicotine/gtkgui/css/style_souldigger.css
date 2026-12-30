@@ -4354,6 +4354,11 @@ list.sd-album-songs > row.activatable + row.activatable {
 list.sd-album-songs.sd-beside-cover { padding: 4px 0; }
 list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable { box-shadow: none; }
 list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable > box { box-shadow: inset 0 1px var(--sd-l1); }
+/* None against a filled row, wider than they are */
+list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable:selected > box,
+list.sd-album-songs.sd-beside-cover > row.activatable:selected + row.activatable > box,
+list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable:hover > box,
+list.sd-album-songs.sd-beside-cover > row.activatable:hover + row.activatable > box { box-shadow: none; }
 list.sd-album-songs > row:selected label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 list.sd-album-songs > row:selected { background-position: 4px center; }
 list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
