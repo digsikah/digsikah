@@ -301,6 +301,7 @@ class PersonHead:
         self.widget, self.info_label = create_chat_header("", username="", on_name_clicked=on_name_clicked)
         self.widget.set_visible(False)
         self.avatar = self.widget.sd_avatar
+        self.avatar.shows_picture = False  # show_person() puts it, over the initial
         add_css_class(self.avatar.widget, "sd-identity-picture")  # what beats when you ask for who is here (sdhere)
         self.name_label = self.widget.sd_name_label
         self.info_label.set_has_tooltip(True)

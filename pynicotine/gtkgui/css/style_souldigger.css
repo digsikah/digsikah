@@ -3873,7 +3873,7 @@ image.sd-banned-mark { color: var(--sd-t2); }
     background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent);
     color: var(--sd-t3);
 }
-.sd-person-avatar-box.sd-banned > .sd-chat-profile-picture { filter: grayscale(1); opacity: .6; }
+.sd-person-avatar-box.sd-banned > .sd-chat-profile-picture, .sd-person-avatar-box.sd-banned > .sd-me-picture { filter: grayscale(1); opacity: .6; }
 /* Opaque also over Mica, so the picture doesn't show through the ⊘ */
 image.sd-person-avatar-ban, list.sd-chat-list > row image.sd-person-avatar-ban {
     -gtk-icon-size: 12px;

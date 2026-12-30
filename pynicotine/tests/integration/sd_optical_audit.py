@@ -50,6 +50,10 @@ def _is_icon(widget):
     if widget.get_css_name() in ICON_NAMES:
         return True
 
+    if widget.get_parent() is not None and widget.get_parent().has_css_class("sd-me-picture"):
+        # The photo of a person goes where their initial does, at the top of their message
+        return False
+
     return isinstance(widget, Gtk.Image) and widget.get_storage_type() != Gtk.ImageType.EMPTY
 
 
