@@ -4,7 +4,8 @@
 """Folder watcher for the shared folders, and locks that follow a folder when it's moved or renamed.
 
 There's no Rescan button: a watcher notices changes and rescans, and the daily rescan of Nicotine+ catches the
-rest (for example, new tags in a file, which don't change its folder).
+rest (for example, new tags in a file, which don't change its folder). What you download doesn't wait for it: it's
+scanned some seconds after it arrives.
 
 The watcher compares the modification time of every shared folder every few minutes. A folder's time changes when
 something inside it is added, removed or renamed. This works the same on every system, also without the GUI, and
@@ -12,6 +13,7 @@ doesn't need one system watch per folder."""
 
 import os
 import threading
+import time
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -159,19 +161,39 @@ def find_moved_paths(database, old_snapshot, new_snapshot, shared_files) -> list
     return moves
 
 
+def forget_changed_folders(snapshot, start_time, end_time) -> None:
+    """Folders that changed while they were scanned: the scan may have read them before, so the next look has to see
+    them as changed. Not those with a time to come, that would always be scanned again."""
+
+    for folder_path, mtime in snapshot.items():
+        if mtime is not None and start_time - 1 <= mtime <= end_time:
+            snapshot[folder_path] = None
+
+
 class FolderWatcher:
 
-    __slots__ = ("_snapshot", "_timer_id", "_is_checking")
+    ARRIVAL_DELAY = 3       # seconds, so that songs that finish together are scanned together
+    SCAN_TIME_FACTOR = 10   # with a large collection, song after song, at most a tenth of the time is spent scanning
+
+    __slots__ = ("_snapshot", "_timer_id", "_is_checking", "_arrival_timer_id", "_has_arrivals", "_scan_start_time",
+                 "_scan_duration", "_scan_end")
 
     def __init__(self):
 
         self._snapshot = None
         self._timer_id = None
         self._is_checking = False
+        self._arrival_timer_id = None
+        self._has_arrivals = False
+        self._scan_start_time = None
+        self._scan_duration = 0
+        self._scan_end = 0
 
         for event_name, callback in (
             ("quit", self._quit),
             ("shares-ready", self._shares_ready),
+            ("shares-scanning", self._shares_scanning),
+            ("souldigger-download-finished", self._download_finished),
             ("souldigger-folders-changed", self.folders_changed)
         ):
             events.connect(event_name, callback)
@@ -180,7 +202,22 @@ class FolderWatcher:
     def _get_root_paths():
         return [folder_path for shares in core.shares.get_shared_folders() for _name, folder_path, *_unused in shares]
 
+    def _shares_scanning(self, folder_count=None) -> None:
+
+        if folder_count is None:
+            # It starts. What has arrived until now is in it
+            self._scan_start_time = time.time()
+            self._has_arrivals = False
+
     def _shares_ready(self, _successful: bool) -> None:
+
+        start_time = self._scan_start_time
+        self._scan_start_time = None
+        self._scan_end = time.monotonic()
+        self._scan_duration = max(0, time.time() - start_time) if start_time is not None else 0
+
+        if self._has_arrivals:
+            self._schedule_arrivals()
 
         if self._timer_id is None:
             interval = config.sections["souldigger"]["watch_interval"]
@@ -190,15 +227,59 @@ class FolderWatcher:
 
         # A fresh picture after every scan
         root_paths = self._get_root_paths()
-        threading.Thread(target=self._set_snapshot, args=(root_paths,), name="DigsikahWatcher",
+        threading.Thread(target=self._set_snapshot, args=(root_paths, start_time, time.time()), name="DigsikahWatcher",
                          daemon=True).start()
 
-    def _set_snapshot(self, root_paths) -> None:
-        self._snapshot, _unavailable_paths = look_at_folders(root_paths, self._snapshot)
+    def _set_snapshot(self, root_paths, start_time, end_time) -> None:
+
+        snapshot, _unavailable_paths = look_at_folders(root_paths, self._snapshot)
+
+        if start_time is not None:
+            forget_changed_folders(snapshot, start_time, end_time)
+
+        self._snapshot = snapshot
 
     def _quit(self) -> None:
-        events.cancel_scheduled(self._timer_id)
-        self._timer_id = None
+
+        for timer_id in (self._timer_id, self._arrival_timer_id):
+            events.cancel_scheduled(timer_id)
+
+        self._timer_id = self._arrival_timer_id = None
+        self._has_arrivals = False
+
+    # What you download #
+
+    def _download_finished(self, _username, _virtual_path, file_path, *_args) -> None:
+
+        if (not file_path or config.sections["souldigger"]["watch_interval"] <= 0
+                or core.shares.find_shared_folder(os.path.dirname(file_path)) is None):
+            return
+
+        self._has_arrivals = True
+
+        if not core.shares.rescanning:
+            self._schedule_arrivals()
+
+    def _schedule_arrivals(self) -> None:
+
+        if self._arrival_timer_id is None:
+            next_scan = self._scan_end + self._scan_duration * self.SCAN_TIME_FACTOR
+            delay = max(self.ARRIVAL_DELAY, next_scan - time.monotonic())
+            self._arrival_timer_id = events.schedule(delay=delay, callback=self._check_arrivals)
+
+    def _check_arrivals(self) -> None:
+
+        self._arrival_timer_id = None
+
+        if not self._has_arrivals or core.shares.rescanning:
+            # Scanned meanwhile, or when this scan ends
+            return
+
+        if self._is_checking or self._snapshot is None:
+            self._schedule_arrivals()
+            return
+
+        self.check()
 
     def check(self) -> None:
         """Look for changes without blocking the program."""
@@ -219,8 +300,7 @@ class FolderWatcher:
 
         events.invoke_main_thread(self._checked, old_snapshot, new_snapshot, unavailable_paths)
 
-    @staticmethod
-    def _checked(old_snapshot, new_snapshot, unavailable_paths) -> None:
+    def _checked(self, old_snapshot, new_snapshot, unavailable_paths) -> None:
 
         if core.shares.rescanning:
             # The scan sees it all, and says what it can't read
@@ -231,7 +311,7 @@ class FolderWatcher:
                            for _virtual_name, folder_path in core.shares.unavailable_shares)
         core.shares.set_unavailable_folders(unavailable_paths)
 
-        if has_returned or new_snapshot != old_snapshot:
+        if has_returned or self._has_arrivals or new_snapshot != old_snapshot:
             events.emit("souldigger-folders-changed", old_snapshot, new_snapshot)
 
     def folders_changed(self, old_snapshot, new_snapshot) -> None:

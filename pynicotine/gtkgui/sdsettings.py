@@ -956,7 +956,8 @@ class SouldiggerSettings:
 
         downloads = [
             group(_("Where and how")),
-            Row("folder", _("Download folder"), "", "transfers", "downloaddir"),
+            Row("folder", _("Download folder"), "", "transfers", "downloaddir", set=core.shares.set_download_folder,
+                apply=core.shares.rescan_shares),
             # As in SoulseekQt, a song downloaded on its own goes in a folder named as the one it comes from
             Row("choice", _("Where single songs go"),
                 _("The ones you download one by one. Whole folders are always saved with their own name"),
@@ -967,7 +968,7 @@ class SouldiggerSettings:
             Row("switch", _("Also share what you download"),
                 _("Others can download it from you too. That way music spreads and the network works "
                   "better"), "transfers",
-                "sd_share_downloads", set=core.shares.set_share_downloads),
+                "sd_share_downloads", set=core.shares.set_share_downloads, apply=core.shares.rescan_shares),
             # The "clear finished" everyone uses in SoulseekQt
             Row("switch", _("Clear finished ones automatically"),
                 _("They disappear from the list when they finish. The files stay on your disk"), "transfers",
