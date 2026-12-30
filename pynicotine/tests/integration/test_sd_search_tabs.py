@@ -124,6 +124,12 @@ class SearchTabsTest(TestCase):
         self.assertEqual(self.results["closed"], [0, False, True])
         self.assertTrue(self.results["filters after closing all"])
 
+    def test_closing_the_last_one_goes_straight_to_the_start(self):
+        """Not one frame of an empty notebook, without the first row."""
+
+        self.assertEqual(self.results["closed at once"], [1, True, True, ""])
+        self.assertEqual(self.results["start tab"], [True, False])
+
     def test_answers_go_in_between_frames(self):
         """None at once, all of them in the end, and the same rows as added in one go."""
 

@@ -146,6 +146,13 @@ def main():
 
         for term in reversed(TERMS):
             pages[term].on_close()
+
+            if term == TERMS[0]:
+                # Before the next frame: the start is already there, and the first row never goes
+                results["closed at once"] = [
+                    searches.get_n_pages(), searches.get_current_page() is searches.sd_new_search_page,
+                    searches.parent.get_visible(), window.search_entry.get_text()]
+
             yield
 
             if term == TERMS[1]:
@@ -153,6 +160,18 @@ def main():
 
         results["closed"] = [len(searches.pages), searches.sd_tabs_end.get_visible(),
                              searches.sd_filters_button.get_parent() is None]
+
+        # With the start open in its own tab, closing the only search leaves the start without a tab, at once too
+        core.search.do_search("beside the start", "global")
+        yield
+        searches.on_new_search_tab()
+        yield
+        start_tab = searches._sd_get_tab_widget(searches.sd_new_search_page)  # pylint: disable=protected-access
+        results["start tab"] = [start_tab.get_visible()]
+        list(searches.pages.values())[0].on_close()
+        results["start tab"].append(start_tab.get_visible())
+        yield
+
         core.search.do_search("again", "global")
         yield
         results["filters after closing all"] = searches.sd_filters_button.get_mapped()

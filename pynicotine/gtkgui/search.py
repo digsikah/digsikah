@@ -430,6 +430,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if self.file_properties is not None:
             self.file_properties.destroy()
 
+        # No start page any more after the last search
+        self.wishes_data = None
         super().destroy()
 
     def on_focus(self, *_args):
@@ -753,21 +755,26 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         rectangle.width, rectangle.height = self._sd_get_tabs_end_size()
         return True
 
+    def _sd_add_new_search_page(self):
+
+        if self.sd_new_search_page is not None:
+            return
+
+        page = Gtk.Box(visible=True)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True, visible=True)
+        page.append(content)
+        # Before searching: the empty screen, inside the same card as a search with results
+        add_css_class(content, "sd-empty-card")
+        from pynicotine.gtkgui.sdsearchhome import SearchHome
+        self.sd_search_home = SearchHome(self)
+        content.append(self.sd_search_home.widget)
+
+        self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
+        self.sd_new_search_page = page
+
     def on_new_search_tab(self, *_args):
 
-        if self.sd_new_search_page is None:
-            page = Gtk.Box(visible=True)
-            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True, visible=True)
-            page.append(content)
-            # Before searching: the empty screen, inside the same card as a search with results
-            add_css_class(content, "sd-empty-card")
-            from pynicotine.gtkgui.sdsearchhome import SearchHome
-            self.sd_search_home = SearchHome(self)
-            content.append(self.sd_search_home.widget)
-
-            self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
-            self.sd_new_search_page = page
-
+        self._sd_add_new_search_page()
         self.set_current_page(self.sd_new_search_page)
 
         if self.wishes_data is not None and self.sd_search_home is not None:
@@ -795,6 +802,28 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if self.sd_new_search_page is not None:
             self.remove_page(self.sd_new_search_page)
 
+    def remove_page(self, page, page_args=None):
+
+        if self.wishes_data is None or page is self.sd_new_search_page:
+            super().remove_page(page, page_args)
+            return
+
+        # Closing the last search goes back to the start of Search, as closing the last tab of a browser. The start is
+        # there before the search goes: an empty notebook hides its whole first row, and shows the screen under it
+        is_last = self.get_n_pages() == 1
+
+        if is_last:
+            self._sd_add_new_search_page()
+
+        super().remove_page(page, page_args)
+
+        if is_last:
+            self.on_new_search_tab()
+
+        elif self.get_n_pages() == 1:
+            # Only the start is left, which has no tab when it's alone
+            self._sd_update_hero(self.get_current_page())
+
     def _sd_on_page_removed(self, _notebook, page, _page_num):
 
         if page is self.sd_new_search_page:
@@ -802,7 +831,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_new_search_page = None
             release_page(page)
 
-        # Closing the tab of the last search goes back to the start of Search, as closing the last tab of a browser
+        # In case the notebook is left empty any other way
         idle_add(self._sd_after_last_tab_closed)
 
     def _sd_after_last_tab_closed(self):
