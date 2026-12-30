@@ -309,6 +309,26 @@ class CoverInSightTest(TestCase):
         PlayerWindow._on_check_sight(window)
         return window
 
+    def test_the_click_of_the_bar_does_not_cover_it(self):
+        """Held over the main window while the pointer is on the button, unless you go to another program."""
+
+        from pynicotine.gtkgui.sdplayer import MiniPlayer          # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
+
+        for is_open, has_pointer in ((True, True), (True, False), (False, True)):
+            player = Mock()
+            player.cover_button.is_open = is_open
+            player.cover_pointer.contains_pointer.return_value = has_pointer
+            MiniPlayer._hold_window(player)
+            player.window_view.hold_over.assert_called_once_with(is_open and has_pointer)
+
+        for is_active in (True, False):
+            window = Mock(flight=None, _flight_id=None, _is_cloaked=False, is_list=False)
+            window.widget.is_active.return_value = False
+            window.player.window.widget.is_active.return_value = is_active
+            PlayerWindow._on_check_sight(window)
+            self.assertEqual(window.hold_over.called, not is_active)
+
     def test_covered_the_bar_has_it(self):
 
         window = self.check(is_covered=True)
@@ -467,7 +487,7 @@ class CoverClickTest(TestCase):
 
         player = self.click(has_pointer=True, says_close=False, is_in_sight=False)
         player.window_view.present.assert_called_once()
-        player.cover_button.set_open.assert_called_once_with(True)
+        player.on_window_visible.assert_called_once_with(True)
 
     def test_with_the_keyboard_it_looks_at_the_window(self):
 

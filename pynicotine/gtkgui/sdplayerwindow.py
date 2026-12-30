@@ -328,6 +328,7 @@ class PlayerWindow(Window):
         self._flight_id = None
         self._reveal_id = None    # while the window is open but not seen yet
         self._is_cloaked = False
+        self._is_held_over = False  # over the main window, that a click on the bar puts over the others
         self._sight_id = None     # until Windows has put the windows one over the other
         self._mica_id = None      # until Mica is as it will be, or its colour can be read
         self._mica_colours = {}   # the one it had here, with dark mode and without it
@@ -1365,6 +1366,9 @@ class PlayerWindow(Window):
 
         self._sight_id = None
 
+        if not self.widget.is_active() and not self.player.window.widget.is_active():
+            self.hold_over(False)  # you've gone to another program
+
         # On its way, it's the flight that says where the cover is, and it's looked at again when it arrives
         if self.is_visible() and self.flight is None and self._flight_id is None and not self._is_cloaked:
             is_in_sight_now = not self.is_covered()
@@ -1676,9 +1680,44 @@ class PlayerWindow(Window):
 
         return self.is_visible() and bool(self._call_windows(call))
 
+    def hold_over(self, is_held):
+        """While the pointer is on the cover of the bar. With the click that closes this window, Windows puts the main
+        one over it before anyone knows of that click: it vanished for a moment, and then it left from there."""
+
+        if is_held == self._is_held_over:
+            return
+
+        self._is_held_over = is_held
+        self._place_on_top()
+
+        if not is_held and self.is_visible():
+            self._stay_under_other_programs()
+
+    def _stay_under_other_programs(self):
+        """What isn't always on top any more goes over all the others, also those of the program you've gone to."""
+
+        def call(user32, handle, wintypes):
+
+            from ctypes import byref  # pylint: disable=import-outside-toplevel
+
+            user32.GetForegroundWindow.restype = wintypes.HWND
+            front, process, own_process = user32.GetForegroundWindow(), wintypes.DWORD(), wintypes.DWORD()
+
+            if not front:
+                return
+
+            user32.GetWindowThreadProcessId(wintypes.HWND(front), byref(process))
+            user32.GetWindowThreadProcessId(handle, byref(own_process))
+
+            if process.value != own_process.value:
+                user32.SetWindowPos(handle, wintypes.HWND(front), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+
+        if not self.pin_button.get_active():
+            self._call_windows(call)
+
     def _place_on_top(self):
 
-        is_on_top = self.pin_button.get_active()
+        is_on_top = self.pin_button.get_active() or self._is_held_over
 
         def call(user32, handle, wintypes):
             flags = 0x0001 | 0x0002 | 0x0010  # SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE

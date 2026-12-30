@@ -405,6 +405,7 @@ class MiniPlayer:
         # Whether the window is covered is only known by looking
         self.cover_pointer = Gtk.EventControllerMotion()
         self.cover_pointer.connect("enter", self.on_cover_pointed)
+        self.cover_pointer.connect("leave", self.on_cover_left)
         self.cover_button.add_controller(self.cover_pointer)
         press = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         press.connect("pressed", self.on_cover_pressed)
@@ -1579,14 +1580,30 @@ class MiniPlayer:
 
         if self.file_path is not None:
             self._create_window()
+            self._hold_window()
             self.window_view.prepare()
+
+    def on_cover_left(self, *_args):
+
+        if self.window_view is not None:
+            self.window_view.hold_over(False)
+
+    def _hold_window(self):
+        """With the pointer on the button that closes it, a click doesn't put the main window over it."""
+
+        if self.window_view is not None:
+            self.window_view.hold_over(self.cover_button.is_open and self.cover_pointer.contains_pointer())
+
+    def on_window_visible(self, is_visible):
+        self.cover_button.set_open(is_visible)
+        self._hold_window()
 
     def _create_window(self):
 
         if self.window_view is None:
             # pylint: disable-next=import-outside-toplevel
             from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
-            self.window_view = PlayerWindow(self, self.cover_button.set_open, self.cover_button.set_away)
+            self.window_view = PlayerWindow(self, self.on_window_visible, self.cover_button.set_away)
 
             for signal_name in ("notify::is-active", "notify::maximized"):
                 self.window.widget.connect(signal_name, self.on_windows_changed)
@@ -1597,7 +1614,7 @@ class MiniPlayer:
             self.window_view.check_sight()
 
     def on_cover_pressed(self, *_args):
-        """Windows has just put the main window over the one that is about to close."""
+        """With a finger, that doesn't point first, Windows has just put the main window over the one that closes."""
 
         if self.window_view is not None and self.cover_button.is_open:
             self.window_view.stay_over()
@@ -1617,7 +1634,7 @@ class MiniPlayer:
             self.window_view.close()
         else:
             self.window_view.present()
-            self.cover_button.set_open(True)
+            self.on_window_visible(True)
 
     # Signals #
 
