@@ -136,6 +136,11 @@ class SearchTabsTest(TestCase):
         self.assertTrue(in_steps["unique ids"])
         self.assertEqual(in_steps["closed"], [0, True])
 
+    def test_only_late_results_wait(self):
+        """Those that came in time and are still in the queue go in the list, not behind "Show new results"."""
+
+        self.assertEqual(self.results["in time"], {"holds at once": False, "shown": [480, 0], "late": [480, True]})
+
     def test_results_arrive_while_it_draws(self):
         """"Searching…" pulses without a pause: the results can't wait for a free moment."""
 

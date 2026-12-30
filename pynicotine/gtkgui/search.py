@@ -272,6 +272,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_responses = deque()
         self.sd_responses_source_id = None
         self.sd_responding_page = None
+        self.sd_responses_added_at = 0
+        self.sd_num_responses = 0  # that have arrived
         self.sd_is_adding_responses = False
         self.sd_pages_to_count = set()
         self.sd_count_timer_id = None
@@ -1464,7 +1466,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     # Results a few at a time #
 
     RESPONSES_TIME = 0.006  # seconds in a row: with 60 frames per second there are 16.7 ms for everything
-    RESPONSES_PAUSE = 10    # ms, for the window to draw
+    RESPONSES_MAX_TIME = 0.08  # seconds in a row, while more answers come than fit in that
+    RESPONSES_PAUSE = 10    # ms, for the window to draw. Longer after a step that took longer
     COUNT_DELAY = 200       # ms
 
     def _sd_on_response(self, msg):
@@ -1472,18 +1475,27 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         to a third of a second just when the tab opens, so they wait here and go in between frames."""
 
         self.sd_responses.append(msg)
+        self.sd_num_responses += 1
 
         if self.sd_responses_source_id is None:
+            self.sd_responses_added_at = monotonic()  # the time without answers doesn't count
             # Not when idle: on Windows, while "Searching…" pulses there is always a frame to draw first, and the
             # results would wait until you went to another section
             self.sd_responses_source_id = GLib.timeout_add(self.RESPONSES_PAUSE, self._sd_add_responses)
 
     def _sd_add_responses(self):
 
-        ends_at = monotonic() + self.RESPONSES_TIME
+        # As long as the window took to draw since the last time. With a fixed time, a list that takes long to draw got
+        # its results seconds after they had arrived
+        started_at = monotonic()
+        ends_at = started_at + min(max(started_at - self.sd_responses_added_at, self.RESPONSES_TIME),
+                                   self.RESPONSES_MAX_TIME)
         self.sd_is_adding_responses = True
+        waiting_views = []
 
         try:
+            waiting_views = self._sd_expect_waiting_files()
+
             while self.sd_responses or self.sd_responding_page is not None:
                 page = self.sd_responding_page
 
@@ -1507,12 +1519,42 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             raise
 
         finally:
+            for view in waiting_views:
+                # Now, not in a moment, so that it counts in the pause
+                view.show_new_rows()
+
             self.sd_is_adding_responses = False
+            self.sd_responses_added_at = monotonic()
             has_more = bool(self.sd_responses) or self.sd_responding_page is not None
-            self.sd_responses_source_id = (
-                GLib.timeout_add(self.RESPONSES_PAUSE, self._sd_add_responses) if has_more else None)
+            # At least half of the time is for the window. The longer the list, the longer it takes to show it again,
+            # and with thousands of rows it stopped for seconds
+            pause = max(self.RESPONSES_PAUSE, int((self.sd_responses_added_at - started_at) * 1000))
+            self.sd_responses_source_id = GLib.timeout_add(pause, self._sd_add_responses) if has_more else None
 
         return GLib.SOURCE_REMOVE
+
+    def _sd_expect_waiting_files(self):
+        """One by one, each row makes GTK go through the list again, and they never caught up with what arrived.
+        Returns the lists that now wait for show_new_rows()."""
+
+        num_files = {}
+        views = []
+
+        for msg in self.sd_responses:
+            num_files[msg.token] = (
+                num_files.get(msg.token, 0) + len(msg.public_files or ()) + len(msg.private_files or ()))
+
+        for token, num_page_files in num_files.items():
+            page = self.pages.get(token)
+
+            if page is not None and not page.sd_holding and page.num_results_found < page.max_results:
+                page.tree_view.expect_new_rows(num_page_files)
+                views.append(page.tree_view)
+
+        return views
+
+    def sd_get_num_added_responses(self):
+        return self.sd_num_responses - len(self.sd_responses) - int(self.sd_responding_page is not None)
 
     def sd_count_later(self, page):
         """The number of results changes a few times per second, not in every frame: each one measures the row of tabs
@@ -3910,6 +3952,7 @@ class Search:  # pylint: disable=too-many-public-methods
     # Late results: "Show N new results" #
 
     HOLD_AFTER_SECONDS = 3
+    HOLD_RETRY_DELAY = 50  # ms
 
     # "Searching…", "No results" and "Nothing matches the filters", as in the rest of the program #
 
@@ -4195,7 +4238,15 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.sd_hold_timer_id = GLib.timeout_add_seconds(self.HOLD_AFTER_SECONDS, self._on_start_holding)
 
-    def _on_start_holding(self):
+    def _on_start_holding(self, num_responses=None):
+
+        if num_responses is None:
+            num_responses = self.searches.sd_num_responses
+
+        if self.searches.sd_get_num_added_responses() < num_responses:
+            # Those that came in time and still wait for their turn aren't late
+            self.sd_hold_timer_id = GLib.timeout_add(self.HOLD_RETRY_DELAY, self._on_start_holding, num_responses)
+            return False
 
         self.sd_hold_timer_id = None
         self.sd_holding = True

@@ -2248,6 +2248,15 @@ class ColumnTreeView:
             if self._round_idle_id is None:
                 self._round_idle_id = GLib.idle_add(self._end_round, priority=GLib.PRIORITY_HIGH)
 
+    def show_new_rows(self):
+        """The rows that expect_new_rows() waited for, without waiting for the end of the round."""
+
+        if self._apart is not None and self._resort_timer_id is not None:
+            # In the same go: showing the list again is what takes long
+            self._resort_now()
+
+        self._put_back()
+
     def _end_round(self):
 
         self._round_idle_id = None
