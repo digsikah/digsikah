@@ -73,6 +73,6 @@ class WindowPictureTest(TestCase):
         picture = create_window_picture(self.show_window())
         self.assertIsNotNone(picture)
 
-        # They raise an error if Windows refuses them
-        picture.send_small(250, 176)
+        # They raise an error if Windows refuses them, as it does with a small one that is larger than it asked for
+        picture.send_small(120, 80)
         picture.send_large()

@@ -121,23 +121,6 @@ def steps(window, folder, log_event):
     pictures = window.sd_window_picture
     print("PROBE picture", pictures, flush=True)
 
-    def follow(name):
-        original = getattr(pictures, name)
-
-        def run(*args):
-            start = time.perf_counter()
-            try:
-                original(*args)
-            except Exception as error:
-                print("PROBE error", name, repr(error), flush=True)
-                raise
-            print("PROBE", name, round(start * 1000), args, "took", round((time.perf_counter() - start) * 1000),
-                  flush=True)
-
-        setattr(pictures, name, run)
-
-    follow("send_small")
-    follow("send_large")
     click(664, 746)
     yield 1200
     click(664, 746)
@@ -195,6 +178,26 @@ def drive(folder):
     from gi.repository import GLib
     from pynicotine.gtkgui import mainwindow
     original = mainwindow.MainWindow.__init__
+    from pynicotine.gtkgui import sdwindowpicture
+
+    def follow(name):
+        method = getattr(sdwindowpicture.WindowPicture, name)
+
+        def run(self, *args):
+            start = time.perf_counter()
+            try:
+                result = method(self, *args)
+            except Exception as error:
+                print("PROBE error", name, args, repr(error), flush=True)
+                raise
+            print("PROBE call", name, round(start * 1000), args, "took", round((time.perf_counter() - start) * 1000),
+                  flush=True)
+            return result
+
+        setattr(sdwindowpicture.WindowPicture, name, run)
+
+    for name in ("send_small", "send_large", "_install", "_set_ours", "_on_refresh"):
+        follow(name)
 
     def log_event(name):
         with open(os.path.join(folder, "events"), "a", encoding="utf-8") as handle:

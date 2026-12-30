@@ -20,6 +20,7 @@ from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.logfacility import log
 
 WM_DWMSENDICONICTHUMBNAIL, WM_DWMSENDICONICLIVEPREVIEWBITMAP = 0x0323, 0x0326
+PICTURE_MESSAGES = {WM_DWMSENDICONICTHUMBNAIL, WM_DWMSENDICONICLIVEPREVIEWBITMAP}
 DWMWA_FORCE_ICONIC_REPRESENTATION, DWMWA_HAS_ICONIC_BITMAP = 7, 10
 SUBCLASS_ID = 1
 REFRESH_TIME = 1000  # milliseconds. While it's in sight, Windows asks for another one as soon as it's told that it's old
@@ -96,10 +97,10 @@ class WindowPicture:
 
         self._procedure = procedure_type(self._on_message)
 
-        # A window that is realized again has a new handle
-        window.connect("realize", lambda *_args: self._install())
+        # A window that is hidden and shown again can have a new handle
+        window.connect("map", lambda *_args: self._install())
 
-        if window.get_realized():
+        if window.get_mapped():
             self._install()
 
     def _install(self):
@@ -115,9 +116,15 @@ class WindowPicture:
         for attribute in (DWMWA_FORCE_ICONIC_REPRESENTATION, DWMWA_HAS_ICONIC_BITMAP):
             self._dwmapi.DwmSetWindowAttribute(self._handle, attribute, self._ctypes.byref(value), 4)
 
+        self._dwmapi.DwmInvalidateIconicBitmaps(self._handle)
+
     def _on_message(self, handle, message, wparam, lparam, _subclass_id, _data):
 
         try:
+            if message in PICTURE_MESSAGES and not self.window.get_width():
+                # Not painted yet: Windows is told when it is
+                return 0
+
             if message == WM_DWMSENDICONICTHUMBNAIL:
                 self.send_small((lparam >> 16) & 0xFFFF, lparam & 0xFFFF)
                 return 0
