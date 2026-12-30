@@ -105,6 +105,7 @@ class Row(NamedTuple):
     can_cut_detail: bool = False
     second_line: str = ""           # under the name, instead of the bar
     is_inert: bool = False          # it only says something: there's nothing to filter by
+    artist: "str | None" = None     # with their picture, in a list that has where to read them from
 
 
 class RowCell(Gtk.Box):
@@ -113,11 +114,20 @@ class RowCell(Gtk.Box):
 
     __gtype_name__ = "SdStatsRow"
 
-    def __init__(self, is_tall=False):
+    def __init__(self, is_tall=False, pictures=None):
+        """pictures: the CoverLoader of the artists, if the row is about one."""
 
         super().__init__(spacing=12)
         add_css_class(self, "sd-stats-row")
         self.is_tall = is_tall
+        self.pictures = pictures
+        self.circle = None
+
+        if pictures is not None:
+            # It uses the pieces of this page
+            from pynicotine.gtkgui.sdartistcell import ArtistCircle  # pylint: disable=import-outside-toplevel
+            self.circle = ArtistCircle(32)
+            self.append(self.circle)
         self.row = None
 
         self.avatar = PersonAvatar("", size="small")
@@ -158,7 +168,7 @@ class RowCell(Gtk.Box):
 
         self.row = None
 
-        for widget in (self.avatar.widget, self.leading_flag, self.middle):
+        for widget in filter(None, (self.circle, self.avatar.widget, self.leading_flag, self.middle)):
             widget.set_visible(False)
 
         self.note_label.set_visible(True)
@@ -193,6 +203,12 @@ class RowCell(Gtk.Box):
         self.meter.set_fraction(row.fraction, start=row.fraction if start is None else start)
         self.set_tooltip_text(row.tooltip or None)
 
+        if self.circle is not None:
+            self.circle.set_visible(row.artist is not None)
+
+            if row.artist is not None:
+                self.circle.show_artist(row.artist, self.pictures)
+
         self.avatar.widget.set_visible(is_user)
         self.leading_flag.set_visible(not is_user and row.country is not None)
         # Centred with the ink of the name and the bar, not with their boxes, which leave room over the capitals
@@ -225,8 +241,9 @@ class RowList(Gtk.Stack):
     TALL_ROW_HEIGHT = 48
     MARGIN = 20  # over the first row and under the last one
 
-    def __init__(self, on_click, on_menu, is_tall=False, on_hover=None, ban_marks=None):
-        """on_click(key); on_menu(widget, row, pos_x, pos_y) → whether there is a menu; on_hover(row or None)."""
+    def __init__(self, on_click, on_menu, is_tall=False, on_hover=None, ban_marks=None, pictures=None):
+        """on_click(key); on_menu(widget, row, pos_x, pos_y) → whether there is a menu; on_hover(row or None);
+        pictures: the CoverLoader of a list of artists."""
 
         super().__init__(vexpand=True, hexpand=True)
         self.on_click = on_click
@@ -234,6 +251,7 @@ class RowList(Gtk.Stack):
         self.on_hover = on_hover
         self.is_tall = is_tall
         self.ban_marks = ban_marks
+        self.pictures = pictures
         self.rows = []
         self.note = ""
         self.selected = None
@@ -370,7 +388,7 @@ class RowList(Gtk.Stack):
 
     def _on_setup(self, _factory, list_item):
 
-        cell = RowCell(self.is_tall)
+        cell = RowCell(self.is_tall, self.pictures)
         list_item.set_child(cell)
         add_context_click(cell, lambda pos_x, pos_y: cell.row is not None and self.on_menu(
             cell, cell.row, pos_x, pos_y))
@@ -1147,9 +1165,10 @@ class MapLegend(Gtk.Box):
             self.levels.append(square)
             self.append(square)
 
-        self.append(new_label(_("More files"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        self.more_label = new_label(_("More files"), css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        self.append(self.more_label)
 
-    def set_maximum(self, maximum):
+    def set_maximum(self, maximum, format_count=format_files):
         """The files of the country with the most."""
 
         for square, (first, last) in zip(self.levels, get_level_ranges(maximum)):
@@ -1157,9 +1176,9 @@ class MapLegend(Gtk.Box):
                 # With so few files, no country can be in this one
                 square.set_tooltip_text(None)
             elif first == last:
-                square.set_tooltip_text(format_files(first))
+                square.set_tooltip_text(format_count(first))
             else:
-                square.set_tooltip_text(f"{humanize(first)}–{format_files(last)}")
+                square.set_tooltip_text(f"{humanize(first)}–{format_count(last)}")
 
 
 class MapZoomButtons(Gtk.Box):
@@ -1210,9 +1229,7 @@ class WorldProgress(Gtk.Box):
         """on_country_clicked(code): the first one or the latest one, that is a link."""
 
         super().__init__(spacing=12, margin_start=16, margin_end=16, margin_bottom=12)
-        self.set_tooltip_text(
-            _("Since the first day, whatever the period") + "\n"
-            + _("The countries of the world are the 193 of the United Nations, Vatican City and Palestine"))
+        self.world_text = _("The countries of the world are the 193 of the United Nations, Vatican City and Palestine")
         self.count_label = new_label(css_classes=("sd-small",), ellipsize=False)
         self.meter = Meter()
         self.news_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
@@ -1249,6 +1266,8 @@ class WorldProgress(Gtk.Box):
     def set_countries(self, first_days, today, is_up):
         """first_days: {country: day of its first file}, the first one at the beginning."""
 
+        self.set_tooltip_text(_("Since the first day, whatever the period") + "\n" + self.world_text)
+
         codes = list(first_days)
         names = [get_country_name(code) for code in codes]
         month_start = today.replace(day=1).toordinal()
@@ -1282,6 +1301,17 @@ class WorldProgress(Gtk.Box):
         self.news_label.set_tooltip_text(
             ", ".join(new_names[-self.MAX_TOOLTIP_NAMES:]) if has_number else None)
         self._update_news()
+
+    def set_artist_countries(self, codes):
+        """Of your artists, who have no first day: only how many, and the bar."""
+
+        self.set_countries(dict.fromkeys(codes, 0), date.max, True)
+        self.country_box.set_visible(False)
+        self.set_tooltip_text(self.world_text)
+
+        if len(codes) == len(WORLD_COUNTRIES):
+            self.count_label.set_label(_("World complete!"))
+            self.count_label.set_tooltip_text(None)
 
     def set_width(self, width):
         """How wide the card leaves it."""
@@ -1437,6 +1467,14 @@ class StatisticsPage:
         cards["users"].extras.append(self.users_label)
         self.country_arrows = CountryArrows(lambda code: self.toggle("country", code))
         cards["map"].add_controls(self.country_arrows)
+
+        if self.map is not None:
+            self.large_map_button = Gtk.Button(icon_name="sd-full-screen-symbolic", valign=Gtk.Align.CENTER,
+                                               tooltip_text=_("Open the large map"))
+            add_css_class(self.large_map_button, "sd-icon-button")
+            set_name(self.large_map_button, _("Open the large map"))
+            self.large_map_button.connect("clicked", lambda *_args: self.own_profile.show_map())
+            cards["map"].add_controls(self.large_map_button)
 
         for card_id, content in contents.items():
             if card_id != "map":

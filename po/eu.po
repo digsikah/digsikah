@@ -22302,3 +22302,51 @@ msgstr "Zure zerrendak eta beste abestiak, elkarrekin"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat da, eskuinean."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Your artists"
+msgstr "Zure artistak"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Open the large map"
+msgstr "Ireki mapa handia"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "All the countries"
+msgstr "Herrialde guztiak"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Where your artists are from"
+msgstr "Nongoak diren zure artistak"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More artists"
+msgstr "Artista gehiago"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "It isn't known yet where your artists are from: Digsikah finds it out along with their photos."
+msgstr "Oraindik ez dakigu nongoak diren zure artistak: Digsikah-ek argazkiak bilatzean jakiten du."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Took"
+msgstr "Eraman du"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "They took"
+msgstr "Eraman dute"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Decade"
+msgstr "Hamarkada"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "The last time"
+msgstr "Azken aldia"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Main decade"
+msgstr "Hamarkada nagusia"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More details"
+msgstr "Xehetasun gehiago"

@@ -24745,3 +24745,51 @@ msgstr "Vos listes et vos autres morceaux, ensemble"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "Dans « Votre collection », l'onglet Morceaux a les deux. Ce que vous écoutez est un bouton, à droite."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Your artists"
+msgstr "Vos artistes"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Open the large map"
+msgstr "Ouvrir la grande carte"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "All the countries"
+msgstr "Tous les pays"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Where your artists are from"
+msgstr "D'où viennent vos artistes"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More artists"
+msgstr "Plus d'artistes"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "It isn't known yet where your artists are from: Digsikah finds it out along with their photos."
+msgstr "On ne sait pas encore d'où viennent vos artistes : Digsikah le découvre en cherchant leurs photos."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Took"
+msgstr "A pris"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "They took"
+msgstr "Ont pris"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Decade"
+msgstr "Décennie"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "The last time"
+msgstr "La dernière fois"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Main decade"
+msgstr "Décennie principale"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More details"
+msgstr "Plus de détails"

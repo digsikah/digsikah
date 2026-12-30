@@ -344,10 +344,13 @@ class WorldMap(Gtk.Widget):
     POINTED_GLOW = 0.4     # how much of it the country under the pointer has
 
     BUBBLE_GAP = 12  # from the pointer, or from the country, to its name
+    CARD_GAP = 8     # from the country to its card
+    MAX_NEAR_ISLANDS = 1.5  # times the height of the largest piece, to be under them too
+    MAX_CARD_COUNTRY = 240  # a country larger than this has its card by the pointer
 
-    def __init__(self, on_click, get_text):
+    def __init__(self, on_click, get_text, create_card=None):
         """on_click(code); get_text(code) → what is said of the country under the pointer, whether it's
-        painted or not."""
+        painted or not. create_card(code): on a large map, a widget that says more, instead of the text."""
 
         super().__init__(hexpand=True, vexpand=True, accessible_role=Gtk.AccessibleRole.IMG)
         self.add_css_class("sd-world-map")
@@ -390,8 +393,10 @@ class WorldMap(Gtk.Widget):
 
         # Like a tooltip, but at once: with countries this small, it has to be seen which one a click would choose
         self._pointer = None
-        self._bubble = Gtk.Label(visible=False, can_target=False)
-        add_css_class(self._bubble, "sd-map-bubble")
+        self._create_card = create_card
+        self._card_code = None
+        self._bubble = (Gtk.Label if create_card is None else Gtk.Box)(visible=False, can_target=False)
+        add_css_class(self._bubble, "sd-map-bubble" if create_card is None else "sd-map-card")
         self._bubble.set_parent(self)
 
         click = Gtk.GestureClick()
@@ -412,6 +417,7 @@ class WorldMap(Gtk.Widget):
         motion.connect("motion", self._on_motion)
         motion.connect("leave", self._on_leave)
         self.add_controller(motion)
+        self.connect("unmap", self._on_unmap)
 
     def set_values(self, values, selected=None):
         """values: {country code: files}."""
@@ -595,20 +601,56 @@ class WorldMap(Gtk.Widget):
     def _hide_bubble(self):
         self._bubble.set_visible(False)
 
+    def _show_card(self, code):
+
+        # Before its content changes: while it's hidden, GTK keeps the size it had
+        self._bubble.set_visible(True)
+
+        if code != self._card_code:
+            self._card_code = code
+
+            if (card := self._bubble.get_first_child()) is not None:
+                self._bubble.remove(card)
+
+            self._bubble.append(self._create_card(code))
+
+        self.queue_allocate()
+
+    def update_card(self):
+        """What the cards say has changed."""
+
+        self._card_code = None
+
+        if self._create_card is not None:
+            self._hide_bubble()
+
     def _get_bubble_target(self):
         """What the name goes over: the pointer, or the country chosen in a list. As (x, top, bottom)."""
 
-        if self._pointer is not None:
+        code = self.highlighted if self._create_card is None else self._card_code
+        country = next((country for country in get_countries() if country.code == code), None)
+        box = None if country is None else country.box
+        scale, left, top = self._get_transform()
+
+        if self._pointer is not None and (
+                self._create_card is None or box is None
+                or max(box[2:]) * scale > self.MAX_CARD_COUNTRY * get_ui_scale()):
             pos_x, pos_y = self._pointer
             return pos_x, pos_y, pos_y
-
-        box = next((country.box for country in get_countries() if country.code == self.highlighted), None)
 
         if box is None:
             return None
 
-        scale, left, top = self._get_transform()
         pos_x, pos_y, width, height = box
+
+        if self._create_card is not None:
+            # Also under Sicily, that is another piece, but not under islands as far as the Canaries
+            bounds = country.path.get_bounds()[1]
+            whole_height = bounds.get_y() + bounds.get_height() - pos_y
+
+            if whole_height < height * self.MAX_NEAR_ISLANDS:
+                height = max(height, whole_height)
+
         return left + (pos_x + width / 2) * scale, top + pos_y * scale, top + (pos_y + height) * scale
 
     def _on_zoom(self, progress):
@@ -718,8 +760,16 @@ class WorldMap(Gtk.Widget):
         code = self.get_land_at(*self._pointer)
         self.set_highlighted(code if code in self.values else None)
 
-        if code is not None:
+        if code is not None and self._create_card is not None:
+            self._show_card(code)
+        elif code is not None:
             self._show_bubble(self.get_text(code))
+
+    def _on_unmap(self, *_args):
+        """Out of sight, its pictures are megabytes for nothing: they are drawn again when it's back."""
+
+        self._picture = self._land_shape = self._marks = None
+        self._picture_key = self._land_shape_key = self._marks_key = None
 
     def _on_leave(self, *_args):
         self._pointer = None
@@ -747,6 +797,13 @@ class WorldMap(Gtk.Widget):
             centre, above, below = target
             pos_x = max(0, min(width - bubble_width, round(centre - bubble_width / 2)))
             pos_y = round(above - gap - bubble_height)
+
+            if self._create_card is not None:
+                # Under the country, that stays in sight, or over it when there's no room
+                is_by_pointer = above == below
+                gap = round(self.CARD_GAP * get_ui_scale())
+                under = round(below + (3 * gap if is_by_pointer else gap))
+                pos_y = under if under + bubble_height <= height else round(above - gap - bubble_height)
 
             if pos_y < 0:
                 # Below, away from the arrow of the pointer

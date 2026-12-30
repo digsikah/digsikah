@@ -164,6 +164,37 @@ class ProfileTest(TestCase):
         self.assertEqual(steps["profile_menu"], [True, False, 1])
         self.assertFalse(steps["empty"])
 
+    def test_large_map(self):
+        """What is shared there, Esc for all the countries again, and Back always to where you were."""
+
+        steps = self.results["large_map"]
+        self.assertEqual(steps["opened"], ["map", "ES", "Back to Statistics", {"ES": 2, "FR": 1}])
+        self.assertEqual(steps["facts"], [
+            "Genres", "House", "2 users", "Artists", "Artist 7", "2 users", "More details", "The first time", "Today",
+            "Main decade", "1990–1999"])
+        self.assertEqual(steps["escape"], [True, None, "map"])
+        # Of all the files, also those of no known country, as in the small map
+        self.assertEqual(steps["countries"][:4], ["Spain", "22%", "France", "11%"])
+        self.assertEqual(steps["artist"], ["artist", "map", True, "JM"])
+        self.assertEqual(steps["back"], ["stats", {"country": "ES"}])
+
+    def test_card_of_the_large_map(self):
+        """With only one user, what they took and not what is liked there. Of the others, only the name."""
+
+        self.assertEqual(self.results["large_map"]["card"], {
+            "ES": ["Spain", "2 users · 2 files", "Genre", "House", "2 users", "Artist", "Artist 7", "2 users", "Decade",
+                   "1990–1999", "2 users"],
+            "FR": ["France", "1 user · 1 file", "Took", "Artist 7", "Genre", "House"],
+            "JP": ["Japan"]})
+
+    def test_your_artists_on_the_large_map(self):
+
+        steps = self.results["large_map"]
+        self.assertEqual(steps["artists"][:2], [{"JM": 2}, False])
+        self.assertEqual(steps["artists"][2][:2], ["Jamaica", "2 artists"])
+        self.assertEqual(steps["artists_of"][:6], [
+            "Artist 7", "1 song", "Dub · Kingston", "Artist 8", "1 song", "Dub"])
+
     def test_an_album_plays_whole(self):
         self.assertEqual(self.results["collection_page"]["queue"], ["b", None, None])
 

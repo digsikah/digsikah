@@ -949,13 +949,14 @@ def get_quality_text(row):
 
 
 COLLECTION_PAGES = {"collection", "album", "artist"}
-PAGE_ORDER = ("profile", "edit", "history", "stats", "collection", "artist", "album")  # from the outside in
+PAGE_ORDER = ("profile", "edit", "history", "stats", "map", "collection", "artist", "album")  # from the outside in
 
 # Translated when they show, not when the module loads
 PAGE_TITLES = {
     "profile": lambda: _("Your profile"),
     "history": lambda: _("History"),
     "stats": lambda: _("Statistics"),
+    "map": lambda: _("Map"),
     "edit": lambda: _("Edit profile"),
     "collection": lambda: _("Your collection"),
     "album": lambda: _("Album"),
@@ -1006,6 +1007,7 @@ class OwnProfileView:
 
     CONTENT_WIDTH = 1000  # as Windows 11 Settings
     WIDE_CONTENT_WIDTH = 1320  # History and Statistics, with a table and several columns of cards
+    WHOLE_WIDTH = 100000  # the large map: it isn't read in lines, and any width makes it easier to see
     PROFILE_CARD_WIDTH = 320
     STACKED_WIDTH = 900  # with less, who you are goes over your music, not beside it
     STORIES_PERIOD = "30"
@@ -1029,6 +1031,8 @@ class OwnProfileView:
         self.crumbs = []  # the steps of the path that can go into its "…": (text, action, widgets)
         self.entry_page = None  # the album, the artist or the covers that the player opened: Back leaves from there
         self.stats_return_filters = None  # the filters of Statistics, when "Edit profile" or History opened from there
+        self.stats_return_position = 0    # and how far down it was, when the large map did
+        self.map_page = None              # the large map, once it's opened
         self.history_list = self.history_numbers = None
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
@@ -1129,7 +1133,13 @@ class OwnProfileView:
         self.period_dropdown.connect("notify::selected", self.on_period_selected)
         self.selectors_box = Gtk.Box(spacing=8)
         add_css_class(self.selectors_box, "sd-own-profile-selectors")
+        # On the large map, a third thing to see
+        self.map_box = self._segmented(
+            (("up", _("Uploads")), ("down", _("Downloads")), ("artists", _("Your artists"))), self.direction,
+            self.on_map_toggled)
+        self.map_box.set_visible(False)
         self.selectors_box.append(self.direction_box)
+        self.selectors_box.append(self.map_box)
         self.selectors_box.append(self.period_dropdown)
         self.selectors_box.append(self._create_history_button())
         self.selectors_box.append(self.stats_menu_button)
@@ -1188,7 +1198,7 @@ class OwnProfileView:
     def fit_filters(self):
         """The filters after the controls, or in a row of their own if they don't fit."""
 
-        controls = [self.direction_box, self.period_dropdown, self.history_button, self.stats_menu_button,
+        controls = [self.direction_box, self.map_box, self.period_dropdown, self.history_button, self.stats_menu_button,
                     self.filter_box]
         width = sum(widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for widget in controls) + 8 * 5
         parent = self.toolbar_rows if self.toolbar_width and width > self.toolbar_width else self.selectors_box
@@ -1282,11 +1292,16 @@ class OwnProfileView:
         self.toolbar_clamp.set_visible(not is_section or self.page_id != "collection")
         self.toolbar.set_margin_top(0 if is_section else GAP)
 
-        self.selectors_box.set_visible(self.page_id in {"history", "stats"})
+        is_map = self.page_id == "map"
+        self.selectors_box.set_visible(self.page_id in {"history", "stats", "map"})
+        self.direction_box.set_visible(not is_map)
+        self.map_box.set_visible(is_map)
+        self.period_dropdown.set_visible(not is_map or not self.map_page.is_artists)
+        self.stats_menu_button.set_visible(not is_map)
         self.filter_box.set_visible(self.page_id == "stats" and bool(self.stats_page.filters))
 
         # The title lined up with the page under it
-        maximum = self.CONTENT_WIDTH if is_profile else self.WIDE_CONTENT_WIDTH
+        maximum = self.CONTENT_WIDTH if is_profile else self.WHOLE_WIDTH if is_map else self.WIDE_CONTENT_WIDTH
 
         if self.toolbar_clamp.maximum != maximum:
             self.toolbar_clamp.maximum = maximum
@@ -1491,9 +1506,13 @@ class OwnProfileView:
 
         self._setting_toggle = True
 
-        for button in _children(self.direction_box):
-            if button.sd_value == self.direction and not button.get_active():
-                button.set_active(True)
+        is_artists = self.map_page is not None and self.map_page.is_artists
+
+        for box, value in ((self.direction_box, self.direction),
+                           (self.map_box, "artists" if is_artists else self.direction)):
+            for button in _children(box):
+                if button.sd_value == value and not button.get_active():
+                    button.set_active(True)
 
         self.period_dropdown.set_selected([period for period, _label in self.get_periods()].index(self.period))
         self._setting_toggle = False
@@ -1597,9 +1616,14 @@ class OwnProfileView:
         """To the dashboard, or to Statistics as you left it if "Edit profile" or History was opened from there."""
 
         if self.stats_return_filters is not None:
+            position = self.stats_return_position if self.page_id == "map" else 0
             self.history_filter = ""
             self.history_user = None
             self.show("stats", filters=self.stats_return_filters)
+
+            if position:
+                self.stats_page.show_from_position(position)
+
             return
 
         if self.page_id in {"album", "artist"}:
@@ -1630,7 +1654,8 @@ class OwnProfileView:
 
     def get_place_state(self):
         """The page you were on, and the filters, to come back to it."""
-        stats_position = self.stats_page.get_scroll_position() if self.page_id == "stats" else 0
+        stats_position = (self.stats_page.get_scroll_position() if self.page_id == "stats"
+                          else self.map_page.get_view() if self.page_id == "map" else 0)
         return (self.page_id, stats_position, self.collection_page.get_view(), self.collection_page.get_position(),
                 self.history_filter, self.direction, self.period,
                 self.opened_from_person, self._before_person, dict(self.stats_page.filters), self.history_user,
@@ -1652,6 +1677,10 @@ class OwnProfileView:
          trail, self.collection_page.album, self.collection_page.is_album_from_profile) = state
         self.collection_page.trail = list(trail)
         self.collection_page.return_to_view(collection_view)
+
+        if page_id == "map":
+            self.map_page.return_to_view(stats_position)
+
         self.show(page_id, direction=direction, filters=filters, is_section_kept=True)
         self.stats_return_filters = stats_return_filters
         self.entry_page = entry_page
@@ -1705,6 +1734,10 @@ class OwnProfileView:
         if not self.is_section_page():
             self.crumbs.append((_("Your profile"), "sdpath.profile", add_crumb(
                 _("Your profile"), _("Back to your profile"), self._on_crumb)))
+
+        if self.page_id == "map":
+            self.crumbs.append((_("Statistics"), "sdpath.statistics", add_crumb(
+                _("Statistics"), _("Back to %s") % _("Statistics"), lambda *_args: self._leave_page())))
 
         if self.page_id in {"album", "artist"}:
             self.crumbs.append((_("Your collection"), "sdpath.collection", add_crumb(
@@ -1773,7 +1806,8 @@ class OwnProfileView:
 
         group = Gio.SimpleActionGroup()
 
-        for name, callback in (("profile", self._on_crumb), ("collection", self._on_collection_crumb)):
+        for name, callback in (("profile", self._on_crumb), ("collection", self._on_collection_crumb),
+                               ("statistics", lambda *_args: self._leave_page())):
             action = Gio.SimpleAction(name=name)
             action.connect("activate", callback)
             group.add_action(action)
@@ -1802,6 +1836,8 @@ class OwnProfileView:
             self.collection_page.album_page.refresh()
         elif self.page_id == "artist":
             self.collection_page.artist_page.refresh()
+        elif self.page_id == "map":
+            self.map_page.refresh()
         else:
             self._load_data()
 
@@ -1851,7 +1887,7 @@ class OwnProfileView:
             self.collection_page.update_listened()
             return
 
-        if self.page_id not in {"stats", "profile"}:
+        if self.page_id not in {"stats", "profile", "map"}:
             return
 
         if self.widget.get_mapped():
@@ -1901,8 +1937,43 @@ class OwnProfileView:
 
     def _refresh_after_selector(self):
 
-        if self.page_id in {"history", "stats"}:
+        if self.page_id in {"history", "stats", "map"}:
             self.refresh()
+
+    # The large map #
+
+    def show_map(self):
+        """From the map of Statistics, with the country that is chosen there. Back returns to it as it was."""
+
+        filters = dict(self.stats_page.filters)
+        self.stats_return_position = self.stats_page.get_scroll_position()
+
+        if self.map_page is None:
+            # Made when it's asked for: most of the times, it never is
+            from pynicotine.gtkgui.sdmappage import MapPage  # pylint: disable=import-outside-toplevel
+
+            self.map_page = MapPage(self)
+            self.stack.add_named(self.map_page.widget, "map")
+
+        self.map_page.return_to_view((False, filters.get("country")))
+        self.show("map")
+        self.stats_return_filters = filters
+
+        if (chrome := getattr(self.users_view.window, "sd_chrome", None)) is not None:
+            chrome.update_back_button()
+
+    def on_map_toggled(self, button, _pspec, selector_bar, value):
+
+        if button.get_active() and not self._setting_toggle:
+            self.map_page.return_to_view((value == "artists", None))
+
+            if value not in {"artists", self.direction}:
+                self.direction = value
+                # As in Statistics: what they download and what you download have little in common
+                self.stats_return_filters = {}
+
+            self._update_selectors()
+            selector_bar.call_when_there(self._refresh_after_selector)
 
     # Profile #
 

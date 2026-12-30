@@ -441,6 +441,25 @@ def list_artists(albums, songs, song_artists):
     return [found[key] for key in sorted(found, key=lambda key: (-counts[key], key))]
 
 
+def count_artist_songs(albums, songs, song_artists):
+    """{sort name of an ArtistItem: how many songs are in what is theirs}."""
+
+    names = {}
+    counts = Counter()
+    known = _count_artists(song_artists)
+
+    for item in (*albums, *songs):
+        if item.is_compilation or not item.sort_name:
+            continue
+
+        if item.artist not in names:
+            names[item.artist] = fold(pick_artist(item.artist, song_artists, known))[0]
+
+        counts[names[item.artist]] += len(item.file_paths)
+
+    return counts
+
+
 def _count_artists(song_artists):
     """(how many songs by each, how each is written), without case or accents. song_artists: {path: artist}."""
 

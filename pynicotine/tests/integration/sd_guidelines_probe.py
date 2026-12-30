@@ -146,6 +146,20 @@ def main():
 
             window.sd_users.show_own_profile(page_id)
 
+        def show_large_map(country=None, is_artists=False):
+
+            from pynicotine.core import core
+            from pynicotine.sdfind import fold_text
+
+            own_profile = window.sd_users.own_profile
+            core.users.countries["someone"] = "ES"
+            core.souldigger.db.set_artist_place(fold_text("Augustus Pablo"), "JM", None, ())
+            show_collection()
+            own_profile.show("stats", direction="up")
+            own_profile.show_map()
+            own_profile.map_page.return_to_view((is_artists, country))
+            own_profile.refresh()
+
         def show_collection():
 
             # pylint: disable=import-outside-toplevel
@@ -431,6 +445,9 @@ def main():
             ("profile", lambda: show_own_profile("profile")),
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
+            ("statistics-map", show_large_map),
+            ("statistics-map-country", lambda: show_large_map(country="ES")),
+            ("statistics-map-artists", lambda: show_large_map("JM", is_artists=True)),
             ("collection-listened", show_played),
             ("collection", lambda: show_own_profile("collection")),
             ("artists", lambda: show_own_profile("artists")),
