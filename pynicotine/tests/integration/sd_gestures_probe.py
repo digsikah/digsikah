@@ -201,6 +201,70 @@ def main():
         window.sd_users.hide_own_profile()
         yield
 
+    def try_go_to_album(window):
+        """From Downloads, History and Activity to the album in your collection, and back."""
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine.core import core
+        from pynicotine.sdcollectionitems import create_items
+        from pynicotine.sdstats import FileTags
+
+        chrome, own_profile, page = window.sd_chrome, window.sd_users.own_profile, window.downloads
+        folder_path = os.path.join(music_folder_path, "Record")
+        file_paths = [os.path.join(folder_path, name) for name in ("1 - One.mp3", "2 - Two.mp3")]
+        items = create_items([(folder_path, file_paths)], [], {
+            file_path: FileTags("Dub", "The Band", "Record", None, 1999) for file_path in file_paths}, {})
+        own_profile.get_collection = lambda *_args: {"items": items}
+        found = results["go to album"] = {}
+
+        def check(name, go):
+            go()
+            yield
+            yield
+            found[name] = [own_profile.page_id, own_profile.widget.get_mapped()]
+            chrome.on_back_shortcut()
+            yield
+            yield
+
+        window.change_main_page(window.downloads_page)
+        yield
+        transfer = next(transfer for transfer in page.transfer_list if transfer.status == "Finished")
+        page.tree_view.unselect_all_rows()
+        page.tree_view.select_row(transfer.iterator)
+        action = page.popup_menu.actions["Go to album"]
+        states = []
+
+        for path in (os.path.join(music_folder_path, "Other", "1 - One.mp3"), file_paths[0]):
+            page.get_selected_paths = lambda path=path: [path]
+            page.on_popup_menu(page.popup_menu, None)
+            states.append(action.get_enabled())
+
+        yield from check("downloads", lambda: action.activate(None))
+        found["downloads"] += [window.current_page_id, own_profile.widget.get_mapped(), states]
+        del page.get_selected_paths
+
+        core.souldigger.db.add_transfer("down", "someone", "x\\1 - One.mp3", "done", local_path=file_paths[0], size=10)
+        window.sd_users.show_own_profile("history")
+        own_profile.show("history", direction="down")
+        yield
+        history = own_profile.history_list
+        history._create_row_menu(history.tree_model.get_item(0))
+        yield from check("history", lambda: history.activate_action("sdhistory.album", None))
+        found["history"].append(own_profile.page_id)
+
+        core.activity.add("done", path=folder_path, num_songs=2, is_album=True, title="Record")
+        chrome.bell.show_page()
+        yield
+        activity = chrome.bell.page
+        row = next(iter(activity._get_rows()))
+        found["activity menu"] = [activity._popup_album_menu(row, path, 0, 0)
+                                  for path in (music_folder_path, folder_path)]
+        yield from check("activity", lambda: row.activate_action("sdactivity.album", None))
+        found["activity"].append(activity.widget.get_mapped())
+        del own_profile.get_collection
+        chrome.hide_settings()
+        yield
+
     def try_shares(window):
 
         shares = window.myshares
@@ -336,7 +400,8 @@ def main():
             for module in (transfers, downloads, uploads):
                 module.open_folder = lambda *_args: results["opened"].append("folder")
 
-            for step in (try_transfers, try_show_in_shares, try_shares, try_room, try_discover, try_search):
+            for step in (try_transfers, try_show_in_shares, try_go_to_album, try_shares, try_room, try_discover,
+                         try_search):
                 try:
                     yield from step(self)
                 except Exception as error:  # pylint: disable=broad-except

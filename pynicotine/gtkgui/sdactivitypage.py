@@ -6,9 +6,11 @@ each thing. History is another thing: every file that went up or down."""
 
 import os
 
+from functools import partial
 from html import escape
 from html import unescape
 
+from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -23,15 +25,20 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import selector_bar
+from pynicotine.gtkgui.sdopen import show_in_shares
+from pynicotine.gtkgui.sdopen import show_own_album
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import LooseSong
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -235,6 +242,9 @@ class ActivityPage:
         if kind in FILTERS["users"]:
             add_person_menu(row, self.window.application, lambda: self._get_username(item))
 
+        elif kind in {"done", "wish_done"}:
+            add_context_click(row, partial(self._popup_album_menu, row, item["data"].get("path")))
+
         if action_text:
             button = Gtk.Button(label=action_text, valign=Gtk.Align.CENTER)
             button.connect("clicked", lambda *_args: self.open_row(row))
@@ -270,6 +280,32 @@ class ActivityPage:
         row.sd_username = None
         add_person_menu(row, self.window.application, lambda: row.sd_username)
         return row
+
+    def _popup_album_menu(self, row, folder_path, pos_x, pos_y):
+        """Of an album that arrived, if it's in your collection already."""
+
+        album = self.window.sd_users.own_profile.collection_page.get_folder_album(folder_path) if folder_path else None
+
+        if album is None:
+            return False
+
+        group = Gio.SimpleActionGroup()
+        menu = Gio.Menu()
+
+        for name, text, callback in (
+            ("album", _("Go to album"), lambda *_args: show_own_album(self.window, album)),
+            ("show-shares", _("Show in Shared folders"), lambda *_args: show_in_shares(self.window, folder_path))
+        ):
+            action = Gio.SimpleAction(name=name)
+            action.connect("activate", callback)
+            group.add_action(action)
+            menu_item = Gio.MenuItem.new(text, f"sdactivity.{name}")
+            menu_item.set_icon(Gio.ThemedIcon.new(get_menu_icon(text)))
+            menu.append_item(menu_item)
+
+        row.insert_action_group("sdactivity", group)
+        popup_menu_at(row, menu, pos_x, pos_y)
+        return True
 
     @staticmethod
     def _get_username(item):

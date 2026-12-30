@@ -16,7 +16,9 @@ from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import is_banned
 from pynicotine.gtkgui.sdcommon import show_ban_moment
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdopen import get_own_album
 from pynicotine.gtkgui.sdopen import show_in_shares
+from pynicotine.gtkgui.sdopen import show_own_album
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
@@ -414,6 +416,14 @@ class HistoryList(Gtk.Box):
 
         return os.path.dirname(path) if history_item.is_group else path
 
+    def _get_own_album(self, history_item):
+        """The one in your collection with what went up or came down, if it did."""
+
+        rows = [row for row in history_item.rows if row["result"] == "done"]
+        file_paths = [core.shares.virtual2real(row["virtual_path"]) if self.is_up else row["local_path"]
+                      for row in rows]
+        return get_own_album(self.application.window, [file_path for file_path in file_paths if file_path])
+
     def _create_row_menu(self, tree_row):
         """What is about the row itself. The path shows nowhere else in History, so it can be copied."""
 
@@ -445,6 +455,11 @@ class HistoryList(Gtk.Box):
         if tree_row.is_expandable():
             text, accelerator = (_("Collapse"), "Left") if tree_row.get_expanded() else (_("Expand"), "Right")
             add_item("toggle", text, lambda: self._toggle(tree_row), accelerator)
+
+        album = self._get_own_album(history_item)
+
+        if album is not None:
+            add_item("album", _("Go to album"), lambda: show_own_album(self.application.window, album))
 
         shared_path = self._get_shared_path(history_item)
 

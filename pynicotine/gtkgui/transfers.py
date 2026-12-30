@@ -455,7 +455,8 @@ class Transfers:
             )
 
         # Hidden for what isn't in a shared folder, such as most downloads
-        self.popup_menu.add_items(("=" + _("Show in Shared folders"), self._on_sd_show_in_shares))
+        self.popup_menu.add_items(("=" + _("Go to album"), self._on_sd_go_to_album),
+                                  ("=" + _("Show in Shared folders"), self._on_sd_show_in_shares))
         self.popup_menu.add_expand_item(self.tree_view)
         self.popup_menu.add_items(("", None))
 
@@ -3105,6 +3106,7 @@ class Transfers:
             ("open_file", not is_downloads or TransferStatus.FINISHED in statuses),
             (_("Play"), is_downloads and self._has_sd_playable_file()),
             (_("View spectrogram"), is_downloads and self._get_sd_spectrogram_file() is not None),
+            (_("Go to album"), self._get_sd_own_album() is not None),
             (_("Show in Shared folders"), self._get_sd_shared_path() is not None)
         ):
             action = menu.actions.get(label)
@@ -3468,6 +3470,20 @@ class Transfers:
                 return os.path.dirname(file_path) if is_album else file_path
 
         return None
+
+    def _get_sd_own_album(self):
+        """What "Go to album" shows: the one in your collection with one of these files, once it's there."""
+
+        return sdopen.get_own_album(self.window, [
+            file_path for transfer, file_path in zip(self.selected_transfers, self.get_selected_paths())
+            if self.type == "upload" or transfer.status == TransferStatus.FINISHED])
+
+    def _on_sd_go_to_album(self, *_args):
+
+        album = self._get_sd_own_album()
+
+        if album is not None:
+            sdopen.show_own_album(self.window, album)
 
     def _on_sd_show_in_shares(self, *_args):
 

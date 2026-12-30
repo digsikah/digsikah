@@ -96,10 +96,20 @@ class GesturesTest(TestCase):
         self.assertEqual(self.results["history show"], [
             ["Music\\Record\\1 - One.mp3", True], ["Old\\Record\\1 - One.mp3", False], song, ["history", True]])
 
+    def test_go_to_album(self):
+        """From what you downloaded to its page in your collection, and back. Not if it isn't there."""
+
+        self.assertEqual(self.results["go to album"], {
+            "downloads": ["album", True, "downloads", False, [False, True]],
+            "history": ["album", True, "history"],
+            "activity menu": [False, True],
+            "activity": ["album", True, True]})
+
     def test_same_order(self):
 
         self.assert_order("download Finished menu", [
-            "Open folder", "Show in Shared folders", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
+            "Open folder", "Go to album", "Show in Shared folders",
+            "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
         self.assert_order("search menu", [
             "download_files", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
         self.assertEqual(self.results["search menu"][-1], ["Properties", "<Alt>Return"])

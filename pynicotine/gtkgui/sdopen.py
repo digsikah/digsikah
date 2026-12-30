@@ -64,6 +64,22 @@ def show_in_shares(window, path):
         show_note(_("File not found: moved, renamed or deleted"), INFO_ICON)
 
 
+def get_own_album(window, file_paths):
+    """The first album of "Your collection" that has one of these files. None if there isn't any."""
+
+    collection_page = window.sd_users.own_profile.collection_page
+
+    if not file_paths or not collection_page.load_items():
+        return None
+
+    return next(filter(None, map(collection_page.get_album_with, map(os.path.normpath, file_paths))), None)
+
+
+def show_own_album(window, album):
+    """Its page in "Your collection", that Back leaves for where you were."""
+    window.sd_users.show_from_player(lambda page, _is_here: page.show_album(album))
+
+
 def _open_in_player(window, file_path, queue=(), goes_on=True, step=0):
     """A song asks the first time where to open it, like Windows' How do you want to open this file?, even if the small
     player is off; with Remember it doesn't ask again (Settings › Player). True if the player took it or the
