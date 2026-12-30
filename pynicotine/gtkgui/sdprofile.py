@@ -2553,7 +2553,7 @@ class OwnProfileView:
 
     @staticmethod
     def _get_collection_numbers(summary):
-        """How large it is: "208 albums · 451 loose songs · 98.4 GB"."""
+        """How large it is: "208 albums · 451 other songs · 98.4 GB". Without any album, "451 songs"."""
 
         numbers = []
 
@@ -2563,8 +2563,9 @@ class OwnProfileView:
                 "num": humanize(summary["num_albums"])})
 
         if summary.get("num_loose"):
-            numbers.append(ngettext("%(num)s loose song", "%(num)s loose songs", summary["num_loose"]) % {
-                "num": humanize(summary["num_loose"])})
+            text = (ngettext("%(num)s other song", "%(num)s other songs", summary["num_loose"]) if numbers
+                    else ngettext("%(num)s song", "%(num)s songs", summary["num_loose"]))
+            numbers.append(text % {"num": humanize(summary["num_loose"])})
 
         if not numbers:
             numbers.append(ngettext("%(num)s file", "%(num)s files", summary["files"]) % {

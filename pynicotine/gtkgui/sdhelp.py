@@ -284,7 +284,7 @@ def get_topics():
                 "it there and in the tab. You can take access away whenever you want. The automatic rules are in "
                 "Settings › Shared folders.")),
              (_("Your music as covers"),
-              _("“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them "
+              _("“Your collection” shows your albums, your artists and your other songs. Its search finds all of them "
                 "at once, and also the songs inside the albums. It's a place to look and listen: the files are managed "
                 "in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with "
                 "“Show collection”.")),

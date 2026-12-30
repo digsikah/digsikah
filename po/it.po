@@ -21606,10 +21606,10 @@ msgstr "Solo tu"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%(num)s loose song"
-msgid_plural "%(num)s loose songs"
-msgstr[0] "%(num)s brano singolo"
-msgstr[1] "%(num)s brani singoli"
+msgid "%(num)s other song"
+msgid_plural "%(num)s other songs"
+msgstr[0] "%(num)s altro brano"
+msgstr[1] "%(num)s altri brani"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest downloads"
@@ -22084,10 +22084,6 @@ msgid "Recent"
 msgstr "Recenti"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Loose songs"
-msgstr "Brani singoli"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large covers"
 msgstr "Copertine grandi"
 
@@ -22186,8 +22182,8 @@ msgid "Your music as covers"
 msgstr "La tua musica in copertine"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e i brani singoli. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con «Mostra la collezione»."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e gli altri brani. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con «Mostra la collezione»."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -23270,12 +23266,8 @@ msgid "Small pictures"
 msgstr "Foto piccole"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only with loose songs"
-msgstr "Solo con brani singoli"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only songs"
-msgstr "Solo brani"
+msgid "Without any album"
+msgstr "Senza nessun album"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -24033,8 +24025,8 @@ msgid "No artists"
 msgstr "Nessun artista"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose songs"
-msgstr "Nessun brano singolo"
+msgid "No songs outside the albums"
+msgstr "Nessun brano fuori dagli album"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
@@ -24045,8 +24037,8 @@ msgid "Show the artists"
 msgstr "Mostra gli artisti"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
-msgstr "Mostra i brani singoli"
+msgid "Show the other songs"
+msgstr "Mostra gli altri brani"
 
 #: pynicotine/sdnewmusic.py
 #, python-format

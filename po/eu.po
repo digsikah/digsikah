@@ -19193,10 +19193,10 @@ msgstr "Zuk bakarrik"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%(num)s loose song"
-msgid_plural "%(num)s loose songs"
-msgstr[0] "abesti solte %(num)s"
-msgstr[1] "%(num)s abesti solte"
+msgid "%(num)s other song"
+msgid_plural "%(num)s other songs"
+msgstr[0] "beste abesti %(num)s"
+msgstr[1] "beste %(num)s abesti"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest downloads"
@@ -19671,10 +19671,6 @@ msgid "Recent"
 msgstr "Azkenak"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Loose songs"
-msgstr "Abesti solteak"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large covers"
 msgstr "Azal handiak"
 
@@ -19773,8 +19769,8 @@ msgid "Your music as covers"
 msgstr "Zure musika azaletan"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "«Zure bilduma» atalak zure albumak, artistak eta abesti solteak erakusten ditu. Bilaketak dena batera aurkitzen du, baita albumen barruko abestiak ere. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira. Haren fitxa Ezarpenak › Itxura atalean ezkuta dezakezu, eta zure profiletik ireki, «Erakutsi bilduma» botoiarekin."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "«Zure bilduma» atalak zure albumak, artistak eta beste abestiak erakusten ditu. Bilaketak dena batera aurkitzen du, baita albumen barruko abestiak ere. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira. Haren fitxa Ezarpenak › Itxura atalean ezkuta dezakezu, eta zure profiletik ireki, «Erakutsi bilduma» botoiarekin."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -20857,12 +20853,8 @@ msgid "Small pictures"
 msgstr "Argazki txikiak"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only with loose songs"
-msgstr "Abesti solteak bakarrik"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only songs"
-msgstr "Abestiak soilik"
+msgid "Without any album"
+msgstr "Albumik gabe"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -21620,8 +21612,8 @@ msgid "No artists"
 msgstr "Artistarik ez"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose songs"
-msgstr "Abesti solterik ez"
+msgid "No songs outside the albums"
+msgstr "Ez dago albumetatik kanpoko abestirik"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
@@ -21632,8 +21624,8 @@ msgid "Show the artists"
 msgstr "Erakutsi artistak"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
-msgstr "Erakutsi abesti solteak"
+msgid "Show the other songs"
+msgstr "Erakutsi beste abestiak"
 
 #: pynicotine/sdnewmusic.py
 #, python-format

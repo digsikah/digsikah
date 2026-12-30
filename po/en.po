@@ -16842,8 +16842,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%(num)s loose song"
-msgid_plural "%(num)s loose songs"
+msgid "%(num)s other song"
+msgid_plural "%(num)s other songs"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -17145,10 +17145,6 @@ msgid "Recent"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Loose songs"
-msgstr ""
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large covers"
 msgstr ""
 
@@ -17247,7 +17243,7 @@ msgid "Your music as covers"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
@@ -18335,11 +18331,7 @@ msgid "Small pictures"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only with loose songs"
-msgstr ""
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only songs"
+msgid "Without any album"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
@@ -19006,8 +18998,8 @@ msgid "No artists"
 msgstr "No artists"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose songs"
-msgstr "No loose songs"
+msgid "No songs outside the albums"
+msgstr "No songs outside the albums"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
@@ -19018,7 +19010,7 @@ msgid "Show the artists"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
+msgid "Show the other songs"
 msgstr ""
 
 #: pynicotine/sdnewmusic.py
