@@ -30,10 +30,11 @@ DWMWA_FORCE_ICONIC_REPRESENTATION, DWMWA_HAS_ICONIC_BITMAP = 7, 10
 SUBCLASS_ID = 1
 EVENT_OBJECT_SHOW = 0x8002
 # Where Explorer shows it: the taskbar and Alt+Tab, in Windows 11 and in Windows 10
-VIEWER_CLASSES = {"Xaml_WindowedPopupClass", "XamlExplorerHostIslandWindow", "TaskListThumbnailWnd",
-                  "MultitaskingViewFrame"}
+TASKBAR_CLASSES = {"Xaml_WindowedPopupClass"}
+VIEWER_CLASSES = TASKBAR_CLASSES | {"XamlExplorerHostIslandWindow", "TaskListThumbnailWnd", "MultitaskingViewFrame"}
 REFRESH_TIME = 1000  # milliseconds
 MAX_REFRESHES = 30   # In a row, in case Explorer leaves its window there without showing it
+TASKBAR_HEIGHT = 108 / 141  # What the taskbar has for it, of what Windows asks for
 BACKGROUNDS = {True: "#202020", False: "#e1e6eb"}  # Under it: with Mica, the window is see-through
 
 
@@ -113,7 +114,7 @@ class WindowPicture:
         self._ctypes, self._wintypes = ctypes, wintypes
         self._handle = None
         self._timer_id = None
-        self._viewer = self._event_hook = None
+        self._viewer = self._viewer_name = self._event_hook = None
         self._refreshes = 0
         self._content = None  # While it's minimized, when GTK doesn't paint it
 
@@ -203,7 +204,7 @@ class WindowPicture:
             if name.value not in VIEWER_CLASSES:
                 return
 
-            self._viewer = handle
+            self._viewer, self._viewer_name = handle, name.value
             self._refreshes = 0
 
             if self._timer_id is None:
@@ -266,6 +267,10 @@ class WindowPicture:
         return self._comctl32.DefSubclassProc(handle, message, wparam, lparam)
 
     def send_small(self, max_width, max_height):
+
+        if self._viewer_name in TASKBAR_CLASSES:
+            # A taller one would be made smaller again, and blurred
+            max_height = round(max_height * TASKBAR_HEIGHT)
 
         picture = draw_window(self.window, content=self._content)
         bitmap = self._create_bitmap(sharpen(make_smaller(picture, max_width, max_height)))
