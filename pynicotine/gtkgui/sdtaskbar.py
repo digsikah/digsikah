@@ -169,7 +169,7 @@ class TaskbarPlayer:
         self._icons = {}
         self._icons_look = None
         self._shown = None
-        self._has_buttons = False
+        self.has_buttons = False
         self._ctypes, self._wintypes = ctypes, wintypes
         self._com = self._taskbar = None
 
@@ -228,7 +228,7 @@ class TaskbarPlayer:
             return
 
         self._handle = surface.get_handle()
-        self._has_buttons = False
+        self.has_buttons = False
         self._shown = None
         self._comctl32.SetWindowSubclass(self._handle, self._procedure, 1, 0)
         self._update()
@@ -237,12 +237,12 @@ class TaskbarPlayer:
 
         try:
             if message == self._button_created:
-                self._has_buttons = False
+                self.has_buttons = False
                 self._shown = None
                 self._update()
 
             elif message == WM_DWMSENDICONICTHUMBNAIL and self.is_open:
-                self._send_picture((lparam >> 16) & 0xFFFF, lparam & 0xFFFF)
+                self.send_picture((lparam >> 16) & 0xFFFF, lparam & 0xFFFF)
                 return 0
 
             elif message == WM_COMMAND and (wparam >> 16) & 0xFFFF == THBN_CLICKED and wparam & 0xFFFF in BUTTONS:
@@ -285,7 +285,7 @@ class TaskbarPlayer:
         look = self._get_look()
         shown = self.is_open, self.state if self.is_open else None, look
 
-        if shown == self._shown or (not self.is_open and not self._has_buttons):
+        if shown == self._shown or (not self.is_open and not self.has_buttons):
             return
 
         ctypes = self._ctypes
@@ -343,9 +343,9 @@ class TaskbarPlayer:
             for button_id, icon_name, text, flags in self.get_buttons()))
 
         self._com.call(
-            self._taskbar, UPDATE_BUTTONS if self._has_buttons else ADD_BUTTONS, self._handle, len(buttons), buttons,
+            self._taskbar, UPDATE_BUTTONS if self.has_buttons else ADD_BUTTONS, self._handle, len(buttons), buttons,
             argtypes=(ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p))
-        self._has_buttons = True
+        self.has_buttons = True
 
         for icon in old_icons:
             self._user32.DestroyIcon(icon)
@@ -407,7 +407,7 @@ class TaskbarPlayer:
 
         return bitmap
 
-    def _send_picture(self, width, height):
+    def send_picture(self, width, height):
 
         if not width or not height:
             return
