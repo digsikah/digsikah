@@ -129,10 +129,11 @@ class CropArea(Gtk.Widget):
         self.center_x = self.center_y = 0.0
         self.drag_center = None
 
-        self.picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.FILL)
+        # What is pressed is the area itself: while a button is held, GTK looks at no other cursor than its own
+        self.picture = Gtk.Picture(can_target=False, can_shrink=True, content_fit=Gtk.ContentFit.FILL)
         self.picture.set_parent(self)
 
-        self.frame = Gtk.Box()
+        self.frame = Gtk.Box(can_target=False)
         add_css_class(self.frame, "sd-crop-frame")
         self.frame.set_parent(self)
 
