@@ -26,7 +26,7 @@ WM_WINDOWPOSCHANGED = 0x0047
 WM_NCCALCSIZE = 0x0083
 WM_NCACTIVATE = 0x0086
 SWP_STATECHANGED = 0x8000
-SUBCLASS_ID = 2
+SUBCLASS_ID = 1
 LONGEST_WAIT = 500  # milliseconds, if in the end Windows doesn't minimize or restore it
 
 
