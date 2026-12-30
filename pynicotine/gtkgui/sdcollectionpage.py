@@ -693,7 +693,9 @@ class SongTools(Gtk.Box):
 
     def __init__(self, page):
 
-        super().__init__(spacing=8, valign=Gtk.Align.CENTER, margin_start=TITLE_ACTION_MARGIN, margin_top=TITLE_ACTION_DROP)
+        super().__init__(
+            spacing=8, valign=Gtk.Align.CENTER,
+            margin_start=TITLE_ACTION_MARGIN, margin_top=TITLE_ACTION_DROP)
         self.page = page
         self.groupings = ()
         self.is_updating = False

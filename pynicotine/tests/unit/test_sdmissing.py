@@ -153,8 +153,9 @@ class MissingAlbumsTest(TestCase):
         """"You have it" too, on the pages of other people."""
 
         owned = count_own_records([("Racine Carrée", "Stromae", 13)])
-        (_artist, _title, _year, key), = group_copies([("Stromae - Racine carree (2013)", "", "Stromae")])
-        self.assertEqual(owned, {get_record_key(key): 13})
+        groups = group_copies([("Stromae - Racine carree (2013)", "", "Stromae")])
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(owned, {get_record_key(groups[0][3]): 13})
 
     def test_untidy_names(self):
         """Two ways of writing the same album are one, and it's shown without what only tells the copy."""
