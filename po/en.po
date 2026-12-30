@@ -19730,3 +19730,8 @@ msgstr "The FLACs you download won't be checked anymore. You can install it agai
 #, python-format
 msgid "%s doesn't share this file any more"
 msgstr "%s doesn't share this file anymore"
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
+msgstr ""

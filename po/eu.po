@@ -22302,3 +22302,8 @@ msgstr "Zure zerrendak eta beste abestiak, elkarrekin"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat da, eskuinean."
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
+msgstr "Zure sareko beste ordenagailu batek %(port)s ataka erabiltzen du; horregatik, Digsikahek %(new_port)s ataka erabiltzen du orain. Ez duzu ezer egin behar."

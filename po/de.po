@@ -25230,3 +25230,8 @@ msgstr "Deine Listen und die weiteren Songs, zusammen"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "In „Deine Sammlung“ hat der Tab Songs beides. Was du hörst, ist eine Schaltfläche rechts."
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
+msgstr "Ein anderer Computer in deinem Netzwerk verwendet Port %(port)s, deshalb verwendet Digsikah jetzt Port %(new_port)s. Du musst nichts tun."

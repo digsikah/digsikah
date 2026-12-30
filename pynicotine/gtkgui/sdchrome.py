@@ -240,11 +240,11 @@ class SouldiggerChrome:
 
         self.update_offline_banner()
 
-    def on_listen_port(self, wanted_port, actual_port):
+    def on_listen_port(self, wanted_port, actual_port, is_taken_at_home=False):
 
         from pynicotine import sdport  # pylint: disable=import-outside-toplevel
 
-        sdport.on_listen_port(wanted_port, actual_port)
+        sdport.on_listen_port(wanted_port, actual_port, is_taken_at_home)
 
         if actual_port is None:
             # It won't connect by itself: "Connect" instead of "Reconnecting…" forever
@@ -314,7 +314,7 @@ class SouldiggerChrome:
 
         connecting = is_offline and self.offline_connecting
         port_problem = sdport.get_problem()
-        show_port_note = (not is_offline and port_problem is not None and port_problem[0] == "moved"
+        show_port_note = (not is_offline and port_problem is not None and port_problem[0] in {"moved", "taken"}
                           and port_problem != self.port_notice_dismissed)
 
         self.offline_banner.set_visible(is_offline or show_port_note)
@@ -329,7 +329,12 @@ class SouldiggerChrome:
         else:
             self.offline_button.set_label(_("Sign in") if needs_account else _("Connect"))
 
-        if show_port_note:
+        if show_port_note and port_problem[0] == "taken":
+            self.offline_label.set_text(
+                _("Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. "
+                  "You don't need to do anything.") % {"port": port_problem[1], "new_port": port_problem[2]})
+
+        elif show_port_note:
             self.offline_label.set_text(
                 _("Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Digsikah "
                   "connected through port %(new_port)s.") % {"port": port_problem[1], "new_port": port_problem[2]})
