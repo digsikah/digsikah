@@ -3,7 +3,12 @@
 
 """The player in the taskbar of Windows: its picture and the state of its buttons."""
 
+import json
+import os
+import shutil
+import subprocess
 import sys
+import wave
 
 from unittest import skipUnless
 from unittest import TestCase
@@ -19,6 +24,8 @@ from gi.repository import GLib  # noqa: E402  # pylint: disable=wrong-import-pos
 from gi.repository import Gtk   # noqa: E402  # pylint: disable=wrong-import-position
 
 WIDTH, HEIGHT = 250, 176
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_taskbar_data")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 
 class TaskbarTest(TestCase):
@@ -90,3 +97,32 @@ class TaskbarTest(TestCase):
         player.show("Title", "Artist", None, True, True, False, False)
         player.hide()
         player.destroy()
+
+    @skipUnless(sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS"),
+                "It would play a song and add an entry to the Start menu: only on GitHub's Windows")
+    def test_the_whole_program_gives_it(self):
+        """With a window of its own in the tests, nothing said that the window of the program wasn't good for it."""
+
+        os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
+        self.addCleanup(shutil.rmtree, DATA_FOLDER_PATH, ignore_errors=True)
+        config_path, output_path, song_path = (
+            os.path.join(DATA_FOLDER_PATH, name) for name in ("config", "taskbar.json", "Silence.wav"))
+
+        with open(config_path, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'taskbartest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[ui]\nwidth = 900\nheight = 600\nlanguage = 'en'\n"
+                              "[souldigger]\nwhats_new_enabled = False\nwindow_size_set = True\n")
+
+        with wave.open(song_path, "wb") as song:
+            song.setparams((1, 2, 8000, 0, "NONE", None))
+            song.writeframes(bytes(16000 * 20))
+
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_taskbar_probe", output_path, song_path,
+                        f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=60, check=False, cwd=REPO_PATH, env={**os.environ, "LANGUAGE": "en"})
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            results = json.load(file_handle)
+
+        self.assertEqual(results, {
+            "errors": [], "pictures": [[200, 141]], "with a song": [True, True, "Silence"], "closed": False})

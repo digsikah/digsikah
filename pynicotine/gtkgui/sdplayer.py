@@ -742,7 +742,7 @@ class MiniPlayer:
         from pynicotine.gtkgui.sdtaskbar import create_taskbar_player
 
         self.taskbar = create_taskbar_player(
-            self.window, lambda button: GLib.idle_add(self.on_taskbar_button, button))
+            self.window.widget, lambda button: GLib.idle_add(self.on_taskbar_button, button))
 
         if self.taskbar is not None:
             add_colors_listener(self._update_taskbar)
