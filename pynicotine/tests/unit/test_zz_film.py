@@ -135,8 +135,17 @@ def steps(window, folder, log_event):
             user32.mouse_event(1, 0, 4, 0, 0)
             yield 15
 
-    for name in ("live", "open", "minimized"):
-        pictures._set_ours(name != "live")
+    for name in ("first", "again", "nopeek", "live", "open", "minimized"):
+        if name == "again":
+            print("PROBE hr", pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd), flush=True)
+        if name == "nopeek":
+            print("PROBE hr", [dwmapi.DwmSetWindowAttribute(hwnd, a, ctypes.byref(ctypes.c_int(1)), 4)
+                               for a in (7, 10, 11)], pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd), flush=True)
+        if name == "live":
+            pictures._set_ours(False)
+        if name == "open":
+            dwmapi.DwmSetWindowAttribute(hwnd, 11, ctypes.byref(ctypes.c_int(0)), 4)
+            pictures._set_ours(True)
         if name == "minimized":
             log_event("click min")
             window.widget.minimize()
@@ -155,7 +164,7 @@ def steps(window, folder, log_event):
         mouse(300, 200)
         yield 800
         log_event("click left-" + name)
-        yield 3000
+        yield 1500
     log_event("click res")
     window.widget.unminimize()
     yield 1200
@@ -195,6 +204,17 @@ def drive(folder):
             return result
 
         setattr(sdwindowpicture.WindowPicture, name, run)
+
+    message_method = sdwindowpicture.WindowPicture._on_message
+    seen = set()
+
+    def on_message(self, handle, message, *args):
+        if message in (0x0323, 0x0326) or message not in seen:
+            seen.add(message)
+            print("PROBE message", hex(message), args[:2], flush=True)
+        return message_method(self, handle, message, *args)
+
+    sdwindowpicture.WindowPicture._on_message = on_message
 
     for name in ("send_small", "send_large", "_install", "_set_ours", "_on_refresh"):
         follow(name)
@@ -270,7 +290,7 @@ class ProbeTest(unittest.TestCase):
         time.sleep(1)
 
         try:
-            subprocess.run([sys.executable, __file__, "drive", folder], env=environment, timeout=90, check=False)
+            subprocess.run([sys.executable, __file__, "drive", folder], env=environment, timeout=110, check=False)
         except subprocess.TimeoutExpired:
             print("PROBE timeout")
 
