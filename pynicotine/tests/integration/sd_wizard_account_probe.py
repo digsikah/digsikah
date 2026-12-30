@@ -19,6 +19,7 @@ def main():
 
     import gi
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk
     from gi.repository import GLib
     from pynicotine.gtkgui import mainwindow
 
@@ -102,12 +103,15 @@ def main():
         see("closed")
         yield
 
-        # From now on there's an account: a small dialog asks for it, and not the assistant again
-        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        # From now on there's an account: the page to sign in asks for it, and not the assistant again
+        chrome = window.sd_chrome
 
-        def get_sign_in_dialogs():
-            return [window for window in Gtk.Window.list_toplevels()
-                    if window.get_visible() and window.get_title() == _("Sign in to Soulseek")]
+        def see_sign_in(name):
+            page = chrome.sign_in_page
+            results[name] = {
+                "shown": chrome.is_sign_in_shown(), "program": chrome.page_turn.get_mapped(),
+                "wizard": wizard.is_visible(), "name": page.username_entry.get_text(),
+                "error": page.password_error.get_visible(), "connecting": page.is_connecting}
 
         core.users.log_out()
         results["signed out"] = [config.sections["server"]["login"], config.sections["server"]["passw"],
@@ -119,15 +123,40 @@ def main():
         results["old configuration"] = os.path.exists(f"{config.config_file_path}.old")
         window.application.on_fast_configure()
         yield
-        results["sign in"] = [len(get_sign_in_dialogs()), wizard.is_visible()]
-        get_sign_in_dialogs()[0].close()
+        see_sign_in("sign in")
+        results["sign in keys"] = [
+            chrome.on_sign_in_key(None, keyval, 0, state) for keyval, state in (
+                (Gdk.KEY_1, Gdk.ModifierType.CONTROL_MASK), (Gdk.KEY_comma, Gdk.ModifierType.CONTROL_MASK),
+                (Gdk.KEY_F1, 0), (Gdk.KEY_v, Gdk.ModifierType.CONTROL_MASK), (Gdk.KEY_a, 0),
+                (Gdk.KEY_at, Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK))]
+
+        page = chrome.sign_in_page
+        page.username_entry.set_text("another")
+        page.password_entry.set_text("secret")
+        page.on_sign_in()
+        see_sign_in("sign in connecting")
+        results["sign in account"] = [config.sections["server"]["login"], config.sections["server"]["passw"]]
+        events.emit("server-connect-failed")
+        see_sign_in("sign in failed")
+
+        window.application.on_fast_configure(invalid_password=True)
         yield
+        see_sign_in("sign in refused")
+
+        page.on_changed()
+        page.password_entry.set_text("right")
+        page.on_sign_in()
+        accepted = Login()
+        accepted.success = True
+        chrome.on_sign_in_login(accepted)
+        yield
+        see_sign_in("sign in accepted")
 
         window.application.on_fast_configure()
         yield
-        window.application.on_fast_configure(invalid_password=True)  # instead of the first, not on top of it
+        page.continue_button.emit("clicked")
         yield
-        results["sign in again"] = [len(get_sign_in_dialogs()), wizard.is_visible()]
+        see_sign_in("sign in skipped")
 
         # Another download folder: the first one, still empty, isn't shared any more, and the last page doesn't wait
         # for a count that nobody started

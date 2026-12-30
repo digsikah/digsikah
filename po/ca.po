@@ -24073,8 +24073,14 @@ msgstr "Vols tancar la sessió de %s?"
 msgid "Write down your password: Soulseek can't recover it. Whoever signs in next will see your chats."
 msgstr "Apunta't la contrasenya: Soulseek no la pot recuperar. Qui hi entri després veurà les teves converses."
 
-msgid "If the username doesn't exist, it's created with this password."
-msgstr "Si el nom d'usuari no existeix, es crea amb aquesta contrasenya."
+msgid "If the username doesn't exist, a new account is created."
+msgstr "Si el nom no existeix, es crea un compte nou."
+
+msgid "Continue offline"
+msgstr "Continua sense connexió"
+
+msgid "We couldn't connect. Try again."
+msgstr "No s'ha pogut connectar. Torna-ho a provar."
 
 msgid "Sign in to Soulseek"
 msgstr "Inicia la sessió a Soulseek"
@@ -24088,8 +24094,8 @@ msgstr "Per sortir d'aquest compte o entrar amb un altre"
 msgid "You're signed out. To search and download, sign in."
 msgstr "Has tancat la sessió. Per cercar i baixar, inicia-la."
 
-msgid "This username already exists and the password is wrong."
-msgstr "Aquest usuari ja existeix i la contrasenya no és correcta."
+msgid "This username exists, but the password is wrong."
+msgstr "Aquest nom ja existeix i la contrasenya no és bona."
 
 msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
 msgstr "Aquest nom d'usuari no és vàlid: només lletres (A-Z), números i espais."

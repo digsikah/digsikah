@@ -24894,8 +24894,14 @@ msgstr "Vuoi uscire dall'account di %s?"
 msgid "Write down your password: Soulseek can't recover it. Whoever signs in next will see your chats."
 msgstr "Annota la password: Soulseek non può recuperarla. Chi accede dopo vedrà le tue conversazioni."
 
-msgid "If the username doesn't exist, it's created with this password."
-msgstr "Se il nome utente non esiste, viene creato con questa password."
+msgid "If the username doesn't exist, a new account is created."
+msgstr "Se il nome non esiste, viene creato un nuovo account."
+
+msgid "Continue offline"
+msgstr "Continua senza connessione"
+
+msgid "We couldn't connect. Try again."
+msgstr "Connessione non riuscita. Riprova."
 
 msgid "Sign in to Soulseek"
 msgstr "Accedi a Soulseek"
@@ -24909,8 +24915,8 @@ msgstr "Per uscire da questo account o usarne un altro"
 msgid "You're signed out. To search and download, sign in."
 msgstr "Sei uscito dall'account. Per cercare e scaricare, accedi."
 
-msgid "This username already exists and the password is wrong."
-msgstr "Questo utente esiste già e la password non è corretta."
+msgid "This username exists, but the password is wrong."
+msgstr "Questo nome esiste già e la password non è corretta."
 
 msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
 msgstr "Questo nome utente non è valido: solo lettere (A-Z), numeri e spazi."

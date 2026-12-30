@@ -1867,6 +1867,7 @@ image.sd-settings-row-icon.sd-wizard-pending { color: var(--sd-warn); }
 .sd-wizard-page { padding: 16px 32px 16px 32px; }
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
+.sd-sign-in { padding: 16px; }
 .sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 4px; padding: 12px 16px; }
 .sd-wizard-footer { padding: 12px 32px 16px 32px; border-top: 1px solid var(--sd-page-l1); }
 .sd-souldigger-mark { color: var(--sd-accent); }
