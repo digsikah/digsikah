@@ -8,8 +8,8 @@ CSS class is on the window, so the style of every widget inside is worked out ag
 done: with the folders of someone open (almost 6,000 widgets) it took over 100 ms, with the window blank. The same
 happens with the state of a window that isn't the active one (:backdrop).
 
-Here the window looks active again, and maximized if it was, as soon as it's minimized, and the styles are worked out then, a few at
-a time, when nobody is looking. Back on screen, there's next to nothing left to do."""
+Here the window looks active again, and maximized if it was, as soon as it's minimized, and the styles are worked out
+then, a few at a time, when nobody is looking. Back on screen, there's next to nothing left to do."""
 
 import time
 
