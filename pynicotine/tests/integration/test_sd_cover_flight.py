@@ -332,7 +332,7 @@ class CoverInSightTest(TestCase):
     @skipUnless(sys.platform == "win32", "Only Windows says which window is over another")
     def test_windows_says_it(self):
 
-        from ctypes import windll, wintypes  # pylint: disable=import-outside-toplevel
+        from ctypes import create_unicode_buffer, windll, wintypes  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
 
         def wait(milliseconds):
@@ -352,28 +352,38 @@ class CoverInSightTest(TestCase):
             return widget, wintypes.HWND(widget.get_surface().get_handle())
 
         def place(handle, size):
-            windll.user32.SetWindowPos(handle, None, 50, 50, size, size, 0x0010)  # to the front, SWP_NOACTIVATE
+            # Always on top, so that no window of another program is in the middle. SWP_NOACTIVATE
+            windll.user32.SetWindowPos(handle, wintypes.HWND(-1), 50, 50, size, size, 0x0010)
             wait(300)
+
+        def describe():
+            """What is there, to know why it fails."""
+
+            found = wintypes.HWND(windll.user32.WindowFromPoint(wintypes.POINT(200, 200)))
+            name, title = create_unicode_buffer(99), create_unicode_buffer(99)
+            windll.user32.GetClassNameW(found, name, 99)
+            windll.user32.GetWindowTextW(found, title, 99)
+            owner = windll.user32.GetWindow(found, 4)
+            return (f"player {player_handle.value}, main {main_handle.value}, found {found.value} {name.value} "
+                    f"{title.value} of {owner}")
 
         player_widget, player_handle = create_window(300)
         main_widget, main_handle = create_window(500)
         window = Mock(_is_cloaked=False)
         window._call_windows = lambda call: call(windll.user32, player_handle, wintypes)
 
+        place(player_handle, 300)
         place(main_handle, 500)
-        self.assertTrue(PlayerWindow.is_covered(window))
+        self.assertTrue(PlayerWindow.is_covered(window), describe())
 
         place(player_handle, 300)
-        self.assertFalse(PlayerWindow.is_covered(window))
+        self.assertFalse(PlayerWindow.is_covered(window), describe())
 
         # Its own menus don't count
         player_widget.get_child().popup()
         wait(500)
-        popover_handle = player_widget.get_child().get_popover().get_surface().get_handle()
-        owner_handle = windll.user32.GetWindow(wintypes.HWND(popover_handle), 4)
-        style = windll.user32.GetWindowLongW(wintypes.HWND(popover_handle), -16) & 0xffffffff
-        self.assertFalse(PlayerWindow.is_covered(window),
-                         f"{player_handle.value=} {main_handle.value=} {popover_handle=} {owner_handle=} {style=:x}")
+        self.assertTrue(player_widget.get_child().get_popover().get_mapped())
+        self.assertFalse(PlayerWindow.is_covered(window), describe())
 
         player_widget.destroy()
         main_widget.destroy()
