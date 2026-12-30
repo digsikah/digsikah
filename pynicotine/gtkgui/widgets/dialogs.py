@@ -16,6 +16,7 @@ from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.combobox import ComboBox
 from pynicotine.gtkgui.widgets.sdclamp import make_texts_readable
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdwindowhandle import new_window_handle
 from pynicotine.gtkgui.widgets.textview import TextView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -452,7 +453,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 def sd_content_dialog_finish(dialog, is_reading=False):
     """No title bar, only a strip to move the dialog, like the other ContentDialogs."""
 
-    strip = Gtk.WindowHandle(child=Gtk.Box(
+    strip = new_window_handle(Gtk.Box(
         height_request=SD_READING_DIALOG_MARGIN if is_reading else SD_DIALOG_MARGIN))
     add_css_class(strip, "sd-dialog-strip")
     dialog.widget.set_titlebar(strip)
@@ -508,7 +509,7 @@ class MessageDialog(Window):
 
         if GTK_API_VERSION >= 4:
             window_class = Gtk.Window
-            window_child = Gtk.WindowHandle(child=vbox, visible=True)
+            window_child = new_window_handle(vbox, visible=True)
         else:
             # Need to subclass Gtk.Window in GTK 3 to set CSS name
             window_class = self.InternalMessageDialog
@@ -545,7 +546,7 @@ class MessageDialog(Window):
         add_css_class(action_area, "dialog-action-area")
 
         if GTK_API_VERSION >= 4:
-            header_bar_handle = Gtk.WindowHandle(child=header_bar, visible=True)
+            header_bar_handle = new_window_handle(header_bar, visible=True)
             widget.set_titlebar(header_bar_handle)
             widget.connect("close-request", self._on_close_request)
 

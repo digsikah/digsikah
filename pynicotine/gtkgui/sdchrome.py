@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.sdpageturn import PageTurn
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
+from pynicotine.gtkgui.widgets.sdwindowhandle import keep_window_menu_off
 from pynicotine.gtkgui.widgets.theme import add_colors_listener
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -421,6 +422,7 @@ class SouldiggerChrome:
         # Asked for when it shows: Settings, Help and your profile go back inside first, which changes as you use them
         self.back_button.connect("query-tooltip", self._on_back_tooltip)
         self.header_bar.pack_start(self.back_button)
+        keep_window_menu_off(self.header_bar, self.back_button)
 
         # One way back for the whole program. Each jump from one place to another (a profile from the chat, someone's
         # folders from Search, a transfer from the bell…) is remembered; the back button in the title bar, Alt+Left
