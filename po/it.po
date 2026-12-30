@@ -24300,8 +24300,8 @@ msgstr "Salvato: %s"
 msgid "Your lists of songs"
 msgstr "Le tue liste di brani"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Nella tua collezione, fai clic destro su un brano o un album e scegli “Aggiungi a una lista”. Le tue liste hanno lì una scheda propria e si possono salvare come file M3U per altri lettori. Nessun file viene spostato, copiato o condiviso per questo."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Nella tua collezione, fai clic destro su un brano o un album e scegli “Aggiungi a una lista”. Oppure apri la lista e fai clic su “Aggiungi brani”. Le tue liste hanno lì una scheda propria e si possono salvare come file M3U per altri lettori. Nessun file viene spostato, copiato o condiviso per questo."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -24579,3 +24579,30 @@ msgstr "Dalla ricerca alla tua copia"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
 msgstr "Clic destro su un brano con ✓ e «Apri la tua copia»: lo vedrai in Cartelle condivise."
+
+msgid "Add songs"
+msgstr "Aggiungi brani"
+
+msgid "By the artists in this list"
+msgstr "Degli artisti di questa lista"
+
+msgid "Recently played"
+msgstr "Ascoltati di recente"
+
+msgid "Recently added"
+msgstr "Aggiunti di recente"
+
+msgid "In the list"
+msgstr "Nella lista"
+
+msgid "Your order"
+msgstr "Il tuo ordine"
+
+msgid "Add songs from here, or by right-clicking any song or album."
+msgstr "Aggiungi brani da qui, o con un clic destro su un brano o un album."
+
+msgid "Fill your lists without leaving them"
+msgstr "Riempi le liste senza uscirne"
+
+msgid "Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."
+msgstr "Apri una lista e fai clic su “Aggiungi brani”. Con “Ordina per” la vedi per artista, titolo o anno."

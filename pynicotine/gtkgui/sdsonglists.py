@@ -12,6 +12,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.config import config
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdplayer import MAX_NOTE_LETTERS
 from pynicotine.gtkgui.sdstories import shorten
@@ -21,6 +22,7 @@ from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import MAX_NAME_LENGTH
+from pynicotine.sdlists import OWN_ORDER
 from pynicotine.sdlists import SongLists
 from pynicotine.sdlists import get_file_name
 from pynicotine.sdlists import write_m3u
@@ -49,7 +51,7 @@ class ListActions:
         """page: the CollectionPage."""
 
         self.page = page
-        self.lists = SongLists(get_database)
+        self.lists = SongLists(get_database, lambda: config.sections["souldigger"]["collection_list_orders"])
         self._songs = (None, None, [])  # (loose songs, songs of the albums, all of them)
 
     def get_items(self):
@@ -131,7 +133,7 @@ class ListActions:
         index, last = item.file_paths.index(file_path), len(item.file_paths) - 1
         section = Gio.Menu()
 
-        if last:
+        if last and self.lists.get_order(item.name) == OWN_ORDER:
             move_menu = Gio.Menu()
 
             for names in ((UP, DOWN), (START, END)):
@@ -299,6 +301,25 @@ class ListActions:
         self._tell(undo, _("Added to “%(list)s”: %(song)s") % {
             "list": shorten(item.title, MAX_NOTE_LETTERS), "song": title})
 
+    def add_or_remove(self, list_id, song):
+        """With a click on a song, where the click itself says what it has done."""
+
+        item = self.lists.get_item(list_id)
+
+        if list_id == FAVORITES:
+            self.toggle_favorite(song.file_path)
+
+        elif item is not None and song.file_path in item.file_paths:
+            self.on_remove_song((list_id, song.file_path))
+
+        else:
+            self._tell(self.lists.add_songs(list_id, [song])[1])
+
+    def set_order(self, list_id, order):
+        self.lists.set_order(list_id, order)
+        config.write_configuration()
+        self.page.on_lists_changed()
+
     def on_rename(self, list_id):
 
         item = self.lists.get_item(list_id)
@@ -357,7 +378,7 @@ class ListActions:
         list_id, where, file_path = target
         item = self.lists.get_item(list_id)
 
-        if item is None or file_path not in item.file_paths:
+        if item is None or file_path not in item.file_paths or self.lists.get_order(list_id) != OWN_ORDER:
             return
 
         index, last = item.file_paths.index(file_path), len(item.file_paths) - 1
@@ -405,7 +426,8 @@ class ListActions:
 
 
 class RowKeys:
-    """The rows of an open list change places with Alt+↑ and Alt+↓, besides dragging them. Delete takes one out."""
+    """The rows of an open list change places with Alt+↑ and Alt+↓, besides dragging them, if they are in your order.
+    Delete takes one out."""
 
     def __init__(self, actions, item):
         self.actions = actions

@@ -292,9 +292,9 @@ def get_topics():
               _("Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than "
                 "one album has them on their page too. Only you can see them.")),
              (_("Your lists of songs"),
-              _("In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their "
-                "own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared "
-                "because of them.")),
+              _("In your collection, right-click a song or an album and choose “Add to a list”. Or open the "
+                "list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for "
+                "other players. No file is moved, copied or shared because of them.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
                 "again for 7 days.")),

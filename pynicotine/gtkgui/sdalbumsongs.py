@@ -32,6 +32,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import split_guests
+from pynicotine.sdlists import FAVORITES
+from pynicotine.sdlists import OWN_ORDER
 
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
@@ -497,7 +499,13 @@ class PileSongs(Gtk.ListBox):
         self.num_songs = len(pile.songs) if is_showing_all else min(MAX_SONGS, len(pile.songs))
         durations = {**collection_page.get_durations(), **{song.file_path: song.duration for song in songs}}
         self.row_keys = RowKeys(collection_page.lists, pile) if isinstance(pile, ListItem) else None
-        self.reorder = RowReorder(self, self._on_song_dragged) if self.row_keys is not None else None
+        # In any other order, the place where a song is dropped would mean nothing
+        can_move = self.row_keys is not None and collection_page.lists.lists.get_order(pile.name) == OWN_ORDER
+        self.reorder = RowReorder(self, self._on_song_dragged) if can_move else None
+
+        if self.row_keys is not None and pile.name == FAVORITES:
+            # All of them have it
+            add_css_class(self, "sd-favorites")
 
         for item in pile.songs[:self.num_songs]:
             self.append(self._build_row(item, durations.get(item.file_path), is_narrow))
@@ -537,7 +545,8 @@ class PileSongs(Gtk.ListBox):
 
     def on_song_activated(self, _song_list, row):
         """From this song to the end of the pile, with a double click or Enter."""
-        self.collection_page.play_album(list(self.pile.file_paths), row.sd_file_path)
+        self.collection_page.play_album(
+            list(self.pile.file_paths), row.sd_file_path, list_id=self.pile.name if self.row_keys is not None else None)
 
     update_playing = AlbumSongs.update_playing
 

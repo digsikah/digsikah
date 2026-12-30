@@ -23816,8 +23816,8 @@ msgstr "Guardado: %s"
 msgid "Your lists of songs"
 msgstr "Tus listas de canciones"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "En tu colección, haz clic derecho en una canción o un álbum y elige «Añadir a una lista». Tus listas tienen allí su propia pestaña y se pueden guardar como archivos M3U para otros reproductores. No se mueve, copia ni comparte ningún archivo por ellas."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "En tu colección, haz clic derecho en una canción o un álbum y elige «Añadir a una lista». O abre la lista y haz clic en «Añadir canciones». Tus listas tienen allí su propia pestaña y se pueden guardar como archivos M3U para otros reproductores. No se mueve, copia ni comparte ningún archivo por ellas."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -24095,3 +24095,30 @@ msgstr "De la Búsqueda a tu copia"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
 msgstr "Haz clic derecho en una canción con ✓ y elige «Abrir tu copia»: la verás en Carpetas compartidas."
+
+msgid "Add songs"
+msgstr "Añadir canciones"
+
+msgid "By the artists in this list"
+msgstr "De los artistas de esta lista"
+
+msgid "Recently played"
+msgstr "Escuchadas hace poco"
+
+msgid "Recently added"
+msgstr "Añadidas hace poco"
+
+msgid "In the list"
+msgstr "En la lista"
+
+msgid "Your order"
+msgstr "Tu orden"
+
+msgid "Add songs from here, or by right-clicking any song or album."
+msgstr "Añade canciones desde aquí, o con el clic derecho en cualquier canción o álbum."
+
+msgid "Fill your lists without leaving them"
+msgstr "Llena tus listas sin salir de ellas"
+
+msgid "Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."
+msgstr "Abre una lista y haz clic en «Añadir canciones». Con «Ordenar por», la ves por artista, título o año."

@@ -14,7 +14,12 @@ from unittest.mock import patch
 from pynicotine.sdcollectionitems import CollectionItem
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sddb import SouldiggerDatabase
+from pynicotine.sdlists import ARTIST
 from pynicotine.sdlists import FAVORITES
+from pynicotine.sdlists import NEWEST
+from pynicotine.sdlists import OWN_ORDER
+from pynicotine.sdlists import TITLE
+from pynicotine.sdlists import YEAR
 from pynicotine.sdlists import SongLists
 from pynicotine.sdlists import get_file_name
 from pynicotine.sdlists import write_m3u
@@ -197,3 +202,33 @@ class SongListsTest(TestCase):
         with open(file_path, encoding="utf-8") as file_handle:
             self.assertEqual(file_handle.read().splitlines(), [
                 "#EXTM3U", "#EXTINF:62,Someone - Òpera", songs[0].file_path, "#EXTINF:-1,X", songs[1].file_path])
+
+    def test_orders(self):
+
+        songs = [
+            create_song("music/a.mp3", "Òpera", "Zoe")._replace(year=1999),
+            create_song("music/b.mp3", "Amber", "Ana")._replace(year=2014),
+            create_song("music/c.mp3", "Untagged", "")._replace(year=None),
+            create_song("music/d.mp3", "Zebra", "Ana")._replace(year=1999)]
+        self.lists.set_songs(songs)
+        list_id = self.lists.create("Party", songs)
+        cover_songs = self.lists.get_item(list_id).cover_songs
+
+        for order, titles in ((NEWEST, ["Zebra", "Untagged", "Amber", "Òpera"]),
+                              (ARTIST, ["Amber", "Zebra", "Òpera", "Untagged"]),
+                              (TITLE, ["Amber", "Òpera", "Untagged", "Zebra"]),
+                              (YEAR, ["Amber", "Zebra", "Òpera", "Untagged"])):
+            self.lists.set_order(list_id, order)
+            self.assertEqual(self.get_titles(list_id), titles)
+            # What it's played by, and its cover, that doesn't change
+            self.assertEqual(self.lists.get_item(list_id).file_paths,
+                             tuple(song.file_path for song in self.lists.get_item(list_id).songs))
+            self.assertEqual(self.lists.get_item(list_id).cover_songs, cover_songs)
+
+        # One more, in its place. Yours is still there
+        self.lists.set_songs([*songs, self.songs[0]])
+        self.lists.add_songs(list_id, [self.songs[0]])
+        self.assertEqual(self.get_titles(list_id)[1], "Song 0")
+        self.lists.set_order(list_id, OWN_ORDER)
+        self.assertEqual(self.get_titles(list_id), ["Òpera", "Amber", "Untagged", "Zebra", "Song 0"])
+        self.assertEqual(self.lists.get_order(list_id), OWN_ORDER)

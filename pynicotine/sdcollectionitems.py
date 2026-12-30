@@ -109,6 +109,7 @@ class PileItem(NamedTuple):
     name: object             # as in Section
     songs: tuple             # (CollectionItem, ...)
     file_paths: tuple
+    first_songs: tuple = ()  # what its cover is made from, if it isn't the order of its songs
 
     artist = album_title = sort_name = genre = folder_path = ""
     folder_paths = ()
@@ -131,7 +132,7 @@ class PileItem(NamedTuple):
 
         firsts, others, artists = [], [], set()
 
-        for song in self.songs:
+        for song in self.first_songs or self.songs:
             (others if song.sort_name in artists else firsts).append(song)
             artists.add(song.sort_name)
 
@@ -139,7 +140,7 @@ class PileItem(NamedTuple):
 
 
 class ListItem(PileItem):
-    """One of your lists, in the order you gave it. name: its id. It can be empty."""
+    """One of your lists, in the order it's shown and played. name: its id. It can be empty."""
 
     __slots__ = ()
     is_compilation = False

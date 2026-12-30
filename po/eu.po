@@ -21887,8 +21887,8 @@ msgstr "Gordeta: %s"
 msgid "Your lists of songs"
 msgstr "Zure abesti-zerrendak"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Zerrendek beren fitxa dute hor, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Edo ireki zerrenda eta egin klik «Gehitu abestiak» botoian. Zerrendek beren fitxa dute hor, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -22166,3 +22166,30 @@ msgstr "Bilaketatik zure kopiara"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
 msgstr "Eskuineko klik ✓ duen abestian, «Ireki zure kopia»: Partekatutako karpetetan ikusiko duzu."
+
+msgid "Add songs"
+msgstr "Gehitu abestiak"
+
+msgid "By the artists in this list"
+msgstr "Zerrenda honetako artistenak"
+
+msgid "Recently played"
+msgstr "Duela gutxi entzundakoak"
+
+msgid "Recently added"
+msgstr "Duela gutxi gehitutakoak"
+
+msgid "In the list"
+msgstr "Zerrendan"
+
+msgid "Your order"
+msgstr "Zure ordena"
+
+msgid "Add songs from here, or by right-clicking any song or album."
+msgstr "Gehitu abestiak hemendik, edo eskuineko klikarekin edozein abesti edo albumetan."
+
+msgid "Fill your lists without leaving them"
+msgstr "Bete zure zerrendak haietatik irten gabe"
+
+msgid "Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."
+msgstr "Ireki zerrenda bat eta egin klik «Gehitu abestiak» botoian. «Ordenatu honen arabera» aukerarekin, artista, izenburu edo urtearen arabera ikusiko duzu."

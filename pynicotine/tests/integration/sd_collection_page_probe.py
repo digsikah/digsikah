@@ -332,7 +332,8 @@ def main():
 
         # A click only chooses a song; twice, or Enter, it plays from there to the end of the album
         played = []
-        page.play_album = lambda file_paths, first_path=None, can_pause=True: played.append((file_paths, first_path))
+        page.play_album = lambda file_paths, first_path=None, can_pause=True, **_kwargs: played.append(
+            (file_paths, first_path))
         (song_path, row), = album_page.song_list.song_rows.items()
         song_list = row.get_parent()
         song_list.select_row(row)
@@ -522,6 +523,56 @@ def main():
         favorites.append(get_favorites())
         first_list = page.lists.get_items()[0]
         results["favorites_list"] = [first_list.title, len(first_list.songs)]
+
+        # The song that sounds is in two lists: only the one you are listening to is marked
+        class Player:  # pylint: disable=too-few-public-methods
+            file_path, is_playing, given_queue = first_list.file_paths[0], True, ()
+
+        lists = page.lists.lists
+        list_id = lists.create("Party", first_list.songs[:2])
+        page.lists.get_items()
+        get_player, page.get_player = page.get_player, lambda: Player
+        in_player = [[page.is_in_player(item) for item in lists.get_items()]]
+        Player.given_queue = first_list.file_paths
+        page._played_list = (list_id, first_list.file_paths)  # pylint: disable=protected-access
+        in_player.append([page.is_in_player(item) for item in lists.get_items()])
+        page.get_player = get_player
+        results["lists_in_player"] = in_player
+
+        # Add songs: what it proposes, one that is added and taken out again, and an order where they aren't dragged
+        page.show_album(lists.get_item(list_id))
+        yield 500
+        list_page, flyout = page.album_page, page.album_page.add_flyout
+        list_page.add_button.emit("clicked")
+        yield 300
+        rows = list(flyout.song_list)
+        steps_seen = [[bool(rows), any(row.song.file_path in list_page.album.file_paths for row in rows)]]
+        song = rows[0].song
+
+        for _index in range(2):
+            rows[0].emit("activate")
+            yield 200
+            steps_seen.append([song.file_path in list_page.album.file_paths, rows[0].mark.get_icon_name(),
+                               flyout.popover is not None])
+
+        flyout.entry.set_text(song.title)
+        flyout._find()  # pylint: disable=protected-access
+        steps_seen.append(song.file_path in [found.file_path for found in flyout.songs])
+        flyout.entry.set_text("zzzz")
+        flyout._find()  # pylint: disable=protected-access
+        steps_seen.append(flyout.group_label.get_label())
+        flyout.popover.popdown()
+        yield 300
+        steps_seen.append(list_page.song_list.reorder is not None)
+        list_page.order_dropdown.set_selected(3)
+        yield 300
+        steps_seen.append([lists.get_order(list_id), list_page.song_list.reorder is not None])
+        page.lists.set_order(list_id, "own")
+        lists.remove(list_id)
+        results["add_songs"] = steps_seen
+        page.on_lists_changed()
+        page.show_artist(artist_page.artist)
+        yield 500
 
         for file_path in ("/none/loose.flac", *album_paths):
             page.lists.toggle_favorite(file_path)
@@ -1074,7 +1125,8 @@ def main():
         yield 600
         piles["titles"] = [[item.title, len(item.file_paths)] for row in page.rows for item in row]
         played.clear()
-        page.play_album = lambda file_paths, first_path=None, can_pause=True: played.append((file_paths, first_path))
+        page.play_album = lambda file_paths, first_path=None, can_pause=True, **_kwargs: played.append(
+            (file_paths, first_path))
         page.shuffle_button.emit("clicked")
         piles["num_shuffled"] = len(played.pop()[0])
         pile_cell = next(page._get_rows()).cells[0]  # pylint: disable=protected-access

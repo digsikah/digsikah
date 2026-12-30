@@ -12,6 +12,7 @@ from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sddb import DatabaseError
 from pynicotine.sddb import is_storage_error
 from pynicotine.sddb import log_storage_error
+from pynicotine.sdfind import fold
 from pynicotine.sdfind import fold_text
 from pynicotine.utils import encode_path
 
@@ -19,17 +20,39 @@ MAX_NAME_LENGTH = 100
 LISTS = "lists"
 FAVORITES = -1  # the id of the list of your favorite songs, that is always the first one
 FAVORITES_NAME = "Favorites"  # in the database; it's shown in your language
+OWN_ORDER, NEWEST, ARTIST, TITLE, YEAR = ORDERS = ("own", "newest", "artist", "title", "year")
 _BAD_FILE_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+
+
+def sort_songs(songs, order):
+    """songs: in your order, where the last one is the last that was added. The most recent years go first, and the
+    songs that don't say theirs, or who made them, at the end."""
+
+    if order == NEWEST:
+        return list(reversed(songs))
+
+    def get_artist(song):
+        return not song.sort_name, song.sort_name
+
+    keys = {
+        ARTIST: lambda song: (*get_artist(song), fold(song.title)[0]),
+        TITLE: lambda song: (fold(song.title)[0], *get_artist(song)),
+        YEAR: lambda song: (-(song.year or 0), *get_artist(song), fold(song.title)[0])
+    }
+    return sorted(songs, key=keys[order]) if order in keys else list(songs)
 
 
 class SongLists:
     """All of them, read from the database each time that one changes. Those that change something return a function
     that undoes it, or None if it couldn't be saved."""
 
-    def __init__(self, get_database):
-        """get_database: a function, since it isn't open yet when the pages are made."""
+    def __init__(self, get_database, get_orders=None):
+        """get_database: a function, since it isn't open yet when the pages are made. get_orders: another one, for the
+        {list id: order} of those that you see in another one than yours, that is always kept."""
 
         self._get_database = get_database
+        self._orders = {}
+        self._get_orders = get_orders or (lambda: self._orders)
         self._songs = ()
         self._by_path = {}
         self._by_name = {}
@@ -99,10 +122,12 @@ class SongLists:
             self._missing = {}
 
             for list_id, name, rows in self._read():
-                songs = tuple(song for _index, song in self._resolve(rows))
+                own_songs = tuple(song for _index, song in self._resolve(rows))
+                songs = tuple(sort_songs(own_songs, self.get_order(list_id)))
                 title = _("Favorites") if list_id == FAVORITES else name
+                # Its cover stays the same in any order
                 self._items.append(ListItem(
-                    title, LISTS, list_id, songs, tuple(song.file_path for song in songs)))
+                    title, LISTS, list_id, songs, tuple(song.file_path for song in songs), own_songs))
                 self._missing[list_id] = sum(self.find_song(*row) is None for row in rows)
 
             self._items.sort(key=lambda item: (item.name != FAVORITES, item.search_text, item.name))
@@ -111,6 +136,21 @@ class SongLists:
 
     def get_item(self, list_id):
         return next((item for item in self.get_items() if item.name == list_id), None)
+
+    def get_order(self, list_id):
+        order = self._get_orders().get(list_id)
+        return order if order in ORDERS else OWN_ORDER
+
+    def set_order(self, list_id, order):
+        """How it's shown and played."""
+
+        orders = self._get_orders()
+        orders.pop(list_id, None)
+
+        if order != OWN_ORDER:
+            orders[list_id] = order
+
+        self._items = None
 
     def get_num_missing(self, list_id):
         self.get_items()

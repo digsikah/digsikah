@@ -48,7 +48,7 @@ def main():
                    "song_titles": titles}
         profile.get_collection = lambda _on_read: summary
         played = []
-        page.play_album = lambda paths, path=None, can_pause=True: played.append((list(paths), path))
+        page.play_album = lambda paths, path=None, can_pause=True, **_kwargs: played.append((list(paths), path))
         window.sd_users.show_own_profile("collection")
         yield 1200
 
