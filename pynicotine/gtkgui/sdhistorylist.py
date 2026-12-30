@@ -32,6 +32,7 @@ from pynicotine.sddates import as_line_start
 from pynicotine.sdhistory import get_group_title
 from pynicotine.sdhistory import group_history
 from pynicotine.sdstats import DONE_RESULTS
+from pynicotine.sdstats import REFUSED_RESULTS
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
@@ -61,6 +62,8 @@ class HistoryList(Gtk.Box):
     WIDTHS = {"when": 130, "user": 140}
     FONT_SIZE = 12
     CELL_PADDING = 8
+    ICON_SIZE = 16
+    ICON_GAP = 8
     FIGURE_MARGIN = 12
     END_MARGIN = 24  # after the last column, clear of the scrollbar
     COLOUR_CLASSES = {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent", "dim": "sd-t2"}
@@ -78,6 +81,7 @@ class HistoryList(Gtk.Box):
         self.get_file_text = get_file_text
         self.setup_name = setup_name
         self._is_searching = False
+        self._dims_denied = False
         self._open_groups = set()
         self._labels = []  # of the cells there are, which the rows share as they scroll
         self._figure_width = self._measure("999,9 MB")
@@ -136,7 +140,8 @@ class HistoryList(Gtk.Box):
 
         # Every reason in full, in any language
         texts = {self.describe_result(row)[0] for row in self.rows} | {title, self._get_partial_text(99, 100)}
-        return max(self._measure(text) for text in texts) + round((self.CELL_PADDING + self.END_MARGIN) * scale)
+        return max(self._measure(text) for text in texts) + round(
+            (self.CELL_PADDING + self.ICON_SIZE + self.ICON_GAP + self.END_MARGIN) * scale)
 
     # Rows #
 
@@ -175,6 +180,9 @@ class HistoryList(Gtk.Box):
             if found:
                 items.append(HistoryItem(found, num_files=len(group)))
 
+        # The denied ones step back so that what did arrive stands out. With nothing else in the list they are what
+        # you came to read
+        self._dims_denied = any(row["result"] not in REFUSED_RESULTS for item in items for row in item.rows)
         self.store.splice(0, self.store.get_n_items(), items)
 
         # From the end, so that what opens doesn't move what is left
@@ -216,6 +224,12 @@ class HistoryList(Gtk.Box):
             box.append(label)
             box.append(label.sd_ban_mark)
             list_item.set_child(box)
+        elif key == "result":
+            list_item.sd_icon = Gtk.Image(valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+            box = Gtk.Box(spacing=self.ICON_GAP)
+            box.append(list_item.sd_icon)
+            box.append(label)
+            list_item.set_child(box)
         else:
             list_item.set_child(label)
 
@@ -237,7 +251,7 @@ class HistoryList(Gtk.Box):
         """The menu of a cell knows its cell: left whole, no row of a History you close would ever be freed."""
 
         label = list_item.sd_label
-        list_item.sd_label = list_item.sd_num_files = None
+        list_item.sd_label = list_item.sd_num_files = list_item.sd_icon = None
         self._labels.remove(label)
         cell = label.sd_cell_child
         label.sd_cell_child = label.sd_tree_row = label.sd_ban_mark = None
@@ -257,6 +271,8 @@ class HistoryList(Gtk.Box):
 
         if cell is not None:
             set_css_class(cell, "sd-group-row", item.is_group)
+            set_css_class(cell, "sd-denied-row",
+                          self._dims_denied and all(row["result"] == "denied" for row in item.rows))
 
         if key == "when":
             # When and who are already on the row of the album
@@ -275,11 +291,16 @@ class HistoryList(Gtk.Box):
             label.set_label(human_size(size) if size else "—")
 
         else:
-            text, colour = self._describe(item)
+            text, colour, icon_name = self._describe(item)
             label.set_label(text)
+            list_item.sd_icon.set_from_icon_name(icon_name)
+
+            # What arrived has a green tick, even beside a plain text: that is where the eye finds it
+            icon_colour = "ok" if colour is None else colour
 
             for name, css_class in self.COLOUR_CLASSES.items():
                 set_css_class(label, css_class, name == colour)
+                set_css_class(list_item.sd_icon, css_class, name == icon_colour)
 
         self._show_ban(label)
 
@@ -348,7 +369,8 @@ class HistoryList(Gtk.Box):
             "num": humanize(num_done), "total": humanize(num_files)}
 
     def _describe(self, item):
-        """The result of a file, or the one all the files of an album share. If they differ, how many were done."""
+        """The result of a file, or the one all the files of an album share: its text, colour and icon. If they differ,
+        how many were done, with the icon of what is missing: a failure before anything else."""
 
         results = {self.describe_result(row) for row in item.rows}
 
@@ -356,7 +378,10 @@ class HistoryList(Gtk.Box):
             return results.pop()
 
         num_done = sum(1 for row in item.rows if row["result"] in DONE_RESULTS)
-        return self._get_partial_text(num_done, len(item.rows)), "dim"
+        missing = [self.describe_result(row) for row in item.rows if row["result"] not in DONE_RESULTS]
+        _text, _colour, icon_name = next(
+            (result for result in missing if result[1] == "red"), missing[0] if missing else next(iter(results)))
+        return self._get_partial_text(num_done, len(item.rows)), "dim", icon_name
 
     # Opening and closing #
 

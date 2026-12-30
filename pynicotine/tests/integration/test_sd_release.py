@@ -450,8 +450,8 @@ class ReleaseTest(TestCase):
             with self.subTest(is_shown=is_shown):
                 history_list = HistoryList(
                     SimpleNamespace(window=SimpleNamespace(widget=window)), rows, False,
-                    describe_result=lambda _row: ("Done", "ok"), format_when=str, get_file_text=str,
-                    setup_name=lambda _label: None)
+                    describe_result=lambda _row: ("Done", "ok", "sd-checkmark-symbolic"), format_when=str,
+                    get_file_text=str, setup_name=lambda _label: None)
                 history_list.update(lambda _row: True, lambda _row: True, is_searching=False)
 
                 if is_shown:

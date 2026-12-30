@@ -108,6 +108,7 @@ def main():
                 results["history_numbers"] = [own.history_numbers.get_label()]
                 own.show("history", history_user="leecher", direction="up")
                 results["history_numbers"].append(own.history_numbers.get_label())
+                results["dims_denied"] = [own.history_list._dims_denied]
 
                 # An album is one row, that opens
                 for number, result in enumerate(("done", "done", "cancelled")):
@@ -137,7 +138,8 @@ def main():
 
                     albums["paths"].append([label, *copy_text.call_args.args])
 
-                albums["result"] = history._describe(history.store.get_item(0))[0]
+                results["dims_denied"].append(history._dims_denied)
+                albums["result"] = history._describe(history.store.get_item(0))
                 own.on_history_filter_changed(Gtk.Entry(text="2.flac"))
                 albums["searched"] = get_albums()
                 own.on_history_filter_changed(Gtk.Entry(text=""))

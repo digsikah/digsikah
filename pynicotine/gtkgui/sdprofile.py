@@ -694,34 +694,35 @@ def read_album_title(album):
 
 
 def describe_result(row):
-    """The "Result" column, and its colour: ok, red, accent or dim."""
+    """The "Result" column: its text, its colour (ok, red, accent, dim or None) and its icon, that says it without
+    depending on the colour. The icons are those of Transfers where it has one: a failure, a lock."""
 
     result = row["result"]
     reason = row["reason"] if "reason" in row.keys() else None
 
     if result == "done":
         if row["locked"]:
-            return _("Lock · with access"), "accent"
+            return _("Lock · with access"), "accent", "sd-fl-checkmark-circle-symbolic"
 
-        return _("Finished"), None
+        return _("Finished"), None, "sd-fl-checkmark-circle-symbolic"
 
     if result == "banned":
-        return _("Banned"), "red"
+        return _("Banned"), "red", "sd-prohibited-symbolic"
 
     if result == "denied":
         # A refusal is the lock doing its job, not an error: grey, as the rest of the row
         if reason == "no_share":
-            return _("Denied · doesn't share"), "dim"
+            return _("Denied · doesn't share"), "dim", "sd-fl-dismiss-circle-symbolic"
 
         if reason == "locked":
-            return _("Lock · denied"), "dim"
+            return _("Lock · denied"), "dim", "sd-lock-symbolic"
 
-        return _("Denied"), "dim"
+        return _("Denied"), "dim", "sd-fl-dismiss-circle-symbolic"
 
     if result == "cancelled":
-        return _("Cancelled by the user"), "dim"
+        return _("Cancelled by the user"), "dim", "sd-fl-dismiss-circle-symbolic"
 
-    return _("Failed"), "red"
+    return _("Failed"), "red", "sd-error-circle-symbolic"
 
 
 _FOLDERS_NOT_READ = set()  # past the first 5000 folders: their tags weren't read, so nothing is said about them
