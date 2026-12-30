@@ -760,7 +760,7 @@ class SouldiggerSettings:
 
         self.clear_plays_row = Row(
             "button", _("Clear what you've listened to"),
-            _("“Listened to”, in Statistics, starts again from zero"), button=_("Delete"),
+            _("“Listened to”, in “Your collection”, starts again from zero"), button=_("Delete"),
             callback=self.on_clear_plays)
 
         general = [

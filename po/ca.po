@@ -23561,14 +23561,36 @@ msgstr "Àlbums que més escoltes"
 msgid "Artists you listen to most"
 msgstr "Artistes que més escoltes"
 
-msgid "Songs you listen to most"
-msgstr "Cançons que més escoltes"
-
 msgid "When you listen most"
 msgstr "Quan més escoltes"
 
-msgid "You haven't listened to enough yet to tell your tastes."
-msgstr "Encara has escoltat massa poc per saber els teus gustos."
+#: pynicotine/gtkgui/sdnews.py
+msgid "What you listen to, in “Your collection”"
+msgstr "Què escoltes, a «La teva col·lecció»"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
+msgstr "Els artistes, àlbums i cançons que més poses, i les últimes, a la pestanya «Escoltat»."
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Songs you repeat"
+msgstr "Cançons que repeteixes"
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Last listened to"
+msgstr "Últimes escoltades"
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+#, python-format
+msgid "%s of what you listen to"
+msgstr "El %s del que escoltes"
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(num)s play"
+msgid_plural "%(num)s plays"
+msgstr[0] "%(num)s reproducció"
+msgstr[1] "%(num)s reproduccions"
 
 msgid "You haven't listened to anything in the last 7 days"
 msgstr "No has escoltat res en els últims 7 dies"
@@ -23639,8 +23661,8 @@ msgid "Click the heart of a song. To put it in a list of yours, right-click it."
 msgstr "Fes clic al cor d'una cançó. Per posar-la en una llista teva, fes-hi clic dret."
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "See it in Statistics › Listened to. It's written down only on this computer."
-msgstr "Mira-ho a Estadístiques › Escoltat. Només s'apunta en aquest ordinador."
+msgid "See it in “Your collection” › Listened to. It's written down only on this computer."
+msgstr "Mira-ho a «La teva col·lecció» › Escoltat. Només s'apunta en aquest ordinador."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "The player, with the waveform"
@@ -23711,8 +23733,8 @@ msgid "Where your music plays, what comes next and what's written down"
 msgstr "On sona la teva música, què ve després i què s'apunta"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "“Listened to”, in Statistics, starts again from zero"
-msgstr "«Escoltat», a Estadístiques, torna a començar de zero"
+msgid "“Listened to”, in “Your collection”, starts again from zero"
+msgstr "«Escoltat», a «La teva col·lecció», torna a començar de zero"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "The searches that show up under the search field"

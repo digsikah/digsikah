@@ -28,13 +28,10 @@ from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import format_day
 from pynicotine.gtkgui.sdstatsdata import format_days
 from pynicotine.gtkgui.sdstatsdata import format_decade
-from pynicotine.gtkgui.sdstatsdata import format_duration
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_format
 from pynicotine.gtkgui.sdstatsdata import format_hours
 from pynicotine.gtkgui.sdstatsdata import format_long_day
-from pynicotine.gtkgui.sdstatsdata import format_songs
-from pynicotine.gtkgui.sdstatsdata import format_times
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdstatsdata import get_user_country
@@ -830,6 +827,10 @@ class AlbumShelf(Gtk.Stack):
     def _on_activate(self, _view, position):
         self.on_click(self.items[position].key)
 
+    def get_cells(self):
+        """Those in sight, and a few more."""
+        return [cell for cell, _list_item in self._cells if cell.item is not None]
+
     def _update_arrows(self, *_args):
 
         value = self.scrolled.get_hadjustment().get_value()
@@ -1288,16 +1289,6 @@ class StatisticsPage:
     # Shown from Customize: they say little of songs from here and there
     DOWN_HIDDEN = ("decades", "map", "new_artists")
     DOWN_LISTS = {"artists": "artist", "genres": "genre", "formats": "format", "users": "username"}
-    PLAYED_GROUPS = ("latest", "own_tastes", "activity")
-    PLAYED_CARDS = {
-        "albums": CardShape("latest", span=4),
-        "artists": CardShape("own_tastes"),
-        "songs": CardShape("own_tastes"),
-        "genres": CardShape("own_tastes"),
-        "decades": CardShape("own_tastes"),
-        "activity": CardShape("activity", span=4, has_header=False)
-    }
-    PLAYED_LISTS = {"artists": "artist", "songs": "song", "genres": "genre", "decades": "decade"}
     MIN_LIST_HEIGHT = 192  # two or three rows
     MIN_DOWN_FILES = 10  # with less, there's nothing to compare yet
 
@@ -1323,7 +1314,7 @@ class StatisticsPage:
                                           css_classes=("sd-t2",), wrap=True)
         content.append(card_text(self.all_hidden_label))
         self.few_label = new_label(
-            self._get_few_text(),
+            _("You haven't downloaded enough yet to tell your tastes."),
             css_classes=("sd-t2",), wrap=True)
         content.append(card_text(self.few_label))
         self.empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
@@ -1373,7 +1364,7 @@ class StatisticsPage:
         heights = {"albums": AlbumShelf.get_card_height, "facts": self.stories.strip.get_card_height,
                    "activity": self.activity.get_card_height}
         heights.update((card_id, partial(self._get_list_height, card_id))
-                       for card_id in {**self.DOWN_LISTS, **self.PLAYED_LISTS})
+                       for card_id in self.DOWN_LISTS)
 
         for card_id, shape in self.CARDS.items():
             self.board.add_card(BoardCard(card_id, shape, contents[card_id], get_height=heights.get(card_id)))
@@ -1406,8 +1397,7 @@ class StatisticsPage:
     def _update_down_height(self):
 
         if not self.filters:
-            tallest = max(self.lists[kind].get_rows_height() for kind in (
-                self.PLAYED_LISTS if self._is_played else self.DOWN_LISTS).values())
+            tallest = max(self.lists[kind].get_rows_height() for kind in self.DOWN_LISTS.values())
             self._down_height = max(self.MIN_LIST_HEIGHT, min(LIST_HEIGHT, HEADER_HEIGHT + tallest))
 
     def _create_map(self):
@@ -1452,7 +1442,7 @@ class StatisticsPage:
     def _get_board_options(self):
         """The names of what is kept of the board: its order and its hidden cards."""
 
-        name = {"up": "board", "down": "downloads", "played": "played"}[self._board_direction]
+        name = {"up": "board", "down": "downloads"}[self._board_direction]
         return f"stats_{name}_order", f"stats_{name}_hidden"
 
     def _set_board_direction(self, direction):
@@ -1462,8 +1452,7 @@ class StatisticsPage:
 
         self._board_direction = direction
         groups, cards, hidden_at_first = {
-            "up": (self.GROUPS, self.CARDS, ()), "down": (self.DOWN_GROUPS, self.DOWN_CARDS, self.DOWN_HIDDEN),
-            "played": (self.PLAYED_GROUPS, self.PLAYED_CARDS, ())
+            "up": (self.GROUPS, self.CARDS, ()), "down": (self.DOWN_GROUPS, self.DOWN_CARDS, self.DOWN_HIDDEN)
         }[direction]
         order, hidden = (config.sections["souldigger"][option] for option in self._get_board_options())
 
@@ -1748,10 +1737,6 @@ class StatisticsPage:
     def _is_down(self):
         return self.own_profile.direction == "down"
 
-    @property
-    def _is_played(self):
-        return self.own_profile.direction == "played"
-
     def refresh(self):
         """Another direction or period, or more tags read."""
 
@@ -1761,7 +1746,7 @@ class StatisticsPage:
         self.period = self.source.get_period(self.own_profile.period)
         self._fill()
 
-        if self._transfers and not self._is_played:
+        if self._transfers:
             # Of the whole period, whatever the page is filtered by
             self.stories.fill(self.statistics, self._transfers, self.period.today, self._is_up, self._is_reading)
             self._update_withheld()
@@ -1781,10 +1766,6 @@ class StatisticsPage:
         self.counts[kind] = {count.key: count for count in counts}
         return counts
 
-    def _get_few_text(self):
-        return (_("You haven't listened to enough yet to tell your tastes.") if self._is_played
-                else _("You haven't downloaded enough yet to tell your tastes."))
-
     @property
     def _has_few(self):
         return not self._is_up and len(self._transfers) < self.MIN_DOWN_FILES
@@ -1801,7 +1782,6 @@ class StatisticsPage:
         self._selected_transfers = {}
         self._transfers = self.statistics.get_period_transfers(self.period)
         is_empty = not self._transfers
-        self.few_label.set_label(self._get_few_text())
         self.stories.set_country(self.filters.get("country") if self._is_up and not is_empty else None)
 
         self.board.set_visible(not is_empty)
@@ -1821,12 +1801,9 @@ class StatisticsPage:
         self._fill_titles()
         self._fill_filters()
         self._fill_songs()
-
-        if not self._is_played:
-            self._fill_users()
-            self._fill_countries()
-            self._fill_formats()
-
+        self._fill_users()
+        self._fill_countries()
+        self._fill_formats()
         self._update_down_height()
         self._fill_activity()
 
@@ -1877,13 +1854,6 @@ class StatisticsPage:
             "formats": (_("Formats"), None),
             "activity": (_("Activity"), None)
         }
-
-        if self._is_played:
-            titles.update({
-                "albums": (_("Albums you listen to most"), _("Albums")),
-                "artists": (_("Artists you listen to most"), _("Artists")),
-                "songs": (_("Songs you listen to most"), _("Songs"))
-            })
 
         country = self.filters.get("country")
         self.users_label.set_label(get_country_name(country) if country is not None else "")
@@ -1947,11 +1917,7 @@ class StatisticsPage:
                 # As the albums and the songs: how many people want them
                 counts.sort(key=lambda count: -len(count.usernames))
 
-            if self._is_played:
-                counts.sort(key=lambda count: -count.num_bytes)
-
             maximum = len(counts[0].usernames) if counts and by_people else counts[0].num_files if counts else 1
-            num_seconds = sum(song.size for song in songs)
 
             if num_unknown and kind == "artist":
                 note = ngettext("%(num)s file without an artist tag", "%(num)s files without an artist tag",
@@ -1974,15 +1940,6 @@ class StatisticsPage:
                 else:
                     value = format_percent(count.num_files, num_songs)
                     detail = f"{files_text} · {users_text}"
-
-                if self._is_played:
-                    # An artist with short songs isn't listened to more
-                    value = (format_duration(count.num_bytes) if kind == "artist"
-                             else format_percent(count.num_bytes, num_seconds))
-                    detail = f"{format_duration(count.num_bytes)} · {format_songs(count.num_files)}"
-                    rows.append(Row(count.key, count.key, count.num_bytes / max(1, counts[0].num_bytes), value,
-                                    self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key)))
-                    continue
 
                 rows.append(Row(count.key, count.key,
                                 (len(count.usernames) if by_people else count.num_files) / maximum, value,
@@ -2051,9 +2008,6 @@ class StatisticsPage:
     def _fill_loose_songs(self):
         """What others take one by one, by how many people."""
 
-        if self._is_played:
-            self._fill_played_songs()
-
         if not self._is_up:
             return
 
@@ -2077,21 +2031,6 @@ class StatisticsPage:
 
         self._show_rows("song", rows, nothing_text=_("Nobody has taken a song on its own: only whole albums."))
 
-    def _fill_played_songs(self):
-        """What you listen to, by how many times."""
-
-        selected = self.filters.get("song")
-        artists = {transfer.song: transfer.artist for transfer in self._transfers}
-        counts = [count for count in self._count("song") if count.key is not None]
-        rows = [
-            Row(count.key, self.statistics.get_song_title(count.key, artists[count.key]),
-                count.num_files / counts[0].num_files, format_times(count.num_files),
-                self._join_tooltip(format_duration(count.num_bytes), is_selected=selected == count.key),
-                detail=artists[count.key] or "", can_cut_detail=True)
-            for count in counts
-        ]
-        self._show_rows("song", rows)
-
     def _fill_decades(self):
         """By the year of the tags, the ones with more files first, as in the other lists."""
 
@@ -2106,8 +2045,7 @@ class StatisticsPage:
             Row(count.key, format_decade(count.key), count.num_files / maximum,
                 format_percent(count.num_files, num_songs),
                 self._join_tooltip(
-                    format_songs(count.num_files) if self._is_played
-                    else f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
+                    f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
                     is_selected=selected == count.key))
             for count in known
         ]
@@ -2205,17 +2143,14 @@ class StatisticsPage:
         # Uploads: how many people took it. Downloads: when
         texts = [format_users(len(count.usernames)), format_files(count.num_files)]
 
-        if self._is_played:
-            texts = [format_duration(count.num_bytes), format_songs(count.num_files)]
-        elif self._is_down:
+        if self._is_down:
             texts = [format_days_ago(max(count.days), self.period.today.toordinal()), texts[1]]
 
         return AlbumItem(
             key=count.key, album=album, title=album.title,
             artist=VARIOUS if album.is_compilation else album.artist, value=texts[0],
             tooltip=self._join_tooltip(_("Various artists") if album.is_compilation else "",
-                                       texts[1] if self._is_played
-                                       else f"{texts[1]} · {human_size(count.num_bytes)}",
+                                       f"{texts[1]} · {human_size(count.num_bytes)}",
                                        is_selected=self.filters.get("album") == count.key))
 
     def _fill_users(self):
@@ -2315,21 +2250,18 @@ class StatisticsPage:
         transfers = self._select()
         total = get_total(transfers)
 
-        def get_amount(count):
-            return format_duration(count.num_bytes) if self._is_played else format_files(count.num_files)
-
         facts = [Fact(
-            "sd-headphones-symbolic", _("In total"), format_duration(total.num_bytes),
-            format_songs(total.num_files))] if self._is_played else [Fact(
-                "sd-arrow-upload-symbolic" if self._is_up else "sd-arrow-download-symbolic", _("In total"),
-                format_files(total.num_files),
-                f"{human_size(total.num_bytes)} · {format_users(len(total.usernames))}")]
+            "sd-arrow-upload-symbolic" if self._is_up else "sd-arrow-download-symbolic", _("In total"),
+            format_files(total.num_files), f"{human_size(total.num_bytes)} · {format_users(len(total.usernames))}")]
 
         if transfers:
-            days = count_by(transfers, "day")
-            record = max(days, key=lambda count: count.num_bytes) if self._is_played else days[0]
+            record = count_by(transfers, "day")[0]
             year = date.fromordinal(record.key).year
-            text = " · ".join([get_amount(record)] + ([str(year)] if year != self.period.today.year else []))
+            text = format_files(record.num_files)
+
+            if year != self.period.today.year:
+                text = f"{text} · {year}"
+
             facts.append(Fact(
                 "sd-fl-calendar-star-symbolic", _("Best day"), format_long_day(record.key), text,
                 short=(format_day(record.key), text)))
@@ -2339,13 +2271,12 @@ class StatisticsPage:
                 moments.setdefault((transfer.weekday, transfer.hours), []).append(transfer)
 
             totals = {moment: get_total(found) for moment, found in moments.items()}
-            weekday, hours = max(totals, key=lambda moment: (
-                totals[moment].num_bytes if self._is_played else totals[moment].num_files))
-            amount = get_amount(totals[weekday, hours])
+            weekday, hours = max(totals, key=lambda moment: totals[moment].num_files)
+            amount = format_files(totals[weekday, hours].num_files)
             # Of every week together, not of one day
             facts.append(Fact(
                 "sd-fl-calendar-clock-symbolic", _("When they download most") if self._is_up
-                else _("When you listen most") if self._is_played else _("When you download most"),
+                else _("When you download most"),
                 format_weekly_moment(weekday, hours * 2),
                 _("%(amount)s, from %(start)s:00 to %(end)s:00") % {
                     "amount": amount, "start": hours * 2, "end": hours * 2 + 2},

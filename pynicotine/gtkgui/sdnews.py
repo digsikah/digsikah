@@ -24,6 +24,10 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (17, [
+            ("sd-headphones-symbolic", _("What you listen to, in “Your collection”"),
+             _("The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."))
+        ]),
         (16, [
             ("sd-fl-album-symbolic", _("All the albums of an artist, with their songs"),
              _("On an artist's page, choose “With their songs”: one album under the other, ready to play.")),
@@ -38,7 +42,7 @@ def get_news():
             ("sd-heart-symbolic", _("Your favorite songs and your lists"),
              _("Click the heart of a song. To put it in a list of yours, right-click it.")),
             ("sd-fl-notepad-symbolic", _("What you listen to"),
-             _("See it in Statistics › Listened to. It's written down only on this computer.")),
+             _("See it in “Your collection” › Listened to. It's written down only on this computer.")),
             ("sd-waveform-symbolic", _("The player, with the waveform"),
              _("In its window, with a moon that stops the music when you go to sleep.")),
             ("sd-headphones-symbolic", _("Between songs"),

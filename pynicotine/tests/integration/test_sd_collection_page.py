@@ -221,8 +221,10 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["played"], {
             "offered": [False, True], "places": ["Lately", "Not listened to yet"], "first": [True, "20 min"],
-            "stats": ["played", False, True, True, True, True], "elsewhere": "up",
-            "cleared": ["up", "years", False]})
+            "tab": [True, "listened", True, False, False, "20 min · 1 song"], "last": [2, True],
+            "opened": ["album", "Back to Your collection"], "back": ["collection", "listened", True],
+            "search": ["all", False, False], "after_search": ["listened", True], "period": ["7", True],
+            "stats": "up", "cleared": ["albums", False, False, "years", False]})
 
         self.assertEqual(results["here"], {
             "fade": [[False, True], [True, False], [False, True], [False, False]], "has_steps": True,

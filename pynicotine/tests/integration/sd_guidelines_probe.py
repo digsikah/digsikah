@@ -132,6 +132,7 @@ def main():
 
             if page_id == "collection":
                 show_collection()
+                window.sd_users.own_profile.collection_page.kind_buttons["albums"].set_active(True)
 
             if page_id == "profile":
                 database.set_file_tags({"/m/1.flac": (FileTags(genre="Dub", artist="King Tubby", album="Roots"), 1)})
@@ -161,7 +162,10 @@ def main():
             for number in range(12):
                 core.souldigger.db.add_play("/m/1.flac", "King Tubby", "Roots", "Roots", int(time.time()) - number, 200)
 
-            window.sd_users.own_profile.show("stats", direction="played")
+            own = window.sd_users.own_profile
+            own.show("collection")
+            own.collection_page.fill()
+            own.collection_page.show_kind("listened")
 
         def show_edit_profile():
 
@@ -388,7 +392,7 @@ def main():
             ("profile", lambda: show_own_profile("profile")),
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
-            ("statistics-played", show_played),
+            ("collection-listened", show_played),
             ("collection", lambda: show_own_profile("collection")),
             ("artists", lambda: show_own_profile("artists")),
             ("album", lambda: show_own_profile("album")),

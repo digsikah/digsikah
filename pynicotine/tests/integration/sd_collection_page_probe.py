@@ -1352,22 +1352,40 @@ def main():
         yield 300
         played["places"] = [place.title for place in page.places]
         played["first"] = [page.rows[0][0] is album, page.get_item_note(album)]
-        profile.show("stats", direction="played")
-        yield 500
-        stats = profile.stats_page
-        played["stats"] = [profile.direction, profile.history_button.get_visible(),
-                           profile.period_dropdown.get_visible(), stats.few_label.get_visible(),
-                           stats.shelf.is_visible(),
-                           len(stats.statistics.transfers) == 2 * len(album.file_paths)]
-        # The rest of the pages are about transfers
-        profile.show("profile")
-        played["elsewhere"] = profile.direction
-        database.clear_plays()
-        profile.show("stats", direction="played")
-        played["cleared"] = [profile.direction]
-        profile.show("collection")
+        # Its own tab: the album that you have just played, there and back
+        listened = page.listened_page
+        played["tab"] = [page.kind_buttons["listened"].get_visible()]
+        page.show_kind("listened")
+        yield 700
+        played["tab"] += [page.kind, page.is_listened_shown(), page.card.get_visible(), page.sort_box.get_visible(),
+                          page.listened_label.get_text()]
+        song_rows = [row for row in listened.last_list if row.has_css_class("sd-listened-song")]
+        played["last"] = [len(song_rows), len(listened.statistics.transfers) == 2 * len(album.file_paths)]
+        listened.last_list.emit("row-activated", song_rows[0])
+        yield 700
+        played["opened"] = [profile.page_id, profile.get_back_text()]
+        profile.go_back()
+        yield 700
+        played["back"] = [profile.page_id, page.kind, page.is_listened_shown()]
+        page.search_entry.set_text("album")
+        yield 700
+        played["search"] = [page.kind, page.kind_buttons["listened"].get_visible(), page.is_listened_shown()]
+        page.search_entry.set_text("")
+        yield 700
+        played["after_search"] = [page.kind, page.is_listened_shown()]
+        page.choose_listened_period("7")
         yield 300
-        played["cleared"] += [page.grouping, "played" in page.groupings]
+        played["period"] = [listened.period_id, page.is_listened_shown()]
+        # Statistics are about transfers only
+        profile.show("stats")
+        yield 300
+        played["stats"] = profile.direction
+        profile.show("collection")
+        database.clear_plays()
+        page.fill()
+        yield 500
+        played["cleared"] = [page.kind, page.kind_buttons["listened"].get_visible(), page.is_listened_shown(),
+                             page.grouping, "played" in page.groupings]
 
     def init(self, *args, **kwargs):
 

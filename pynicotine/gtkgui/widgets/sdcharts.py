@@ -113,8 +113,9 @@ class FadingScroll(Gtk.ScrolledWindow):
             Gtk.ScrolledWindow.do_snapshot(self, snapshot)
             return
 
-        # The fade goes away little by little as the end comes near
-        fade_height = min(self.HEIGHT * get_ui_scale(), height, remaining)
+        # The fade goes away little by little as the end comes near. Any faster, a row that almost fits would have its
+        # name whole and its bar cut
+        fade_height = min(self.HEIGHT * get_ui_scale(), height, 2 * remaining)
         opaque = Gdk.RGBA(red=0, green=0, blue=0, alpha=1)
         clear = Gdk.RGBA(red=0, green=0, blue=0, alpha=0)
         bounds = Graphene.Rect().init(0, 0, width, height)

@@ -19342,14 +19342,36 @@ msgstr ""
 msgid "Artists you listen to most"
 msgstr ""
 
-msgid "Songs you listen to most"
-msgstr ""
-
 msgid "When you listen most"
 msgstr ""
 
-msgid "You haven't listened to enough yet to tell your tastes."
+#: pynicotine/gtkgui/sdnews.py
+msgid "What you listen to, in “Your collection”"
 msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
+msgstr ""
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Songs you repeat"
+msgstr ""
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+msgid "Last listened to"
+msgstr ""
+
+#: pynicotine/gtkgui/sdlistenedpage.py
+#, python-format
+msgid "%s of what you listen to"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(num)s play"
+msgid_plural "%(num)s plays"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "You haven't listened to anything in the last 7 days"
 msgstr ""
@@ -19420,7 +19442,7 @@ msgid "Click the heart of a song. To put it in a list of yours, right-click it."
 msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "See it in Statistics › Listened to. It's written down only on this computer."
+msgid "See it in “Your collection” › Listened to. It's written down only on this computer."
 msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py
@@ -19492,7 +19514,7 @@ msgid "Where your music plays, what comes next and what's written down"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "“Listened to”, in Statistics, starts again from zero"
+msgid "“Listened to”, in “Your collection”, starts again from zero"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py

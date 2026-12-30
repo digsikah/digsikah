@@ -68,10 +68,10 @@ class OnlyFoundTest(TestCase):
     def test_tabs_with_nothing_are_off(self):
 
         self.assertEqual(self.results["tabs_without_search"], {
-            kind: [True, False] for kind in ("all", "albums", "artists", "songs", "lists")})
+            kind: [True, False] for kind in ("all", "albums", "artists", "songs", "lists", "listened")})
         self.assertEqual(self.results["tabs"], {
             "all": [True, True], "albums": [False, False], "artists": [False, False], "songs": [True, True],
-            "lists": [False, False]})
+            "lists": [False, False], "listened": [True, False]})
 
     def test_in_and_out_of_the_page(self):
 
