@@ -185,7 +185,7 @@ def main():
         page.kind_buttons["songs"].set_active(True)
         page.choose_grouping("genres")
         yield 500
-        cell = next(page._get_rows()).cells[0]  # pylint: disable=protected-access
+        cell = next(row.cells[0] for row in page._get_rows() if row.cells)  # pylint: disable=protected-access
 
         for name, item in (("pile", next(iter(page.get_piles()))), ("song", songs[0]), ("found_song", found_song),
                            ("album", albums[0])):

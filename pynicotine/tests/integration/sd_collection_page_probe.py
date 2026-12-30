@@ -1123,18 +1123,25 @@ def main():
         page.kind_buttons["songs"].set_active(True)
         page.refresh()
         yield 600
-        piles["titles"] = [[item.title, len(item.file_paths)] for row in page.rows for item in row]
+        # Over them, the title of your lists, with nothing yet, and their own one
+        piles["sections"] = [row[0].title for row in page.rows if isinstance(row[0], sdcollectionpage.Divider)]
+        first_index = page.row_kinds.index("albums")
+        first_pile = page.rows[first_index][0]
+        piles["titles"] = [[item.title, len(item.file_paths)] for item in page.rows[first_index]]
+        pile_row = next(row for row in page._get_rows() if row.index == first_index)  # pylint: disable=protected-access
+        song_tools = next(row.title_tools for row in page._get_rows()  # pylint: disable=protected-access
+                          if row.index == first_index - 1)
         played.clear()
         page.play_album = lambda file_paths, first_path=None, can_pause=True, **_kwargs: played.append(
             (file_paths, first_path))
-        page.shuffle_button.emit("clicked")
+        song_tools.shuffle_button.emit("clicked")
         piles["num_shuffled"] = len(played.pop()[0])
-        pile_cell = next(page._get_rows()).cells[0]  # pylint: disable=protected-access
-        piles["has_menu"] = page.popup_item_menu(pile_cell, page.rows[0][0], 20, 20)
+        pile_cell = pile_row.cells[0]
+        piles["has_menu"] = page.popup_item_menu(pile_cell, first_pile, 20, 20)
         yield 300
         next(child for child in pile_cell.observe_children() if isinstance(child, Gtk.Popover)).popdown()
         yield 300
-        page.open_item(page.rows[0][0])
+        page.open_item(first_pile)
         yield 400
         piles["opened"] = [profile.page_id, page.album.title, len(album_page.song_list.song_rows),
                            profile.get_back_text()]
@@ -1180,6 +1187,20 @@ def main():
         page.search_entry.set_text("artist 0")
         yield 500
         piles["found"] = [get_found()]
+        # The only artist has some songs beside them, one of each album by turns, and the arrows go around
+        index = page.row_kinds.index("beside")
+        step = page._step_beside  # pylint: disable=protected-access
+        cells = page._find_row(index).cells  # pylint: disable=protected-access
+        piles["beside"] = {
+            "title": page.rows[index - 1][0].beside[:3],
+            "albums": [bool(song.album_title) for song in page.rows[index][1:5]],
+            "names_artist": ["Artist 0" in cell.artist_label.get_label()
+                             for cell in cells[1:] if cell.item.album_title],
+            # 12 songs: from the artist, from the first one, from the end of a column, and from the last one
+            "steps": [[step(13, index, *arrow) for arrow in ((0, -1), (0, 1), (-1, 0), (1, 0))]
+                      for index in (0, 1, 4, 12)],
+            # 6 songs: beside the third one there's nothing, and the last one is near
+            "short_steps": [step(7, 3, 0, 1), step(7, 6, 1, 0), step(7, 6, 0, -1)]}
         song = next(item for row in page.rows for item in row if getattr(item, "album_title", ""))
         played.clear()
         page.play_song(song.file_path)
@@ -1229,6 +1250,15 @@ def main():
         page.choose_grouping("recent")
         yield 300
         piles["by_date"] = [len(page.rows), page.is_song_list]
+        song = next(song for song in page.items["songs"] if song.year)
+        piles["years"] = [bool(page.get_item_note(song))]  # only where the order is by them
+        page.choose_grouping("years")
+        yield 300
+        piles["years"].append(bool(page.get_item_note(song)))
+        page.show_album(page.get_piles()[0] if page.get_piles() else page.items["albums"][0])
+        yield 300
+        profile.go_back()
+        yield 300
         page.choose_grouping("genres")
 
         # Only the compilations, each one in its genre, and all the albums again
@@ -1359,7 +1389,7 @@ def main():
 
         # Your lists of songs: none yet, and one with an album, that opens and changes in its place
         lists = page.lists.lists
-        page.show_kind("lists")
+        page.show_kind("songs")
         yield 300
         results["lists"] = in_lists = {}
         in_lists["none"] = [label.get_label() for label in find_labels(page.state_box.get_first_child())]
@@ -1367,8 +1397,8 @@ def main():
             [album.file_path for album in page.items["albums"][:3]]))
         page.on_lists_changed()
         yield 300
-        in_lists["counts"] = [page.kind_counts["lists"].get_label(), page.count_label.get_label(),
-                              page.sort_box.get_visible(), page.new_list_button.get_visible()]
+        in_lists["counts"] = [page.rows[0][0].title, page.rows[0][0].count, page.sort_box.get_visible(),
+                              page.header.get_visible(), page.size_box.get_visible()]
         page.open_item(page.items["lists"][0])
         yield 500
         song_list = page.album_page.song_list
@@ -1409,7 +1439,7 @@ def main():
         played["first"] = [page.rows[0][0] is album, page.get_item_note(album)]
         # Its own tab: the album that you have just played, there and back
         listened = page.listened_page
-        played["tab"] = [page.kind_buttons["listened"].get_visible()]
+        played["tab"] = [page.listened_button.get_visible()]
         page.show_kind("listened")
         yield 700
         played["tab"] += [page.kind, page.is_listened_shown(), page.card.get_visible(), page.sort_box.get_visible(),
@@ -1424,7 +1454,7 @@ def main():
         played["back"] = [profile.page_id, page.kind, page.is_listened_shown()]
         page.search_entry.set_text("album")
         yield 700
-        played["search"] = [page.kind, page.kind_buttons["listened"].get_visible(), page.is_listened_shown()]
+        played["search"] = [page.kind, page.listened_button.get_visible(), page.is_listened_shown()]
         page.search_entry.set_text("")
         yield 700
         played["after_search"] = [page.kind, page.is_listened_shown()]
@@ -1439,7 +1469,7 @@ def main():
         database.clear_plays()
         page.fill()
         yield 500
-        played["cleared"] = [page.kind, page.kind_buttons["listened"].get_visible(), page.is_listened_shown(),
+        played["cleared"] = [page.kind, page.listened_button.get_visible(), page.is_listened_shown(),
                              page.grouping, "played" in page.groupings]
 
     def init(self, *args, **kwargs):

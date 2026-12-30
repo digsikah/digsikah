@@ -24095,20 +24095,12 @@ msgid "No artists"
 msgstr "Aucun artiste"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No songs outside the albums"
-msgstr "Aucun morceau hors des albums"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
 msgstr "Afficher les albums"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the artists"
 msgstr "Afficher les artistes"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the other songs"
-msgstr "Afficher les autres morceaux"
 
 #: pynicotine/sdnewmusic.py
 #, python-format
@@ -24309,17 +24301,11 @@ msgstr "Nouvelle liste"
 msgid "New list…"
 msgstr "Nouvelle liste…"
 
-msgid "No list with “%s”"
-msgstr "Aucune liste avec « %s »"
-
 msgid "You don't have any lists"
 msgstr "Vous n'avez aucune liste"
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
 msgstr "Réunissez les morceaux que vous voulez écouter à la suite, où qu'ils soient. Aucun fichier n'est déplacé."
-
-msgid "Show the lists"
-msgstr "Afficher les listes"
 
 msgid "This list is empty"
 msgstr "Cette liste est vide"
@@ -24370,8 +24356,8 @@ msgstr "Enregistré : %s"
 msgid "Your lists of songs"
 msgstr "Vos listes de morceaux"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Dans votre collection, faites un clic droit sur un morceau ou un album et choisissez « Ajouter à une liste ». Ou ouvrez la liste et cliquez sur « Ajouter des morceaux ». Vos listes y ont leur propre onglet et peuvent être enregistrées en M3U pour d'autres lecteurs. Aucun fichier n'est déplacé, copié ni partagé à cause d'elles."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Dans votre collection, faites un clic droit sur un morceau ou un album et choisissez « Ajouter à une liste ». Ou ouvrez la liste et cliquez sur « Ajouter des morceaux ». Vos listes sont dans Morceaux, au-dessus des autres morceaux, et peuvent être enregistrées en M3U pour d'autres lecteurs. Aucun fichier n'est déplacé, copié ni partagé à cause d'elles."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -24443,8 +24429,8 @@ msgid "What you listen to, in “Your collection”"
 msgstr "Ce que vous écoutez, dans « Votre collection »"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
-msgstr "Les artistes, albums et morceaux que vous mettez le plus, et les derniers, dans l'onglet « Écouté »."
+msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
+msgstr "Les artistes, albums et morceaux que vous mettez le plus, et les derniers, avec le bouton « Écouté »."
 
 #: pynicotine/gtkgui/sdlistenedpage.py
 msgid "Songs you repeat"
@@ -24747,3 +24733,15 @@ msgid "%s region"
 msgid_plural "%s regions"
 msgstr[0] "%s région"
 msgstr[1] "%s régions"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the songs"
+msgstr "Afficher les morceaux"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your lists and your other songs, together"
+msgstr "Vos listes et vos autres morceaux, ensemble"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
+msgstr "Dans « Votre collection », l'onglet Morceaux a les deux. Ce que vous écoutez est un bouton, à droite."

@@ -21652,20 +21652,12 @@ msgid "No artists"
 msgstr "Artistarik ez"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No songs outside the albums"
-msgstr "Ez dago albumetatik kanpoko abestirik"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
 msgstr "Erakutsi albumak"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the artists"
 msgstr "Erakutsi artistak"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the other songs"
-msgstr "Erakutsi beste abestiak"
 
 #: pynicotine/sdnewmusic.py
 #, python-format
@@ -21866,17 +21858,11 @@ msgstr "Zerrenda berria"
 msgid "New list…"
 msgstr "Zerrenda berria…"
 
-msgid "No list with “%s”"
-msgstr "Ez dago «%s» duen zerrendarik"
-
 msgid "You don't have any lists"
 msgstr "Ez duzu zerrendarik"
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
 msgstr "Bildu bata bestearen atzetik entzun nahi dituzun abestiak, dauden lekuan daudela. Ez da fitxategirik mugitzen."
-
-msgid "Show the lists"
-msgstr "Erakutsi zerrendak"
 
 msgid "This list is empty"
 msgstr "Zerrenda hau hutsik dago"
@@ -21927,8 +21913,8 @@ msgstr "Gordeta: %s"
 msgid "Your lists of songs"
 msgstr "Zure abesti-zerrendak"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Edo ireki zerrenda eta egin klik «Gehitu abestiak» botoian. Zerrendek beren fitxa dute hor, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Edo ireki zerrenda eta egin klik «Gehitu abestiak» botoian. Zerrendak Abestiak fitxan daude, beste abestien gainean, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -22000,8 +21986,8 @@ msgid "What you listen to, in “Your collection”"
 msgstr "Entzuten duzuna, «Zure bilduma» atalean"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
-msgstr "Gehien jartzen dituzun artistak, albumak eta abestiak, eta azkenak, «Entzunda» fitxan."
+msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
+msgstr "Gehien jartzen dituzun artistak, albumak eta abestiak, eta azkenak, «Entzunda» botoiarekin."
 
 #: pynicotine/gtkgui/sdlistenedpage.py
 msgid "Songs you repeat"
@@ -22304,3 +22290,15 @@ msgid "%s region"
 msgid_plural "%s regions"
 msgstr[0] "lurralde %s"
 msgstr[1] "%s lurralde"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the songs"
+msgstr "Erakutsi abestiak"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your lists and your other songs, together"
+msgstr "Zure zerrendak eta beste abestiak, elkarrekin"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
+msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat da, eskuinean."

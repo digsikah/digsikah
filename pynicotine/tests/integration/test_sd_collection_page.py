@@ -196,15 +196,19 @@ class CollectionPageTest(TestCase):
 
         # [the tab, the header, "Sort by", the sizes, how many, the rows]: of the songs by their artist, only two
         found = ["all", False, False, False, 11, [
-            ["Albums", "1", ""], ["albums", 1], ["Artists", "1", ""], ["artists", 1],
-            ["Songs", "9", "songs"], *[["songs", 2]] * 4]]
+            ["Albums", "1", ""], ["albums", 1], ["Artists", "1", ""], ["beside", 9]]]
         self.assertEqual(results["piles"], {
             "has_menu": True,
-            "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
+            "sections": ["Lists", "Other songs"], "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
             "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
             "from_player": ["House", True], "search": [2, True, False],
-            "click": [[0, True], [1, True], False], "by_date": [5, True],
+            "click": [[0, True], [1, True], False], "by_date": [7, True],
+            "years": [False, True],
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
+            "beside": {
+                "title": ["Songs", "9", "songs"], "albums": [False, True, True, True], "names_artist": [False] * 5,
+                "short_steps": [6, None, 2],
+                "steps": [[None, 1, None, None], [0, 5, None, 2], [0, 8, 3, None], [8, None, 11, None]]},
             "by_album": {
                 "titles": [[0, "Own"], [3, "Other songs"]], "num_songs": [4, 7], "in_order": True,
                 "columns": [[0, 2], [1, 3]], "is_sorted_by_you": False,
@@ -221,8 +225,8 @@ class CollectionPageTest(TestCase):
                      "Put together the songs you want to hear one after the other, wherever they "
                      "are. No\xa0file is\xa0moved.",
                      "New list"],
-            "counts": ["1", "1 list", False, True], "dragged": True, "removed": [1, True], "added": True,
-            "deleted": ["collection", "lists", 0]})
+            "counts": ["Lists", "1", False, False, True], "dragged": True, "removed": [1, True], "added": True,
+            "deleted": ["collection", "songs", 0]})
 
         self.assertEqual(results["played"], {
             "offered": [False, True], "places": ["Lately", "Not listened to yet"], "first": [True, "20 min"],
@@ -290,8 +294,7 @@ class CollectionPageTest(TestCase):
         self.assertAlmostEqual(width, cover_size, delta=1)
         self.assertEqual(results["crumbs"], [[True, True], [True, False]])
 
-        self.assertEqual(results["no_songs"][:2], [
-            "No songs outside the albums", "But there are: 300 albums · 1 artist"])
+        self.assertEqual(results["no_songs"][0], "You don't have any lists")
 
         self.assertEqual(results["counts"], [False, False])
 

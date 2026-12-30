@@ -23261,20 +23261,12 @@ msgid "No artists"
 msgstr "Cap artista"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No songs outside the albums"
-msgstr "Cap cançó fora dels àlbums"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
 msgstr "Mostra els àlbums"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the artists"
 msgstr "Mostra els artistes"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the other songs"
-msgstr "Mostra les altres cançons"
 
 #: pynicotine/sdnewmusic.py
 #, python-format
@@ -23475,17 +23467,11 @@ msgstr "Llista nova"
 msgid "New list…"
 msgstr "Llista nova…"
 
-msgid "No list with “%s”"
-msgstr "Cap llista amb «%s»"
-
 msgid "You don't have any lists"
 msgstr "No tens cap llista"
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
 msgstr "Ajunta les cançons que vols escoltar una darrere l'altra, siguin on siguin. No es mou cap fitxer."
-
-msgid "Show the lists"
-msgstr "Mostra les llistes"
 
 msgid "This list is empty"
 msgstr "Aquesta llista és buida"
@@ -23536,8 +23522,8 @@ msgstr "Desat: %s"
 msgid "Your lists of songs"
 msgstr "Les teves llistes de cançons"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». O obre la llista i fes clic a «Afegeix cançons». Les llistes hi tenen una pestanya pròpia i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». O obre la llista i fes clic a «Afegeix cançons». Les llistes són a Cançons, damunt de les altres cançons, i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -23609,8 +23595,8 @@ msgid "What you listen to, in “Your collection”"
 msgstr "Què escoltes, a «La teva col·lecció»"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
-msgstr "Els artistes, àlbums i cançons que més poses, i les últimes, a la pestanya «Escoltat»."
+msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
+msgstr "Els artistes, àlbums i cançons que més poses, i les últimes, amb el botó «Escoltat»."
 
 #: pynicotine/gtkgui/sdlistenedpage.py
 msgid "Songs you repeat"
@@ -23913,3 +23899,15 @@ msgid "%s region"
 msgid_plural "%s regions"
 msgstr[0] "%s territori"
 msgstr[1] "%s territoris"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the songs"
+msgstr "Mostra les cançons"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your lists and your other songs, together"
+msgstr "Les llistes i les altres cançons, juntes"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
+msgstr "A «La teva col·lecció», la pestanya Cançons té totes dues coses. El que escoltes és un botó, a la dreta."
