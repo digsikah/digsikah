@@ -26,8 +26,10 @@ from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 DURATION = 0.25                   # seconds, the usual one of Windows' controls
-EASE = bezier(0.55, 0.55, 0, 1)   # and their curve: it leaves at once and slows down for a long time
-ARRIVED = 2                        # px: with this left, nobody sees it isn't there yet
+# Not their curve (0.55, 0.55, 0, 1): it covers more than half of the way in three frames, and in something this big it
+# looked like a leap. This one is halfway as soon, at an even pace
+EASE = bezier(0.25, 0.1, 0.25, 1)
+ARRIVED = 3                       # px: with this left, nobody sees it isn't there yet
 KNOCK = 2.5               # px that each side of the piece gives way
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
 
@@ -113,7 +115,7 @@ class SelectorBar(ChoiceBox):
         to_rect = widget_rect(self._chosen, self)
 
         if to_rect is not None and abs(to_rect[0] - self.piece_rect[0]) < ARRIVED:
-            # The rest of the way takes 100 ms more and is under 2 px
+            # The rest of the way takes 60 ms more, and nobody would see it
             self._finish()
 
     def _get_buttons(self):

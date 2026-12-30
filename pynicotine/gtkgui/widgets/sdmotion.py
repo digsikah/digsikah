@@ -8,19 +8,24 @@ something meanwhile gives a few frames far apart: a jerk. So the page goes first
 come on time, and the work that can wait (when_still) comes after it. A computer that never gets there sees a jump, as
 with the animations of Windows off."""
 
-from time import monotonic
-
 from gi.repository import GLib
 
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 
-LONGEST_FRAME = 0.034   # seconds; with longer ones nothing looks fluid
+FIRST_STEP = 1 / 60      # seconds: however long the frame that it starts in takes, it doesn't leave with a leap
+LONGEST_FRAME = 0.034    # seconds; with longer ones nothing looks fluid
 LONGEST_WAIT = 0.6      # for the page to be ready
 LONGEST_MOTION = 1.5    # its widget went off the screen halfway
 
 _running = set()
 _waiting_callbacks = []
 _waiting = {"timer_id": None}
+
+
+def monotonic():
+    """The clock of the frames, in seconds."""
+
+    return GLib.get_monotonic_time() / 1000000
 
 
 class Motion:
@@ -85,11 +90,13 @@ class Motion:
             # After the last frame, not before it
             idle_add(_run_waiting_callbacks)
 
-    def _on_tick(self, *_args):
+    def _on_tick(self, _widget=None, frame_clock=None):
 
         now = monotonic()
-        elapsed = now - self._last_time if self._last_time is not None else None
-        self._last_time = now
+        # When the frame is for, not when its turn came: that varies by a few milliseconds, and so would each step
+        frame_time = frame_clock.get_frame_time() / 1000000 if frame_clock is not None else now
+        elapsed = frame_time - self._last_time if self._last_time is not None else None
+        self._last_time = frame_time
 
         if not self._is_ready:
             self._is_ready = elapsed is not None and elapsed <= LONGEST_FRAME
@@ -100,7 +107,7 @@ class Motion:
 
         else:
             if elapsed is None:
-                elapsed = now - self._started_at
+                elapsed = FIRST_STEP
 
             # After a long frame it goes on from where it was, instead of skipping a part of the way
             self.progress += min(elapsed, LONGEST_FRAME) / self.duration

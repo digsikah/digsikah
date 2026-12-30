@@ -925,6 +925,7 @@ class CollectionPage:
         self._words = (None, None)   # (the albums, {word: (how it's written, how many have it)}), for a suggestion
         self._kind_places = {}       # where each tab was left: (its order, the first cover in sight, how far it was)
         self._is_kind_new = False    # this click has just changed the tab
+        self._next_kind = None       # the tab chosen, while its piece gets there and before its page is made
         self._before_search = None   # what the list showed, and where, before you wrote in the field
         self.genre_albums = {}       # {genre: its albums}, where they can be played whole
         self.rows = []
@@ -1430,6 +1431,7 @@ class CollectionPage:
 
     def refresh(self):
 
+        self._open_next_kind()
         self._listen()
         num_fills = self._num_fills
         place = self._show_awaited_view()
@@ -1671,6 +1673,7 @@ class CollectionPage:
         """The tab, with what its list can be sorted by."""
 
         self.kind = kind
+        self._next_kind = None
         self._set_active(self.kind_buttons[kind])
 
         if kind != LISTS:
@@ -1851,6 +1854,8 @@ class CollectionPage:
         return item if item in found[ALBUMS] else None
 
     def fill(self):
+
+        self._open_next_kind()
 
         if self.has_music():
             self.items[LISTS] = self.lists.get_items()
@@ -3197,31 +3202,46 @@ class CollectionPage:
         self.own_profile.show("collection")
 
     def show_kind(self, kind):
+        """From a title of the page: what you clicked is what changes first."""
+
         self.kind_buttons[kind].set_active(True)
+        self._open_next_kind()
         self._is_kind_new = False
 
     def on_kind_toggled(self, button, _pspec, kind):
 
         if button.get_active() and not self._setting:
-            has_places = not self.query and not self.is_reviewing
-
-            if has_places:
-                self._kind_places[self.kind] = (self.grouping, *self._get_first_in_sight(is_exact=True))
-
             self._is_kind_new = True
-            self._set_kind(kind)
-            self.has_chosen_kind = True
-            self.is_reviewing = False
-            self.fill()
-            grouping, first_item, top = self._kind_places.get(kind, (None, None, 0))
+            # Making a page of covers takes several frames, and the piece of the selector would leave late
+            self._next_kind = kind
+            self.kind_box.call_when_there(self._open_next_kind)
 
-            if has_places and first_item is not None and grouping == self.grouping:
-                self._put_in_place(first_item, top)
+    def _open_next_kind(self):
+        """Now, if it was still waiting: what makes the page again meanwhile makes the one that you chose."""
+
+        kind = self._next_kind
+
+        if kind is None:
+            return
+
+        has_places = not self.query and not self.is_reviewing
+
+        if has_places:
+            self._kind_places[self.kind] = (self.grouping, *self._get_first_in_sight(is_exact=True))
+
+        self._set_kind(kind)
+        self.has_chosen_kind = True
+        self.is_reviewing = False
+        self.fill()
+        grouping, first_item, top = self._kind_places.get(kind, (None, None, 0))
+
+        if has_places and first_item is not None and grouping == self.grouping:
+            self._put_in_place(first_item, top)
 
     def on_kind_clicked(self, _button):
         """The tab you were in already: to its top."""
 
-        if not self._is_kind_new and self.rows:
+        if not self._is_kind_new and self.rows and not self.kind_box.is_sliding():
             self._go_to_row(0, self.places[0] if self.places else None)
 
         self._is_kind_new = False
@@ -3233,6 +3253,7 @@ class CollectionPage:
 
     def choose_grouping(self, grouping):
 
+        self._open_next_kind()
         self.grouping = grouping
         self._update_groupings()
         self.fill()
