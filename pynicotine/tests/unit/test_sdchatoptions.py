@@ -3,6 +3,7 @@
 
 from unittest import TestCase
 
+from pynicotine.utils import is_only_emoji
 from pynicotine.utils import is_room_spam
 from pynicotine.utils import quote_message
 from pynicotine.utils import split_message_lines
@@ -53,6 +54,19 @@ class ReplyTest(TestCase):
     def test_not_a_reply(self):
         for message in ("> laia: hola què tal", "hola", "> ", '> laia: "hola"', "a > b"):
             self.assertIsNone(split_reply(message))
+
+
+class OnlyEmojiTest(TestCase):
+
+    def test_only_emoji(self):
+        # One, with skin tone and heart, a family, flags, a keycap and a star
+        for message in ("\U0001F47D", "\U0001F44D\U0001F3FD \u2764\uFE0F", "\U0001F468\u200D\U0001F469\u200D\U0001F467",
+                        "\U0001F3F4\u200D\u2620\uFE0F\U0001F1EA\U0001F1F8", "1\uFE0F\u20E3", "\u2B50"):
+            self.assertTrue(is_only_emoji(message), message)
+
+    def test_with_anything_else(self):
+        for message in ("", " ", "12", "\u2192", ":)", "ok \U0001F47D", "\U0001F47D?", "\U0001F602" * 5000 + "a"):
+            self.assertFalse(is_only_emoji(message), message[:9])
 
 
 class RoomSpamTest(TestCase):

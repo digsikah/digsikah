@@ -26,6 +26,12 @@ from pynicotine.sdsafety import strip_bidi_controls
 T = TypeVar("T")
 P = ParamSpec("P")
 
+# Those in colour by themselves, or any symbol asked for in colour (U+FE0F), with their skin tones, tags and joiners
+EMOJI_REGEX = re.compile(
+    "(?:\\s*(?:[\U0001F000-\U0001FAFF\u231A\u231B\u23E9-\u23EC\u23F0\u23F3\u25FD\u25FE\u2614\u2615\u2648-\u2653\u267F"
+    "\u2693\u26A1\u26AA\u26AB\u26BD\u26BE\u26C4\u26C5\u26CE\u26D4\u26EA\u26F2\u26F3\u26F5\u26FA\u26FD\u2705\u270A\u270B"
+    "\u2728\u274C\u274E\u2753-\u2755\u2757\u2764\u2795-\u2797\u27B0\u27BF\u2B1B\u2B1C\u2B50\u2B55]\uFE0F?"
+    "|[\u00A9\u00AE\u203C-\u3299]\uFE0F|[0-9#*]\uFE0F?\u20E3)[\u200D\U000E0020-\U000E007F]*)+\\s*")
 REPLY_REGEX = re.compile(r'> (.+?): "([^"]*)" (.+)', re.DOTALL)
 
 UINT32_LIMIT = 4294967295
@@ -493,6 +499,12 @@ def split_reply(message: str) -> tuple[str, str, str] | None:
 
     match = REPLY_REGEX.match(message)
     return match.groups() if match is not None else None
+
+
+def is_only_emoji(message: str) -> bool:
+    """A message with emoji and nothing else, apart from spaces."""
+
+    return EMOJI_REGEX.fullmatch(message) is not None
 
 
 def split_message_lines(message: str, max_lines: int) -> list[str]:

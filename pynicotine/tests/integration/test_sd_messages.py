@@ -140,6 +140,13 @@ class MessagesTest(TestCase):
         self.assertEqual(theirs.get_halign(), yours.get_halign())
         self.assertIn("me", self.get_labels(yours))
 
+    def test_emoji_alone_has_more_room(self):
+
+        for text, is_emoji in (("hello", False), ("hello \U0001F47D", False), ("\U0001F47D", True)):
+            label = self.add("someone", text).get_last_child().get_last_child().get_first_child()
+            self.assertEqual(label.get_text(), text)
+            self.assertEqual(label.has_css_class("sd-bubble-emoji"), is_emoji)
+
     def test_day_only_when_it_changes(self):
 
         self.add("someone", "hello")

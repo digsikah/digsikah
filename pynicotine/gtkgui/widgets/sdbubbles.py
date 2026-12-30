@@ -38,6 +38,7 @@ from pynicotine.sddates import format_date_time
 from pynicotine.sddates import format_day_heading
 from pynicotine.sdfind import strip_accents
 from pynicotine.slskmessages import MessageType
+from pynicotine.utils import is_only_emoji
 from pynicotine.utils import open_uri
 from pynicotine.utils import split_reply
 
@@ -583,6 +584,9 @@ class BubbleChatView:
         text_label = self._create_label(text, markup=self._get_markup(text, message_type))
         text_label.connect("activate-link", self.on_activate_link)
         add_css_class(text_label, "sd-bubble-text")
+
+        if is_only_emoji(text):
+            add_css_class(text_label, "sd-bubble-emoji")
 
         content.append(Clamp(text_label, TEXT_WIDTH, start=True))
 
