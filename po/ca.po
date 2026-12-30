@@ -20932,7 +20932,7 @@ msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "No s'ha obert: només s'obren enllaços web, de correu i slsk://"
 
 msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
-msgstr "No salta cap avís fins que ho desactivis. Els missatges t'esperen a Social, i la resta a la campana"
+msgstr "No salta cap avís fins que ho desactivis. Els missatges són a Social, i la resta a la campana"
 
 msgid "Only some: port %s is closed. Open it on your router, or try the option below"
 msgstr "Només alguns: el port %s és tancat. Obre'l al router o prova l'opció d'aquí sota"
