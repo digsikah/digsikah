@@ -5,6 +5,7 @@
 import os
 import shutil
 
+from types import SimpleNamespace
 from unittest import TestCase
 
 from pynicotine.config import config
@@ -412,3 +413,27 @@ class GetUploadCandidateTest(TestCase):
                 None
             ]
         )
+
+    def test_held_users_are_skipped(self):
+        """Possible bots keep their place, but nobody waits for them, not even with a privileged account."""
+
+        held_users = {"puser1", "user1"}
+        core.leechrules = SimpleNamespace(is_held=lambda username: username in held_users)
+        self.addCleanup(setattr, core, "leechrules", None)
+
+        for is_fifo_queue in (False, True):
+            with self.subTest(is_fifo_queue=is_fifo_queue):
+                config.sections["transfers"]["fifoqueue"] = is_fifo_queue
+                held_users.update(("puser1", "user1"))
+                transfers = self.add_transfers(["puser1", "user1", "user2"])
+
+                self.assertIs(core.uploads._get_upload_candidate()[0], transfers[2])
+
+                held_users.add("user2")
+                self.assertIsNone(core.uploads._get_upload_candidate()[0])
+
+                held_users.clear()
+                self.assertIs(core.uploads._get_upload_candidate()[0], transfers[0])
+
+                for transfer in transfers:
+                    core.uploads._clear_transfer(transfer)

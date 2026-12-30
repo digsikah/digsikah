@@ -602,6 +602,13 @@ class Uploads(Transfers):
 
         return is_shared, real_path, size
 
+    @staticmethod
+    def _is_held(username: str) -> bool:
+        return core.leechrules is not None and core.leechrules.is_held(username)
+
+    def check_queue(self) -> None:
+        self._check_upload_queue()
+
     def _get_upload_candidate(self):
         """Retrieve a suitable queued transfer for uploading.
 
@@ -615,14 +622,19 @@ class Uploads(Transfers):
         target_username = None
         upload_candidate = None
 
-        if not self._user_update_counters:
+        # Possible bots wait until we see their list
+        user_update_counters = {
+            username: counter for username, counter in self._user_update_counters.items()
+            if not self._is_held(username)}
+
+        if not user_update_counters:
             # No queued uploads to start right now
             return upload_candidate, has_active_uploads
 
         # Only the highest level that has someone waiting
         group_members = self._get_group_members()
         user_levels = {
-            username: self.get_queue_level(username, group_members) for username in self._user_update_counters}
+            username: self.get_queue_level(username, group_members) for username in user_update_counters}
         top_level = min(user_levels.values())
 
         if is_fifo_queue:
@@ -635,7 +647,7 @@ class Uploads(Transfers):
                 target_username = username
                 break
         else:
-            for username, update_time in self._user_update_counters.items():
+            for username, update_time in user_update_counters.items():
                 if user_levels[username] != top_level:
                     continue
 
@@ -1157,9 +1169,9 @@ class Uploads(Transfers):
         core.pluginhandler.upload_queued_notification(username, virtual_path, real_path)
 
         if core.leechrules is not None:
-            core.leechrules.upload_queued(username)
+            core.leechrules.upload_queued(username, msg.addr.ip)
 
-        if self.is_small_file(size):
+        if self.is_small_file(size) and not self._is_held(username):
             # Doesn't wait in the queue
             self._check_upload_queue(upload_candidate=transfer)
 
@@ -1254,7 +1266,7 @@ class Uploads(Transfers):
         core.pluginhandler.upload_queued_notification(username, virtual_path, real_path)
 
         if core.leechrules is not None:
-            core.leechrules.upload_queued(username)
+            core.leechrules.upload_queued(username, msg.addr.ip)
 
         return TransferResponse(allowed=False, reason=TransferRejectReason.QUEUED, token=token)
 
