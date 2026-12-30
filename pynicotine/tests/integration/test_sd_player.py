@@ -154,7 +154,7 @@ class PlayerTest(TestCase):
             self.assertEqual(sorted(order), sorted(player.queue))
             self.assertEqual(player.get_next_files(), order[1:])
 
-            # Loose songs go on, and the order stays as you go through it
+            # Other songs go on, and the order stays as you go through it
             self.assertEqual(player._get_file_after_end(), order[1])  # pylint: disable=protected-access
             player.file_path = order[1]
             player._update_order()  # pylint: disable=protected-access

@@ -202,7 +202,7 @@ def find_albums(file_paths, artist, own_songs=()):
 
         if (get_record_key(key) is None or not title_key or title_key in _NOT_ALBUMS
                 or get_artist_key(title_key) == artist_key):
-            # Loose songs of the artist, or a name that says nothing
+            # Other songs of the artist, or a name that says nothing
             continue
 
         album_path = folder_path.rpartition("\\")[0] if disc else folder_path

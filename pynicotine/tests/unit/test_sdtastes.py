@@ -73,7 +73,7 @@ class FolderArtistTest(TestCase):
                            "/home/me/Music/Unsorted")                                 # a kind of folder
         self.assertEqual(set(found.values()), {None})
 
-        # Loose songs and nothing else around: nothing says it's an artist
+        # Songs without an album and nothing else around: nothing says it's an artist
         self.assertEqual(self.guess("/home/me/Music/Bonobo"), {"/home/me/Music/Bonobo": None})
 
     def test_someone_elses_list(self):
