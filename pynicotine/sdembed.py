@@ -235,6 +235,10 @@ def _hash_chunk_places(file_handle, start, end, sound_start, digest):
             file_handle.seek(atom_start + 4)
             num_places = struct.unpack(">I", file_handle.read(4))[0]
             place_size = 4 if name == b"stco" else 8
+
+            if num_places * place_size > atom_end - file_handle.tell():
+                raise UnknownSoundError("More places than there's room for")
+
             data = file_handle.read(num_places * place_size)
 
             for (place,) in struct.iter_unpack(">I" if name == b"stco" else ">Q", data):

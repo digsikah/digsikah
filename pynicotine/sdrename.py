@@ -39,7 +39,7 @@ _TOKEN_RE = re.compile(r"\{([^{}]+)\}")
 _MISSING = "\0"
 _MISSING_RES = (
     (re.compile(r"[\[(][\s\0,·_-]*\0[\s\0,·_-]*[\])]"), _MISSING),           # Album (\0)
-    (re.compile(r"\s*[-·,_]?\s*\0(?=\s*(?:[\])\\/]|$))"), ""),              # Album - \0
+    (re.compile(r"(?<!\s)\s*+(?:[-·,_]\s*+)?\0(?=\s*+(?:[\])\\/]|$))"), ""),              # Album - \0
     (re.compile(r"\0\s*[-·,_]?\s*"), ""),                                  # \0 - Album
 )
 _JUNK_RES = (

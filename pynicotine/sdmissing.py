@@ -50,7 +50,8 @@ _COPY_TAIL = re.compile(
     r"[\s\-–—]+(?:flac|mp3|\d{3}\s?kbps)\s*$", re.IGNORECASE)
 # "The Wall (Disc 1)", "The Wall CD1": a part of the album, with its number in the same name
 _DISC_AT_END = re.compile(
-    r"[\s\-–,]*[(\[]?\s*\b(?:cd|disc|disk)\s*\d{1,2}(?:\s*of\s*\d{1,2})?\s*[)\]]?\s*$", re.IGNORECASE)
+    r"(?<![\s\-–,])[\s\-–,]*+(?:[(\[]\s*+)?\b(?:cd|disc|disk)\s*+"
+    r"\d{1,2}(?:\s*+of\s*+\d{1,2})?\s*+(?:[)\]]\s*+)?$", re.IGNORECASE)
 _OPEN_BRACKET = re.compile(r"\s*[(\[{][^)\]}]*$")
 # Someone else playing their songs
 _IMITATIONS = {"karaoke", "tribute", "tributo", "lullaby", "lullabies"}
