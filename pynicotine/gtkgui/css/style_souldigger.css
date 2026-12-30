@@ -2122,7 +2122,9 @@ image.sd-users-news-icon { color: var(--sd-accent); }
 label.sd-users-news-name { color: var(--sd-t00); }
 label.sd-users-news-count { color: var(--sd-accent); font-size: var(--sd-fs-small); }
 .sd-avatar.sd-avatar-small { min-width: 20px; min-height: 20px; font-size: var(--sd-fs-small); }
-image.sd-users-mark { color: var(--sd-accent); }
+/* Uses Digsikah: the same beside every name, also in the lists whose icons are grey */
+image.sd-users-mark, list.sd-chat-list > row image.sd-users-mark { color: var(--sd-accent); -gtk-icon-size: 12px; }
+.sd-same-line image.sd-users-mark { margin-top: 2px; }
 image.sd-users-bell { color: var(--sd-t2); -gtk-icon-size: 12px; }
 button.sd-users-follow { min-height: 32px; }
 .sd-avatar.sd-avatar-card {
@@ -2205,7 +2207,6 @@ button.sd-requested-card:active { background: var(--sd-tile-press); }
 button.sd-requested-card:disabled label { color: var(--sd-t00); }
 button.sd-requested-card:disabled label.sd-t2, button.sd-requested-card:disabled image { color: var(--sd-t2); }
 button.sd-requested-card .sd-stats-cover image { -gtk-icon-size: 20px; }
-image.sd-accent-icon { color: var(--sd-accent); }
 label.sd-star-on, image.sd-star-on { color: var(--sd-accent); font-size: 14px; }
 label.sd-star-off, image.sd-star-off { color: var(--sd-t2); font-size: 14px; }
 /* ← in the title bar while Settings is open (as in Windows 11 apps) */

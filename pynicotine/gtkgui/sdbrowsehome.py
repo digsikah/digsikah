@@ -12,6 +12,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.sdlayout import digsikah_mark
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 
@@ -106,9 +107,7 @@ class BrowseHome:
         content.append(new_label(username))
 
         if core.souldigger is not None and core.souldigger.uses_souldigger(username):
-            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"))
-            add_css_class(mark, "sd-users-mark")
-            content.append(mark)
+            content.append(digsikah_mark())
 
         content.append(new_label(detail, css_classes=("sd-t2", "numeric"), xalign=1, hexpand=True))
 

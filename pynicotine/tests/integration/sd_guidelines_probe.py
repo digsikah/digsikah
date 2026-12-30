@@ -396,9 +396,12 @@ def main():
         def show_followed():
             """Someone you follow, with new folders: the time and the number stand beside the name."""
 
-            from pynicotine.gtkgui import sdusers  # pylint: disable=import-outside-toplevel
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.core import core
+            from pynicotine.gtkgui import sdusers
 
             sdusers.follow("someone")
+            core.users.souldigger_users.add("someone")  # with our logo beside the name
             database = sdusers.get_database()
 
             for day, folders in ((2, {"music\\Old": 5}), (0, {"music\\Old": 5, "music\\New": 9})):

@@ -544,11 +544,6 @@ class PersonProfileView:
             dot.set_opacity(int(status is not None))
             name_row.append(dot)
 
-        if core.souldigger is not None and core.souldigger.uses_souldigger(username):
-            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), valign=Gtk.Align.CENTER)
-            add_css_class(mark, "sd-users-mark")
-            name_row.append(mark)
-
         texts.append(name_row)
         text, tooltip = line
         label = new_label(text, css_classes=("sd-t2",), wrap=True, xalign=0.5)
@@ -558,6 +553,15 @@ class PersonProfileView:
 
         if numbers is not None:
             texts.append(numbers)
+
+        if core.souldigger is not None and core.souldigger.uses_souldigger(username):
+            # In words, since there's room: here's where you learn what the logo beside a name means in the lists
+            program_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+            mark = Gtk.Image(icon_name="sd-logo-symbolic", accessible_role=Gtk.AccessibleRole.PRESENTATION)
+            add_css_class(mark, "sd-users-mark")
+            program_row.append(mark)
+            program_row.append(new_label(_("Uses Digsikah"), css_classes=("sd-t2",)))
+            texts.append(program_row)
 
         box.append(texts)
 

@@ -37,6 +37,8 @@ from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
+from pynicotine.gtkgui.sdlayout import beside_name
+from pynicotine.gtkgui.sdlayout import digsikah_mark
 from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrecordlist import FolderEntry
@@ -309,9 +311,7 @@ class PersonHead:
 
         # Beside the name: whether they use Digsikah. That you banned them is in the picture and in the grey line: the
         # badge of their page left no room for the name at 1366 px
-        self.program_mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"),
-                                      valign=Gtk.Align.CENTER, visible=False)
-        add_css_class(self.program_mark, "sd-users-mark")
+        self.program_mark = digsikah_mark(visible=False)
         self.widget.sd_name_row.append(self.program_mark)
 
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
@@ -2389,11 +2389,11 @@ class DiscoverPage(PeopleRecords):
         row.set_child(row_content)
         name = Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(name, "sd-person-name")
-        top.append(name)
         row.sd_name_label = name
         row.sd_reason = ""
-        row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False)
-        top.append(row.sd_logo)
+        row.sd_logo = digsikah_mark(visible=False)
+        top.append(beside_name(name, row.sd_logo))
+        stand_on_line(top)
 
         # No coloured badge on the row: it could only say something for the people whose list you'd opened. The grey
         # line under the name says why each one is here, as the last message under a conversation
@@ -2406,7 +2406,7 @@ class DiscoverPage(PeopleRecords):
         """matches: your artists they share, the rarest first."""
 
         username = row.sd_username
-        row.sd_logo.set_visible(username in core.users.souldigger_users)
+        row.sd_logo.set_visible(core.souldigger is not None and core.souldigger.uses_souldigger(username))
         row.sd_avatar.set_status(self._get_status(username))
         row.sd_reason_is_fallback = False
 
