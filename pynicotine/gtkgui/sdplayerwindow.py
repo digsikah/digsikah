@@ -1275,8 +1275,7 @@ class PlayerWindow(Window):
         """For the next time it opens. In a window that isn't the active one, Mica is plain grey."""
 
         if (self.is_visible() and self.body.colour is None and self.widget.is_active()
-                and self.widget.has_css_class(MICA_CLASS)
-                and not self._is_cloaked and not self.is_covered()):
+                and self.widget.has_css_class(MICA_CLASS) and not self._is_cloaked and not self.is_covered()):
             place = self._get_place()
             colour = self._get_shown_colour(place) if place is not None else None
 
