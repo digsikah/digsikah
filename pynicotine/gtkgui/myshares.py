@@ -41,6 +41,7 @@ from pynicotine.gtkgui.sddetails import get_pictured_artist
 from pynicotine.gtkgui.sddetails import read_full_title
 from pynicotine.gtkgui.sddetails import read_song
 from pynicotine.gtkgui.sdrequestcard import BackgroundReader
+from pynicotine.gtkgui.sdrequestcard import LARGE_COMPILATIONS_ICON
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
@@ -89,6 +90,7 @@ from pynicotine.sdquality import get_shared_file
 from pynicotine.sdcheck import is_flac
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
+from pynicotine.sdtastes import is_compilations_name
 from pynicotine.sdtitles import split_disc_folder
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
@@ -4437,6 +4439,7 @@ class MyShares:
                 format_duration(duration) if duration else "", size if album is not None else "") if text)
 
         heading.append(_label(fact, css_classes=("sd-t2", "sd-small")))
+        sdlayout.stand_on_line(heading)
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         section.append(rows)
         items = albums or song_paths
@@ -4523,13 +4526,19 @@ class MyShares:
         section.set_spacing(16)
         top = Gtk.Box(spacing=16)
         section.append(top)
+        is_folder_of_albums = album is None and len(paths) == 1 and bool(folder_paths)
+        is_of_compilations = is_folder_of_albums and is_compilations_name(_real_name(paths[0]))
+
+        if is_of_compilations:
+            icon_name = LARGE_COMPILATIONS_ICON
+
         # Its albums are listed below, with their covers
         artist = (get_pictured_artist(paths[0], song_paths)
-                  if album is None and len(paths) == 1 and folder_paths else None)
+                  if is_folder_of_albums and not is_of_compilations else None)
 
         self.details_cover = DetailsCover(
-            song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths, seed=self.cover_seed,
-            artist=artist)
+            () if is_of_compilations else song_paths, icon_name, self.requested_items.covers,
+            is_of_songs=not folder_paths, seed=self.cover_seed, artist=artist, is_own_icon=is_of_compilations)
         top.append(self.details_cover)
         lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         top.append(lines)

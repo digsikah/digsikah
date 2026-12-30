@@ -52,6 +52,12 @@ LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)
 LABEL_PATTERN = re.compile(r"^\s*[-=*~#+_]{2}.*[-=*~#+_]{2}\s*+$")
 COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|various|varios|diversos)(?:$|[\s\[\]()_.-])",
                                       re.IGNORECASE)
+# "V.A", "VA", "Various Artists", "9. V.A.": a folder where the compilations are kept. "Varios" and "Diversos" alone can
+# be anything
+COMPILATIONS_FOLDER_PATTERN = re.compile(
+    r"^[\W_]*(?:v[\W_]*a|various(?:[\W_]+artists?)?|(?:varios|diversos)[\W_]+artist[ae]s|artistes?[\W_]+divers|"
+    r"artisti[\W_]+vari|verschiedene[\W_]+(?:künstler|interpreten)|hainbat[\W_]+artista|compilations?|"
+    r"recopilatori(?:s|os?)?|compilaciones)[\W_]*$", re.IGNORECASE)
 # "MP3 Muziek", "My FLACs": where someone keeps their files
 FORMAT_WORD_PATTERN = re.compile(r"(?:^|[\W_])(?:mp3s?|flacs?|m4a|wavs?|lossless|kbps)(?:$|[\W_])", re.IGNORECASE)
 # "[2011] Cross The Line", "(1997) Aquarium", "2013 - Zeitgeist": an album folder, so the folder above is the artist
@@ -111,6 +117,13 @@ def is_artist_name(name):
         return False
 
     return bool(name) and not NOT_ARTIST_PATTERN.match(name) and not COMPILATION_WORD_PATTERN.search(name)
+
+
+def is_compilations_name(name):
+    """"V.A", "Various Artists", "9. V.A.", "[2020] VA": a folder for the music of many, so of no artist."""
+
+    name = LEADING_YEAR_PATTERN.sub("", NUMBERED_FOLDER_PATTERN.sub("", name))
+    return bool(COMPILATIONS_FOLDER_PATTERN.match(name))
 
 
 def is_album_name(name):

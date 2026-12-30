@@ -12,6 +12,7 @@ from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.sdtastes import is_album_name
 from pynicotine.sdtastes import is_artist_name
+from pynicotine.sdtastes import is_compilations_name
 from pynicotine.sdtastes import mix_by_artist
 from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
@@ -231,6 +232,21 @@ class SearchedArtistsTest(TestCase):
 
         picked = pick_searched_artists(["Netsky", "Dub FX"], ["netsky"], {}, [], random.Random(5), removed=["netsky"])
         self.assertEqual(picked, ["Dub FX"])
+
+
+class CompilationsNameTest(TestCase):
+
+    def test_folders_of_compilations(self):
+
+        for name in ("V.A", "V.A.", "VA", "va", "V/A", "[VA]", "9. V.A.", "[2020] VA", "Various", "Various Artists",
+                     "Various_Artists", "Varios Artistas", "Diversos artistes", "Artistes divers", "Artisti vari",
+                     "Verschiedene Künstler", "Hainbat artista", "Compilations", "Recopilatoris", "Recopilatorios"):
+            self.assertTrue(is_compilations_name(name), name)
+
+        # An album, an artist, a genre, and what can be anything
+        for name in ("VA - Disco 2001", "V.A. Summer", "Various Positions", "Vaya Con Dios", "Van Halen", "Eva", "HOUSE",
+                     "Varios", "Diversos", "2020", ""):
+            self.assertFalse(is_compilations_name(name), name)
 
 
 class MixByArtistTest(TestCase):
