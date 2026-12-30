@@ -5,6 +5,8 @@
 import os
 import sys
 
+WINDOWS_DISABLED_GRAPHICS = "gl,vulkan,d3d11,d3d12"
+
 
 def get_default_gtk_version():
 
@@ -205,7 +207,7 @@ def run(argv, hidden, ci_mode, isolated_mode, multi_instance):
         # https://blog.gtk.org/2024/01/28/new-renderers-for-gtk/
         # GDK opens a Direct3D 11 and a Direct3D 12 device at the start, even though Cairo uses neither of them. The
         # driver of the graphics card can reserve gigabytes of memory for them.
-        os.environ["GDK_DISABLE"] = "gl,vulkan,d3d11,d3d12"
+        os.environ["GDK_DISABLE"] = WINDOWS_DISABLED_GRAPHICS
         os.environ["GSK_RENDERER"] = "cairo"
 
     error = check_gtk_version(gtk_api_version=os.environ.get("NICOTINE_GTK_VERSION", get_default_gtk_version()))

@@ -5,49 +5,40 @@ import os
 import subprocess
 import sys
 
-from unittest import TestCase
 from unittest import skipUnless
+from unittest import TestCase
 
-PROBE = r"""
-import ctypes, os, sys, time
-os.environ["GDK_DISABLE"] = sys.argv[1]
-os.environ["GSK_RENDERER"] = "cairo"
+from pynicotine.gtkgui import WINDOWS_DISABLED_GRAPHICS
 
-class Counters(ctypes.Structure):
-    _fields_ = [("size", ctypes.c_uint32), ("faults", ctypes.c_uint32)] + [
-        (name, ctypes.c_size_t) for name in ("peak_set", "set", "a", "b", "c", "d", "pagefile", "peak_pagefile")]
-
-def say(text):
-    counters = Counters(size=ctypes.sizeof(Counters))
-    get = ctypes.windll.psapi.GetProcessMemoryInfo
-    get.argtypes = ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32
-    get(ctypes.c_void_p(-1), ctypes.byref(counters), counters.size)
-    has = ctypes.windll.kernel32.GetModuleHandleW
-    modules = [name for name in ("d3d10warp.dll", "D3D12Core.dll", "d3d11.dll", "d3d12.dll") if has(name)]
-    print("PROBE", sys.argv[1], text, counters.pagefile >> 20, "MB", counters.set >> 20, "MB", modules, flush=True)
-
-import gi
+PROGRAM = """
+import ctypes, gi
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, GLib
-say("imported")
-print("PROBE init", Gtk.init_check())
-say("display open")
-window = Gtk.Window(child=Gtk.Label(label="hello"), default_width=1000, default_height=700)
-window.present()
+from gi.repository import GLib, Gtk
+
+print("display", Gtk.init_check())
+window = Gtk.Window(child=Gtk.Label(label="Digsikah"))
 frames = []
 window.add_tick_callback(lambda *_args: frames.append(1) or True)
+window.present()
 loop = GLib.MainLoop()
-GLib.timeout_add(3000, loop.quit)
+GLib.timeout_add(1500, loop.quit)
 loop.run()
-say(f"window {type(window.get_renderer()).__name__} {window.get_width()} {len(frames)} frames")
+print("renderer", type(window.get_renderer()).__name__)
+print("painted", len(frames) > 1)
+print("device", bool(ctypes.windll.kernel32.GetModuleHandleW("D3D12Core.dll")))
 """
 
 
 @skipUnless(sys.platform == "win32", "It's for Windows")
-class PlayerMemoryTest(TestCase):
+class GraphicsMemoryTest(TestCase):
 
-    def test_probe(self):
-        for disabled in ("gl,vulkan", "gl,vulkan,d3d12", "gl,vulkan,d3d11,d3d12"):
-            result = subprocess.run([sys.executable, "-c", PROBE, disabled], capture_output=True, text=True,
-                                    timeout=60, check=False, env=dict(os.environ))
-            print(result.stdout, result.stderr[-1500:], file=sys.stderr, flush=True)
+    def test_no_devices(self):
+        """Windows are painted without opening the graphics card, whose driver can reserve gigabytes of memory."""
+
+        environment = {**os.environ, "GDK_DISABLE": WINDOWS_DISABLED_GRAPHICS, "GSK_RENDERER": "cairo"}
+        result = subprocess.run(
+            [sys.executable, "-c", PROGRAM], capture_output=True, text=True, timeout=60, check=False, env=environment)
+
+        self.assertEqual(
+            result.stdout.split(),
+            ["display", "True", "renderer", "CairoRenderer", "painted", "True", "device", "False"], result.stderr)
