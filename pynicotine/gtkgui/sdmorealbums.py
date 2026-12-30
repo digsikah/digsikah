@@ -283,9 +283,8 @@ class MoreAlbums:
         self._has_covers = sdmissingcovers.is_enabled()
         self._cover_boxes = {}
         box = self.own_profile.create_dash_box(_("Albums you don't have"))
-        # As the loose songs
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=8, margin_end=8, margin_top=12,
-                       margin_bottom=12)
+        # From edge to edge, as the loose songs: the covers start where the title does
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=12, margin_bottom=12)
         box.append(rows)
 
         for album in albums:
@@ -298,7 +297,7 @@ class MoreAlbums:
 
     def _create_row(self, album):
 
-        row = Gtk.Box(spacing=12)
+        row = Gtk.Box(spacing=12, margin_top=4, margin_bottom=4)
 
         if self._has_covers:
             cover = self._cover_boxes[album] = Cover(COVER_SIZE)

@@ -19,6 +19,9 @@ from pynicotine.sdmissing import get_title_key
 from pynicotine.sdmissing import keep_albums
 from pynicotine.sdmissing import pick_missing
 from pynicotine.sdmissing import read_kept_albums
+from pynicotine.sdsources import count_own_records
+from pynicotine.sdsources import get_record_key
+from pynicotine.sdsources import group_copies
 
 
 def get_paths(folder_path, num_songs=10):
@@ -116,6 +119,43 @@ class MissingAlbumsTest(TestCase):
         self.assertEqual([tuple(album) for album in pick_missing(answers, "Caravan Palace", own_albums, 5)],
                          [("Clash", "2011", 3), ("Live in Paris", "2015", 3)])
 
+    def test_yours_with_another_folder_name(self):
+        """What came out with the real network for Stromae: "Album - Racine carree" with "Racine Carrée" among yours."""
+
+        def pick(*folders, own_title="Racine Carrée", own_paths=()):
+            answers = {username: [path for folder in folders for path in get_paths(f"Music\\Stromae\\{folder}")]
+                       for username in ("a", "b")}
+            return [(album.title, album.year)
+                    for album in pick_missing(answers, "Stromae", [(own_title, own_paths)], 6)]
+
+        self.assertEqual(pick(
+            "2013 - Album - Racine carree", "Stromae - Album - Racine Carrée (2013)", "[Album] Racine Carree",
+            "Racine Carrée - Album", "Racine carree - Deluxe Edition", "Racine Carrée Deluxe [FLAC]",
+            "2013 - Racine Carre\u0301e"), [])
+        # Another record, and one called like that
+        self.assertEqual(pick("2015 - Racine Carrée Live", "2013 - Racine Carrée (Remixes)",
+                              "2022 - Album - Multitude"),
+                         [("Racine Carrée (Remixes)", "2013"), ("Racine Carrée Live", "2015"), ("Multitude", "2022")])
+
+        for name in ("Album", "Album of the Year", "The Album", "EP", "Deluxe", "Disco - Volador", "Live - Unplugged"):
+            self.assertEqual(sdmissing._clean_title(name), name)  # pylint: disable=protected-access
+            self.assertEqual(get_title_key(name), get_name_key(name))
+
+        # The same songs, written without accents, in a folder that says something else
+        songs = ("Ta fête", "Bâtard", "Ave Cesaria", "Tous les mêmes", "Formidable")
+        shared_songs = ("Ta fete", "Batard", "Ave Cesaria", "Tous les memes", "Formidable")
+        answers = {username: [f"Music\\Stromae\\2013 - Square Root\\{number:02d} {name}.mp3"
+                              for number, name in enumerate(shared_songs, 1)] for username in ("a", "b")}
+        own_albums = [("Racine Carrée", [f"/music/{number}. {name}.flac" for number, name in enumerate(songs, 1)])]
+        self.assertEqual(pick_missing(answers, "Stromae", own_albums, 6), [])
+
+    def test_copies_without_accents(self):
+        """"You have it" too, on the pages of other people."""
+
+        owned = count_own_records([("Racine Carrée", "Stromae", 13)])
+        (_artist, _title, _year, key), = group_copies([("Stromae - Racine carree (2013)", "", "Stromae")])
+        self.assertEqual(owned, {get_record_key(key): 13})
+
     def test_untidy_names(self):
         """Two ways of writing the same album are one, and it's shown without what only tells the copy."""
 
@@ -183,3 +223,7 @@ class KeptAlbumsTest(TestCase):
         with tempfile.TemporaryDirectory() as folder_path, patch.object(config, "data_folder_path", folder_path):
             keep_albums("Someone", [MissingAlbum("Aylian - WEB", "", 1)])
             self.assertEqual(read_kept_albums("Someone")[0], [MissingAlbum("Aylian", "", 1)])
+
+            # Once clean, they were the same
+            keep_albums("Someone", [MissingAlbum("Multitude", "2022", 3), MissingAlbum("Album - Multitude", "2022", 2)])
+            self.assertEqual(read_kept_albums("Someone")[0], [MissingAlbum("Multitude", "2022", 3)])

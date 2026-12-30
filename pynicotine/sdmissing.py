@@ -18,6 +18,7 @@ from pynicotine.config import config
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdfind import fold
+from pynicotine.sdfind import fold_text
 from pynicotine.sdsources import AUDIO_EXTENSIONS
 from pynicotine.sdsources import get_plain_title
 from pynicotine.sdsources import get_record_key
@@ -48,6 +49,15 @@ _COPY_TAIL = re.compile(
     r"(?:16|24)(?:\s?bits?|[\s-]\d{2,3}(?:[.,]\d)?(?:\s?khz)?))"
     r"(?:[\s,/+&]+(?:web|cd|vinyl|flac|mp3|lossless|v0|320))*\s*$|"
     r"[\s\-–—]+(?:flac|mp3|\d{3}\s?kbps)\s*$", re.IGNORECASE)
+# What it is, before or after its name: "Album - Racine carree", "Racine Carrée - Album". Only with a dash and spaces:
+# without them it's the title ("Album of the Year")
+_KIND_AT_START = re.compile(
+    r"^\s*(?:(?:full|studio)\s+)?(?:albums?|àlbums?|álbum(?:es)?|lp|ep|cd|mixtape)\s+[-–—]+\s+(?=.*\w)", re.IGNORECASE)
+_KIND_AT_END = re.compile(r"\s+[-–—]+\s+(?:(?:full|studio)\s+)?(?:album|àlbum|álbum)\s*$", re.IGNORECASE)
+# Out of brackets, another edition of the same record: "Racine Carrée - Deluxe Edition", "Racine Carrée Deluxe"
+_EDITION_WORDS = re.compile(
+    r"\s(?:(?:super )?deluxe|(?:(?:super )?deluxe|expanded|special|limited|collector s|collectors|anniversary|"
+    r"bonus track) (?:edition|version))$")
 # "The Wall (Disc 1)", "The Wall CD1": a part of the album, with its number in the same name
 _DISC_AT_END = re.compile(
     r"(?<![\s\-–,])[\s\-–,]*+(?:[(\[]\s*+)?\b(?:cd|disc|disk)\s*+"
@@ -113,12 +123,18 @@ def _strip_copy(title):
     return title
 
 
+def _strip_kind(title):
+    """"Racine carree" from "Album - Racine carree"."""
+    return _KIND_AT_END.sub("", _KIND_AT_START.sub("", title)) or title
+
+
 def _clean_title(title):
     """How it's written on screen: "The Dark Side of the Moon", without "(2011 Remaster) [FLAC 24-96]"."""
 
     def replace(match):
         return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
 
+    title = _strip_kind(title)
     title = _DISC_AT_END.sub("", _OPEN_BRACKET.sub("", _strip_copy(title))) or title
     # Again: "Aylian - WEB [FLAC]"
     return _strip_copy(" ".join(_BRACKETS.sub(replace, title).split())).strip(" -–—") or title
@@ -131,21 +147,22 @@ def get_title_key(title):
     def replace(match):
         return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
 
-    title = _strip_copy(get_plain_title(title))
+    title = _strip_copy(_strip_kind(get_plain_title(title)))
     title = _DISC_AT_END.sub("", _OPEN_BRACKET.sub("", title)) or title
     key = get_name_key(_BRACKETS.sub(replace, title)) or get_name_key(title)
 
-    while (shorter := _COPY_WORDS.sub("", key)) != key:
+    while (shorter := _EDITION_WORDS.sub("", _COPY_WORDS.sub("", key))) != key:
         key = shorter
 
     return key
 
 
 def _get_song_keys(file_paths, artist):
-    """The songs by their name, without the number and the artist that some people write in the file."""
+    """The songs by their name, without the number and the artist that some people write in the file, nor the accents
+    that others leave out."""
 
-    artist_words = title_words(artist)
-    songs = {frozenset(title_words(split_path(file_path)[1])) for file_path in file_paths}
+    artist_words = title_words(fold_text(artist))
+    songs = {frozenset(title_words(fold_text(split_path(file_path)[1]))) for file_path in file_paths}
     return {frozenset(words - artist_words) or words for words in songs if words}
 
 
@@ -282,6 +299,8 @@ def read_kept_albums(artist):
             albums = [MissingAlbum(_clean_title(str(title)), str(year), int(num_people))
                       for title, year, num_people in json.load(file_handle)]
 
+        # Cleaned, two of them can be the same
+        albums = list({get_title_key(album.title): album for album in reversed(albums)}.values())[::-1]
         return albums, 0 <= time.time() - os.path.getmtime(path) < KEPT_TIME
 
     except (OSError, TypeError, ValueError):
