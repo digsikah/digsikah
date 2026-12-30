@@ -312,6 +312,10 @@ class CoverButton(Gtk.Button):
         add_css_class(self.veil, "sd-player-cover-veil")
         overlay = Gtk.Overlay(child=self.cover)
         overlay.add_overlay(self.veil)
+        # Nothing is seen of it: it has the colour of the player's window, with Mica since before that one has it
+        self.window_background = Gtk.Box(can_target=False)
+        add_css_class(self.window_background, "sd-player-background")
+        overlay.add_overlay(self.window_background)
         self.set_child(overlay)
         add_css_class(self, "sd-player-cover")
 
