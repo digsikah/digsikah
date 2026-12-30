@@ -80,6 +80,7 @@ class SongsTest(TestCase):
 
         for path, title in (
             ("Album\\01 - 07 - Boy on a String.flac", "Boy on a String"), ("3. Time.mp3", "Time"),
+            ("1-14. Tides.mp3", "Tides"),
             ("7 Rings.mp3", "7 Rings"), ("1979.mp3", "1979"), ("05 - .mp3", "05 - .mp3")
         ):
             self.assertEqual(get_song_title(path), title)

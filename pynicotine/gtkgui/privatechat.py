@@ -242,6 +242,7 @@ class PrivateChats(IconNotebook):
         if chrome is not None and self.widget is not None:
             chrome.update_counts()
             chrome.chat_sidebar.refresh()
+            chrome.bell.on_chats_changed()
 
         return False
 
