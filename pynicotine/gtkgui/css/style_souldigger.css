@@ -3624,6 +3624,13 @@ button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; ba
 button.sd-dash-album:hover, button.sd-dash-album:active { background: none; }
 button.sd-dash-album:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 button.sd-dash-album:active .sd-stats-cover { filter: brightness(.9); }
+/* While its menu is open, what it's about stays marked: the menu covers part of it and takes the pointer. The margin
+   gives back what the padding takes, so nothing moves */
+button.sd-dash-album.sd-menu-open, button.sd-artist-cell.sd-menu-open:not(.sd-artist-cell-small) {
+    margin: -8px; padding: 8px; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-t0) 14%, transparent); }
+button.sd-artist-cell.sd-artist-cell-small.sd-menu-open, button.sd-album-artist.sd-menu-open,
+button.sd-listened-first.sd-menu-open, button.sd-listened-artist.sd-menu-open,
+list > row.sd-menu-open:not(:selected), listview > row.sd-menu-open:not(:selected) { background-color: var(--sd-hover); }
 .sd-dash-formats { min-height: 40px; padding: 0 16px; }
 .sd-dash-formats-cell { border-top: 1px solid var(--sd-l1); }
 .sd-dash-opens { color: var(--sd-t2); -gtk-icon-size: 12px; }
