@@ -19090,6 +19090,10 @@ msgstr[1] "Sigues a %(num)s usuarios"
 msgid "Unknown country"
 msgstr "País desconocido"
 
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Because they don't share"
+msgstr "Porque no comparten"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "%(num)s to a user who doesn't share"
 msgid_plural "%(num)s to users who don't share"
@@ -20557,6 +20561,69 @@ msgstr "Quién lo ve"
 msgid "%(weekday)s, %(month)s %(day)s"
 msgstr "%(weekday)s, %(day)s %(month)s"
 
+#: pynicotine/sddates.py
+#, python-format
+msgid "%(weekday)s, %(date)s"
+msgstr "%(weekday)s, %(date)s"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s after midnight"
+msgstr "%s de madrugada"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the morning"
+msgstr "%s por la mañana"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s at midday"
+msgstr "%s al mediodía"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the afternoon"
+msgstr "%s por la tarde"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the evening"
+msgstr "%s por la tarde"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s at night"
+msgstr "%s por la noche"
+
+#: pynicotine/sddates.py
+msgid "Mondays"
+msgstr "Los lunes"
+
+#: pynicotine/sddates.py
+msgid "Tuesdays"
+msgstr "Los martes"
+
+#: pynicotine/sddates.py
+msgid "Wednesdays"
+msgstr "Los miércoles"
+
+#: pynicotine/sddates.py
+msgid "Thursdays"
+msgstr "Los jueves"
+
+#: pynicotine/sddates.py
+msgid "Fridays"
+msgstr "Los viernes"
+
+#: pynicotine/sddates.py
+msgid "Saturdays"
+msgstr "Los sábados"
+
+#: pynicotine/sddates.py
+msgid "Sundays"
+msgstr "Los domingos"
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py pynicotine/gtkgui/sdhelp.py
 msgid "Previous"
 msgstr "Anterior"
@@ -20623,6 +20690,11 @@ msgstr "%s desconocido"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Best day"
 msgstr "El día récord"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(amount)s, from %(start)s:00 to %(end)s:00"
+msgstr "%(amount)s, de %(start)s a %(end)s h"
 
 #: pynicotine/gtkgui/widgets/sdboard.py
 msgid "Card options"

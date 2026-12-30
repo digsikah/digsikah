@@ -26,6 +26,7 @@ from pynicotine.sdcovers import find_cover_file
 from pynicotine.sdcovers import has_loose_songs
 from pynicotine.sddates import format_day_month
 from pynicotine.sddates import format_month_year
+from pynicotine.sddates import format_long_weekday_day_month
 from pynicotine.sddates import format_weekday_day_month
 from pynicotine.sddb import DatabaseError
 from pynicotine.sdsafety import is_safe_cover
@@ -94,6 +95,13 @@ def format_day(day):
 
     moment = date.fromordinal(day)
     return format_weekday_day_month(moment.weekday(), moment.day, moment.month - 1)
+
+
+def format_long_day(day):
+    """"Thursday, December 24"."""
+
+    moment = date.fromordinal(day)
+    return format_long_weekday_day_month(moment.weekday(), moment.day, moment.month - 1)
 
 
 def format_short_day(day):

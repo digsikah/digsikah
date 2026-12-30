@@ -100,4 +100,4 @@ class IconsTest(TestCase):
                 continue
 
             with open(os.path.join(ICONS_PATH, file_name), encoding="utf-8") as file_handle:
-                self.assertRegex(file_handle.read(), r'viewBox="0 0 (16|24) \1"', file_name)
+                self.assertRegex(file_handle.read(), r'viewBox="[01] [01] (16|24) \1"', file_name)

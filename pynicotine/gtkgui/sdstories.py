@@ -37,6 +37,7 @@ from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.sdartistplaces import get_places
+from pynicotine.sddates import format_long_day_month
 from pynicotine.sdfind import fold_text
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
@@ -613,18 +614,18 @@ class Stories:
 
         return True
 
-    def _format_day(self, day):
-        """"Nov 30", or with its year when it was another one."""
+    def _format_day(self, day, is_short=False):
+        """"November 30", or with its year when it was another one."""
 
         if day is None:
             return ""
 
         moment = date.fromordinal(day)
 
-        if moment.year == self.today.year:
-            return format_short_day(day)
+        if moment.year != self.today.year:
+            return format_month(moment.year * 12 + moment.month - 1)
 
-        return format_month(moment.year * 12 + moment.month - 1)
+        return format_short_day(day) if is_short else format_long_day_month(moment.day, moment.month - 1)
 
 
 class StoryStrip(Stories):
@@ -696,10 +697,11 @@ class StoryStrip(Stories):
                     key=lambda transfer: transfer.moment, default=None)
 
         if debut is not None:
+            text = " · ".join(text for text in (debut.username, debut.artist) if text)
             facts.append(Fact(
-                "sd-fl-calendar-star-symbolic", _("The first time"), self._format_day(debut.day),
-                " · ".join(text for text in (debut.username, debut.artist) if text),
-                lambda: self.own_profile.show_user(debut.username), _("Open their profile")))
+                "sd-fl-calendar-star-symbolic", _("The first time"), self._format_day(debut.day), text,
+                lambda: self.own_profile.show_user(debut.username), _("Open their profile"),
+                short=(self._format_day(debut.day, is_short=True), text)))
 
         if len(facts) < self.NUM_SHOWN:
             own_country = get_user_country(core.users.login_username) if core.users is not None else None

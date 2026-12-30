@@ -32,6 +32,7 @@ from pynicotine.gtkgui.sdstatsdata import format_duration
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_format
 from pynicotine.gtkgui.sdstatsdata import format_hours
+from pynicotine.gtkgui.sdstatsdata import format_long_day
 from pynicotine.gtkgui.sdstatsdata import format_songs
 from pynicotine.gtkgui.sdstatsdata import format_times
 from pynicotine.gtkgui.sdstatsdata import format_users
@@ -70,7 +71,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_css_class
 from pynicotine.sddates import format_days_ago
-from pynicotine.sddates import get_weekday_name
+from pynicotine.sddates import format_weekly_moment
 from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdstats import WORLD_COUNTRIES
 from pynicotine.sdstats import count_by
@@ -360,6 +361,7 @@ class RowList(Gtk.Stack):
 
         if position >= len(self.rows):
             cell.show_note(self.note)
+            cell.set_state(False, self.selected is not None)
             return
 
         row = self.rows[position]
@@ -881,7 +883,7 @@ def create_strip_tile(content, on_click=None, tooltip=None):
 
 
 class Fact(NamedTuple):
-    """Something in a strip: "Best day / Thursday, Dec 24 / 48 files"."""
+    """Something in a strip: "Best day / Thursday, December 24 / 48 files"."""
 
     icon_name: str
     caption: str
@@ -890,11 +892,13 @@ class Fact(NamedTuple):
     on_click: object = None           # what it opens; None: it only says something
     tooltip: "str | None" = None      # what a click opens, or more about it
     is_note: bool = False             # its title says there's nothing to tell yet: never large
+    short: "tuple | None" = None      # another title and text, where those don't fit
 
 
 class FactStrip(Gtk.Box):
     """A few facts side by side, or two by two in a narrow window. What each one says is as large as the numbers of your
-    profile, or all of them smaller when one of them wouldn't fit."""
+    profile, or all of them smaller when one of them wouldn't fit. One that has a short form says it that way before
+    getting smaller."""
 
     __gtype_name__ = "SdStatsFacts"
 
@@ -909,9 +913,9 @@ class FactStrip(Gtk.Box):
         self.min_tile_width = min_tile_width
         self.width = 0
         self.grid = None
-        self._title_width = None  # of the longest title when it's large, in real px
         self._titles = []
         self._has_note = False
+        self._text_width = None   # what the forms were chosen for, in real px
 
     def get_card_height(self, width):
 
@@ -942,7 +946,7 @@ class FactStrip(Gtk.Box):
             self.grid.add_tile(tile)
 
         self._titles = [tile.sd_title for tile in tiles if hasattr(tile, "sd_title")]
-        self._title_width = None
+        self._text_width = None
         self._has_note = any(title.sd_is_note for title in self._titles)
         self.append(self.grid)
 
@@ -955,19 +959,42 @@ class FactStrip(Gtk.Box):
         if not self._titles or self.get_root() is None:
             return
 
-        scale = get_ui_scale()
+        text_width = (self.width / self.grid.num_columns - self.FACT_PADDING) * get_ui_scale()
 
-        if self._title_width is None:
-            # They start large
-            self._title_width = max(title.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + (
-                self.CHEVRON_WIDTH * scale if title.sd_has_chevron else 0) for title in self._titles)
+        if text_width == self._text_width:
+            return
 
-        text_width = (self.width / self.grid.num_columns - self.FACT_PADDING) * scale
-        is_large = not self._has_note and self._title_width <= text_width
+        self._text_width = text_width
 
-        for title in self._titles:
-            set_css_class(title, "sd-large-strong", is_large)
-            set_css_class(title, "sd-box-title", not is_large)
+        for is_large in ((False,) if self._has_note else (True, False)):
+            for title in self._titles:
+                set_css_class(title, "sd-large-strong", is_large)
+                set_css_class(title, "sd-box-title", not is_large)
+
+            # All of them, as each one chooses its form
+            if all([self._choose_form(title, text_width) for title in self._titles]):
+                break
+
+    def _choose_form(self, title, text_width):
+        """The first form that fits, or the last one. Returns whether it does."""
+
+        if title.sd_has_chevron:
+            text_width -= self.CHEVRON_WIDTH * get_ui_scale()
+
+        labels = (title, title.sd_text_label)
+
+        for form in title.sd_forms:
+            for label, text in zip(labels, form):
+                if label.get_text() != text:
+                    label.set_text(text)
+
+            # Only the title makes them smaller: a long text under it is cut, as always
+            title_fits, text_fits = (label.measure(Gtk.Orientation.HORIZONTAL, -1)[1] <= text_width for label in labels)
+
+            if title_fits and text_fits:
+                break
+
+        return title_fits
 
     @staticmethod
     def create_tile(fact):
@@ -983,7 +1010,13 @@ class FactStrip(Gtk.Box):
         title.sd_has_chevron = fact.on_click is not None
         title.sd_is_note = fact.is_note
         texts.append(title)
-        texts.append(full_text_when_cut(new_label(fact.text, css_classes=("sd-t2", "sd-small"))))
+        title.sd_text_label = full_text_when_cut(new_label(fact.text, css_classes=("sd-t2", "sd-small")))
+        title.sd_forms = [(fact.title, fact.text)]
+
+        if fact.short:
+            title.sd_forms += [(fact.short[0], fact.text), fact.short]
+
+        texts.append(title.sd_text_label)
         content.append(texts)
 
         tile = create_strip_tile(content, fact.on_click, fact.tooltip)
@@ -995,6 +1028,9 @@ def get_refused_lines(reasons):
     """Why requests were denied, {reason: number}, in words: most are from users who don't share, not from the lock."""
 
     lines = []
+
+    if reasons["no_share"] and reasons["no_share"] == sum(reasons.values()):
+        return [_("Because they don't share")]  # their number is already said
 
     if reasons["no_share"]:
         lines.append(ngettext("%(num)s to a user who doesn't share", "%(num)s to users who don't share",
@@ -1346,7 +1382,6 @@ class StatisticsPage:
         cards = self.board.cards
         cards["albums"].add_controls(self.shelf.arrows)
         cards["map"].on_size_changed = self._on_map_size
-        cards["map"].extras.append(self.countries_label)
 
         if self.map is not None:
             cards["map"].extras.append(self.map_legend)
@@ -1381,7 +1416,6 @@ class StatisticsPage:
 
         box = Gtk.Box()
         self.map = None
-        self.countries_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
 
         if sdworldmap.IS_AVAILABLE:
             self.map = WorldMap(lambda code: self.toggle("country", code), self._get_country_tooltip)
@@ -2231,10 +2265,8 @@ class StatisticsPage:
             for count in known
         ]
         note = _("%s with no known country") % format_percent(num_unknown, total) if known and num_unknown else ""
-        # Beside the map it goes in its header. Without the map, at the end of the list, as in the other lists
-        self._show_rows("country", rows, "" if self._is_up else note, nothing_text=_(
+        self._show_rows("country", rows, note, nothing_text=_(
             "No countries yet: they show up as Soulseek tells us where people connect from."))
-        self.countries_label.set_label(note if self._is_up else "")
 
         if self.map is not None:
             self.map.set_values({count.key: count.num_files for count in known}, self.filters.get("country"))
@@ -2297,9 +2329,10 @@ class StatisticsPage:
             days = count_by(transfers, "day")
             record = max(days, key=lambda count: count.num_bytes) if self._is_played else days[0]
             year = date.fromordinal(record.key).year
+            text = " · ".join([get_amount(record)] + ([str(year)] if year != self.period.today.year else []))
             facts.append(Fact(
-                "sd-fl-calendar-star-symbolic", _("Best day"), format_day(record.key), " · ".join(
-                    [get_amount(record)] + ([str(year)] if year != self.period.today.year else []))))
+                "sd-fl-calendar-star-symbolic", _("Best day"), format_long_day(record.key), text,
+                short=(format_day(record.key), text)))
             moments = {}
 
             for transfer in transfers:
@@ -2308,11 +2341,15 @@ class StatisticsPage:
             totals = {moment: get_total(found) for moment, found in moments.items()}
             weekday, hours = max(totals, key=lambda moment: (
                 totals[moment].num_bytes if self._is_played else totals[moment].num_files))
+            amount = get_amount(totals[weekday, hours])
+            # Of every week together, not of one day
             facts.append(Fact(
                 "sd-fl-calendar-clock-symbolic", _("When they download most") if self._is_up
                 else _("When you listen most") if self._is_played else _("When you download most"),
-                f"{get_weekday_name(weekday)}, {format_hours(hours)}",
-                get_amount(totals[weekday, hours])))
+                format_weekly_moment(weekday, hours * 2),
+                _("%(amount)s, from %(start)s:00 to %(end)s:00") % {
+                    "amount": amount, "start": hours * 2, "end": hours * 2 + 2},
+                short=(format_weekly_moment(weekday, hours * 2, is_short=True), f"{amount} · {format_hours(hours)}")))
 
         if self._is_up:
             # Others deny you a file for their own reasons, and Soulseek doesn't count them

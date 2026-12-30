@@ -333,6 +333,39 @@ class FunFactsTest(TestCase):
                 self.assertEqual(strip.get_card_height(width * get_ui_scale()),
                                  round((80 if is_note else 88) * get_ui_scale()))
 
+    def test_short_form_of_what_facts_say(self):
+        """The whole month where there is room, and its short name before all of them get smaller. And back again."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatspage import Fact  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatspage import FactStrip  # pylint: disable=import-outside-toplevel
+
+        strip = FactStrip()
+        window = Gtk.Window(child=strip)
+        self.addCleanup(window.destroy)
+
+        whole, short = ("Donnerstag, 24. September", "Text"), ("Donnerstag, 24. Sept.", "Text")
+        long_text, short_text = ("Els dimarts a la tarda", "84 fitxers en total, de 16 a 18 h"), ("Dimarts", "84")
+        strip.set_card_size(1288 * get_ui_scale(), 0)
+        strip.set_facts([strip.create_tile(fact) for fact in (
+            Fact("sd-prohibited-symbolic", "Caption", *whole, short=short),
+            Fact("sd-prohibited-symbolic", "Caption", *long_text, short=short_text),
+            Fact("sd-prohibited-symbolic", "Caption", "571", "Text"),
+            Fact("sd-prohibited-symbolic", "Caption", "571", "Text"))])
+
+        for width, forms, is_large in (
+            (1288, (whole, long_text), True), (900, (short, short_text), True), (820, (short, short_text), False),
+            (1288, (whole, long_text), True)
+        ):
+            with self.subTest(width=width):
+                strip.set_card_size(width * get_ui_scale(), 0)
+                titles = [tile.sd_title for tile in strip.grid.tiles]
+
+                self.assertEqual(
+                    tuple((title.get_text(), title.sd_text_label.get_text()) for title in titles[:2]), forms)
+                self.assertEqual({title.has_css_class("sd-large-strong") for title in titles}, {is_large})
+
     def test_no_hand_over_the_buttons_of_a_header(self):
         """The hand says the card can be dragged: not over its "…", nor over what the card adds, greyed out or not."""
 

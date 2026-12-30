@@ -16,7 +16,9 @@ from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_date_time
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_days_ago
+from pynicotine.sddates import format_long_weekday_day_month
 from pynicotine.sddates import format_time_ago
+from pynicotine.sddates import format_weekly_moment
 from pynicotine.sddates import format_when
 from pynicotine.sddates import get_days_ago
 from pynicotine.sdprofiletext import split_collection_lines
@@ -107,6 +109,24 @@ class DatesTest(TestCase):
             with self.subTest(language=language), use_language(language):
                 self.assertEqual(format_date(moment), expected)
                 self.assertEqual(format_date_time(moment), f"{expected} 17:05")
+
+    def test_whole_day(self):
+        self.assertEqual(format_long_weekday_day_month(6, 27, 11), "Sunday, December 27")
+
+    def test_weekly_moment(self):
+
+        for weekday, hour, expected, expected_short in (
+            (1, 0, "Tuesdays after midnight", "Tuesday after midnight"),
+            (0, 4, "Mondays after midnight", "Monday after midnight"),
+            (1, 6, "Tuesdays in the morning", "Tuesday in the morning"),
+            (1, 12, "Tuesdays at midday", "Tuesday at midday"),
+            (5, 16, "Saturdays in the afternoon", "Saturday in the afternoon"),
+            (1, 18, "Tuesdays in the evening", "Tuesday in the evening"),
+            (6, 22, "Sundays at night", "Sunday at night")
+        ):
+            with self.subTest(weekday=weekday, hour=hour), use_language("en"):
+                self.assertEqual(format_weekly_moment(weekday, hour), expected)
+                self.assertEqual(format_weekly_moment(weekday, hour, is_short=True), expected_short)
 
     def test_time_ago(self):
 

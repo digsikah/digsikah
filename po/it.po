@@ -19580,6 +19580,10 @@ msgstr[1] "Segui %(num)s utenti"
 msgid "Unknown country"
 msgstr "Paese sconosciuto"
 
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Because they don't share"
+msgstr "Perché non condividono"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "%(num)s to a user who doesn't share"
 msgid_plural "%(num)s to users who don't share"
@@ -21041,6 +21045,69 @@ msgstr "Chi lo vede"
 msgid "%(weekday)s, %(month)s %(day)s"
 msgstr "%(weekday)s %(day)s %(month)s"
 
+#: pynicotine/sddates.py
+#, python-format
+msgid "%(weekday)s, %(date)s"
+msgstr "%(weekday)s %(date)s"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s after midnight"
+msgstr "%s dopo mezzanotte"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the morning"
+msgstr "%s mattina"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s at midday"
+msgstr "%s a mezzogiorno"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the afternoon"
+msgstr "%s pomeriggio"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the evening"
+msgstr "%s sera"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s at night"
+msgstr "%s sera"
+
+#: pynicotine/sddates.py
+msgid "Mondays"
+msgstr "Il lunedì"
+
+#: pynicotine/sddates.py
+msgid "Tuesdays"
+msgstr "Il martedì"
+
+#: pynicotine/sddates.py
+msgid "Wednesdays"
+msgstr "Il mercoledì"
+
+#: pynicotine/sddates.py
+msgid "Thursdays"
+msgstr "Il giovedì"
+
+#: pynicotine/sddates.py
+msgid "Fridays"
+msgstr "Il venerdì"
+
+#: pynicotine/sddates.py
+msgid "Saturdays"
+msgstr "Il sabato"
+
+#: pynicotine/sddates.py
+msgid "Sundays"
+msgstr "La domenica"
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py pynicotine/gtkgui/sdhelp.py
 msgid "Previous"
 msgstr "Indietro"
@@ -21107,6 +21174,11 @@ msgstr "%s sconosciuto"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Best day"
 msgstr "Il giorno record"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(amount)s, from %(start)s:00 to %(end)s:00"
+msgstr "%(amount)s, dalle %(start)s alle %(end)s"
 
 #: pynicotine/gtkgui/widgets/sdboard.py
 msgid "Card options"
