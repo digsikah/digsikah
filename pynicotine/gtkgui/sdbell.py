@@ -490,8 +490,9 @@ class ActivityBell:
                        item["id"], *item.get("also_ids", ()))]}
         self._update_item(box.sd_button, (summary, (markup, detail, None)))
 
-        for _new_row in self._fill(box.sd_people, [
-                (("item", item["id"]), self._create_person, self._update_item, (item, text)) for item, text in group]):
+        people = [(("item", item["id"]), self._create_person, self._update_item, (item, text)) for item, text in group]
+
+        for _new_row in self._fill(box.sd_people, people):
             pass
 
     def _follow_opening(self, box, revealer):
