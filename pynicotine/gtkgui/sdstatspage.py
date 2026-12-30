@@ -464,29 +464,27 @@ class Cover(Gtk.Widget):
 
     __gtype_name__ = "SdStatsCover"
 
-    def __init__(self, size=0, is_backdrop=False):
-        """size 0: as large as it's given. is_backdrop: the blurred image, behind the album that stands out."""
+    def __init__(self, size=0):
+        """size 0: as large as it's given."""
 
         super().__init__(overflow=Gtk.Overflow.HIDDEN, can_target=False,
                          accessible_role=Gtk.AccessibleRole.PRESENTATION)
         self.size = size
-        self.is_backdrop = is_backdrop
         self.can_shrink = False  # in columns of the same width, that must not keep the window from getting narrower
         self.key = None
         self.picture = None
         self.icon = None  # what shows without a cover: a disc, or an initial
         self._icon_name = "sd-fl-album-symbolic"
         self._initial = ""
-        add_css_class(self, "sd-stats-backdrop" if is_backdrop else "sd-stats-cover")
+        add_css_class(self, "sd-stats-cover")
 
-        if not is_backdrop:
-            self.icon = self._create_disc()
-            self.icon.set_parent(self)
-            self._update_icon()
+        self.icon = self._create_disc()
+        self.icon.set_parent(self)
+        self._update_icon()
 
     @staticmethod
-    def get_fade_key(key, is_backdrop=False):
-        return "statistics", is_backdrop, key
+    def get_fade_key(key):
+        return "statistics", key
 
     def set_initial(self, name):
         """Without a cover, the initial of this name on its colour, as the people with no photo: in a row of songs, many
@@ -545,7 +543,7 @@ class Cover(Gtk.Widget):
         loader.get(key, album, on_read)
 
     def _on_read(self, textures):
-        self._set_texture(textures[int(self.is_backdrop)] if textures else None)
+        self._set_texture(textures[0] if textures else None)
 
     def show_texture(self, key, texture, is_new=False):
         """The cover of this album, that is already on the screen in another place, or else is_new."""
@@ -553,7 +551,7 @@ class Cover(Gtk.Widget):
         self.key = key
 
         if not is_new:
-            skip_fade(self.get_fade_key(key, self.is_backdrop))
+            skip_fade(self.get_fade_key(key))
 
         self._set_texture(texture)
 
@@ -586,7 +584,7 @@ class Cover(Gtk.Widget):
                 self._show_icon(False)
 
         # The grey tile stays under it until it's whole
-        self._show_icon(fade_in(picture, self.get_fade_key(self.key, self.is_backdrop), on_whole))
+        self._show_icon(fade_in(picture, self.get_fade_key(self.key), on_whole))
 
     def _show_icon(self, is_shown):
 
