@@ -27,6 +27,10 @@ class FakeUploads:
         self.queued_users = {}
         self.failed_users = {}
         self.cleared = []
+        self.num_queue_checks = 0
+
+    def check_queue(self):
+        self.num_queue_checks += 1
 
     def clear_uploads(self, uploads=None, statuses=None, denied_message=None):  # pylint: disable=unused-argument
 
@@ -178,14 +182,43 @@ class LeechRulesTest(TestCase):
         self.assertEqual(self.uploads.cleared, [])
         self.assertEqual(self.messages, [])
 
-    def test_possible_bot_without_an_answer_is_not_denied(self):
+    def test_possible_bot_waits_until_the_list_arrives(self):
 
         self.queue("paperKettle1234")
+        self.assertTrue(core.leechrules.is_held("paperKettle1234"))
         core.leechrules.user_stats("paperKettle1234", 640)
-        self.queue("paperKettle1234", "Music\\other.flac")
 
+        # No answer: not denied, but nothing is sent, and asking for another file asks for the list again
+        self.queue("paperKettle1234", "Music\\other.flac")
+        self.assertEqual(self.browsed, ["paperKettle1234", "paperKettle1234"])
+        self.assertTrue(core.leechrules.is_held("paperKettle1234"))
         self.assertFalse(core.leechrules.is_denied("paperKettle1234"))
         self.assertEqual(self.uploads.cleared, [])
+        self.assertEqual(self.uploads.num_queue_checks, 0)
+
+        core.leechrules.user_stats("paperKettle1234", 640, source="peer")
+        self.assertFalse(core.leechrules.is_held("paperKettle1234"))
+        self.assertEqual(self.uploads.num_queue_checks, 1)
+
+    def test_possible_bot_by_address(self):
+        """The rented servers they connect from: held whatever the name, and free with a real list."""
+
+        for user, ip_address, is_held in (
+            ("someone", "51.15.1.2", True), ("another", "51.158.200.3", True), ("third", "51.15.200.1", False),
+            ("fourth", "80.1.2.3", False), ("fifth", "", False)
+        ):
+            core.leechrules.upload_queued(user, ip_address)
+            self.assertEqual(core.leechrules.is_held(user), is_held, user)
+
+        core.leechrules.user_stats("someone", 640)
+        core.leechrules.user_stats("someone", 640, source="peer")
+        self.assertFalse(core.leechrules.is_held("someone"))
+        self.assertFalse(core.leechrules.is_denied("someone"))
+
+        # Whatever number they declare
+        core.leechrules.user_stats("another", 73)
+        core.leechrules.user_stats("another", 0, source="peer")
+        self.assertTrue(core.leechrules.is_denied("another"))
 
     def test_only_possible_bots_are_asked_for_their_list(self):
 
