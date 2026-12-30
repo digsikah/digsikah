@@ -1589,6 +1589,14 @@ class MiniPlayer:
             from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
             self.window_view = PlayerWindow(self, self.cover_button.set_open, self.cover_button.set_away)
 
+            for signal_name in ("notify::is-active", "notify::maximized"):
+                self.window.widget.connect(signal_name, self.on_windows_changed)
+
+    def on_windows_changed(self, *_args):
+
+        if self.window_view is not None:
+            self.window_view.check_sight()
+
     def on_cover_pressed(self, *_args):
         """Windows has just put the main window over the one that is about to close."""
 

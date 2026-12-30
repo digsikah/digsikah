@@ -295,6 +295,87 @@ class CoverButtonTest(TestCase):
 
 
 @skipUnless(Gtk.init_check(), "No display")
+class CoverInSightTest(TestCase):
+    """Under the main window the player's isn't seen, and the bar had an empty tile instead of the cover."""
+
+    @staticmethod
+    def check(**state):
+
+        from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
+
+        is_covered = state.pop("is_covered", False)
+        window = Mock(**{"flight": None, "_flight_id": None, "_is_cloaked": False, "is_list": False, **state})
+        window.is_covered.return_value = is_covered
+        PlayerWindow._on_check_sight(window)
+        return window
+
+    def test_covered_the_bar_has_it(self):
+
+        window = self.check(is_covered=True)
+        window.on_cover_here.assert_called_once_with(False, False)
+        window.on_visible.assert_called_once_with(False)
+
+    def test_in_front_again_the_window_has_it(self):
+
+        window = self.check()
+        window.on_cover_here.assert_called_once_with(True, False)
+        window.on_visible.assert_called_once_with(True)
+
+    def test_with_the_list_the_bar_always_has_it(self):
+        self.check(is_list=True).on_cover_here.assert_called_once_with(False, False)
+
+    def test_on_its_way_nothing_changes(self):
+
+        for state in ({"flight": Mock()}, {"_flight_id": 1}, {"_is_cloaked": True}):
+            self.check(is_covered=True, **state).on_cover_here.assert_not_called()
+
+    @skipUnless(sys.platform == "win32", "Only Windows says which window is over another")
+    def test_windows_says_it(self):
+
+        from ctypes import windll, wintypes  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
+
+        def wait(milliseconds):
+            context = GLib.MainContext.default()
+            end_time = time.monotonic() + milliseconds / 1000
+
+            while time.monotonic() < end_time:
+                context.iteration(False)
+                time.sleep(0.005)
+
+        def create_window(size):
+
+            widget = Gtk.Window(decorated=False, default_width=size, default_height=size,
+                                child=Gtk.MenuButton(popover=Gtk.Popover(child=Gtk.Label(label="Equalizer" * 9))))
+            widget.present()
+            wait(500)
+            return widget, wintypes.HWND(widget.get_surface().get_handle())
+
+        def place(handle, size):
+            windll.user32.SetWindowPos(handle, None, 50, 50, size, size, 0x0010)  # to the front, SWP_NOACTIVATE
+            wait(300)
+
+        player_widget, player_handle = create_window(300)
+        main_widget, main_handle = create_window(500)
+        window = Mock(_is_cloaked=False)
+        window._call_windows = lambda call: call(windll.user32, player_handle, wintypes)
+
+        place(main_handle, 500)
+        self.assertTrue(PlayerWindow.is_covered(window))
+
+        place(player_handle, 300)
+        self.assertFalse(PlayerWindow.is_covered(window))
+
+        # Its own menus don't count
+        player_widget.get_child().popup()
+        wait(500)
+        self.assertFalse(PlayerWindow.is_covered(window))
+
+        player_widget.destroy()
+        main_widget.destroy()
+
+
+@skipUnless(Gtk.init_check(), "No display")
 class HiddenWindowTest(TestCase):
     """The player window is open but isn't seen until the cover arrives. It can't be left so."""
 
