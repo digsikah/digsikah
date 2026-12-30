@@ -1356,18 +1356,18 @@ msgid "No file selected"
 msgstr "Keine Datei ausgewählt"
 
 #: pynicotine/gtkgui/dialogs/download.py
-msgid "You're not connected. These are only the files you had already found."
-msgstr "Du bist nicht verbunden. Hier sind nur die Dateien, die du schon gefunden hattest."
+msgid "You're not connected. Search found these files, but some may be missing."
+msgstr "Du bist nicht verbunden. Die Suche hat diese Dateien gefunden, aber es können welche fehlen."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s ist nicht verbunden. Hier sind nur die Dateien, die du schon gefunden hattest."
+msgid "%s isn't connected. Search found these files, but some may be missing."
+msgstr "%s ist nicht verbunden. Die Suche hat diese Dateien gefunden, aber es können welche fehlen."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s hasn't sent the whole list. These are only the files you had already found."
-msgstr "%s hat nicht die ganze Liste geschickt. Hier sind nur die Dateien, die du schon gefunden hattest."
+msgid "%s hasn't sent the list. Search found these files, but some may be missing."
+msgstr "%s hat die Liste nicht geschickt. Die Suche hat diese Dateien gefunden, aber es können welche fehlen."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format

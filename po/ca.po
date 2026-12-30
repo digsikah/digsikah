@@ -1342,18 +1342,18 @@ msgid "No file selected"
 msgstr "Cap fitxer marcat"
 
 #: pynicotine/gtkgui/dialogs/download.py
-msgid "You're not connected. These are only the files you had already found."
-msgstr "No tens connexió. Aquí només hi ha els fitxers que ja havies trobat."
+msgid "You're not connected. Search found these files, but some may be missing."
+msgstr "No tens connexió. La cerca ha trobat aquests fitxers, però en poden faltar."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s no té connexió ara. Aquí només hi ha els fitxers que ja havies trobat."
+msgid "%s isn't connected. Search found these files, but some may be missing."
+msgstr "%s no té connexió ara. La cerca ha trobat aquests fitxers, però en poden faltar."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s hasn't sent the whole list. These are only the files you had already found."
-msgstr "%s no ha enviat la llista sencera. Aquí només hi ha els fitxers que ja havies trobat."
+msgid "%s hasn't sent the list. Search found these files, but some may be missing."
+msgstr "%s no ha enviat la llista. La cerca ha trobat aquests fitxers, però en poden faltar."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format

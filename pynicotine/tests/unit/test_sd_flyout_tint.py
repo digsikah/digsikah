@@ -67,6 +67,21 @@ class FlyoutTintTest(TestCase):
             colours = re.findall(rf"^ +--sd-{name}: (#[0-9a-f]{{6}});", css, re.MULTILINE)[:2]
             self.assertEqual(colours, ["#%02x%02x%02x" % light, "#%02x%02x%02x" % dark])
 
+    def test_boxes_of_a_dialog_can_be_told_from_it(self):
+        """The body of a dialog has the colour of the cards, so a box in it needs another one."""
+
+        with open(CSS_PATH, encoding="utf-8") as file_handle:
+            css = file_handle.read()
+
+        for box in ("sd-card", "sd-wizard-note"):
+            rules = re.findall(rf"window\.sd-content-dialog \.{box}[^{{}}]*\{{([^}}]*)\}}", css)
+            backgrounds = [re.search(r"background-color: ([^;]+);", rule).group(1) for rule in rules]
+            self.assertEqual(backgrounds, ["var(--sd-ctl)", "var(--sd-win)"])
+
+        for wallpaper in itertools.product(range(0, 256, 51), repeat=3):
+            body, box = (get_flyout_colour(wallpaper, True, base) for base in (DARK_DIALOG, DARK_DIALOG_FOOTER))
+            self.assertGreaterEqual(get_contrast(body, box), 1.1, wallpaper)
+
     def test_hue_of_the_wallpaper(self):
 
         red, green, blue = get_flyout_colour((10, 60, 120), True)

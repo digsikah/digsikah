@@ -347,7 +347,7 @@ class Download(Dialog):
     WIDTH = 480
     # px at 100 %, those of the CSS
     ROW_HEIGHT = 28
-    FOLDER_HEIGHT = 40
+    FOLDER_HEIGHT = 44
     FIRST_FOLDER_HEIGHT = 36
     LIST_PADDING = 4
     MAX_LIST_HEIGHT = 350
@@ -874,13 +874,13 @@ class Download(Dialog):
             ) % {"num": num_failed_users}
 
         elif core.users.login_status == UserStatus.OFFLINE:
-            message = _("You're not connected. These are only the files you had already found.")
+            message = _("You're not connected. Search found these files, but some may be missing.")
 
         elif is_offline:
-            message = _("%s isn't connected. These are only the files you had already found.") % username
+            message = _("%s isn't connected. Search found these files, but some may be missing.") % username
 
         else:
-            message = _("%s hasn't sent the whole list. These are only the files you had already found.") % username
+            message = _("%s hasn't sent the list. Search found these files, but some may be missing.") % username
 
         self.info_bar.show_warning_message(message)
         self.info_bar.set_visible(True)

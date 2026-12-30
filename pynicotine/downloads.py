@@ -115,6 +115,11 @@ class Downloads(Transfers):
 
     MAX_UNVERIFIED_REQUESTS = 200
 
+    # Seconds for the list of a folder, the first time and the second: together, more than what connecting to the user
+    # can take (Soulseek.INDIRECT_REQUEST_TIMEOUT), or a slow one would be taken for one who doesn't answer
+    FOLDER_REQUEST_DELAY = 10
+    FOLDER_REQUEST_RETRY_DELAY = 20
+
     QUEUE_FULL_RETRY_DELAY = 15 * 60
     SAVE_SOON_DELAY = 15
     FOLDER_ERROR_WINDOW = 10 * 60  # The same problem with the disk is told once, however many files it stops
@@ -1645,7 +1650,8 @@ class Downloads(Transfers):
             requested_folder.request_timer_id = None
 
         requested_folder.request_timer_id = events.schedule(
-            delay=5, callback=self._requested_folder_timeout, callback_args=(requested_folder,)
+            delay=self.FOLDER_REQUEST_RETRY_DELAY if requested_folder.has_retried else self.FOLDER_REQUEST_DELAY,
+            callback=self._requested_folder_timeout, callback_args=(requested_folder,)
         )
 
         log.add_transfer("Requesting contents of folder %s from user %s", (folder_path, username))
