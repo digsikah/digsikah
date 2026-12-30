@@ -40,7 +40,7 @@ def _get_markup(text, typed):
 
     for mark_start, mark_end in sdfind.get_marks(text, typed):
         markup.append(GLib.markup_escape_text(text[end:mark_start]))
-        markup.append(f"<b>{GLib.markup_escape_text(text[mark_start:mark_end])}</b>")
+        markup.append(f"<span weight='600'>{GLib.markup_escape_text(text[mark_start:mark_end])}</span>")
         end = mark_end
 
     markup.append(GLib.markup_escape_text(text[end:]))

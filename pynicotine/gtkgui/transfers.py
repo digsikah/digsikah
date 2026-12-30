@@ -126,7 +126,7 @@ TRACK_NUMBER_PATTERN = re.compile(r"^\s*([a-d]?[0-9]{1,3})\s*[.\-_)]*\s+")
 
 # After the name of an album, in grey: whose it is and how many files. 70 % rather than 60 %, to keep 5:1 contrast on
 # the row of the album in both light and dark
-DETAILS_SPAN = "<span alpha='70%'>"
+DETAILS_SPAN = "<span weight='normal' alpha='70%'>"
 
 
 @dataclass(slots=True, eq=False)
@@ -908,7 +908,8 @@ class Transfers:
             # All in one grey (sd-banned-row): what tells the title from the rest is its weight
             return text.replace(DETAILS_SPAN, "<span weight='normal'>")
 
-        return text if view.get_row_value(row, "is_sensitive_data") else text.replace(DETAILS_SPAN, "<span>")
+        return text if view.get_row_value(row, "is_sensitive_data") else text.replace(
+            DETAILS_SPAN, "<span weight='normal'>")
 
     def get_album_column_overrides(self):
         """Columns, in order: File, Size, Quality, Status, Progress, Speed. In a narrow window (half a screen),

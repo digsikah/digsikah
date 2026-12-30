@@ -37,6 +37,7 @@ from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrecordlist import FolderEntry
 from pynicotine.gtkgui.sdrecordlist import RecordList
@@ -512,12 +513,17 @@ class RecordRows:
         # Fluent chevrons as every other list that folds (not GTK's own arrows)
         content = Gtk.Box(spacing=12)
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic" if is_open else "sd-chevron-right-symbolic"))
+        # The two texts in a box of their own, as the line goes up a pixel and the chevron has to stay. With the pixel
+        # under them, the chevron is level with the title at 100, 125 and 150 %
+        texts = Gtk.Box(spacing=12, valign=Gtk.Align.CENTER, margin_bottom=1)
+        content.append(texts)
         label = Gtk.Label(label=title, xalign=0)
         add_css_class(label, "sd-body-strong")
-        content.append(label)
+        texts.append(label)
         number = Gtk.Label(label=self._count_records(count), xalign=0)
         add_css_class(number, "sd-t2")
-        content.append(number)
+        texts.append(number)
+        stand_on_line(texts)
         button = Gtk.Button(child=content, halign=Gtk.Align.START, margin_start=4, margin_top=8)
         add_css_class(button, "flat")
         add_css_class(button, "sd-discover-group")

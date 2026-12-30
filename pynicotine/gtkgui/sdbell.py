@@ -42,7 +42,7 @@ from pynicotine.utils import encode_path
 
 
 def _bold(text):
-    return f"<b>{escape(str(text))}</b>"
+    return f"<span weight='600'>{escape(str(text))}</span>"
 
 
 def get_refused_songs(username, timestamp):
@@ -543,7 +543,7 @@ class ActivityBell:
         window = self.window
 
         def bold(text):
-            return f"<b>{escape(str(text))}</b>"
+            return f"<span weight='600'>{escape(str(text))}</span>"
 
         def quoted(text):
             return escape(_("“%s”") % text)
@@ -649,7 +649,7 @@ class ActivityBell:
             text = _("Suspicious FLAC: %(file)s in %(folder)s") if data.get("result") == "suspect" \
                 else _("Broken file: %(file)s in %(folder)s")
             return (
-                text % {"file": escape(data.get("file", "")), "folder": bold(data.get("folder", ""))},
+                text % {"file": bold(data.get("file", "")), "folder": escape(data.get("folder", ""))},
                 _("%s · open Downloads") % when,
                 lambda: self.show_download_file(data.get("user"), data.get("folder"), data.get("file"))
             )

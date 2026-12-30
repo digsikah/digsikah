@@ -703,7 +703,7 @@ def describe_result(row):
         if row["locked"]:
             return _("Lock · with access"), "accent"
 
-        return _("Finished"), "ok"
+        return _("Finished"), None
 
     if result == "banned":
         return _("Banned"), "red"
@@ -721,7 +721,7 @@ def describe_result(row):
     if result == "cancelled":
         return _("Cancelled by the user"), "dim"
 
-    return _("Failed"), "dim"
+    return _("Failed"), "red"
 
 
 _FOLDERS_NOT_READ = set()  # past the first 5000 folders: their tags weren't read, so nothing is said about them

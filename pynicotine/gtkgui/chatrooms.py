@@ -863,11 +863,11 @@ class ChatRoom:
 
         if private_room is not None:
             if username == private_room.owner:
-                weight = Pango.Weight.BOLD
+                weight = Pango.Weight.SEMIBOLD
                 underline = Pango.Underline.SINGLE
 
             elif username in private_room.operators:
-                weight = Pango.Weight.BOLD
+                weight = Pango.Weight.SEMIBOLD
                 underline = Pango.Underline.NONE
 
         values = [
@@ -1245,7 +1245,7 @@ class ChatRoom:
         iterator = self.users_list_view.iterators.get(msg.username)
 
         column_ids = ["username_weight_data", "username_underline_data"]
-        values = [Pango.Weight.BOLD, Pango.Underline.NONE]
+        values = [Pango.Weight.SEMIBOLD, Pango.Underline.NONE]
 
         if iterator is None:
             self._sd_set_hidden_values(msg.username, column_ids, values)

@@ -367,10 +367,10 @@ class ActivityPage:
             if username:
                 parts.append(username)
 
-            return f"<b>{escape(data.get('title') or data.get('folder', ''))}</b>", " · ".join(parts)
+            return f"<span weight='600'>{escape(data.get('title') or data.get('folder', ''))}</span>", " · ".join(parts)
 
         if kind == "wish" and data.get("users"):
-            wish = f"<b>{escape(data.get('label') or data.get('query', ''))}</b>"
+            wish = f"<span weight='600'>{escape(data.get('label') or data.get('query', ''))}</span>"
             num_users = data["users"]
             return (_("Wish found: %s") % wish,
                     ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users))

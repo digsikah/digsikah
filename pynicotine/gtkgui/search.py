@@ -2879,7 +2879,7 @@ class Search:  # pylint: disable=too-many-public-methods
             # "15 files · 2 users" goes here, not in the Size column
             num_files += " · " + ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
             return (f"<span weight='600'>{escape_markup(file_data.title, quote=False)}</span>"
-                    f"   <span alpha='70%'>{escape_markup(num_files, quote=False)}</span>")
+                    f"   <span weight='normal' alpha='70%'>{escape_markup(num_files, quote=False)}</span>")
 
         folder_path = file_data.path if file_data is not None else ""
 
@@ -2889,7 +2889,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         text = (f"<span weight='600'>{escape_markup(username, quote=False)}</span>"
                 # 70 % rather than 60 %, to keep 5:1 contrast on the grey album row in both light and dark
-                f"    <span alpha='70%'>{escape_markup(folder_path, quote=False)}</span>")
+                f"    <span weight='normal' alpha='70%'>{escape_markup(folder_path, quote=False)}</span>")
 
         if not is_banned and not tree_view.get_row_value(row, "public_data"):
             # Only locked files in this folder: dimmed like its files, and at the end of the list

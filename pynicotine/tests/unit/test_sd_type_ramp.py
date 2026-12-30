@@ -11,7 +11,8 @@ from unittest import TestCase
 
 from pynicotine.gtkgui.widgets import sdtheme
 
-CSS_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "gtkgui", "css", "style_souldigger.css")
+GUI_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "gtkgui")
+CSS_PATH = os.path.join(GUI_PATH, "css", "style_souldigger.css")
 
 # Letters inside a shape of fixed size (the initial in an avatar, the empty photo, a star used as an icon):
 # they follow the shape, not the text
@@ -61,6 +62,30 @@ class TypeRampTest(TestCase):
                 if re.search(r"font-weight:\s*(bold|bolder|[7-9]00)\b", body)]
 
         self.assertEqual(bold, [], "Windows 11 uses semibold (600), never bold (700)")
+
+    def test_no_bold_in_the_texts(self):
+        """<b> is 700 whatever the CSS says: <span weight='600'> is the semibold of the rest."""
+
+        bold = []
+
+        for folder_path, _folders, files in os.walk(GUI_PATH):
+            for name in files:
+                if not name.endswith(".py") or name == "theme.py":  # the fonts someone chooses, by name
+                    continue
+
+                with open(os.path.join(folder_path, name), encoding="utf-8") as file_handle:
+                    for number, line in enumerate(file_handle, 1):
+                        if re.search(r"<b>|weight=['\"]?(bold|[7-9]00)|Weight\.(BOLD|HEAVY|ULTRABOLD)", line):
+                            bold.append(f"{name}:{number}")
+
+        self.assertEqual(bold, [])
+
+    def test_what_goes_with_the_name_of_an_album_is_lighter(self):
+        """The first cell of an album row is semibold (sd-group-row): only the name has to look so."""
+
+        for name in ("search.py", "transfers.py"):
+            with open(os.path.join(GUI_PATH, name), encoding="utf-8") as file_handle:
+                self.assertNotIn("<span alpha='70%'>", file_handle.read(), name)
 
     def test_every_text_size_has_every_step(self):
 
