@@ -223,6 +223,34 @@ def drive(folder):
     for name in ("_give_title_bar", "_take_title_bar"):
         follow(sdminimizeanimation.MinimizeAnimation, name)
 
+    from pynicotine.gtkgui.widgets import sdmica
+    for name in ("_update_flyouts", "_update_clip", "apply", "_turn_on_if_ready"):
+        follow(sdmica, name)
+    for name in ("on_window_active_changed", "save_window_state", "set_urgency_hint", "on_cancel_auto_away"):
+        follow(mainwindow.MainWindow, name)
+
+    pictures = sdwindowpicture.WindowPicture
+    create = pictures.__init__
+
+    def created(self, *args):
+        create(self, *args)
+        original_default = self._comctl32.DefSubclassProc
+
+        def default(handle, message, *rest):
+            start = now()
+            result = original_default(handle, message, *rest)
+            if now() - start > 2:
+                print("PROBE did", start, "default", hex(message), "took", round(now() - start, 1), flush=True)
+            return result
+
+        class Library:
+            DefSubclassProc = staticmethod(default)
+            SetWindowSubclass = self._comctl32.SetWindowSubclass
+
+        self._comctl32 = Library
+
+    pictures.__init__ = created
+
     original = mainwindow.MainWindow.__init__
 
     def init(self, *args, **kwargs):
@@ -246,6 +274,10 @@ def drive(folder):
             self.sd_player.play_file(config_song, [config_song])
             fill(self)
             clock = self.widget.get_frame_clock()
+            self.widget.connect("notify::is-active", lambda *_a: print("PROBE did", now(), "notified-active", "took", 0, flush=True))
+            self.widget.connect("state-flags-changed", lambda *_a: print("PROBE did", now(), "flags", "took", 0, flush=True))
+            self.widget.connect("notify::suspended", lambda *_a: print("PROBE did", now(), "suspended", self.widget.is_suspended(), "took", 0, flush=True))
+            self.widget.connect("notify::focus-widget", lambda *_a: print("PROBE did", now(), "focus", "took", 0, flush=True))
             begun = [0]
             clock.connect("before-paint", lambda *_a: begun.__setitem__(0, now()))
             clock.connect("after-paint", lambda *_a: print("PROBE paint", begun[0], "took", round(now() - begun[0], 1),
