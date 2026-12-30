@@ -17791,31 +17791,14 @@ msgstr "%(num)s de les teves %(total)s carpetes de música no compten per als te
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Totes les teves carpetes de música es reconeixen, però algunes podrien ser més clares per a qui les miri."
 
-msgid "When it starts"
-msgstr "Quan baixarà"
-
 msgid "Switch source"
 msgstr "Canvia de font"
-
-msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
-msgstr "%(album)s. %(reason)sAquests usuaris tenen la mateixa carpeta, amb els %(num)s fitxers i la mateixa qualitat o millor:"
-
-#: pynicotine/gtkgui/sdswitchsource.py
-#, python-format
-msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
-msgstr "%(album)s. %(reason)sAquests usuaris tenen el mateix fitxer, amb la mateixa qualitat o millor:"
-
-msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
-msgstr "En canviar, els fitxers que falten es demanen al nou usuari i es treuen de la llista i de la cua de %s. Res no canvia automàticament: tries tu."
 
 msgid "Do a full search"
 msgstr "Fes una cerca sencera"
 
 msgid "Connect to look for other sources."
 msgstr "Connecta't per cercar altres fonts."
-
-msgid "Looking for the same album…"
-msgstr "S'està cercant el mateix àlbum…"
 
 msgid "Nobody else has this folder right now"
 msgstr "Ara mateix ningú més no té aquesta carpeta"
@@ -17824,9 +17807,6 @@ msgid "Try again later, or do a full search to look for other versions."
 msgstr ""
 "Torna-ho a provar més tard, o fes una cerca sencera per trobar altres "
 "versions."
-
-msgid "Now (no queue)"
-msgstr "Ara (sense cua)"
 
 msgid "Queue: %s ahead"
 msgstr "Cua: %s davant"
@@ -24057,3 +24037,32 @@ msgstr "%(num)s de %(total)s · treu-ne un per posar-n'hi un altre"
 #: pynicotine/gtkgui/sdalbumpicker.py
 msgid "Recommended"
 msgstr "Recomanat"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Looking for who else has it…"
+msgstr "S'està cercant qui més el té…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Still looking for more…"
+msgstr "S'estan cercant més usuaris…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Only those who have it in the same quality or better are shown."
+msgstr "Només hi surt qui el té amb la mateixa qualitat o millor."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Only those with the %s files in the same quality or better are shown."
+msgstr "Només hi surt qui té els %s fitxers amb la mateixa qualitat o millor."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Ask them for what's missing and take it off %s's queue"
+msgstr "Demana-li el que falta i treu-ho de la cua de %s"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%s file missing"
+msgid_plural "%s files missing"
+msgstr[0] "falta %s fitxer"
+msgstr[1] "falten %s fitxers"
