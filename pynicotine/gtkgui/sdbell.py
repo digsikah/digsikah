@@ -651,7 +651,7 @@ class ActivityBell:
             return (
                 text % {"file": escape(data.get("file", "")), "folder": bold(data.get("folder", ""))},
                 _("%s · open Downloads") % when,
-                lambda: window.change_main_page(window.downloads_page)
+                lambda: self.show_download_file(data.get("user"), data.get("folder"), data.get("file"))
             )
 
         if kind == "disk":
@@ -771,6 +771,22 @@ class ActivityBell:
 
         if not os.path.isdir(encode_path(folder_path)):
             open_folder(folder_path)
+
+    def show_download_file(self, username, folder_name, basename):
+        """Downloads, with that file selected and in sight, if it's still in the list."""
+
+        self.window.change_main_page(self.window.downloads_page)
+        tree_view = self.window.downloads.tree_view
+
+        for iterator in list(tree_view.iterators.values()):
+            transfer = tree_view.get_row_value(iterator, "transfer_data")
+            virtual_path = getattr(transfer, "virtual_path", None)
+
+            if (virtual_path and transfer.username == username
+                    and virtual_path.split("\\")[-2:] in ([folder_name, basename], [basename])):
+                tree_view.unselect_all_rows()
+                tree_view.select_row(iterator)
+                return
 
     def show_access_requests(self):
         self.window.change_main_page(self.window.myshares.page)

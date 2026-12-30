@@ -42,6 +42,31 @@ class BellFolderTest(TestCase):
 
         tree_view.select_row.assert_called_once_with("song")
 
+    def test_a_suspicious_file(self):
+        """Of several with the same name, the one of that person and folder."""
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from pynicotine.gtkgui.sdbell import ActivityBell
+        from pynicotine.gtkgui.transfers import TransferParent
+
+        rows = {
+            "album": TransferParent("anna", folder_path="/other"),
+            "other person": Transfer("bob", "Music\\Roots\\01.flac", "/other", 1),
+            "other folder": Transfer("anna", "Music\\Dub\\01.flac", "/other", 1),
+            "song": Transfer("anna", "Music\\Roots\\01.flac", "/other", 1)
+        }
+        tree_view = Mock(iterators={key: key for key in rows})
+        tree_view.get_row_value.side_effect = lambda iterator, _column: rows[iterator]
+        bell = SimpleNamespace(window=Mock(downloads=Mock(tree_view=tree_view)))
+        ActivityBell.show_download_file(bell, "anna", "Roots", "01.flac")
+        tree_view.select_row.assert_called_once_with("song")
+
+        # Cleared from the list
+        tree_view.select_row.reset_mock()
+        ActivityBell.show_download_file(bell, "anna", "Roots", "02.flac")
+        tree_view.select_row.assert_not_called()
+
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"), "The bell needs a display")
 class BellRowsTest(TestCase):
@@ -193,6 +218,21 @@ class ActivityPageTest(TestCase):
         self.items = [item for item in self.items if item["kind"] != "leech"]
         self.page.refresh()
         self.assertFalse(self.page.denied_card.get_visible())
+
+    def test_the_menu_of_a_person(self):
+        """Right click on a person or on a message of theirs, and a row that shows someone else later follows."""
+
+        self.items.append(BellRowsTest.create_item(0, "dora", kind="pm"))
+        target = "pynicotine.gtkgui.sdactivitypage.add_person_menu"
+
+        with patch(target) as add_menu:
+            self.page.refresh()
+            get_username = add_menu.call_args.args[2]
+
+        self.assertEqual(add_menu.call_count, 1)
+        self.assertEqual(get_username(), "dora")
+        row = self.page.denied_list.get_row_at_index(0)
+        self.assertEqual(row.sd_username, "anna")
 
     def test_one_more_keeps_the_others(self):
 

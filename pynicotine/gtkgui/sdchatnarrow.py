@@ -104,6 +104,24 @@ class ChatNarrow:
         self.last_current = self.sidebar.get_current_key()
         self.on_back()
 
+    def get_shown_part(self, page_id):
+        """For Back: the "list" or the "detail" in a narrow window, or None if both fit or it isn't a page of Social."""
+
+        if not self.is_collapsed or page_id not in self.sidebar.PAGE_IDS:
+            return None
+
+        return "list" if self.is_showing_list else "detail"
+
+    def show_part(self, part):
+        """Back returns to who you were looking at, and not to the list they were chosen in."""
+
+        if part is None or not self.is_collapsed:
+            return
+
+        self.last_current = self.sidebar.get_current_key()
+        self.is_showing_list = (part == "list")
+        self.apply()
+
     def shows_list(self, page_id):
 
         if self.sidebar.has_own_list():

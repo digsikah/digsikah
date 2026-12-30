@@ -27,6 +27,7 @@ from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import LooseSong
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
+from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -231,6 +232,9 @@ class ActivityPage:
         add_css_class(row, "sd-activity-page-row")
         action_text = self._get_action_text(item)
 
+        if kind in FILTERS["users"]:
+            add_person_menu(row, self.window.application, lambda: self._get_username(item))
+
         if action_text:
             button = Gtk.Button(label=action_text, valign=Gtk.Align.CENTER)
             button.connect("clicked", lambda *_args: self.open_row(row))
@@ -263,7 +267,22 @@ class ActivityPage:
         row = Gtk.ListBoxRow(child=content, tooltip_text=_("Open their profile"))
         add_css_class(row, "sd-activity-page-row")
         row.sd_title, row.sd_detail, row.sd_when, row.sd_more, row.sd_dot = title, detail, when, more, None
+        row.sd_username = None
+        add_person_menu(row, self.window.application, lambda: row.sd_username)
         return row
+
+    @staticmethod
+    def _get_username(item):
+        """Whose the notice is. One about a request only says which one."""
+
+        if item["kind"] != "request":
+            return item["data"].get("user")
+
+        if core.souldigger is None or core.souldigger.db is None:
+            return None
+
+        request = core.souldigger.db.get_access_request(item["data"].get("request_id", -1))
+        return request["username"] if request is not None else None
 
     # What each row says #
 
@@ -387,7 +406,7 @@ class ActivityPage:
     def _update_person(self, row, data):
 
         item, songs = data
-        username = item["data"].get("user", "")
+        username = row.sd_username = item["data"].get("user", "")
         num_files = item["data"].get("files", 0)
         num_more = len(songs) - 1
         row.sd_item_ids = {item["id"], *item.get("also_ids", ())}

@@ -403,6 +403,11 @@ def main():
             """Whether the list of the page, the chosen person and ← show"""
             return [list_card.get_mapped(), page.person_column.get_mapped(), sidebar.narrow.back_button.get_mapped()]
 
+        def go_and_come_back():
+            """The program's ← returns to who you were looking at, not to the list"""
+            window.change_main_page(window.search_page)
+            window.sd_chrome.go_back()
+
         def show_three_columns():
             window.widget.set_default_size(round(1800 * get_ui_scale()), 720)
             choose("discover")
@@ -664,6 +669,7 @@ def main():
             ("discover-again", lambda: choose("discover")),
             # Choosing someone, and ← to go back to the list
             ("discover-person", sidebar.narrow.show_detail),
+            ("back-to-discover-person", go_and_come_back),
             ("discover-list", lambda: sidebar.narrow.back_button.emit("clicked")),
             # From the chat, Users opens where you left it; from there, a click goes to the ones you follow
             ("chat-from-discover", lambda: choose("chat")),
@@ -753,7 +759,7 @@ def main():
             if name == "row-menu":
                 results[name] = get_row_menu(sidebar.private_list, lambda row: row.sd_key == ("user", "someone"))
 
-            if name in {"discover-person", "discover-list"}:
+            if name in {"discover-person", "back-to-discover-person", "discover-list"}:
                 page = window.sd_users.discover_page
                 results[name] = get_columns(page, page.people_card)
 

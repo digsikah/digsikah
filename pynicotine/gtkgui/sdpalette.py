@@ -112,6 +112,7 @@ class CommandPalette:
             (_("Go to %s") % _("Statistics"), "sd-fl-data-histogram-symbolic", None,
              _("Downloads") + " " + _("Uploads"),
              lambda: chrome.on_show_own_page(None, None, "stats")),
+            (_("Go to %s") % _("Activity"), "sd-activity-symbolic", None, _("Notifications"), chrome.bell.show_page),
             (_("Rescan shares"), "sd-fl-folder-sync-symbolic", "Ctrl+Shift+R", _("My shares"),
              lambda: application.lookup_action("rescan-shares").activate()),
             # "Light mode" or "Dark mode", as the button at the top says

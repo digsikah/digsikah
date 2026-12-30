@@ -35,6 +35,7 @@ WIDE = {
     "users-to-following": [["users"], False, False, ["nav", "following"], ["following", ""]],
     # The list of people, the chosen one and ←
     "discover-person": [True, True, False],
+    "back-to-discover-person": [True, True, False],
     "discover-list": [True, True, False],
     "rooms": [["chat"], False, False, ROOMS, ROOMS_FIELD],
     "rooms-search": [["chat"], False, False, ROOMS, ["rooms", "jazz"]],
@@ -146,6 +147,7 @@ NARROW = {
     "person": [["users"], False, True, FOLLOWING, None],
     "folders": [["users"], False, True, FOLLOWING, None],
     "discover-person": [False, True, True],
+    "back-to-discover-person": [False, True, True],
     "discover-list": [True, False, False],
     "banned-person": [False, True, True],
     "banned-list": [True, False, False]

@@ -138,6 +138,10 @@ class SelectorBar(ChoiceBox):
 
     def _on_pressed(self, gesture, _num_press, x, y):
 
+        if not self.contains(x, y):
+            # The mouse jumped here from a control elsewhere, and GTK still thinks that it's over this one
+            return
+
         button = self._get_button_at(x, y)
 
         if not isinstance(button, Gtk.ToggleButton) or not button.is_sensitive():

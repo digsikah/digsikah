@@ -428,7 +428,8 @@ class SouldiggerChrome:
         # folders from Search, a transfer from the bell…) is remembered; the back button in the title bar, Alt+Left
         # and the mouse's back button go back to where you were. Esc only closes what is open on top. Choosing
         # a section in the tab bar yourself starts again, as nothing is "behind" it.
-        # A place is a section of the tab bar with its tab and its view (("main", page, tab, state)), or what takes the
+        # A place is a section of the tab bar with its tab, its view and, in a narrow Social, if it was the list or who
+        # was chosen in it (("main", page, tab, state, narrow_part)), or what takes the
         # place of the content, Settings, Help and your profile, with its section, topic or page (("overlay", name,
         # state)). Settings › Privacy › "Your profile" and back is Settings › Privacy again, not the section that was
         # under Settings
@@ -777,7 +778,7 @@ class SouldiggerChrome:
             except Exception:  # pylint: disable=broad-except
                 state = None
 
-        return ("main", page, secondary_page, state)
+        return ("main", page, secondary_page, state, self.chat_sidebar.narrow.get_shown_part(page.id))
 
     def _overlay_place(self, name):
 
@@ -960,7 +961,7 @@ class SouldiggerChrome:
             show_state(state)
             return True
 
-        _kind, page, secondary_page, state = place
+        _kind, page, secondary_page, state, narrow_part = place
 
         if not page.get_visible():
             return False
@@ -988,6 +989,7 @@ class SouldiggerChrome:
             except Exception:  # pylint: disable=broad-except
                 pass
 
+        self.chat_sidebar.narrow.show_part(narrow_part)
         return True
 
     def _current_place(self):
