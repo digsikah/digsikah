@@ -575,6 +575,7 @@ class ProfileEditor:
         """Your Likes on Soulseek: the artists you share most come by themselves, and what you add."""
 
         section = self._add_section(_("Likes"), spacing=8)
+        self.likes = []
         self.likes_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)  # its height follows the width it has
         section.append(self.likes_box)
         self.like_field = InlineField(_("Likes"), "", self.on_add_like, _("Add an artist or a genre"), max_length=100,
@@ -585,21 +586,13 @@ class ProfileEditor:
 
     def _fill_likes(self):
 
-        from pynicotine.gtkgui.sddiscover import create_removable_chip  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdprofileheader import create_likes  # pylint: disable=import-outside-toplevel
 
         clear_box(self.likes_box)
-        self.likes = list(config.sections["interests"]["likes"])
-        wrap_box = create_wrap_box()
-
-        if hasattr(wrap_box, "set_natural_line_length"):
-            wrap_box.set_natural_line_length(200)
-
-        for key in self.likes:
-            wrap_box.append(create_removable_chip(get_like_name(key), _("Remove"), self.on_remove_like, key))
-
-        self.likes_box.append(wrap_box)
+        likes = config.sections["interests"]["likes"]
+        chips, self.likes = create_likes(
+            likes, self.own_profile.covers, self.own_profile.get_sheet_width(), self.likes, self.on_remove_like)
+        self.likes_box.append(chips)
         self.likes_box.set_visible(bool(self.likes))
 
     def _change_like(self, key, name, is_added, has_undo=True):

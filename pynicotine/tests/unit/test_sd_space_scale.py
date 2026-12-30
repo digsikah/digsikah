@@ -38,6 +38,7 @@ CONTROLS = {
     "popover.menu modelbutton.sd-mi-dot > box",
     # Where the picture of your profile goes over its band, and the texts beside it: 16 + the picture of 112 + 16
     ".sd-profile-ring", ".sd-profile-names",
+    "menubutton.sd-visibility-tag",  # its letters of 12 on the line of a title of 14
     ".sd-profile-like.sd-with-picture",  # as a PersonPicture in a token: 4 around the picture
     # The capitals of an initial of 48 in the middle of its circle: not a space
     ".sd-artist-circle.sd-artist-circle-large label.sd-cover-initial"

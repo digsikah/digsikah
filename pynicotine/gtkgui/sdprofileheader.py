@@ -138,10 +138,12 @@ def _create_like(name, covers):
     return chip
 
 
-def create_likes(names, covers, width):
-    """Your Likes one after the other, in the order that fills the lines. width: of a line, in px of the screen."""
+def create_likes(keys, covers, width, sorted_keys=(), on_remove=None):
+    """Your Likes one after the other, in the order that fills the lines (width: of a line, in px of the screen), and
+    that order. While you edit they don't change places: those in sorted_keys go first, and each has its ✕."""
 
     from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
 
     box = create_wrap_box()
 
@@ -149,10 +151,26 @@ def create_likes(names, covers, width):
         # They wrap at the width of the card, instead of widening it
         box.set_natural_line_length(200)
 
-    likes = [_create_like(name, covers) for name in names]
-    widths = [min(like.measure(Gtk.Orientation.HORIZONTAL, -1)[1], width) for like in likes]
+    likes = {key: _create_like(get_like_name(key), covers) for key in keys}
 
-    for index in fill_lines(widths, width, CHIP_GAP):
-        box.append(likes[index])
+    if sorted_keys:
+        order = [key for key in sorted_keys if key in likes]
+        order += [key for key in likes if key not in order]
+    else:
+        keys = list(likes)
+        widths = [min(like.measure(Gtk.Orientation.HORIZONTAL, -1)[1], width) for like in likes.values()]
+        order = [keys[index] for index in fill_lines(widths, width, CHIP_GAP)]
 
-    return box
+    for key in order:
+        if on_remove is not None:
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove"),
+                                       valign=Gtk.Align.CENTER)
+            add_css_class(remove_button, "flat")
+            add_css_class(remove_button, "sd-profile-like-remove")
+            remove_button.connect("clicked", on_remove, key)
+            likes[key].append(remove_button)
+            add_css_class(likes[key], "sd-removable")
+
+        box.append(likes[key])
+
+    return box, order

@@ -3437,12 +3437,12 @@ button.sd-inline-add label, button.sd-inline-add image { color: var(--sd-t2); }
 /* The city: as wide as its name, that starts where the one over it does, and without a place for the pencil */
 .sd-inline-city .sd-inline-field { margin: 0 0 0 -8px; }
 /* The line stays as tall as it was: the 24 px to click go 2 px over it and under it */
-.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0; padding: 0 8px; }
+.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0 -2px -8px; padding: 0 8px; }
 entry.sd-inline-removable { padding-right: 32px; }  /* Its ✕ */
 button.sd-inline-remove { min-width: 24px; min-height: 24px; padding: 0; margin-right: 4px; }
 button.sd-inline-remove image { -gtk-icon-size: 12px; }
 /* Who sees each part, at the right of its title: the last thing of the line, at the same edge as the texts */
-menubutton.sd-visibility-tag { margin: -4px -8px -4px 0; }
+menubutton.sd-visibility-tag { margin: -2px -8px -6px 0; }  /* on the line of the title, which has bigger letters */
 .sd-inline-city menubutton.sd-visibility-tag { margin: 0; }
 .sd-main menubutton.sd-visibility-tag > button { min-height: 24px; padding: 0 8px; border-radius: 4px; background: none; border-color: transparent; box-shadow: none; font-weight: normal; }
 menubutton.sd-visibility-tag > button:hover, menubutton.sd-visibility-tag > button:checked { background-color: var(--sd-tile-hover); }
@@ -3582,6 +3582,9 @@ label.sd-profile-foot { padding: 12px 16px; }
 .sd-profile-like { font-family: "Segoe UI Variable Text", "Segoe UI", "Twemoji Country Flags", sans-serif; }
 .sd-profile-like { min-height: 24px; padding: 0 12px; border-radius: 12px; color: var(--sd-t0); background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent); }
 .sd-profile-like.sd-with-picture { min-height: 32px; padding: 0 10px 0 4px; border-radius: 16px; }
+.sd-profile-like.sd-removable, .sd-profile-like.sd-with-picture.sd-removable { padding-right: 4px; }
+button.sd-profile-like-remove { min-width: 20px; min-height: 20px; padding: 0; border-radius: 9999px; }
+button.sd-profile-like-remove image { -gtk-icon-size: 12px; }
 /* In yours, the titles and what you write at 14, over the lines under your name at 12 */
 .sd-own-sheet .sd-profile-section { font-size: var(--sd-fs-body); }
 .sd-own-sheet label.sd-profile-tag { font-size: var(--sd-fs-small); }

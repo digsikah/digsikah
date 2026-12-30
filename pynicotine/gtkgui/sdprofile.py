@@ -2153,14 +2153,12 @@ class OwnProfileView:
 
         sections_box.append(section)
 
-        from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
-
         likes = config.sections["interests"]["likes"]
         section = _section(spacing=8 if likes else 4)
         section.append(section_header(_("Likes")))
 
         if likes:
-            section.append(create_likes([get_like_name(key) for key in likes], self.covers, self._get_sheet_width()))
+            section.append(create_likes(likes, self.covers, self.get_sheet_width())[0])
         else:
             section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"),
                                                lambda: self.show_edit_part("likes")))
@@ -2276,7 +2274,7 @@ class OwnProfileView:
     def on_about_toggled(self, is_open):
         self.is_about_open = is_open
 
-    def _get_sheet_width(self):
+    def get_sheet_width(self):
         """Of the text of the card on the left, in px of the screen."""
 
         width = self.profile_width if self.is_profile_stacked else self.PROFILE_CARD_WIDTH

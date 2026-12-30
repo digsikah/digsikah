@@ -61,6 +61,7 @@ ROUND = {
     "label.sd-profile-tag",
     "button.sd-inline-badge", ".sd-profile-picture-frame", "label.sd-profile-initial",
     ".sd-profile-ring", ".sd-profile-like", ".sd-profile-like.sd-with-picture",
+    "button.sd-profile-like-remove",
     ".sd-crop-frame",  # the circle over the picture, in its editor
     "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon"
 }

@@ -217,7 +217,7 @@ def create_wrap_box():
 
 
 def create_removable_chip(text, tooltip, on_remove, *args):
-    """A name with its ✕, as the artists of Discover and your Likes in "Edit profile"."""
+    """A name with its ✕, as the artists of Discover."""
 
     chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
     add_css_class(chip, "sd-chip")
