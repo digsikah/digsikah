@@ -32,6 +32,7 @@ from pynicotine.gtkgui.interests import Interests
 from pynicotine.gtkgui.myshares import MyShares
 from pynicotine.gtkgui.privatechat import PrivateChats
 from pynicotine.gtkgui.search import Searches
+from pynicotine.gtkgui.sdwindowpicture import create_window_picture
 from pynicotine.gtkgui.uploads import Uploads
 from pynicotine.gtkgui.userbrowse import UserBrowses
 from pynicotine.gtkgui.userinfo import UserInfos
@@ -213,6 +214,7 @@ class MainWindow(Window):
 
         super().__init__(widget=Gtk.ApplicationWindow(child=self.container))
         self.sd_minimize_animation = create_minimize_animation(self.widget)
+        self.sd_window_picture = create_window_picture(self.widget)
         self.header_bar.pack_end(self.header_end)
 
         if GTK_API_VERSION >= 4:

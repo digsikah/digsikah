@@ -4,7 +4,8 @@
 """The buttons of the player that Windows shows under the window in small, with the pointer over Digsikah in the
 taskbar, while there is a song.
 
-The icons are ours; the picture of the window, the title above and the shape of the buttons are Windows'."""
+The icons are ours; the title above and the shape of the buttons are Windows'. The window in small is in
+sdwindowpicture.py."""
 
 import sys
 
