@@ -9,7 +9,6 @@ import os
 from itertools import groupby
 
 from gi.repository import Gdk
-from gi.repository import Gio
 from gi.repository import Gtk
 from gi.repository import Pango
 
