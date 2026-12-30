@@ -4,6 +4,7 @@
 """What someone asks you for, in the pane of Shared folders: the cover, the record and its artist. A click opens it in
 the list beside it, with the request still there to answer it."""
 
+import os
 import threading
 
 from collections import deque
@@ -23,12 +24,14 @@ from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdrequested import read_requested_item
 from pynicotine.sdsongs import get_album_quality
+from pynicotine.sdtastes import is_compilations_name
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
 COVER_SIZE = 48
 MAX_QUALITY_SONGS = 500
 MAX_COVERS = 100
+COMPILATIONS_ICON = "sd-cover-compilations-symbolic"  # of a folder of them: with no artist, it has no picture
 
 
 class BackgroundReader:
@@ -231,7 +234,11 @@ class RequestedCard(Gtk.Button):
         self.artist.set_tooltip_text(full_details if full_details != details else None)
         sdkeyboard.set_name(self, ", ".join(text for text in (item.title, full_details) if text))
 
-        if item.file_path:
+        if item.is_folder and item.title == os.path.basename(path) and is_compilations_name(item.title):
+            # Where the compilations are, not one of them
+            self.cover.set_icon_name(COMPILATIONS_ICON)
+
+        elif item.file_path:
             self.cover.show_album(path, item, self.covers)
 
         elif not item.is_folder:

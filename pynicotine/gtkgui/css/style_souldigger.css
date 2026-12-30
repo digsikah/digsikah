@@ -3654,6 +3654,7 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
    line between its parts */
 .sd-details-cover { border-radius: 4px; }
 .sd-details-cover .sd-stats-cover { border-radius: 0; }
+.sd-details-cover .sd-own-icon image { -gtk-icon-size: 48px; color: var(--sd-t2); }
 /* What goes under the cover: light rows from side to side, with a line over each group. The hover goes 8 px beyond the text */
 .sd-details-card { border-top: 1px solid var(--sd-l1); }
 .sd-details-card .sd-details-part { border-top: 1px solid var(--sd-l1); }

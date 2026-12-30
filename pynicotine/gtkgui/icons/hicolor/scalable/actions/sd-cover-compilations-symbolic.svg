@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2020 Microsoft Corporation (Fluent UI System Icons, "Stack")
+  SPDX-FileCopyrightText: 2026 Digsikah Contributors (square, as the covers are)
+  SPDX-License-Identifier: MIT
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><path fill="#2e3436" d="M13 7H35A6 6 0 0 1 41 13V35A6 6 0 0 1 35 41H13A6 6 0 0 1 7 35V13A6 6 0 0 1 13 7ZM13 10A3 3 0 0 0 10 13V35A3 3 0 0 0 13 38H35A3 3 0 0 0 38 35V13A3 3 0 0 0 35 10ZM47 14.5A1.5 1.5 0 0 0 44 14.5V35A9 9 0 0 1 35 44H14.5A1.5 1.5 0 0 0 14.5 47H35A12 12 0 0 0 47 35ZM53 20.5A1.5 1.5 0 0 0 50 20.5V35A15 15 0 0 1 35 50H20.5A1.5 1.5 0 0 0 20.5 53H35A18 18 0 0 0 53 35Z"/></svg>
