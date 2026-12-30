@@ -62,7 +62,7 @@ class LeechRulesTest(TestCase):
 
         self.uploads = core.uploads = FakeUploads()
         self.browsed = []
-        core.userbrowse = SimpleNamespace(request_user_shares=self.browsed.append)
+        core.userbrowse = SimpleNamespace(count_user_shares=self.browsed.append)
         self.messages = []
         core.privatechat = SimpleNamespace(send_message=lambda user, line: self.messages.append((user, line)))
         self.network_messages = []

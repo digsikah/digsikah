@@ -153,6 +153,7 @@ EVENT_NAMES = {
 
     # Shares
     "folder-contents-request",
+    "shared-file-list-count",
     "shared-file-list-failed",
     "shared-file-list-progress",
     "shared-file-list-request",

@@ -4,9 +4,11 @@
 import zlib
 
 from unittest import TestCase
+from unittest.mock import patch
 
 from pynicotine.slskmessages import MAX_RESPONSE_FILES
 from pynicotine.slskmessages import MIN_EXPANSION_LIMIT
+from pynicotine.slskmessages import ONLY_COUNT
 from pynicotine.slskmessages import AckNotifyPrivileges
 from pynicotine.slskmessages import AddRoomMember
 from pynicotine.slskmessages import CancelRoomMembership
@@ -18,6 +20,7 @@ from pynicotine.slskmessages import FolderContentsResponse
 from pynicotine.slskmessages import GetPeerAddress
 from pynicotine.slskmessages import GetUserStatus
 from pynicotine.slskmessages import JoinGlobalRoom
+from pynicotine.slskmessages import ListCounter
 from pynicotine.slskmessages import JoinRoom
 from pynicotine.slskmessages import LeaveGlobalRoom
 from pynicotine.slskmessages import Login
@@ -29,6 +32,7 @@ from pynicotine.slskmessages import RoomType
 from pynicotine.slskmessages import SayChatroom
 from pynicotine.slskmessages import SetStatus
 from pynicotine.slskmessages import SetWaitPort
+from pynicotine.slskmessages import SharedFileListCount
 from pynicotine.slskmessages import SharedFileListResponse
 from pynicotine.slskmessages import UnwatchUser
 from pynicotine.slskmessages import WatchUser
@@ -387,3 +391,66 @@ class CompressedMessageLimitsTest(TestCase):
 
         with self.assertRaises(ValueError):
             self._parse(SharedFileListResponse, bytes(MIN_EXPANSION_LIMIT + 1))
+
+
+class ListCountTest(TestCase):
+    """Only how many files someone shares, without keeping them in memory."""
+
+    @staticmethod
+    def _pack_folder(path, files):
+
+        content = pack_string(path) + pack_uint32(len(files))
+
+        for name, size, attributes in files:
+            content += pack_uint8(1) + pack_string(name) + size + pack_string("") + pack_uint32(len(attributes))
+
+            for attribute, value in attributes:
+                content += pack_uint32(attribute) + pack_uint32(value)
+
+        return content
+
+    def _parse(self, content, is_count):
+
+        allowed_ids = {"anna", (ONLY_COUNT, "anna")} if is_count else {"anna"}
+        return SharedFileListResponse.unpack(
+            MessageParser(memoryview(zlib.compress(content)), source="anna", allowed_ids=allowed_ids))
+
+    def test_same_numbers_as_the_whole_list(self):
+
+        public = [self._pack_folder(f"Music\\Àlbum {num}", [
+            (f"{song:02d} - Cançó.flac", pack_uint64(1000 + song), [(1, 200), (4, 44100), (5, 16)][:song % 4])
+            for song in range(12)]) for num in range(3000)]
+        public.append(self._pack_folder("Odd", [
+            ("big.iso", pack_uint32(5) + b"\xff" * 4, []), ("x" * 5000, pack_uint64(7), []),
+            ("empty", pack_uint64(0), [])]))
+        public.append(self._pack_folder("y" * 5000, [("song.mp3", pack_uint64(9), [])]))
+        private = [self._pack_folder("Locked", [("song.mp3", pack_uint64(3), [])])]
+        content = pack_uint32(len(public)) + b"".join(public)
+
+        for end in (b"", pack_uint32(77), pack_uint32(77) + pack_uint32(1) + private[0]):
+            for piece_size in (100, 1024 * 1024):
+                with self.subTest(end=len(end), piece_size=piece_size), patch.object(
+                        ListCounter, "PIECE_SIZE", piece_size):
+                    whole = self._parse(content + end, is_count=False)
+                    count = self._parse(content + end, is_count=True)
+
+                    self.assertIsInstance(count, SharedFileListCount)
+                    self.assertNotIsInstance(whole, SharedFileListCount)
+                    self.assertEqual(count.public_folders + count.private_folders, [])
+                    self.assertGreater(count.sd_num_files, 36000)
+
+                    for name in ("sd_num_files", "sd_num_folders", "sd_shared_size", "unknown"):
+                        self.assertEqual(getattr(count, name), getattr(whole, name), name)
+
+    def test_empty_and_broken_lists(self):
+
+        self.assertEqual(self._parse(pack_uint32(0), is_count=True).sd_num_files, 0)
+
+        for content in (b"", pack_uint32(2), pack_uint32(1) + pack_string("Music") + pack_uint32(2 ** 32 - 1),
+                        pack_uint32(1) + pack_uint32(2 ** 32 - 1) + b"a"):
+            with self.subTest(content=content), self.assertRaises(ValueError):
+                self._parse(content, is_count=True)
+
+        with self.assertRaises(ValueError):
+            SharedFileListResponse.unpack(MessageParser(
+                memoryview(zlib.compress(pack_uint32(5))[:-6]), source="anna", allowed_ids={(ONLY_COUNT, "anna")}))

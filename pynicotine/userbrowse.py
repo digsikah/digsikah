@@ -23,6 +23,7 @@ from pynicotine.sdsongs import count_folder_songs
 from pynicotine.sdgc import let_others_go
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.slskmessages import (
+    ONLY_COUNT,
     AddAllowedResponse,
     ConnectionType,
     FileAttribute,
@@ -32,6 +33,7 @@ from pynicotine.slskmessages import (
     RemoveAllowedResponse,
     ServerDisconnect,
     SharedFile,
+    SharedFileListCount,
     SharedFileListRequest,
     SharedFileListResponse,
     UploadQueueNotification,
@@ -88,13 +90,14 @@ class BrowsedUser:
 class UserBrowse:
     ANSWER_TIMEOUT = 60  # seconds: after that, a list that hasn't come can be asked for again
 
-    __slots__ = ("users", "user_shares_folder", "find_known_list", "_requested", "_task_pools")
+    __slots__ = ("users", "user_shares_folder", "find_known_list", "_requested", "_only_count", "_task_pools")
 
     def __init__(self):
 
         self.users = {}
         self.find_known_list = lambda _username: None  # their list if a page already has it, for keep_list()
         self._requested = {}  # username: when we asked for their list, while it hasn't come
+        self._only_count = set()  # those that nobody will show: only how many files they have
         self.user_shares_folder = os.path.join(config.data_folder_path, "usershares")
         self._task_pools: dict[TaskType, ProcessPoolExecutor | ThreadPoolExecutor] = {}
 
@@ -104,6 +107,7 @@ class UserBrowse:
             ("quit", self._quit),
             ("server-disconnect", self._server_disconnect),
             ("server-login", self._server_login),
+            ("shared-file-list-count", self._shared_file_list_count),
             ("shared-file-list-response", self._shared_file_list_response),
             ("shared-file-list-save-failed", self._shared_file_list_save_failed),
             ("shared-file-list-saved", self._shared_file_list_saved)
@@ -128,6 +132,7 @@ class UserBrowse:
 
     def _server_disconnect(self, _msg: ServerDisconnect) -> None:
         self._requested.clear()
+        self._only_count.clear()
 
     def browse_user(self, username: str, path=None, new_request=False, switch_page=True) -> None:
         """Browse a user's shares."""
@@ -193,8 +198,7 @@ class UserBrowse:
             return
 
         self.users.pop(username).clear()
-        self._requested.pop(username, None)
-        core.send_message_to_network_thread(RemoveAllowedResponse(SharedFileListResponse, username))
+        self._stop_waiting(username)
         core.users.unwatch_user(username, context="userbrowse")
         events.emit("user-browse-remove-user", username)
 
@@ -243,16 +247,58 @@ class UserBrowse:
             return
 
         requested_time = self._requested.get(username)
+        self._want_whole_list(username)
 
         if (not is_refresh and requested_time is not None
                 and time.monotonic() - requested_time < self.ANSWER_TIMEOUT):
             return
+
+        self._ask_for_list(username)
+
+    def _ask_for_list(self, username: str) -> None:
 
         self._requested[username] = time.monotonic()
         core.send_message_to_network_thread(
             AddAllowedResponse(msg_class=SharedFileListResponse, response_id=username)
         )
         core.send_message_to_peer(username, SharedFileListRequest())
+
+    def count_user_shares(self, username: str) -> None:
+        """Asks for their list only to know how many files it has, without keeping them in memory: some people share
+        millions. If a page wants the list too, it comes whole."""
+
+        if (core.users.login_status != UserStatus.OFFLINE and username not in self.users
+                and username not in self._requested):
+            self._only_count.add(username)
+            core.send_message_to_network_thread(
+                AddAllowedResponse(msg_class=SharedFileListResponse, response_id=(ONLY_COUNT, username))
+            )
+            self._ask_for_list(username)
+            return
+
+        if username in self._only_count:
+            if time.monotonic() - self._requested[username] >= self.ANSWER_TIMEOUT:
+                self._ask_for_list(username)
+            return
+
+        self.request_user_shares(username)
+
+    def _want_whole_list(self, username: str) -> None:
+
+        if username in self._only_count:
+            self._only_count.discard(username)
+            core.send_message_to_network_thread(
+                RemoveAllowedResponse(msg_class=SharedFileListResponse, response_id=(ONLY_COUNT, username))
+            )
+
+    def _stop_waiting(self, username: str) -> None:
+        """The answer came, or it won't."""
+
+        self._requested.pop(username, None)
+        self._want_whole_list(username)
+        core.send_message_to_network_thread(
+            RemoveAllowedResponse(msg_class=SharedFileListResponse, response_id=username)
+        )
 
     def create_user_shares_folder(self) -> str | None:
 
@@ -757,17 +803,28 @@ class UserBrowse:
 
         for msg in msgs:
             if isinstance(msg, (SharedFileListRequest, SharedFileListResponse)):
-                core.send_message_to_network_thread(
-                    RemoveAllowedResponse(msg_class=SharedFileListResponse, response_id=username)
-                )
+                self._stop_waiting(username)
                 self._list_failed(username, is_offline)
                 break
+
+    def _shared_file_list_count(self, msg: SharedFileListCount) -> None:
+
+        username = msg.username
+        is_whole_list_wanted = username in self._requested and username not in self._only_count
+        core.users.check_souldigger_marker(username, msg)
+
+        if is_whole_list_wanted:
+            # A page asked for it when this answer had just been counted
+            self.request_user_shares(username, is_refresh=True)
+        else:
+            self._stop_waiting(username)
+
+        self._tell_stats(msg)
 
     def _shared_file_list_response(self, msg: SharedFileListResponse) -> None:
 
         username = msg.username
         browsed_user = self.users.get(username)
-        num_folders = len(msg.public_folders) + len(msg.private_folders)
         core.users.check_souldigger_marker(username, msg)
 
         if not msg.sd_from_disk:
@@ -777,14 +834,13 @@ class UserBrowse:
             msg.count_files()
 
         num_files = msg.sd_num_files
-        shared_size = msg.sd_shared_size
 
         if browsed_user is not None:
             browsed_user.public_folders.update(msg.public_folders)
             browsed_user.private_folders.update(msg.private_folders)
-            browsed_user.num_folders = num_folders
+            browsed_user.num_folders = msg.sd_num_folders
             browsed_user.num_files = num_files
-            browsed_user.shared_size = shared_size
+            browsed_user.shared_size = msg.sd_shared_size
             browsed_user.saved_time = msg.sd_saved_time
 
             local_username = core.users.login_username or config.sections["server"]["login"]
@@ -793,6 +849,13 @@ class UserBrowse:
                 self._save_to_cache(username, browsed_user)
 
         core.send_message_to_network_thread(RemoveAllowedResponse(SharedFileListResponse, username))
+        self._tell_stats(msg)
+
+    @staticmethod
+    def _tell_stats(msg: SharedFileListResponse) -> None:
+
+        username = msg.username
+        num_files = msg.sd_num_files
 
         if core.leechrules is not None:
             core.leechrules.user_stats(username, num_files or 0, source="peer")
@@ -800,7 +863,7 @@ class UserBrowse:
         core.pluginhandler.user_stats_notification(username, stats={
             "avgspeed": None,
             "files": num_files,
-            "dirs": num_folders,
-            "shared_size": shared_size,
+            "dirs": msg.sd_num_folders,
+            "shared_size": msg.sd_shared_size,
             "source": "peer"
         })
