@@ -4289,13 +4289,6 @@ msgstr "%s · abrir Subidas"
 msgid "Wish found: %s"
 msgstr "Deseo encontrado: %s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Deseo encontrado: %(wish)s, lo tiene %(num)s usuario"
-msgstr[1] "Deseo encontrado: %(wish)s, lo tienen %(num)s usuarios"
-
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
@@ -18528,9 +18521,35 @@ msgstr "En la carpeta de descargas"
 msgid "In a folder per user"
 msgstr "En una carpeta por usuario"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Mostrar toda la actividad"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: %(num)s álbum terminado"
+msgstr[1] "%(artist)s: %(num)s álbumes terminados"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s canción descargada"
+msgstr[1] "%(num)s canciones descargadas"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Ya puedes descargarlo"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Nada en los últimos 30 días"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Subidas denegadas · mira qué querían"
+msgid "Uploads denied"
+msgstr "Subidas denegadas"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -18539,16 +18558,6 @@ msgstr "Leechers bloqueados"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Mostrar a la gente que sigues"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s y %(num)s más"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Quería: %s"
 
 #: souldigger D-773
 #, python-format

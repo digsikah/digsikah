@@ -4281,13 +4281,6 @@ msgstr "%s · apri Upload"
 msgid "Wish found: %s"
 msgstr "Desiderio trovato: %s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Desiderio trovato: %(wish)s, ce l'ha %(num)s utente"
-msgstr[1] "Desiderio trovato: %(wish)s, ce l'hanno %(num)s utenti"
-
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
@@ -19018,9 +19011,35 @@ msgstr "Nella cartella dei download"
 msgid "In a folder per user"
 msgstr "In una cartella per utente"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Mostra tutta l'attività"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: %(num)s album finito"
+msgstr[1] "%(artist)s: %(num)s album finiti"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s brano scaricato"
+msgstr[1] "%(num)s brani scaricati"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Ora puoi scaricarlo"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Niente negli ultimi 30 giorni"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Upload negati · guarda cosa volevano"
+msgid "Uploads denied"
+msgstr "Upload negati"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -19029,16 +19048,6 @@ msgstr "Leecher bloccati"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Mostra le persone che segui"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s e altri %(num)s"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Voleva: %s"
 
 #: souldigger D-773
 #, python-format

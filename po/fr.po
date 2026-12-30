@@ -4309,13 +4309,6 @@ msgstr "%s · ouvrir Envois"
 msgid "Wish found: %s"
 msgstr "Souhait trouvé : %s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Souhait trouvé : %(wish)s, %(num)s utilisateur l'a"
-msgstr[1] "Souhait trouvé : %(wish)s, %(num)s utilisateurs l'ont"
-
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
@@ -19043,9 +19036,35 @@ msgstr "Dans le dossier de téléchargement"
 msgid "In a folder per user"
 msgstr "Dans un dossier par utilisateur"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Afficher toute l'activité"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s : %(num)s album terminé"
+msgstr[1] "%(artist)s : %(num)s albums terminés"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s morceau téléchargé"
+msgstr[1] "%(num)s morceaux téléchargés"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Vous pouvez le télécharger"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Rien ces 30 derniers jours"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Envois refusés · voir ce qu'ils voulaient"
+msgid "Uploads denied"
+msgstr "Envois refusés"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -19054,16 +19073,6 @@ msgstr "Leechers bloqués"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Afficher les personnes que vous suivez"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s et %(num)s de plus"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Voulait : %s"
 
 #: souldigger D-773
 #, python-format

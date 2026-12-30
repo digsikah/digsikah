@@ -4308,13 +4308,6 @@ msgstr "%s · Uploads öffnen"
 msgid "Wish found: %s"
 msgstr "Wunsch gefunden: %s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Wunsch gefunden: %(wish)s, %(num)s Benutzer hat es"
-msgstr[1] "Wunsch gefunden: %(wish)s, %(num)s Benutzer haben es"
-
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
@@ -19544,9 +19537,35 @@ msgstr "Im Download-Ordner"
 msgid "In a folder per user"
 msgstr "In einem Ordner pro Benutzer"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Alle Aktivitäten anzeigen"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: %(num)s Album fertig"
+msgstr[1] "%(artist)s: %(num)s Alben fertig"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s Song heruntergeladen"
+msgstr[1] "%(num)s Songs heruntergeladen"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Du kannst es jetzt herunterladen"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Nichts in den letzten 30 Tagen"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Uploads abgelehnt · sieh, was sie wollten"
+msgid "Uploads denied"
+msgstr "Uploads abgelehnt"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -19555,16 +19574,6 @@ msgstr "Leecher blockiert"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Personen anzeigen, denen du folgst"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s und %(num)s weitere"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Wollte: %s"
 
 #: souldigger D-773
 #, python-format

@@ -4276,13 +4276,6 @@ msgstr "%s · obre Pujades"
 msgid "Wish found: %s"
 msgstr "Desig trobat: %s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Desig trobat: %(wish)s, el té %(num)s usuari"
-msgstr[1] "Desig trobat: %(wish)s, el tenen %(num)s usuaris"
-
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
@@ -18200,9 +18193,35 @@ msgstr "A la carpeta de baixades"
 msgid "In a folder per user"
 msgstr "En una carpeta per usuari"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Mostra tota l'activitat"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: %(num)s àlbum acabat"
+msgstr[1] "%(artist)s: %(num)s àlbums acabats"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s cançó baixada"
+msgstr[1] "%(num)s cançons baixades"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Ja ho pots baixar"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Res en els últims 30 dies"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Pujades denegades · mira què volien"
+msgid "Uploads denied"
+msgstr "Pujades denegades"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -18211,16 +18230,6 @@ msgstr "Leechers bloquejats"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Mostra la gent que segueixes"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s i %(num)s més"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Volia: %s"
 
 #: souldigger D-773
 #, python-format

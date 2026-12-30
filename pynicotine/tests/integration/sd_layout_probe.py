@@ -300,6 +300,7 @@ def main():
                   ("own-profile-player", self.sd_users.show_own_profile),
                   *((f"own-{page_id}-player", show_own(page_id))
                     for page_id in ("edit", "history", "stats")),
+                  ("activity-player", self.sd_chrome.bell.show_page),
                   ("own-collection-player", show_untabbed_collection)]
         state = {"index": 0, "cover": 0}
         section_names = []
