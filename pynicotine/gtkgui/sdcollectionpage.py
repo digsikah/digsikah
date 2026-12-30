@@ -80,6 +80,7 @@ from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
+from pynicotine.gtkgui.widgets.popupmenu import join_sections
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
@@ -4646,8 +4647,8 @@ class CollectionPage:
             text = _("Playing next: %s") if is_next else _("Added to queue: %s")
             show_note(text % title, undo=undo)
 
-    def popup_item_menu(self, widget, item, pos_x, pos_y, song_list=None):
-        """song_list: the ListItem that a song is in, in its page."""
+    def popup_item_menu(self, widget, item, pos_x, pos_y, song_list=None, is_cover=False):
+        """song_list: the ListItem that a song is in, in its page. is_cover: over the big cover of an album."""
 
         if item is None:
             return False
@@ -4657,8 +4658,9 @@ class CollectionPage:
         if isinstance(item, ArtistItem):
             self.own_profile.append_menu_item(menu, _("Play"), item.name, "sdcollection.play-artist")
             self.own_profile.append_menu_item(menu, _("Shuffle"), item.name, "sdcollection.shuffle-artist")
-            self.artist_page.append_picture_items(menu, item.name)
-            popup_menu_at(widget, menu, pos_x, pos_y)
+            pictures = Gio.Menu()
+            self.artist_page.append_picture_items(pictures, item.name)
+            popup_menu_at(widget, join_sections(menu, pictures), pos_x, pos_y)
             return True
 
         if isinstance(item, ListItem):
@@ -4668,7 +4670,9 @@ class CollectionPage:
                 self.own_profile.append_menu_item(menu, _("Shuffle"), item.key[0] + str(item.name),
                                                   "sdcollection.shuffle-pile")
 
-            self.lists.append_list_items(menu, item)
+            whole_list = Gio.Menu()
+            self.lists.append_list_items(whole_list, item)
+            menu = join_sections(menu, whole_list)
 
             if not menu.get_n_items():
                 return False
@@ -4682,30 +4686,52 @@ class CollectionPage:
             popup_menu_at(widget, menu, pos_x, pos_y)
             return True
 
-        self.own_profile.append_menu_item(menu, _("Play"), item.file_path,
-                                          "sdcollection.play" if item.is_song else "sdcollection.play-album")
-
-        self.append_next_items(menu, item.file_path, is_album=not item.is_song)
-        self.lists.append_add_menu(menu, SONG if item.is_song else ALBUM, item.file_path,
-                                   except_id=song_list.name if song_list is not None else None)
-
-        if item.sort_name and not item.is_compilation and not self.is_artist_shown(item.artist):
-            self.own_profile.append_menu_item(menu, _("Go to artist"), item.artist, "sdcollection.artist")
-
-        if item.is_song and item.album_title:
-            self.own_profile.append_menu_item(menu, _("Go to album"), item.file_path, "sdcollection.album")
-
-        self.own_profile.append_menu_item(menu, _("Show in Shared folders"),
-                                          item.file_path if item.is_song else item.folder_path, "sdcollection.show")
-
-        if not item.is_song and self.album_page.cover_finder.can_embed(item):
-            self.own_profile.append_menu_item(menu, _("Embed the cover…"), item.file_path, "sdcollection.embed-cover")
+        artist = item.artist if item.sort_name and not item.is_compilation else None
+        in_list = Gio.Menu()
 
         if song_list is not None:
-            self.lists.append_song_items(menu, song_list, item.file_path)
+            self.lists.append_song_items(in_list, song_list, item.file_path)
+
+        if item.is_song:
+            menu = self.create_song_menu(item.file_path, artist, has_album=bool(item.album_title),
+                                         except_id=song_list.name if song_list is not None else None)
+        else:
+            menu = self._create_item_menu(ALBUM, item.file_path, item.folder_path, artist)
+
+        # Only over the big cover, the one it's about
+        embed = Gio.Menu()
+
+        if is_cover and not item.is_song and self.album_page.cover_finder.can_embed(item):
+            self.own_profile.append_menu_item(embed, _("Embed the cover…"), item.file_path, "sdcollection.embed-cover")
+
+        for section in (in_list, embed):
+            if section.get_n_items():
+                menu.append_section(None, section)
 
         popup_menu_at(widget, menu, pos_x, pos_y)
         return True
+
+    def create_song_menu(self, file_path, artist=None, has_album=False, except_id=None):
+        """The same for a song everywhere. artist and has_album: where else it can take you."""
+        return self._create_item_menu(SONG, file_path, file_path, artist, has_album, except_id)
+
+    def _create_item_menu(self, kind, file_path, shared_path, artist, has_album=False, except_id=None):
+        """What to do with it | where it can take you."""
+
+        append_item = self.own_profile.append_menu_item
+        commands, places = Gio.Menu(), Gio.Menu()
+        append_item(commands, _("Play"), file_path, "sdcollection.play" if kind == SONG else "sdcollection.play-album")
+        self.append_next_items(commands, file_path, is_album=kind == ALBUM)
+        self.lists.append_add_menu(commands, kind, file_path, except_id=except_id)
+
+        if artist and not self.is_artist_shown(artist):
+            append_item(places, _("Go to artist"), artist, "sdcollection.artist")
+
+        if has_album:
+            append_item(places, _("Go to album"), file_path, "sdcollection.album")
+
+        append_item(places, _("Show in Shared folders"), shared_path, "sdcollection.show")
+        return join_sections(commands, places)
 
     def add_actions(self, widget):
         """Those of its menus, for a widget where they open."""
@@ -5271,7 +5297,7 @@ class AlbumPage:
         cover_box = Gtk.Overlay(child=cover) if self._is_pile() else self.cover_finder.wrap(
             cover, album, self.collection_page.covers)
         add_context_click(cover_box, lambda pos_x, pos_y: self.collection_page.popup_item_menu(
-            cover_box, album, pos_x, pos_y))
+            cover_box, album, pos_x, pos_y, is_cover=True))
         content.append(cover_box)
 
         if self._is_pile():

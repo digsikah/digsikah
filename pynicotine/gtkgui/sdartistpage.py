@@ -34,7 +34,6 @@ from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdpicturedialog import PictureFrame
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdplacetag import PlaceTag
-from pynicotine.gtkgui.sdsonglists import SONG
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -1225,12 +1224,7 @@ class ArtistPage:
 
     def popup_song_menu(self, row, song, pos_x, pos_y):
 
-        menu = Gio.Menu()
-        self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
-        self.collection_page.append_next_items(menu, song.file_path)
-        self.collection_page.lists.append_add_menu(menu, SONG, song.file_path)
-        self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(row, menu, pos_x, pos_y)
+        popup_menu_at(row, self.collection_page.create_song_menu(song.file_path), pos_x, pos_y)
         return True
 
     # Playing #

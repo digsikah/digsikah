@@ -9,7 +9,6 @@ import os
 from itertools import groupby
 
 from gi.repository import Gdk
-from gi.repository import Gio
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -18,7 +17,6 @@ from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
-from pynicotine.gtkgui.sdsonglists import SONG
 from pynicotine.gtkgui.sdsonglists import RowKeys
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
@@ -273,17 +271,7 @@ class AlbumSongs(Gtk.ListBox):
     def _popup_song_menu(self, row, song, pos_x, pos_y):
 
         self.select_row(row)
-        own_profile = self.collection_page.own_profile
-        menu = Gio.Menu()
-        own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
-        self.collection_page.append_next_items(menu, song.file_path)
-        self.collection_page.lists.append_add_menu(menu, SONG, song.file_path)
-
-        if song.artist and not self.collection_page.is_artist_shown(song.artist):
-            own_profile.append_menu_item(menu, _("Go to artist"), song.artist, "sdcollection.artist")
-
-        own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(row, menu, pos_x, pos_y)
+        popup_menu_at(row, self.collection_page.create_song_menu(song.file_path, song.artist), pos_x, pos_y)
         return True
 
     def on_song_activated(self, _song_list, row):

@@ -20,6 +20,7 @@ def main():
     gi.require_version("Gdk", "4.0")
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gio  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
@@ -171,15 +172,32 @@ def main():
         # Every menu opens, with all its commands
         results["menus"] = menus = {}
 
-        def get_menu(cell, item):
+        def get_menu(cell, item, is_cover=False):
 
-            page.popup_item_menu(cell, item, 20, 20)
+            page.popup_item_menu(cell, item, 20, 20, is_cover=is_cover)
             popover = next(child for child in cell.observe_children() if isinstance(child, Gtk.Popover))
             menu = popover.get_menu_model()
+            is_marked = cell.has_css_class("sd-menu-open")
             popover.popdown()
-            actions = [menu.get_item_attribute_value(index, "action") for index in range(menu.get_n_items())]
-            # Without an action, a submenu: to add it to one of your lists
-            return [action.get_string().split(".")[1] if action is not None else "lists" for action in actions]
+            names = []
+
+            def add_names(menu):
+
+                for index in range(menu.get_n_items()):
+                    section = menu.get_item_link(index, Gio.MENU_LINK_SECTION)
+
+                    if section is not None:
+                        names.extend(["|"] if names else [])
+                        add_names(section)
+                        continue
+
+                    action = menu.get_item_attribute_value(index, "action")
+                    # Without an action, a submenu: to add it to one of your lists
+                    names.append(action.get_string().split(".")[1] if action is not None else "lists")
+
+            add_names(menu)
+            # What it's about is marked only while it's open
+            return names if is_marked and not cell.has_css_class("sd-menu-open") else ["not marked", *names]
 
         found_song = songs[0]._replace(album_title="Album 001")
         page.kind_buttons["songs"].set_active(True)
@@ -191,6 +209,9 @@ def main():
                            ("album", albums[0])):
             menus[name] = get_menu(cell, item)
             yield 300
+
+        menus["big_cover"] = get_menu(cell, albums[0], is_cover=True)
+        yield 300
 
         page.show_artist("Someone")
         yield 700
