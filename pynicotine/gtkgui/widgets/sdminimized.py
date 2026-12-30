@@ -8,7 +8,7 @@ CSS class is on the window, so the style of every widget inside is worked out ag
 done: with the folders of someone open (almost 6,000 widgets) it took over 100 ms, with the window blank. The same
 happens with the state of a window that isn't the active one (:backdrop).
 
-Here the window looks maximized and active again as soon as it's minimized, and the styles are worked out then, a few at
+Here the window looks active again, and maximized if it was, as soon as it's minimized, and the styles are worked out then, a few at
 a time, when nobody is looking. Back on screen, there's next to nothing left to do."""
 
 import time
@@ -30,18 +30,20 @@ def _on_suspended(widget, *_args):
     if not widget.is_suspended():
         idle_add(_check_active, widget)
 
-    # GTK takes the class away right after this signal
-    elif widget.has_css_class(CSS_CLASS):
-        idle_add(keep_styles, widget)
+    else:
+        # GTK takes the class away right after this signal
+        idle_add(keep_styles, widget, widget.has_css_class(CSS_CLASS))
 
 
-def keep_styles(widget):
+def keep_styles(widget, is_maximized):
 
     if not widget.is_suspended():
         return False
 
-    # If the window comes back in another size, GTK takes the class away itself
-    widget.add_css_class(CSS_CLASS)
+    if is_maximized:
+        # If the window comes back in another size, GTK takes the class away itself
+        widget.add_css_class(CSS_CLASS)
+
     widget.unset_state_flags(Gtk.StateFlags.BACKDROP)
     idle_add(_style_some, widget, _get_widgets(widget))
     return False
