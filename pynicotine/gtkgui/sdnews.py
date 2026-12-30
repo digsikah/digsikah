@@ -24,9 +24,13 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (18, [
+            ("sd-fl-text-bullet-list-symbolic", _("Your lists and your other songs, together"),
+             _("In “Your collection”, the Songs tab has both. What you listen to is a button on the right."))
+        ]),
         (17, [
             ("sd-headphones-symbolic", _("What you listen to, in “Your collection”"),
-             _("The artists, albums and songs you play most, and the last ones, in the “Listened to” tab.")),
+             _("The artists, albums and songs you play most, and the last ones, with the “Listened to” button.")),
             ("sd-fl-text-bullet-list-symbolic", _("Fill your lists without leaving them"),
              _("Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."))
         ]),

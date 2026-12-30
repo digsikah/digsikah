@@ -200,10 +200,10 @@ class CollectionPageTest(TestCase):
             ["Songs", "9", "songs"], *[["songs", 2]] * 4]]
         self.assertEqual(results["piles"], {
             "has_menu": True,
-            "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
+            "sections": ["Lists", "Other songs"], "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
             "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
             "from_player": ["House", True], "search": [2, True, False],
-            "click": [[0, True], [1, True], False], "by_date": [5, True],
+            "click": [[0, True], [1, True], False], "by_date": [7, True],
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
             "by_album": {
                 "titles": [[0, "Own"], [3, "Other songs"]], "num_songs": [4, 7], "in_order": True,
@@ -221,8 +221,8 @@ class CollectionPageTest(TestCase):
                      "Put together the songs you want to hear one after the other, wherever they "
                      "are. No\xa0file is\xa0moved.",
                      "New list"],
-            "counts": ["1", "1 list", False, True], "dragged": True, "removed": [1, True], "added": True,
-            "deleted": ["collection", "lists", 0]})
+            "counts": ["Lists", "1", False, False, True], "dragged": True, "removed": [1, True], "added": True,
+            "deleted": ["collection", "songs", 0]})
 
         self.assertEqual(results["played"], {
             "offered": [False, True], "places": ["Lately", "Not listened to yet"], "first": [True, "20 min"],
@@ -290,8 +290,7 @@ class CollectionPageTest(TestCase):
         self.assertAlmostEqual(width, cover_size, delta=1)
         self.assertEqual(results["crumbs"], [[True, True], [True, False]])
 
-        self.assertEqual(results["no_songs"][:2], [
-            "No songs outside the albums", "But there are: 300 albums · 1 artist"])
+        self.assertEqual(results["no_songs"][0], "You don't have any lists")
 
         self.assertEqual(results["counts"], [False, False])
 

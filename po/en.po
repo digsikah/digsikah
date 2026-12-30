@@ -19057,19 +19057,11 @@ msgid "No artists"
 msgstr "No artists"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No songs outside the albums"
-msgstr "No songs outside the albums"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the artists"
-msgstr ""
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the other songs"
 msgstr ""
 
 #: pynicotine/sdnewmusic.py
@@ -19275,16 +19267,10 @@ msgstr ""
 msgid "New list…"
 msgstr ""
 
-msgid "No list with “%s”"
-msgstr ""
-
 msgid "You don't have any lists"
 msgstr ""
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
-msgstr ""
-
-msgid "Show the lists"
 msgstr ""
 
 msgid "This list is empty"
@@ -19336,7 +19322,7 @@ msgstr ""
 msgid "Your lists of songs"
 msgstr ""
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
 msgstr ""
 
 msgid "%(num)s list"
@@ -19409,7 +19395,7 @@ msgid "What you listen to, in “Your collection”"
 msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
+msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
 msgstr ""
 
 #: pynicotine/gtkgui/sdlistenedpage.py
@@ -19713,3 +19699,15 @@ msgid "%s region"
 msgid_plural "%s regions"
 msgstr[0] "%s region"
 msgstr[1] "%s regions"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the songs"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your lists and your other songs, together"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
+msgstr ""

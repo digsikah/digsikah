@@ -179,8 +179,9 @@ class GenrePanel:
         order = config.sections["souldigger"]["collection_genre_list"]
         self.order = order if order in ORDERS else FAMILIES
 
-    def popup(self, parent, button, genres, current, width):
-        """Under parent, as wide as what is there, in pixels. button: it's marked while this is open."""
+    def popup(self, parent, button, genres, current, width, gap=-1):
+        """Under parent, as wide as what is there, in pixels. button: it's marked while this is open.
+        gap: the line under the header of the box is its upper edge, and it's 8 px from the button all the same."""
 
         self.close()
         scale = get_ui_scale()
@@ -223,8 +224,7 @@ class GenrePanel:
                                              halign=Gtk.Align.CENTER)
         add_css_class(popover, "sd-genre-panel")
         popover.set_parent(parent)
-        # The line under the header is its upper edge, and it's 8 px from the button all the same
-        set_flyout_gap(popover, -1)
+        set_flyout_gap(popover, gap)
         success, bounds = parent.compute_bounds(parent.get_root())
 
         if success:
