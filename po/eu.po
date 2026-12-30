@@ -22343,3 +22343,51 @@ msgstr "Konektatzen denean ikusiko duzu haren profila."
 #: pynicotine/gtkgui/sdhelp.py
 msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
 msgstr "«Zure bilduma» atalak zure albumak, artistak eta beste abestiak erakusten ditu. Bilaketak dena batera aurkitzen du, baita albumen barruko abestiak ere. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira. Haren fitxa Ezarpenak › Itxura atalean ezkuta dezakezu, eta zure profiletik ireki, izenburuan klik eginda."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Your artists"
+msgstr "Zure artistak"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Open the large map"
+msgstr "Ireki mapa handia"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "All the countries"
+msgstr "Herrialde guztiak"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Where your artists are from"
+msgstr "Nongoak diren zure artistak"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More artists"
+msgstr "Artista gehiago"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "It isn't known yet where your artists are from: Digsikah finds it out along with their photos."
+msgstr "Oraindik ez dakigu nongoak diren zure artistak: Digsikah-ek argazkiak bilatzean jakiten du."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Took"
+msgstr "Eraman du"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "They took"
+msgstr "Eraman dute"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Decade"
+msgstr "Hamarkada"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "The last time"
+msgstr "Azken aldia"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Main decade"
+msgstr "Hamarkada nagusia"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More details"
+msgstr "Xehetasun gehiago"

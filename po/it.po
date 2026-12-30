@@ -24756,3 +24756,51 @@ msgstr "Vedrai il suo profilo quando si connette."
 #: pynicotine/gtkgui/sdhelp.py
 msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
 msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e gli altri brani. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con un clic sul suo titolo."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Your artists"
+msgstr "I tuoi artisti"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Open the large map"
+msgstr "Apri la mappa grande"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "All the countries"
+msgstr "Tutti i paesi"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Where your artists are from"
+msgstr "Da dove vengono i tuoi artisti"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More artists"
+msgstr "Più artisti"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "It isn't known yet where your artists are from: Digsikah finds it out along with their photos."
+msgstr "Non si sa ancora da dove vengono i tuoi artisti: Digsikah lo scopre quando cerca le loro foto."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Took"
+msgstr "Ha preso"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "They took"
+msgstr "Hanno preso"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Decade"
+msgstr "Decennio"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "The last time"
+msgstr "L'ultima volta"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Main decade"
+msgstr "Decennio principale"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More details"
+msgstr "Altri dettagli"

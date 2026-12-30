@@ -250,6 +250,7 @@ def main():
             check_editing(own, wait)
             check_band(own, wait)
             check_titles(own, wait)
+            check_large_map(own, wait)
             finish()
 
         def check_collection_page(own, wait):
@@ -336,6 +337,69 @@ def main():
                 steps["queue"].append(player._get_file_after_end())  # pylint: disable=protected-access
 
             player.file_path, player.queue, player.goes_on = None, (), False
+
+        def check_large_map(own, wait):
+            """From Statistics and back to it as it was, and an artist of the map and back to it."""
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui import sdmappage
+            from pynicotine.sdartistplaces import ArtistPlace
+            from pynicotine.sdcollectionitems import create_items
+
+            loose = {f"/m/{number}.flac": FileTags("Dub", f"Artist {number}", None, None, 1990) for number in range(9)}
+            items = create_items([], list(loose), loose, {})
+            own.get_collection = lambda *_args: {"items": items}
+            steps = results["large_map"] = {}
+            file_path = os.path.join(shared_path, "map.flac")
+            tags = FileTags(genre="House", artist="Artist 7", album=None, year=1994)
+
+            with open(file_path, "wb") as file_handle:
+                file_handle.write(b"no tags")
+
+            core.souldigger.db.set_file_tags({file_path: (tags, 1)})
+
+            for username, country in (("map1", "ES"), ("map2", "ES"), ("map3", "FR")):
+                core.users.countries[username] = country
+                core.souldigger.db.add_transfer("up", username, "Music\\map.flac", "done", local_path=file_path,
+                                                size=1000, finished_at=time.time())
+
+            users.show_own_profile("stats")
+            own.show("stats", direction="up", filters={"country": "ES"})
+            wait(1000)
+            own.stats_page.large_map_button.emit("clicked")
+            wait(1000)
+            page = own.map_page
+            results["min_widths"]["map"] = own.widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0] / get_ui_scale()
+
+            def get_side():
+                return [text for text in get_texts(page.stack.get_visible_child()) if len(text) > 1]
+
+            steps["opened"] = [own.page_id, page.country, own.get_back_text(), dict(page.values)]
+            steps["facts"] = get_side()
+            steps["card"] = {country: [text for text in get_texts(page._create_card(country)) if text]
+                             for country in ("ES", "FR", "JP")}
+            steps["escape"] = [users.on_own_profile_escape(), page.country, own.page_id]
+            steps["countries"] = get_side()
+
+            with patch.object(sdmappage, "get_places", return_value={
+                    "artist 7": ArtistPlace("JM", "Kingston"), "artist 8": ArtistPlace("JM")}):
+                next(button for button in own.map_box if button.sd_value == "artists").set_active(True)
+                wait(1000)
+                steps["artists"] = [dict(page.values), own.period_dropdown.get_visible(), get_side()]
+                page.toggle("JM")
+                steps["artists_of"] = get_side()
+                page._open_artist("Artist 7")
+                wait(500)
+                steps["artist"] = [own.page_id]
+                self.sd_chrome.go_back()
+                wait(500)
+                steps["artist"] += [own.page_id, page.is_artists, page.country]
+
+            next(button for button in own.map_box if button.sd_value == "up").set_active(True)
+            wait(1000)
+            own.go_back()
+            wait(500)
+            steps["back"] = [own.page_id, dict(own.stats_page.filters)]
 
         def check_waiting_ring(wait):
             """Each person whose profile is on its way has it, also after someone who answered."""

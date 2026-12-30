@@ -490,6 +490,10 @@ class UsersView:
             # First, the card being dragged or the filters of Statistics
             return True
 
+        if self.own_profile.page_id == "map" and self.own_profile.map_page.on_escape():
+            # First, the chosen country
+            return True
+
         if self.own_profile.clear_search():
             return True
 
