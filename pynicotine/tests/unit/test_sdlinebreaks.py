@@ -4,6 +4,7 @@
 from unittest import TestCase
 
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_path
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_title
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
 
 
@@ -56,3 +57,13 @@ class LineBreaksTest(TestCase):
         # Longer than a line: between words, with the last two together
         name = "The Complete Recordings of a Very Long Orchestra Name Volume 12"
         self.assertEqual(tie_path(f"Music/{name}"), f"Music/\u200b{name[:-3]}\u00a012")
+
+    def test_title(self):
+        """What it ends with between brackets goes whole to the second line, that never holds a word alone."""
+
+        self.assertEqual(tie_title("The Mojo Radio Gang (Radio Version)"), "The Mojo Radio Gang (Radio\u00a0Version)")
+        self.assertEqual(tie_title("Interior (feat. Pili Pampín) (Remix)"), "Interior (feat. Pili Pampín)\u00a0(Remix)")
+        self.assertEqual(tie_title("Song (with someone whose name is long)"),
+                         "Song (with someone whose name is\u00a0long)")
+        self.assertEqual(tie_title("(Two words)"), "(Two\u00a0words)")
+        self.assertEqual(tie_title("One"), "One")

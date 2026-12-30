@@ -37,6 +37,7 @@ from pynicotine.gtkgui.sdaddsongs import AddSongsFlyout
 from pynicotine.gtkgui.sdalbumsongs import BLOCK_COVER_SIZE
 from pynicotine.gtkgui.sdalbumsongs import SONG_COVER_SIZE
 from pynicotine.gtkgui.sdalbumsongs import AlbumHeader
+from pynicotine.gtkgui.sdalbumsongs import AlbumPlayButton
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import PileSongs
 from pynicotine.gtkgui.sdalbumsongs import SongTile
@@ -94,6 +95,7 @@ from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
 from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_title
 from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
@@ -174,6 +176,7 @@ COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
 ARTIST_SIZES = {"large": 148, "small": 108}
 SMALL_WIDTH = 288                           # about: the small rows of artists
 SMALL_ARTIST_HEIGHT = 48
+LARGE_SONGS = "large-songs"
 TRACKS = "tracks"                           # songs under the header of their album
 SONG_HEIGHT = 52
 TRACK_HEIGHT = 32
@@ -185,7 +188,10 @@ MAX_SONG_COLUMNS = 3
 BESIDE = "beside"                           # the only artist found, and some songs next to them
 BESIDE_COLUMNS = 2                          # of covers, that the artist takes
 MAX_BESIDE_ROWS = 4                         # of songs, about as high as the artist
-MIN_SPLIT_SONGS = 4                         # with fewer, one under the other
+MIN_SPLIT_TRACKS = 4                        # of an album: with fewer, one under the other
+MAX_LARGE_SONGS = 3                         # found, and nothing else: as the header of an album, and not as a line
+LARGE_COVER_SIZE = 112                      # of them: a title of two lines, whose it is and a button
+LARGE_SONG_HEIGHT = 16 + LARGE_COVER_SIZE + 16
 SONG_DURATION_WIDTH = 36                    # of one of more than ten minutes: the hearts are one under the other
 LIST_MARGIN = 4                             # over the first song, and under the last one
 MAX_TIMED_SONGS = 3000                      # how long they are is read from the disk
@@ -623,6 +629,9 @@ class SongCell(SongTile):
     def paint_texts(self, snapshot):
         self.cell.snapshot_child(self.texts, snapshot)
 
+    def get_covers(self):
+        return self.page.get_song_covers()
+
     def show_item(self, item, last_line=""):
 
         if item is not self.item:
@@ -640,7 +649,7 @@ class SongCell(SongTile):
             self.artist_label.set_visible(bool(artist))
         else:
             artist = " · ".join(filter(None, (self.page.get_item_text(item, self.beside_artist), last_line)))
-            self.cell.cover.show_album(item.key, item, self.page.get_song_covers())
+            self.cell.cover.show_album(item.key, item, self.get_covers())
 
         self.artist_label.set_label(artist)
         set_name(self, ", ".join(filter(None, (item.title, artist))))
@@ -667,6 +676,62 @@ class SongCell(SongTile):
     def _on_menu(self, pos_x, pos_y):
         self.choose()
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
+
+
+class LargeSongCell(SongCell):
+    """One of the few songs that were found, when there's nothing else to see: as the header of an album in the same
+    list, with its cover, and a ▶ under its name."""
+
+    __gtype_name__ = "DigsikahLargeSongCell"
+
+    def __init__(self, page):
+
+        super().__init__(page)
+        self.cell.set_spacing(16)
+
+        for widget in (self.cover_box, self.heart, self.duration_label):
+            self.cell.remove(widget)
+
+        self.cover_box = self.cell.cover = Cover(LARGE_COVER_SIZE)
+        self.cover_box.set_icon_name("sd-music-note-symbolic")
+        self.cover_box.set_valign(Gtk.Align.CENTER)
+        self.cell.prepend(self.cover_box)
+        self.title_label.remove_css_class("sd-body")
+        add_css_class(self.title_label, "sd-large-strong")
+        self.title_label.set_wrap(True)
+        self.title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.title_label.set_natural_wrap_mode(Gtk.NaturalWrapMode.NONE)  # as far as there is room
+        self.title_label.set_lines(2)
+        add_css_class(self, "sd-song-large")
+
+        # Only for the pointer: with the keyboard, Enter does the same
+        self.play_button = AlbumPlayButton(page, self.play, focusable=False, focus_on_click=False)
+        add_css_class(self.play_button, "sd-artist-command")
+        self.duration_label.set_size_request(-1, -1)
+        commands = Gtk.Box(spacing=12, valign=Gtk.Align.END, vexpand=True)
+
+        # The heart comes and goes: at the end, it leaves no gap
+        for widget in (self.play_button, self.duration_label, self.heart):
+            commands.append(widget)
+
+        self.texts.set_spacing(4)
+        self.texts.set_size_request(-1, LARGE_COVER_SIZE)
+        self.texts.append(commands)
+
+    def get_covers(self):
+        return self.page.covers
+
+    def show_item(self, item, last_line=""):
+        self.play_button.album = item
+        super().show_item(item, last_line)
+        self.title_label.set_label(tie_title(item.title))
+
+    def update_playing(self):
+
+        super().update_playing()
+
+        if self.item is not None:
+            self.play_button.update_playing()
 
 
 class ListTools(Gtk.Box):
@@ -846,7 +911,7 @@ class CollectionRow(Gtk.Box):
         self._drop_cells(num_columns)
 
         # The rows of songs light up from edge to edge, as in every list
-        margin = 0 if kind in {SONGS, TRACKS} else MARGIN
+        margin = 0 if kind in {SONGS, TRACKS, LARGE_SONGS} else MARGIN
         self.grid.set_margin_start(margin)
         self.grid.set_margin_end(margin)
 
@@ -1076,6 +1141,7 @@ class CollectionRow(Gtk.Box):
             if has_item:
                 if isinstance(cell, SongCell):
                     cell.beside_artist = items[0].sort_name if is_beside else None
+                    set_css_class(cell, "sd-in-columns", is_beside or shape[1] > 1)
                     set_css_class(cell, "sd-lined", (column - 1) % MAX_BESIDE_ROWS > 0 if is_beside
                                   else self.page.is_under_song(self.index))
 
@@ -1131,6 +1197,7 @@ class CollectionPage:
         self.num_song_columns = 1
         self.num_beside_columns = 0     # of songs next to the only artist found, if they fit
         self.track_paths = frozenset()  # of the songs that are under the header of their album
+        self.found_columns = None  # of a few songs, that need less than the rest
         self.first_small_row = None  # from there on, the artists you only have a few songs by
         self.cover_size = self.cell_width = COVER_SIZES["large"]
         self.album = None         # the one that is open
@@ -2373,17 +2440,23 @@ class CollectionPage:
         self.track_paths = frozenset(song.file_path for _album, album_songs in groups for song in album_songs)
         return groups, [song for song in songs if song.file_path not in self.track_paths]
 
-    def _split_songs(self, songs):
+    def _fit_found_columns(self, num_songs):
+        """With only a few songs, as many columns as they fill: one, two or three side by side, and four in two rows of
+        two. In a third of the box, their titles were cut and the rest of it was empty."""
+
+        max_columns = 2 if num_songs == MAX_SONG_COLUMNS + 1 else num_songs
+        self.found_columns = max(1, min(max_columns, self.num_song_columns))
+        return self.found_columns
+
+    @staticmethod
+    def _split_songs(songs, num_columns):
         """The rows of a few songs, as in the back of a sleeve: down a column, and then the next one."""
 
-        if self.num_song_columns == 1 or len(songs) < MIN_SPLIT_SONGS:
-            return [[song] for song in songs]
-
         # Seven are 3, 2 and 2, and not 3, 3 and a lonely one
-        num_rows, num_longer = divmod(len(songs), self.num_song_columns)
+        num_rows, num_longer = divmod(len(songs), num_columns)
         songs_left = iter(songs)
         columns = [list(islice(songs_left, num_rows + (column < num_longer)))
-                   for column in range(self.num_song_columns)]
+                   for column in range(num_columns)]
         return [[song for song in row if song is not None] for row in zip_longest(*columns)]
 
     def _add_found_songs(self, songs):
@@ -2392,17 +2465,19 @@ class CollectionPage:
 
         for album, album_songs in groups:
             self.rows.append([Divider(album.title, "", album=album)])
-            self.rows += self._split_songs(album_songs)
+            self.rows += self._split_songs(
+                album_songs, self.num_song_columns if len(album_songs) >= MIN_SPLIT_TRACKS else 1)
+
+        num_columns = self.num_song_columns if groups else self._fit_found_columns(len(others))
 
         if groups and others:
             self.rows.append([Divider(_("Other songs"), "")])
 
-        if math.ceil(len(others) / self.num_song_columns) * SONG_HEIGHT <= self._get_list_height() / get_ui_scale():
+        if math.ceil(len(others) / num_columns) * SONG_HEIGHT <= self._get_list_height() / get_ui_scale():
             # All in sight: down a column too, as with a few of each
-            self.rows += self._split_songs(others)
+            self.rows += self._split_songs(others, num_columns)
         else:
-            self.rows += [others[index:index + self.num_song_columns]
-                          for index in range(0, len(others), self.num_song_columns)]
+            self.rows += [others[index:index + num_columns] for index in range(0, len(others), num_columns)]
 
         self.found_songs = [song for _album, album_songs in groups for song in album_songs] + others
 
@@ -2467,6 +2542,7 @@ class CollectionPage:
 
         self.rows, self.row_kinds = [], []
         self.track_paths = frozenset()
+        self.found_columns = None
         self.places, self.genres = [], []
         self.small_genres = set()
         self.families = []
@@ -2514,7 +2590,7 @@ class CollectionPage:
                 self._set_found_songs(found[SONGS], items)
 
             items = items[:num_items]
-            rows = self._split_songs(items) if kind == SONGS else [
+            rows = self._split_songs(items, self._fit_found_columns(len(items))) if kind == SONGS else [
                 items[index:index + num_columns] for index in range(0, len(items), num_columns)]
             self.rows += rows
             self.row_kinds += [kind] * len(rows)
@@ -2526,6 +2602,7 @@ class CollectionPage:
 
         self.rows, self.row_kinds = [], []
         self.track_paths = frozenset()
+        self.found_columns = None
         self.places, self.genres, self.found_songs = [], [], []
         self.small_genres = set()
         self.families = []
@@ -2597,6 +2674,7 @@ class CollectionPage:
 
         self.row_kinds = None
         self.track_paths = frozenset()
+        self.found_columns = None
         self.found_songs = []
         self.shown_kind = self.kind
 
@@ -2770,6 +2848,12 @@ class CollectionPage:
 
         return self.is_song_list
 
+    def are_songs_large(self):
+        """A few songs, and nothing else."""
+
+        return (self.found_columns is not None and len(self.rows) <= MAX_LARGE_SONGS
+                and not isinstance(self.rows[0][0], Divider) and sum(map(len, self.rows)) <= MAX_LARGE_SONGS)
+
     def is_beside_row(self, index):
         """The only artist found, with their songs."""
         return self.row_kinds is not None and index < len(self.row_kinds) and self.row_kinds[index] == BESIDE
@@ -2796,8 +2880,14 @@ class CollectionPage:
         if self.is_beside_row(index):
             return BESIDE, len(self.rows[index]), self.cover_size
 
+        if self.are_songs_large():
+            return LARGE_SONGS, self.found_columns, 0
+
+        if self.is_track_row(index):
+            return TRACKS, self.num_song_columns, 0
+
         if self.is_song_row(index):
-            return TRACKS if self.is_track_row(index) else SONGS, self.num_song_columns, 0
+            return SONGS, self.found_columns or self.num_song_columns, 0
 
         if self.row_kinds is not None and self.row_kinds[index] == ARTISTS:
             return "found-artists", self.num_columns, self.cover_size
@@ -2809,6 +2899,9 @@ class CollectionPage:
         if kind == ALBUMS:
             return CollectionCell(size, self)
 
+        if kind == LARGE_SONGS:
+            return LargeSongCell(self)
+
         if kind in {SONGS, TRACKS}:
             return SongCell(self, is_track=kind == TRACKS)
 
@@ -2818,6 +2911,9 @@ class CollectionPage:
         return ArtistCell(self, size, is_like_albums=kind != ARTISTS)
 
     def get_top_margin(self):
+
+        if self.are_songs_large():
+            return 0
 
         if self.row_kinds is not None:
             return 0 if self.row_kinds[:1] == [None] else LIST_MARGIN if self.is_song_row(0) else MARGIN
@@ -2911,6 +3007,9 @@ class CollectionPage:
         if self.is_beside_row(index):
             num_rows = min(len(self.rows[index]) - 1, MAX_BESIDE_ROWS)
             return max(FOUND_ALBUM_MARGIN + self.cover_size + TEXTS_HEIGHT + GAP, num_rows * SONG_HEIGHT + LIST_MARGIN)
+
+        if self.are_songs_large():
+            return LARGE_SONG_HEIGHT
 
         if self.is_song_row(index):
             height = TRACK_HEIGHT if self.is_track_row(index) else SONG_HEIGHT

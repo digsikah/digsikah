@@ -25,6 +25,8 @@ MIN_LENGTH = 40
 
 # The name of a folder up to this long goes whole to the next line
 MAX_WHOLE_NAME = 50
+# What a title ends with between brackets
+MAX_WHOLE_ENDING = 24
 
 
 def tie_words(text, last_letters=0):
@@ -57,6 +59,18 @@ def tie_words(text, last_letters=0):
         text = text[:space] + NO_BREAK_SPACE + ending
 
     return text
+
+
+def tie_title(text):
+    """The name of a song in two lines: what it ends with between brackets, such as “(Radio Version)”, goes whole to the
+    second one, and that one never holds a word alone."""
+
+    start = text.rfind(" (") + 1
+
+    if start and text.endswith(")") and " " in text[start:] and len(text) - start <= MAX_WHOLE_ENDING:
+        return text[:start] + text[start:].replace(" ", NO_BREAK_SPACE)
+
+    return NO_BREAK_SPACE.join(text.rsplit(" ", 1))
 
 
 def add_no_hyphens(label):
