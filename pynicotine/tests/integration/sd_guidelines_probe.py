@@ -31,6 +31,8 @@ def main():
     else:
         from pynicotine.tests.integration.sd_guidelines_audit import audit  # pylint: disable=import-outside-toplevel
 
+    from pynicotine.tests.integration.sd_guidelines_audit import is_surface  # pylint: disable=import-outside-toplevel
+
     results = {}
     shown_dialogs = []
     dialog_heights = {}
@@ -42,7 +44,7 @@ def main():
         child = widget.get_first_child()
 
         while child is not None:
-            if isinstance(child, Gtk.Popover) and child.get_mapped():
+            if is_surface(child) and child.get_mapped():
                 yield child
 
             yield from get_open_popovers(child)

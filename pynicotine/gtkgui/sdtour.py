@@ -5,25 +5,33 @@
 the others, and what is at the top right.
 
 Each stop opens its section and lights two things: its tab, so you know where it is, and the part the bubble talks
-about (sdspotlight). A sentence or two on what isn't obvious; what each button does is in its tooltip and in Help."""
+about (sdspotlight). A sentence or two on what isn't obvious; what each button does is in its tooltip and in Help.
+
+From one stop to the next, the light and the bubble travel together, and the text changes on the way."""
 
 import re
 
 from gi.repository import Gdk
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdkeyboard import show_focus
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdslide import EASE_EVEN
 from pynicotine.gtkgui.widgets.sdspotlight import PADDING
 from pynicotine.gtkgui.widgets.sdspotlight import Spotlight
 from pynicotine.gtkgui.widgets.sdteachingtip import set_paused
 from pynicotine.gtkgui.widgets.sdtourart import TourArt
+from pynicotine.gtkgui.widgets.sdtourbubble import LEFT
+from pynicotine.gtkgui.widgets.sdtourbubble import Room
+from pynicotine.gtkgui.widgets.sdtourbubble import TOP
+from pynicotine.gtkgui.widgets.sdtourbubble import TourBubble
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
-from pynicotine.gtkgui.widgets.theme import remove_css_class
 
 WIDTH = 334            # 336 with its edge, the widest of a TeachingTip
 TEXT_CHARS = 38
@@ -31,6 +39,12 @@ TAB_PADDING = -1       # Not to the lines that separate the tabs
 QUOTE_START = re.compile(r"([«„“]\u202f?[^\s»“”]+) ")   # No line ends with the first word of a name in quotes
 ROWS_TOP = 55          # The bubble beside the folders points at the first ones
 ROW_MIDDLE = 16        # or at the last one, if there are fewer
+DURATION = 0.4         # seconds. Longer than a page, that moves 28 px: this one can cross the window
+SWAP = 0.4             # the part of the way where what it says changes
+
+
+def _mix(start, end, amount):
+    return start + (end - start) * amount
 
 
 class GuidedTour:
@@ -44,7 +58,11 @@ class GuidedTour:
         self.previous_focus = None
         self.visit = None            # What you had open before
         self.is_first_time = False
-        self._moving = False
+        self.shown_index = None      # The stop whose text is in the bubble: until halfway, the one before
+        self.text_height = 0         # Of the stop it goes to
+        self._origin = None          # (holes, rect, tail, height of the text) where the movement starts
+        self._goal = None
+        self._window_size = None
 
         # (section, what the bubble points at, drawing, title, text)
         self.all_stops = (
@@ -69,37 +87,28 @@ class GuidedTour:
         )
         self.stops = self.all_stops
 
-        self.spotlight = Spotlight(window.widget, titlebar=getattr(chrome, "header_bar", None))
-        self._create_popover()
+        self._create_bubble()
+        self.spotlight = Spotlight(
+            window.widget, titlebar=getattr(chrome, "header_bar", None), bubble=self.bubble)
+        self.motion = Motion(self.bubble, DURATION, self._on_step, self._on_arrival)
 
         # The keys are the tour's wherever the focus is: the page of a stop can take it (Search puts it in its field)
         self.key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.NONE)
         self.key_controller.connect("key-pressed", self.on_key_pressed)
         window.widget.add_controller(self.key_controller)
 
-        # With the focus in the bubble, which is a surface of its own, the window doesn't get them
-        popover_key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        popover_key_controller.connect("key-pressed", self.on_key_pressed)
-        self.popover.add_controller(popover_key_controller)
-        sdspace.keep_for(self.popover, lambda: True)
         sdspace.keep_for(window.widget, self.has_keys)
 
     def destroy(self):
 
         self.window.widget.remove_controller(self.key_controller)
-        self._clear_targets()
+        self.targets = []
+        self.motion.stop()
         self.spotlight.hide()
-
-        if self.popover.get_parent() is not None:
-            self.popover.unparent()
 
     # Bubble #
 
-    def _create_popover(self):
-
-        self.popover = Gtk.Popover(autohide=False, has_arrow=True)
-        add_css_class(self.popover, "sd-tour-popover")
-        self.popover.connect("closed", self.on_closed)
+    def _create_bubble(self):
 
         # Edge to edge at the top, like the hero content of a TeachingTip
         self.art = TourArt()
@@ -118,7 +127,6 @@ class GuidedTour:
         header.append(close_button)
 
         self.text_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=TEXT_CHARS, width_chars=TEXT_CHARS)
-        add_css_class(self.text_label, "sd-tour-text")
         tie_label_words(self.text_label)
 
         footer = Gtk.Box(spacing=8)
@@ -134,13 +142,16 @@ class GuidedTour:
         footer.append(self.back_button)
         footer.append(self.next_button)
 
-        for widget in (header, self.text_label, footer):
+        self.text_room = Room(self.text_label)
+        add_css_class(self.text_room, "sd-tour-text")
+
+        for widget in (header, self.text_room, footer):
             text_box.append(widget)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=WIDTH)
         box.append(self.art)
         box.append(text_box)
-        self.popover.set_child(box)
+        self.bubble = TourBubble(box)
 
     # Stops: which widgets each one points at #
 
@@ -207,33 +218,73 @@ class GuidedTour:
         self.previous_focus = self.window.widget.get_focus()
         self.key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         set_paused(True)
+        self._origin = self._goal = self._window_size = None
         self.spotlight.show()
         self.show_stop()
         on_every_frame(self.spotlight.overlay, self._on_frame)
 
-    def _clear_targets(self):
-        self.targets = []
-
     def show_stop(self):
 
-        section, _get_targets, art_id, title, text = self.stops[self.index]
+        section = self.stops[self.index][0]
 
         if section is not None:
             self._open_section(section)
 
+        if self._goal is None or not animations_enabled():
+            self._show_text()
+        else:
+            # From where it is now, also halfway to another stop
+            self._origin = (self.spotlight.smoke.holes, self.bubble.rect, self.bubble.tail, self._get_text_height())
+
+        self.text_height = self._measure_text(self.index)
+        self._goal = None
+        self.bubble.queue_draw()
+        # The page of a stop can take the focus when it shows (Search puts it in its field)
+        self.next_button.grab_focus()
+        idle_add(self._focus_next_button)
+
+    # What it says #
+
+    @staticmethod
+    def _tie_names(text):
+        return QUOTE_START.sub("\\1\u00a0", text)
+
+    def _show_text(self):
+
+        _section, _get_targets, art_id, title, text = self.stops[self.index]
         num_stops = len(self.stops)
+        self.shown_index = self.index
         self.counter_label.set_label(_("%(num)s of %(total)s") % {"num": self.index + 1, "total": num_stops})
         self.title_label.set_label(title)
-        self.text_label.set_label(QUOTE_START.sub("\\1\u00a0", text))
+        self.text_label.set_label(self._tie_names(text))
         self.art.show_drawing(art_id)
         self.back_button.set_visible(self.index > 0)
         self.next_button.set_label(_("Done") if self.index == num_stops - 1 else _("Next"))
-        self._light()
-        self._point_at(self.targets)
-        # The page of a stop can take the focus when it shows (Search puts it in its field)
-        idle_add(self._focus_next_button)
 
-    def _light(self):
+    def _measure_text(self, index):
+        """The height of the text of a stop, before it shows."""
+
+        shown_text = self.text_label.get_label()
+        self.text_label.set_label(self._tie_names(self.stops[index][4]))
+        width = self.text_label.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+        height = self.text_label.measure(Gtk.Orientation.VERTICAL, width)[1]
+        self.text_label.set_label(shown_text)
+        return height
+
+    def _get_text_height(self):
+        return self.text_height if self.text_room.height is None else self.text_room.height
+
+    def _set_text_opacity(self, opacity):
+
+        self.art.set_drawing_opacity(opacity)
+
+        for widget in (self.title_label, self.text_label, self.counter_label):
+            widget.set_opacity(opacity)
+
+    # Where it goes #
+
+    def _find_goal(self):
+        """(holes, rect, tail, height of the text) of the stop, or None while its parts aren't in their place."""
 
         section, get_targets = self.stops[self.index][:2]
         tab = [self.chrome.group_buttons[section]] if section is not None else []
@@ -250,7 +301,42 @@ class GuidedTour:
             # Off, with nothing chosen or an empty folder, it's too pale to be lit
             others = [lock_button] if lock_button.get_mapped() and lock_button.is_sensitive() else []
 
-        return self.spotlight.light((tab, TAB_PADDING), (self.targets, PADDING), (others, PADDING))
+        lit = self.spotlight.get_hole(self.targets, PADDING)
+
+        if lit is None:
+            return None
+
+        holes = (self.spotlight.get_hole(tab, TAB_PADDING), lit, self.spotlight.get_hole(others, PADDING))
+        side, point = self._get_point(section, lit)
+
+        # The size it will have, whatever text it has now
+        width, height = self.bubble.get_size()
+        height += self.text_height - self.text_room.measure(Gtk.Orientation.VERTICAL, width)[1]
+        left, top, lit_width, lit_height = lit
+        rect, tail = self.bubble.get_place(
+            side, (left, top, left + lit_width, top + lit_height, point), (width, height))
+        return holes, rect, tail, self.text_height
+
+    def _get_point(self, section, lit):
+        """The side of the bubble the tail comes out of, and what it points at, along that side."""
+
+        left, top, width, height = lit
+        scroll = self.window.myshares.folder_scroll
+
+        if section == "myshares" and scroll.get_mapped():
+            # A whole panel: beside it, at the height of its first folders
+            scale = get_ui_scale()
+            _success, bounds = scroll.compute_bounds(self.bubble)
+            return LEFT, min(bounds.get_y() + ROWS_TOP * scale, top + height - PADDING - ROW_MIDDLE * scale)
+
+        if section is None:
+            # Between two icons it would point at neither: at the one in the middle
+            _success, bounds = self.targets[len(self.targets) // 2].compute_bounds(self.bubble)
+            return TOP, bounds.get_x() + bounds.get_width() / 2
+
+        return TOP, left + width / 2
+
+    # Moving #
 
     def _on_frame(self, *_args):
         """A section that has just been shown takes a few frames to have its parts in their place, and the window can
@@ -259,91 +345,100 @@ class GuidedTour:
         if self.visit is None:
             return False
 
-        if self._light():
-            self._point_at(self.targets)
+        goal = self._find_goal()
+
+        if goal is None:
+            return True
+
+        window_size = (self.bubble.get_width(), self.bubble.get_height())
+        is_resized = window_size != self._window_size
+        is_first = self._window_size is None
+        old_goal, self._goal, self._window_size = self._goal, goal, window_size
+
+        if is_first:
+            self._place(goal)
+            self.spotlight.light_up()
+
+        elif goal == old_goal:
+            return True
+
+        elif not animations_enabled() or (is_resized and not self.motion.is_running()):
+            self._place(goal)
+
+        elif not self.motion.is_running() or old_goal is None:
+            if old_goal is not None:
+                self._origin = (self.spotlight.smoke.holes, self.bubble.rect, self.bubble.tail,
+                                self._get_text_height())
+
+            self.motion.start(is_ready=True)
 
         return True
 
-    def _point_at(self, targets):
+    def _place(self, place):
 
-        # Not the content of a section, which hides under your collection and would take the bubble with it
-        parent = self.spotlight.overlay
-        self._moving = True
+        holes, rect, tail, text_height = place
+        self.spotlight.set_holes(tuple(hole or (0, 0, 0, 0) for hole in holes))
+        self.text_room.set_height(text_height)
+        self.bubble.place(rect, tail)
 
-        if self.popover.get_parent() is not parent:
-            if self.popover.get_parent() is not None:
-                self.popover.unparent()
+    def _on_step(self, progress):
 
-            self.popover.set_parent(parent)
-
-        left = top = right = bottom = None
-
-        for widget in targets:
-            success, bounds = widget.compute_bounds(parent)
-
-            if not success or not bounds.get_width():
-                continue
-
-            x, y = bounds.get_x(), bounds.get_y()
-            width, height = bounds.get_width(), bounds.get_height()
-            left = x if left is None else min(left, x)
-            top = y if top is None else min(top, y)
-            right = x + width if right is None else max(right, x + width)
-            bottom = y + height if bottom is None else max(bottom, y + height)
-
-        if left is None:
-            # Not in its place yet: _on_frame() comes back
-            self._moving = False
+        if self._goal is None:
             return
 
-        # The tail touches the edge of the lit hole, not the control inside it
-        if right > left:
-            left, top, right, bottom = left - PADDING, top - PADDING, right + PADDING, bottom + PADDING
+        amount = EASE_EVEN(progress)
+        old_holes, old_rect, old_tail, old_text_height = self._origin
+        holes, rect, tail, text_height = self._goal
+        self._place((
+            tuple(self._mix_holes(old_hole, hole, amount) for old_hole, hole in zip(old_holes, holes)),
+            tuple(round(_mix(start, end, amount)) for start, end in zip(old_rect, rect)),
+            self._mix_tails(old_tail, tail, amount), round(_mix(old_text_height, text_height, amount))))
 
-        rectangle = Gdk.Rectangle()
-        rectangle.x, rectangle.y = int(left), int(top)
-        rectangle.width, rectangle.height = max(1, int(right - left)), max(1, int(bottom - top))
+        if self.shown_index == self.index:
+            self._set_text_opacity(min(1, max(0, (progress - SWAP) / (1 - SWAP))) if progress >= SWAP else 1)
 
-        scroll = self.window.myshares.folder_scroll
+        elif progress < SWAP:
+            self._set_text_opacity(1 - progress / SWAP)
 
-        if self.stops[self.index][0] == "myshares" and scroll.get_mapped():
-            # A whole panel: beside it, at the height of its first folders
-            scale = get_ui_scale()
-            _success, bounds = scroll.compute_bounds(parent)
-            rectangle.y = int(min(bounds.get_y() + ROWS_TOP * scale, bottom - PADDING - ROW_MIDDLE * scale))
-            rectangle.height = 1
-            remove_css_class(self.popover, "sd-on-art")
-            self.popover.set_position(Gtk.PositionType.RIGHT)
-            self.popover.set_halign(Gtk.Align.FILL)
-            self._show_popover(rectangle)
-            return
-
-        self.popover.set_position(Gtk.PositionType.BOTTOM)
-        add_css_class(self.popover, "sd-on-art")
-
-        # On the right half of the window the bubble grows to the left, so it isn't cut by the window's edge
-        # (the account button, the bell, Settings); the tail still points at the middle of what is lit
-        middle = (left + right) / 2
-
-        if middle > parent.get_width() * 0.75:
-            alignment = Gtk.Align.END
-            # Between two icons it would point at neither: at the one in the middle, up to the same edge
-            _success, bounds = self.targets[len(self.targets) // 2].compute_bounds(parent)
-            middle = bounds.get_x() + bounds.get_width() / 2
-            rectangle.x = int(2 * middle - right)
-            rectangle.width = max(1, int(2 * (right - middle)))
         else:
-            alignment = Gtk.Align.START
+            self._show_text()
+            self._set_text_opacity(0)
 
-        self.popover.set_halign(alignment)
-        self._show_popover(rectangle)
+    @staticmethod
+    def _mix_holes(old_hole, hole, amount):
+        """One with nowhere to come from opens in its place, and one with nowhere to go closes where it was."""
 
-    def _show_popover(self, rectangle):
+        def closed(other):
+            left, top, width, height = other
+            return left + width / 2, top + height / 2, 0, 0
 
-        self.popover.set_pointing_to(rectangle)
-        self.popover.popup()
-        self.next_button.grab_focus()
-        self._moving = False
+        if hole is None:
+            hole = closed(old_hole)
+
+        elif not old_hole[2]:
+            old_hole = closed(hole)
+
+        return tuple(_mix(start, end, amount) for start, end in zip(old_hole, hole))
+
+    @staticmethod
+    def _mix_tails(old_tail, tail, amount):
+        """It goes along its side. To another side, it hides in the first half and comes out in the second."""
+
+        if old_tail[0] == tail[0]:
+            return (tail[0], *(_mix(start, end, amount) for start, end in zip(old_tail[1:], tail[1:])))
+
+        side, x, y, size = old_tail if amount < 0.5 else tail
+        return side, x, y, size * abs(1 - 2 * amount)
+
+    def _on_arrival(self):
+
+        if self.shown_index != self.index:
+            self._show_text()
+
+        self._set_text_opacity(1)
+
+        if self._goal is not None:
+            self._place(self._goal)
 
     def _focus_next_button(self):
 
@@ -372,12 +467,9 @@ class GuidedTour:
 
         visit, self.visit = self.visit, None
         self._stop_keys()
-        self._clear_targets()
+        self.targets = []
+        self.motion.stop()
         self.spotlight.hide()
-        self._moving = True
-        self.popover.popdown()
-        self.popover.unparent()  # Its parent goes away with the dim
-        self._moving = False
         set_paused(False)
 
         if is_done and self.is_first_time:
@@ -409,7 +501,7 @@ class GuidedTour:
         elif keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
             focus_widget = self.window.widget.get_focus()
 
-            if isinstance(focus_widget, Gtk.Button) and focus_widget.is_ancestor(self.popover):
+            if isinstance(focus_widget, Gtk.Button) and focus_widget.is_ancestor(self.bubble):
                 return False
 
             self.on_next()
@@ -446,9 +538,3 @@ class GuidedTour:
 
     def on_skip(self, *_args):
         self.finish()
-
-    def on_closed(self, *_args):
-
-        # Escape closes the bubble: that's skipping the tour
-        if not self._moving:
-            self.finish()

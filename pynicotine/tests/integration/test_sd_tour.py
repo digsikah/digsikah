@@ -20,6 +20,7 @@ class TourKeysTest(TestCase):
         from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
         from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdtour import GuidedTour  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdtourbubble import TourBubble  # pylint: disable=import-outside-toplevel
 
         if not Gtk.init_check():
             self.skipTest("No display")
@@ -29,9 +30,8 @@ class TourKeysTest(TestCase):
         self.window = Gtk.Window(child=self.entry)
         tour = GuidedTour.__new__(GuidedTour)
         tour.window = Mock(widget=self.window)
-        tour.popover = Gtk.Popover()
         tour.next_button = Gtk.Button()
-        tour.popover.set_child(tour.next_button)
+        tour.bubble = TourBubble(tour.next_button)
         tour.finish, tour.on_next, tour.on_back = Mock(), Mock(), Mock()
         self.tour = tour
 
@@ -57,3 +57,19 @@ class TourKeysTest(TestCase):
         self.assertTrue(self.press(self.keys.KEY_2, self.keys.ModifierType.CONTROL_MASK))
         self.tour.on_next.assert_not_called()
         self.assertFalse(self.press(self.keys.KEY_F4, self.keys.ModifierType.ALT_MASK))
+
+    def test_the_tail_never_leaves_the_edge_of_the_bubble(self):
+        """On its way to a stop on another side it was drawn inside the bubble, over the text"""
+
+        top, left = ("top", 90, 0, 1), ("left", 0, 200, 1)
+
+        for step in range(11):
+            side, x, y, amount = self.tour._mix_tails(top, left, step / 10)  # pylint: disable=protected-access
+            self.assertEqual(0, y if side == "top" else x)
+            self.assertAlmostEqual(abs(1 - step / 5), amount)
+
+    def test_the_light_travels(self):
+
+        mix = self.tour._mix_holes  # pylint: disable=protected-access
+        self.assertEqual((50, 20, 30, 10), mix((0, 20, 20, 10), (100, 20, 40, 10), 0.5))
+        self.assertEqual((105, 25, 10, 10), mix((0, 0, 0, 0), (100, 20, 20, 20), 0.5))

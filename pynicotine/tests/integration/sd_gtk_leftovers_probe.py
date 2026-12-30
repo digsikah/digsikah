@@ -65,7 +65,7 @@ def get_description(widget):
 
     names = []
 
-    while widget is not None and len(names) < 5:
+    while widget is not None and len(names) < 6:
         names.append(".".join([widget.get_css_name(), *widget.get_css_classes()]))
         widget = widget.get_parent()
 

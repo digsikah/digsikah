@@ -152,23 +152,28 @@ def _you():
     return _box(*pieces, spacing=32)
 
 
-class TourArt(Gtk.Stack):
+class TourArt(Gtk.Box):
+    """The background stays while a drawing goes and the next one comes (set_drawing_opacity)."""
 
     __gtype_name__ = "SdTourArt"
 
     def __init__(self):
 
-        super().__init__(height_request=HEIGHT, hhomogeneous=True, overflow=Gtk.Overflow.HIDDEN,
-                         transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=167,
+        super().__init__(height_request=HEIGHT, overflow=Gtk.Overflow.HIDDEN,
                          accessible_role=Gtk.AccessibleRole.PRESENTATION, can_target=False)
         add_css_class(self, "sd-tour-art")
+        self.stack = Gtk.Stack(hhomogeneous=True, hexpand=True, vexpand=True)
+        self.append(self.stack)
 
         for art_id, create in (("search", _search), ("transfers", _transfers), ("collection", _collection),
                                ("myshares", _myshares), ("social", _social), ("you", _you)):
             drawing = create()
             drawing.set_halign(Gtk.Align.CENTER)
             drawing.set_valign(Gtk.Align.CENTER)
-            self.add_named(drawing, art_id)
+            self.stack.add_named(drawing, art_id)
 
     def show_drawing(self, art_id):
-        self.set_visible_child_name(art_id)
+        self.stack.set_visible_child_name(art_id)
+
+    def set_drawing_opacity(self, opacity):
+        self.stack.set_opacity(opacity)

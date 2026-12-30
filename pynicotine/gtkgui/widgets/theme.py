@@ -1338,7 +1338,7 @@ def _on_popover_show(popover, *_args):
     return True
 
 
-TAILED_POPOVERS = ("sd-tour-popover", "sd-teaching-tip")
+TAILED_POPOVERS = ("sd-teaching-tip",)
 FLYOUT_GAP = 8  # Between a button and its flyout (Windows guidelines, content basics)
 FIELD_LIST_GAP = 4  # Between a field and its own list, which belongs to it
 SUBMENU_RISE = 2  # How far above its row a submenu starts, so its first row is level with it (WinUI, 3 px lower)

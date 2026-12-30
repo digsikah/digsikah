@@ -72,13 +72,18 @@ def _is_inside(widget, css_class):
     return False
 
 
+def is_surface(widget):
+    """What floats over the rest: a popover, and the bubble of the guided tour, which is painted inside the window."""
+    return isinstance(widget, Gtk.Popover) or widget.has_css_class("sd-tour-box")
+
+
 def walk(widget, popovers=False):
-    """Every widget on screen inside this one. A popover is a surface of its own: it's looked at apart."""
+    """Every widget on screen inside this one. What floats is a surface of its own: it's looked at apart."""
 
     child = widget.get_first_child()
 
     while child is not None:
-        if child.get_mapped() and (popovers or not isinstance(child, Gtk.Popover)):
+        if child.get_mapped() and (popovers or not is_surface(child)):
             yield child
             yield from walk(child, popovers)
 

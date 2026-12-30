@@ -298,13 +298,11 @@ window {
     color: var(--sd-t0);
 }
 /* Menus and floating bubbles (popovers) don't inherit the window's font and came out at GTK's size (10 pt = 13.3 px),
-   off the ramp and not following Settings › Appearance. They take the main window's size (List, 12), like the ··· menu;
-   the guided tour, Body (14) */
+   off the ramp and not following Settings › Appearance. They take the main window's size (List, 12), like the ··· menu */
 popover {
     font-family: "Segoe UI Variable Text", "Segoe UI", "Twemoji Country Flags", sans-serif;
     font-size: var(--sd-fs-list);
 }
-popover.sd-tour-popover { font-size: var(--sd-fs-body); }
 /* Segoe UI leaves more room above the letters than below: centred, a text sits a pixel lower than the icon, the box or
    the button around it. Every text goes up that pixel, so what is centred looks centred without moving anything by hand
    (WinUI does it with the 5 px above and 6 below of its buttons). Don't undo it in one place: test_sd_optical measures
@@ -1885,19 +1883,19 @@ button.sd-swatch-pissarra { background-color: #7d8b99; background-image: none; }
 
 /* Guided tour */
 /* The bubble of the guided tour: the same tone as the teaching tips, larger, with a drawing on top */
-popover.sd-tour-popover > contents, popover.sd-tour-popover > arrow {
-    background-color: var(--sd-tip);
-    border-color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fly));
+.sd-tour-bubble { color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fly)); }  /* the edge of its tail */
+.sd-tour-box {
+    border: 1px solid color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fly)); border-radius: 8px;
+    background-color: var(--sd-tip); box-shadow: var(--sd-tip-shadow); color: var(--sd-t0); font-size: var(--sd-fs-body);
 }
-popover.sd-tour-popover > contents { padding: 0; box-shadow: var(--sd-tip-shadow); }
-popover.sd-tour-popover > arrow { min-width: 14px; min-height: 7px; }
-popover.sd-tour-popover.sd-on-art > arrow { background-color: var(--sd-fly); }
+.sd-tour-tail { color: var(--sd-tip); }
+.sd-tour-tail.sd-on-art { color: var(--sd-fly); }
 .sd-tour { padding: 16px 16px 12px 16px; }
 .sd-tour-title { font-weight: 600; font-size: var(--sd-fs-subtitle); color: var(--sd-t00); }
 .sd-tour-text { margin-top: 4px; margin-bottom: 1px; }
 .sd-tour-footer { margin-top: 16px; }
 .sd-tour-counter { font-size: var(--sd-fs-small); color: color-mix(in srgb, var(--sd-t0) 78%, transparent); }
-popover.sd-tour-popover button.sd-tip-close {
+.sd-tour-box button.sd-tip-close {
     min-width: 32px; min-height: 28px; padding: 4px 0 0 0; margin: -4px -12px -4px 0; border-radius: 4px;
     -gtk-icon-size: 10px; color: color-mix(in srgb, var(--sd-t0) 80%, transparent);
 }

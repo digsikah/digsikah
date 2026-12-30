@@ -23,7 +23,7 @@ FLOATING_SURFACES = {
     ":not(.tiled-bottom)",
     ".sd-player-window .sd-player-large-cover",
     "popover.sd-add-songs scrolledwindow",  # what scrolls, down to the edge of its flyout
-    ".sd-tour-art"  # the drawing, up to the top edge of its bubble
+    ".sd-tour-box", ".sd-tour-art"  # the drawing, up to the top edge of its bubble
 }
 
 # Bars, marks and columns of a few px, with 2 px (3 px the scroll bar under the pointer)
