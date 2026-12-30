@@ -203,6 +203,17 @@ class SongListsTest(TestCase):
             self.assertEqual(file_handle.read().splitlines(), [
                 "#EXTM3U", "#EXTINF:62,Someone - Òpera", songs[0].file_path, "#EXTINF:-1,X", songs[1].file_path])
 
+    def test_m3u_with_lines_in_a_title(self):
+        """Each line without "#" is a file to open, so a tag can't add one."""
+
+        file_path = os.path.join(self.folder, "list.m3u8")
+        song = create_song("music/a.mp3", "One\r\nother.mp3\u2028x")
+        write_m3u(file_path, [song], {})
+
+        with open(file_path, encoding="utf-8") as file_handle:
+            self.assertEqual(file_handle.read().splitlines(), [
+                "#EXTM3U", "#EXTINF:-1,Someone - One other.mp3 x", song.file_path])
+
     def test_orders(self):
 
         songs = [

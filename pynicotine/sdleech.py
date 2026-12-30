@@ -11,7 +11,8 @@ itself when they reach it.
 shares nothing, slow them down or deny them.
 - The same minimum applies to you, after a grace period of 30 days.
 - The number of files is whatever their program tells the server. If someone looks like a bot, nothing is
-sent until their real list arrives, and an empty one counts as sharing nothing.
+sent until their real list arrives, and an empty one counts as sharing nothing. The first time that anyone else
+downloads from you, their list is looked at too, but they wait for a minute at most.
 
 People in your groups are never stopped (they replace Nicotine+'s buddies). Based on the Leech Detector plugin of
 Nicotine+, which is a core part here."""
@@ -37,12 +38,15 @@ DAY = 24 * 60 * 60
 BOT_NETWORKS = (ip_network("51.15.0.0/17"), ip_network("51.158.128.0/17"))
 BOT_NAME = re.compile(r"[a-z]+[A-Z][a-z]+[0-9]{4}")
 BOT_NUM_FILES = 1000
+LIST_RETRY_TIME = 5 * 60      # seconds until we ask again for a list that hasn't arrived
+NEW_USER_WAIT = 60            # that someone new waits for us to see their list
+FALSE_NUMBER_TIME = 10 * 60   # and to someone whose number was false, in case they share now
 
 
 class LeechRules:
 
     __slots__ = ("_probed_users", "_last_num_files", "_slowed_users", "_denied_heavy_users",
-                 "_claimed_num_files", "_held_users")
+                 "_claimed_num_files", "_held_users", "_new_users", "_false_numbers")
 
     def __init__(self):
 
@@ -50,6 +54,8 @@ class LeechRules:
         self._last_num_files = {}     # username: last number of shared files we know
         self._claimed_num_files = {}  # username: what the server says, while we wait for the list of a possible bot
         self._held_users = set()      # possible bots: nothing is sent to them until we see their list
+        self._new_users = {}          # username: id of the timer that lets them through
+        self._false_numbers = {}      # username: when their list came empty, whatever number they tell the server
         self._slowed_users = set()
         self._denied_heavy_users = set()
 
@@ -66,7 +72,11 @@ class LeechRules:
         if self.get_minimum() > 0:
             log.add_debug("Leech rules: a minimum of %s shared files to download", self.get_minimum())
 
+        events.schedule(delay=LIST_RETRY_TIME, callback=self._ask_held_users, repeat=True)
+
     def _quit(self):
+        self._false_numbers.clear()
+        self._new_users.clear()
         self._probed_users.clear()
         self._last_num_files.clear()
         self._claimed_num_files.clear()
@@ -75,6 +85,10 @@ class LeechRules:
         self._denied_heavy_users.clear()
 
     def _server_disconnect(self, _msg):
+
+        for username in list(self._new_users):
+            self._stop_wait(username)
+
         self._probed_users.clear()
         self._claimed_num_files.clear()
         self._held_users.clear()
@@ -125,6 +139,42 @@ class LeechRules:
         """Their files wait in the queue until we see what they share."""
         return username in self._held_users
 
+    def _needs_list(self, username, num_files=None, ip_address=None):
+        """The number they tell the server isn't enough for them."""
+
+        return (username in self._false_numbers or self.looks_like_bot(username, num_files, ip_address)) and (
+            not self._is_in_my_groups(username))
+
+    def _ask_held_users(self):
+        """Someone who does share must not wait forever because their list got lost on its way."""
+
+        for username in sorted(self._held_users):
+            if (self._probed_users.get(username) == "requesting_shares"
+                    and core.uploads is not None and core.uploads.queued_users.get(username)):
+                core.userbrowse.request_user_shares(username)
+
+    def _is_new(self, username):
+        """They haven't downloaded anything from us yet."""
+
+        if self.is_disabled() or self._is_in_my_groups(username):
+            return False
+
+        database = core.souldigger.db if core.souldigger is not None else None
+        return database is not None and database.is_open and not database.has_downloaded_from_me(username)
+
+    def _stop_wait(self, username):
+
+        timer_id = self._new_users.pop(username, None)
+
+        if timer_id is not None:
+            events.cancel_scheduled(timer_id)
+
+    def _let_new_user_through(self, username):
+        """Their list is taking too long, and nothing else is odd about them. If it arrives later, it still counts."""
+
+        if self._new_users.pop(username, None) is not None:
+            self._release(username)
+
     def _release(self, username):
 
         if username not in self._held_users:
@@ -155,8 +205,13 @@ class LeechRules:
 
         self._probed_users[username] = "requesting_stats"
 
-        if self.looks_like_bot(username, ip_address=ip_address) and not self._is_in_my_groups(username):
+        if self._needs_list(username, ip_address=ip_address):
             self._held_users.add(username)
+
+        elif self._is_new(username):
+            self._held_users.add(username)
+            self._new_users[username] = events.schedule(
+                delay=NEW_USER_WAIT, callback=self._let_new_user_through, callback_args=(username,))
 
         if core.users is not None and username in core.users.watched:
             # Stats from earlier could be outdated by now
@@ -174,9 +229,20 @@ class LeechRules:
             # Waiting for the real list, the server's number doesn't count
             return
 
-        if source != "peer" and state == "requesting_stats" and (
-                self.is_held(username)
-                or (self.looks_like_bot(username, num_files) and not self._is_in_my_groups(username))):
+        if (source != "peer" and state == "leecher" and username in self._false_numbers
+                and time.monotonic() - self._false_numbers[username] < FALSE_NUMBER_TIME):
+            # We saw their list a moment ago, and it was empty: the server's number doesn't let them in
+            return
+
+        is_new = username in self._new_users
+        is_suspect = (self.is_held(username) and not is_new) or self._needs_list(username, num_files)
+
+        if is_new and (source == "peer" or is_suspect or num_files < self.get_minimum()):
+            # Known now, or there's a reason to wait for as long as it takes
+            self._stop_wait(username)
+            is_new = False
+
+        if source != "peer" and state in {"requesting_stats", "leecher"} and num_files > 0 and (is_suspect or is_new):
             self._probed_users[username] = "requesting_shares"
             self._claimed_num_files[username] = num_files
             self._held_users.add(username)
@@ -187,6 +253,11 @@ class LeechRules:
             # SoulseekQt only sends the number of shared files to the server once on
             # startup. Look at the real list before deciding.
             self._probed_users[username] = "requesting_shares"
+
+            if self.get_minimum() > 0 and not self._is_in_my_groups(username):
+                # A program that never answers must not get more than one that says the truth
+                self._held_users.add(username)
+
             core.userbrowse.request_user_shares(username)
             return
 
@@ -194,9 +265,13 @@ class LeechRules:
 
         if num_files > 0:
             # Their list has something: they are judged by the number of the server, like everyone else
+            if source == "peer":
+                self._false_numbers.pop(username, None)
+
             num_files = max(num_files, claimed_num_files)
 
         elif claimed_num_files > 0:
+            self._false_numbers[username] = time.monotonic()
             log.add_debug("Leech rules: %s says they share %s files, but their list is empty",
                           (username, claimed_num_files))
 
@@ -221,11 +296,14 @@ class LeechRules:
                         {"user": username, "num": humanize(num_files)})
             return
 
+        if state != "leecher":
+            # Their number arrives again each time they ask for a file
+            log.add(ngettext("%(user)s only shares %(num)s file (minimum %(minimum)s): uploads denied",
+                             "%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied", num_files),
+                    {"user": username, "num": humanize(num_files), "minimum": humanize(minimum)})
+
         self._probed_users[username] = "leecher"
         self._held_users.discard(username)
-        log.add(ngettext("%(user)s only shares %(num)s file (minimum %(minimum)s): uploads denied",
-                         "%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied", num_files),
-                {"user": username, "num": humanize(num_files), "minimum": humanize(minimum)})
         self.deny_uploads(username)
         self.message_leecher(username)
 

@@ -316,7 +316,8 @@ def write_m3u(file_path, songs, durations):
 
     for song in songs:
         duration = durations.get(song.file_path)
-        text = " - ".join(filter(None, (song.artist, song.title)))
+        # In one line, whatever the tags say: the next line is the path of a file to open
+        text = " ".join(" - ".join(filter(None, (song.artist, song.title))).split())
         lines += [f"#EXTINF:{round(duration) if duration else -1},{text}", song.file_path]
 
     with open(encode_path(file_path), "w", encoding="utf-8", newline="\n") as file_handle:

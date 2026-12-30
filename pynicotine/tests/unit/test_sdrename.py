@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import time
+
 from unittest import TestCase
 
 from pynicotine.config import config
@@ -70,6 +72,13 @@ class RenameNamesTest(TestCase):
             sdrename.get_file_name("a.mp3", {"title": "Remember", "track": "03"},
                                    pattern="{track} - {artist} - {title}"),
             "03 - Remember.mp3")
+
+    def test_many_spaces_take_no_time(self):
+
+        start_time = time.monotonic()
+        values = {"artist": "a" + " " * 5000 + "b", "album": "", "year": "", "title": "", "track": ""}
+        sdrename.get_folder_parts("x", values)
+        self.assertLess(time.monotonic() - start_time, 2)
 
     def test_brackets_and_dashes_of_a_tag_stay(self):
         values = {"artist": "Sigur Rós", "album": "( )", "year": "2002", "title": "Untitled - 1", "track": "01"}

@@ -167,3 +167,16 @@ class EmbedTest(TestCase):
         self.assertEqual(self._read(file_path), b"<html>not a song</html>")
         self.assertFalse(sdembed.can_embed("song.ape"))
         self.assertEqual(sdembed.embed_cover("song.ape", JPEG), sdembed.NOT_POSSIBLE)
+
+    def test_more_places_than_there_is_room_for(self):
+        """The song says that it has billions of pieces of sound: that much memory isn't asked for."""
+
+        file_path = self._copy_song("m4a")
+        data = self._read(file_path)
+        position = data.index(b"stco") + 8
+
+        with open(file_path, "wb") as file_handle:
+            file_handle.write(data[:position] + b"\xff" * 4 + data[position + 4:])
+
+        with self.assertRaises(sdembed.UnknownSoundError):
+            sdembed.hash_sound(file_path)
