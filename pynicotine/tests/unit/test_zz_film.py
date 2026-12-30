@@ -105,7 +105,7 @@ def director(folder):
     user32.MoveWindow(other, 0, 0, 1010, 700, True)
     time.sleep(1)
 
-    for size in ("floating", "maximized"):
+    for size in ("maximized",):
         if size == "maximized":
             for handle in (ours, other):
                 user32.ShowWindow(handle, 3)
@@ -117,7 +117,7 @@ def director(folder):
             user32.ShowWindow(handle, 9)
             time.sleep(1.2)
 
-            for turn in "123":
+            for turn in "12":
                 film(f"{label}-{size}-min{turn}", post(handle, 0xF020))
                 time.sleep(0.5)
                 film(f"{label}-{size}-res{turn}", post(handle, 0xF120))
@@ -131,7 +131,7 @@ def director(folder):
         point(icon)
         time.sleep(1.2)
 
-        for turn in "123":
+        for turn in "12":
             film(f"{label}-click-min{turn}", click)
             print("PROBE iconic", user32.IsIconic(handle), flush=True)
             time.sleep(1)
@@ -275,7 +275,7 @@ def drive(folder):
             fill(self)
             clock = self.widget.get_frame_clock()
             self.widget.connect("notify::is-active", lambda *_a: print("PROBE did", now(), "notified-active", "took", 0, flush=True))
-            self.widget.connect("state-flags-changed", lambda *_a: print("PROBE did", now(), "flags", "took", 0, flush=True))
+            self.widget.connect("state-flags-changed", lambda *_a: print("PROBE did", now(), "flags", str(_a[1]).replace(" ", ""), "->", str(self.widget.get_state_flags()).replace(" ", ""), "took", 0, flush=True))
             self.widget.connect("notify::suspended", lambda *_a: print("PROBE did", now(), "suspended", self.widget.is_suspended(), "took", 0, flush=True))
             self.widget.connect("notify::focus-widget", lambda *_a: print("PROBE did", now(), "focus", "took", 0, flush=True))
             begun = [0]
@@ -283,6 +283,26 @@ def drive(folder):
             clock.connect("after-paint", lambda *_a: print("PROBE paint", begun[0], "took", round(now() - begun[0], 1),
                                                            flush=True))
             GLib.timeout_add(1500, self.sd_player.toggle)
+
+            def count(widget):
+                child, total = widget.get_first_child(), 1
+                while child:
+                    total += count(child)
+                    child = child.get_next_sibling()
+                return total
+
+            def cost():
+                from gi.repository import Gtk
+                print("PROBE widgets", count(self.widget), flush=True)
+                for turn in range(3):
+                    start = now()
+                    self.widget.set_state_flags(Gtk.StateFlags.BACKDROP, False)
+                    middle = now()
+                    self.widget.unset_state_flags(Gtk.StateFlags.BACKDROP)
+                    print("PROBE cost backdrop", round(middle - start, 1), round(now() - middle, 1), flush=True)
+                return False
+
+            GLib.timeout_add(4000, cost)
             return False
 
         GLib.timeout_add(3000, ready)
