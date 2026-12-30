@@ -222,6 +222,13 @@ class CallWhenThereTest(WindowTest):
             self.assertEqual([button.get_active() for button in self.buttons],
                              [number == chosen for number in range(3)])
 
+    def test_a_press_of_another_control(self):
+        """If the mouse jumps, it can come with a place far from the bar: nothing is chosen."""
+
+        self.assertFalse(self._press(self.selector.get_width() + 300, 5))
+        self.assertFalse(self._press(5, -40))
+        self.assertTrue(self.buttons[0].get_active())
+
     def test_a_piece_that_is_off(self):
 
         self.buttons[2].set_sensitive(False)

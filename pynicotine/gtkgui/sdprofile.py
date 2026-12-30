@@ -48,6 +48,7 @@ from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.widgets.columnview import format_quality
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
@@ -2581,10 +2582,11 @@ class OwnProfileView:
         return " · ".join(numbers)
 
     def _build_covers(self, albums, num_rows, on_remove=None):
-        """Albums by their cover: [(folder, album, title, artist)]. A click opens them in "Your collection".
-        on_remove(folder) puts a ✕ on each."""
+        """Albums by their cover: [(folder, album, title, artist)]. A click opens them in "Your collection", and their
+        menu is the same as there. on_remove(folder) puts a ✕ on each."""
 
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12, valign=Gtk.Align.START)
+        self.collection_page.add_actions(grid)
         albums = albums[:num_rows * LATEST_COLUMNS]
 
         for index in range(max(LATEST_COLUMNS, len(albums))):
@@ -2620,6 +2622,7 @@ class OwnProfileView:
                 button.set_focusable(False)
             else:
                 button.connect("clicked", lambda _button, path=folder_path: self._open_album(path))
+                add_context_click(button, partial(self._popup_album_menu, button, folder_path))
 
             if on_remove is not None:
                 overlay = Gtk.Overlay(child=button)
@@ -2635,6 +2638,10 @@ class OwnProfileView:
 
         if not self.collection_page.show_folder(folder_path):
             self.show_shares(folder_path)
+
+    def _popup_album_menu(self, button, folder_path, pos_x, pos_y):
+        return self.collection_page.popup_item_menu(
+            button, self.collection_page.get_folder_album(folder_path), pos_x, pos_y)
 
     def _get_cover_size(self):
         """As wide as its column."""

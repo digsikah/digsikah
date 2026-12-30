@@ -32,6 +32,7 @@ EASE = bezier(0.25, 0.1, 0.25, 1)
 ARRIVED = 3                       # px: with this left, nobody sees it isn't there yet
 KNOCK = 2.5               # px that each side of the piece gives way
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
+EDGE = 8                 # px outside the bar where a press is still meant for it
 
 
 class SelectorBar(ChoiceBox):
@@ -138,7 +139,7 @@ class SelectorBar(ChoiceBox):
 
     def _on_pressed(self, gesture, _num_press, x, y):
 
-        if not self.contains(x, y):
+        if not (-EDGE <= x <= self.get_width() + EDGE and -EDGE <= y <= self.get_height() + EDGE):
             # The mouse jumped here from a control elsewhere, and GTK still thinks that it's over this one
             return
 

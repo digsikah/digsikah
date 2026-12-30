@@ -252,6 +252,7 @@ def main():
             """"Your collection": jumping, finding, opening an album and coming back, and an album that plays whole."""
 
             # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui import sdcollectionpage
             from pynicotine.sdcollectionitems import create_items
 
             albums = [(f"/m/{number}", [f"/m/{number}/1.flac", f"/m/{number}/2.flac"]) for number in range(120)]
@@ -307,6 +308,11 @@ def main():
             own.go_back()
             steps["from_profile"].append(own.page_id)
             steps["not_an_album"] = page.show_folder("/m")
+            # With the same menu as there
+            with patch.object(sdcollectionpage, "popup_menu_at") as popup:
+                button = own.latest_covers[0]
+                steps["profile_menu"] = [own._popup_album_menu(button, folder, 0, 0)  # pylint: disable=protected-access
+                                         for folder in ("/m/7", "/m")] + [popup.call_count]
             own.show("collection")
 
             # What isn't shared any more goes

@@ -1218,15 +1218,15 @@ class CollectionPage:
         self.adaptive = AdaptiveWidth(content, 480, self.on_width)
         self.adaptive.set_vexpand(True)
         self.widget = Clamp(self.adaptive, own_profile.WIDE_CONTENT_WIDTH)
-        self._create_actions(self.widget)
+        self.add_actions(self.widget)
 
         self.has_played = False
         self._played_list = (None, ())  # (id of the list you put to play last, its songs in the order they play)
         self.played_songs = PlayedSongs(get_database, self.lists.lists.find_song)
         self.album_page = AlbumPage(self)
         self.artist_page = ArtistPage(self)
-        self._create_actions(self.album_page.widget)
-        self._create_actions(self.artist_page.widget)
+        self.add_actions(self.album_page.widget)
+        self.add_actions(self.artist_page.widget)
         self.artist_page.create_actions(self.widget)
         self._set_kind(self.kind)
         events.connect("shares-ready", self.on_shares_ready)
@@ -4341,20 +4341,26 @@ class CollectionPage:
         return True
 
     def show_folder(self, folder_path):
-        """The album in this folder. False if its songs aren't one, or if the tags are still being read."""
+        """The page of the album in this folder. False if there's none."""
+
+        album = self.get_folder_album(folder_path)
+
+        if album is None:
+            return False
+
+        self.show_album(album)
+        return True
+
+    def get_folder_album(self, folder_path):
+        """The album in this folder. None if its songs aren't one, or if the tags are still being read."""
 
         if not self.load_items():
-            return False
+            return None
 
         folder_path = os.path.normpath(folder_path)
         albums = [item for item in self.items[ALBUMS]
                   if folder_path in map(os.path.normpath, item.folder_paths)]
-
-        if len(albums) != 1:
-            return False
-
-        self.show_album(albums[0])
-        return True
+        return albums[0] if len(albums) == 1 else None
 
     def show_file(self, file_path, is_here=False):
         """Goes to a song: in its album, or among the loose ones. False if it isn't known yet, or not at all.
@@ -4636,7 +4642,8 @@ class CollectionPage:
         popup_menu_at(widget, menu, pos_x, pos_y)
         return True
 
-    def _create_actions(self, widget):
+    def add_actions(self, widget):
+        """Those of its menus, for a widget where they open."""
 
         group = Gio.SimpleActionGroup()
 

@@ -161,6 +161,7 @@ class ProfileTest(TestCase):
         self.assertEqual(steps["found"], ["2", "0", "1", "1"])
         self.assertEqual(steps["from_profile"], ["album", "Back to your profile", "Title 7", "Title 7", "profile"])
         self.assertFalse(steps["not_an_album"])
+        self.assertEqual(steps["profile_menu"], [True, False, 1])
         self.assertFalse(steps["empty"])
 
     def test_an_album_plays_whole(self):
