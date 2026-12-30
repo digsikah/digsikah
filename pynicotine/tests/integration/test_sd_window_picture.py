@@ -57,6 +57,19 @@ class WindowPictureTest(TestCase):
         self.assertGreater(middle, 10)
         self.assertLess(middle, 60)
 
+    def test_pale_letters_get_their_contrast_back(self):
+
+        from pynicotine.gtkgui.sdwindowpicture import sharpen  # pylint: disable=import-outside-toplevel
+
+        # A pale column over a dark background
+        data = b"".join(b"\x78\x78\x78\xff" if x == 4 else b"\x20\x20\x20\xff" for _y in range(6) for x in range(9))
+        picture = sharpen(GdkPixbuf.Pixbuf.new_from_bytes(
+            GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8, 9, 6, 36))
+        data = picture.read_pixel_bytes().get_data()
+        self.assertGreater(data[36 * 3 + 4 * 4], 0x90)
+        self.assertEqual(data[36 * 3 + 4 * 7], 0x20)  # Where it's flat, the same as before
+        self.assertEqual(set(data[3::4]), {255})
+
     def test_the_window_is_whole_and_opaque(self):
 
         from pynicotine.gtkgui.sdwindowpicture import draw_window  # pylint: disable=import-outside-toplevel

@@ -4,10 +4,11 @@
 """The window in small that Windows shows with the pointer over Digsikah in the taskbar.
 
 By itself, Windows makes it smaller by skipping pixels, and the text is left as loose dots. Here each pixel is the
-average of all those that it stands for, so that words can still be made out.
+average of all those that it stands for, so that words can still be made out. The average leaves thin letters pale, and
+they get their contrast back.
 
-Windows keeps the last one and doesn't say when it's looked at, so Explorer tells when it shows the window that has it, or
-that of Alt+Tab: only then is it drawn again, and every second while it's in sight. The rest of the time it costs
+Windows keeps the last one and doesn't say when it's looked at, so Explorer tells when it shows the window that has it,
+or that of Alt+Tab: only then is it drawn again, and every second while it's in sight. The rest of the time it costs
 nothing."""
 
 import sys
@@ -81,6 +82,23 @@ def make_smaller(picture, max_width, max_height):
     ratio = min(max_width / picture.get_width(), max_height / picture.get_height(), 1)
     width, height = max(1, int(picture.get_width() * ratio)), max(1, int(picture.get_height() * ratio))
     return picture.scale_simple(width, height, GdkPixbuf.InterpType.BILINEAR)
+
+
+def sharpen(picture):
+    """Each pixel, further from the four around it. Only for small and opaque pictures."""
+
+    width, height, stride = picture.get_width(), picture.get_height(), picture.get_rowstride()
+    data = picture.read_pixel_bytes().get_data()
+    data = b"".join(data[row * stride:row * stride + width * 4] for row in range(height))
+    row = width * 4
+    left, right = data[:4] + data[:-4], data[4:] + data[-4:]
+    above, below = data[:row] + data[:-row], data[row:] + data[-row:]
+    # What each sum becomes, from -4 * 255 to 8 * 255. The negative ones are read from the end
+    values = bytes(min(255, total // 4) for total in range(8 * 255 + 1)) + bytes(4 * 255)
+    data = bytes([values[8 * own - a - b - c - d]
+                  for own, a, b, c, d in zip(data, left, right, above, below, strict=True)])
+    return GdkPixbuf.Pixbuf.new_from_bytes(
+        GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8, width, height, row)
 
 
 class WindowPicture:
@@ -250,7 +268,7 @@ class WindowPicture:
     def send_small(self, max_width, max_height):
 
         picture = draw_window(self.window, content=self._content)
-        bitmap = self._create_bitmap(make_smaller(picture, max_width, max_height))
+        bitmap = self._create_bitmap(sharpen(make_smaller(picture, max_width, max_height)))
 
         try:
             self._dwmapi.DwmSetIconicThumbnail(self._handle, bitmap, 0)
