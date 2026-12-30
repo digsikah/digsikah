@@ -25,6 +25,7 @@ from pynicotine.gtkgui.application import GTK_GUI_FOLDER_PATH
 from pynicotine.gtkgui.application import GTK_MINOR_VERSION
 from pynicotine.gtkgui.application import LIBADWAITA_API_VERSION
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeepicons import keep_icons
 from pynicotine.logfacility import log
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import UserStatus
@@ -879,11 +880,15 @@ def load_custom_icons(update=False):
 def load_icons():
     """Load custom icons necessary for the application to function."""
 
-    paths = (
-        config.data_folder_path,  # Custom internal icon theme
+    paths = [
         os.path.join(GTK_GUI_FOLDER_PATH, "icons"),  # Support running from folder, as well as macOS and Windows
         os.path.join(sys.prefix, "share", "icons")  # Support Python venv
-    )
+    ]
+
+    if config.sections["ui"]["icontheme"]:
+        # Custom internal icon theme. Only then: GTK reads all icons again each time a folder of these changes, and the
+        # one with our data does all the time
+        paths.insert(0, config.data_folder_path)
 
     for path in paths:
         if GTK_API_VERSION >= 4:
@@ -892,6 +897,7 @@ def load_icons():
             ICON_THEME.append_search_path(path)
 
     load_custom_icons()
+    _keep_icons()
 
 
 def get_flag_icon_name(country_code):
@@ -933,8 +939,24 @@ def get_file_type_icon_name(basename):
     return "folder-documents-symbolic"
 
 
+_icon_keeper = {"idle_id": None}
+
+
+def _keep_icons():
+    """Once for all the changes in a row, as when the program starts."""
+
+    def keep():
+        _icon_keeper["idle_id"] = None
+        keep_icons(ICON_THEME, pynicotine.__application_id__, get_ui_scale())
+        return GLib.SOURCE_REMOVE
+
+    if GTK_API_VERSION >= 4 and _icon_keeper["idle_id"] is None:
+        _icon_keeper["idle_id"] = GLib.idle_add(keep)
+
+
 def on_icon_theme_changed(*_args):
     load_custom_icons()
+    _keep_icons()
 
 
 ICON_THEME.connect("changed", on_icon_theme_changed)

@@ -175,9 +175,11 @@ class SocialTest(TestCase):
                               f"[ui]\nwidth = {width}\nheight = {height}\n"
                               f"[souldigger]\nwindow_size_set = True\n{more_config}")
 
-        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_social_probe", output_path,
-                        f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
-                       timeout=120, check=False, cwd=REPO_PATH, env={**os.environ, "SOULDIGGER_UI_SCALE": scale})
+        process = subprocess.run(
+            [sys.executable, "-m", "pynicotine.tests.integration.sd_social_probe", output_path,
+             f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+            timeout=120, check=False, cwd=REPO_PATH, env={**os.environ, "SOULDIGGER_UI_SCALE": scale})
+        self.assertEqual(process.returncode, 0, "The program closed by itself (-11 is a segmentation fault)")
 
         with open(output_path, encoding="utf-8") as file_handle:
             results = json.load(file_handle)
