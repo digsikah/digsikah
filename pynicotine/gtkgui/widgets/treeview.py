@@ -1229,6 +1229,13 @@ def create_grouping_menu(window, active_mode, callback):
     return menu
 
 
+def remove_grouping_menu(window, menu):
+    """The window keeps its action, and the action has the list, until you close the program."""
+
+    action_name = menu.get_item_attribute_value(0, "action", None).get_string()
+    window.widget.remove_action(action_name.partition(".")[2])
+
+
 def set_treeview_selected_row(treeview, bin_x, bin_y):
     """Handles row selection when right-clicking in a treeview."""
 

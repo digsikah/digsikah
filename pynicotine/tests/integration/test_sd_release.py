@@ -337,3 +337,132 @@ class ReleaseTest(TestCase):
                 GLib.MainContext.default().iteration(True)
 
         self.assertIsNone(reference())
+
+    def wait_until_freed(self, references):
+
+        end_time = time.monotonic() + 5
+
+        while any(reference() is not None for reference in references) and time.monotonic() < end_time:
+            self.settle()
+            time.sleep(0.02)
+
+        self.assertEqual([reference() for reference in references], [None] * len(references))
+
+    def test_a_page_made_from_a_ui_file(self):
+        """PyGObject never frees the functions it gives to a Gtk.Builder: they had the page."""
+
+        from pynicotine.gtkgui.widgets import ui
+
+        class Page:
+
+            clicks = 0
+
+            def __init__(self):
+                self.button, = ui.load(scope=self, path="test.ui")
+
+            def on_click(self, *_args):
+                Page.clicks += 1
+
+        content = ('<interface><object class="GtkButton" id="button">'
+                   '<signal name="clicked" handler="on_click"/></object></interface>')
+
+        with patch.dict(ui.ui_data, {"test.ui": content}):
+            page = Page()
+
+        page.button.emit("clicked")
+        self.assertEqual(Page.clicks, 1)
+
+        button = page.button
+        reference = weakref.ref(page)
+        del page
+        self.wait_until_freed([reference])
+        button.emit("clicked")
+        self.assertEqual(Page.clicks, 1)
+
+    def test_a_folder_taken_out_of_a_list(self):
+        """It has its files, and each file has it: closing the list later didn't free them."""
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
+
+        window = Gtk.Window(default_width=300, default_height=300)
+        self.addCleanup(window.destroy)
+        scrolled = Gtk.ScrolledWindow()
+        window.set_child(scrolled)
+        window.present()
+        view = ColumnTreeView(window, parent=scrolled, has_tree=True, columns={
+            "name": {"column_type": "text", "title": "Name", "default_sort_type": "ascending"},
+            "id": {"data_type": str, "iterator_key": True, "column_type": "text", "title": "Id"}})
+        self.addCleanup(view.destroy)
+
+        def add_folder():
+
+            parent = view.add_row(["Folder", "folder"])
+            view.add_row(["File", "file"], parent_iterator=parent)
+            view.expand_all_rows()
+            self.settle()
+            return [weakref.ref(view.iterators[key]) for key in ("folder", "file")]
+
+        for is_cleared_at_once in (False, True):
+            with self.subTest(is_cleared_at_once=is_cleared_at_once):
+                references = add_folder()
+                view.remove_row(view.iterators["folder"])
+
+                if is_cleared_at_once:
+                    view.clear()
+
+                self.wait_until_freed(references)
+
+    def test_the_menu_that_groups_a_list(self):
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
+        from pynicotine.gtkgui.widgets.treeview import remove_grouping_menu
+
+        widget = Gtk.ApplicationWindow()
+        self.addCleanup(widget.destroy)
+        window = SimpleNamespace(widget=widget, add_action=widget.add_action)
+        menu = create_grouping_menu(window, "ungrouped", lambda *_args: None)
+        self.assertEqual(len(widget.list_actions()), 1)
+
+        remove_grouping_menu(window, menu)
+        self.assertEqual(widget.list_actions(), [])
+
+    def test_the_list_of_history(self):
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.sdhistorylist import HistoryList
+        from pynicotine.gtkgui.widgets.sdrelease import release_page
+
+        window = Gtk.Window(default_width=900, default_height=400)
+        self.addCleanup(window.destroy)
+        window.present()
+
+        for name in ("sdhistorylist.is_banned", "sdusers.update_banned_name", "sdusers.update_banned_mark"):
+            patcher = patch(f"pynicotine.gtkgui.{name}", return_value=False)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+        rows = [{"username": "anna", "virtual_path": f"Music\\Album {number // 3}\\{number}.flac", "size": 1000,
+                 "finished_at": 1000 - number, "result": "done"} for number in range(9)]
+
+        for is_shown in (True, False):
+            with self.subTest(is_shown=is_shown):
+                history_list = HistoryList(
+                    SimpleNamespace(window=SimpleNamespace(widget=window)), rows, False,
+                    describe_result=lambda _row: ("Done", "ok"), format_when=str, get_file_text=str,
+                    setup_name=lambda _label: None)
+                history_list.update(lambda _row: True, lambda _row: True, is_searching=False)
+
+                if is_shown:
+                    window.set_child(history_list)
+
+                    while not history_list._labels:
+                        self.settle()
+
+                references = [weakref.ref(item) for item in (
+                    history_list, history_list.view, *(label.sd_cell_child for label in history_list._labels))]
+                window.set_child(None)
+                release_page(history_list)
+                del history_list
+                self.wait_until_freed(references)

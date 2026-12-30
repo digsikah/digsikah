@@ -464,7 +464,7 @@ class RowReorder:
         outline = Gsk.RoundedRect()
         outline.init_from_rect(
             Graphene.Rect().init(bounds.get_x() + inset, top, bounds.get_width() - 2 * inset, bounds.get_height()),
-            LIFT_RADIUS * scale * self._lift)
+            round(LIFT_RADIUS * scale * self._lift))  # GTK keeps the shadow of each radius until you close the program
 
         for offset_y, blur, opacity in SHADOWS:
             color = Gdk.RGBA(0, 0, 0, opacity * self._lift)
