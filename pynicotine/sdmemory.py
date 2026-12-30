@@ -11,6 +11,8 @@ import ctypes
 import sys
 import time
 
+from functools import lru_cache
+
 MIN_INTERVAL = 60       # seconds
 MANY_BLOCKS = 5000      # of Python, more or fewer than the last time: something was opened or closed
 
@@ -23,12 +25,12 @@ HEAP_OPTIMIZE_RESOURCES = 3  # of HeapSetInformation, since Windows 8.1
 
 
 class _State:
-    give_back = None
     next_time = 0
     num_blocks = 0
 
 
-def _find_function():
+@lru_cache(maxsize=1)
+def _get_function():
     """What asks for it in this system, or something that does nothing."""
 
     try:
@@ -50,10 +52,7 @@ def _find_function():
 def give_back():
     """At once. Returns whether the system did it."""
 
-    if _State.give_back is None:
-        _State.give_back = _find_function()
-
-    return bool(_State.give_back())
+    return bool(_get_function()())
 
 
 def give_back_if_needed():
