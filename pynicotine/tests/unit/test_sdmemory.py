@@ -76,7 +76,8 @@ class MemoryTest(TestCase):
     @skipUnless(sys.platform in {"linux", "win32"}, "The other systems don't have it")
     def test_it_goes_back(self):
 
-        result = subprocess.run([sys.executable, "-c", PROGRAM], capture_output=True, text=True, timeout=60, check=False)
+        result = subprocess.run(
+            [sys.executable, "-c", PROGRAM], capture_output=True, text=True, timeout=60, check=False)
         print("full, before, after (MB), ms, done:", result.stdout.strip(), file=sys.stderr)
         full, before, after, _duration, was_done = map(int, result.stdout.split())
 
