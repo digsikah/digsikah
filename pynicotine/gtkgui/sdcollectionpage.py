@@ -1730,7 +1730,8 @@ class CollectionPage:
 
         self._open_next_kind()
 
-        if self.jump_motion.is_held:
+        if self.jump_motion.is_held or self.is_reviewing:
+            # The list isn't in sight
             return False
 
         if self.kind == LISTENED:
@@ -2326,8 +2327,9 @@ class CollectionPage:
         if self.kind != ARTISTS or not unseen and not self.review.is_open:
             self.is_reviewing = False
 
-        if not self.is_reviewing:
+        if not self.is_reviewing and self.review.is_open:
             self.review.close()
+            self._update_back_button()
 
         for kind, label in self.kind_counts.items():
             num_found = len(found[kind]) + (len(found[LISTS]) if kind == SONGS else 0)
@@ -2378,6 +2380,7 @@ class CollectionPage:
 
             if not self.review.is_open:
                 self.review.open(unseen)
+                self._update_back_button()
 
             return
 
@@ -5084,8 +5087,25 @@ class CollectionPage:
         self.is_reviewing = is_reviewing
         self.fill()
 
+    def _update_back_button(self):
+        """The review has a way back of its own: to the artists."""
+
+        chrome = getattr(self.own_profile.users_view.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.update_back_button()
+
     def on_review_pictures(self, *_args):
         self._set_reviewing(True)
+
+    def leave_review(self):
+        """Back and Esc, as "Later". False if the pictures aren't being reviewed."""
+
+        if not self.is_reviewing:
+            return False
+
+        self._set_reviewing(False)
+        return True
 
     def on_change_pictures(self, file_names, on_done):
         """on_done(): of those with these file names, the ones you wanted have another picture, or none."""

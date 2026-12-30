@@ -1550,6 +1550,9 @@ class OwnProfileView:
         if self.page_id == "profile":
             return False
 
+        if self._is_reviewing_pictures():
+            return self.collection_page.leave_review()
+
         if self._is_at_entry():
             self.entry_page = None
             return False
@@ -1564,6 +1567,9 @@ class OwnProfileView:
         self.collection_page.trail.clear()
         self.entry_page = self.page_id
 
+    def _is_reviewing_pictures(self):
+        return self.page_id == "collection" and self.collection_page.is_reviewing
+
     def _is_at_entry(self):
         return self.entry_page == self.page_id and (
             self.page_id == "collection" or not self.collection_page.trail)
@@ -1576,6 +1582,11 @@ class OwnProfileView:
             return False
 
         page_id, entry_page, trail = state[0], state[-5], state[-3]
+
+        if page_id == "collection" and state[2].is_reviewing:
+            # Back from the pictures of the artists goes to the artists
+            return False
+
         return entry_page == page_id and (page_id == "collection" or not trail)
 
     # Your collection as a section #
@@ -1593,7 +1604,7 @@ class OwnProfileView:
 
     def is_section_top(self):
         """Where Esc has nothing to close: leaving from here is going to another section."""
-        return self.page_id == "collection" or self._is_at_entry()
+        return not self._is_reviewing_pictures() and (self.page_id == "collection" or self._is_at_entry())
 
     def set_section(self):
         """Opened from its tab: Back goes up to all of the collection, and not to your profile."""
@@ -1605,6 +1616,9 @@ class OwnProfileView:
 
     def get_back_text(self):
         """What the back button says while go_back() stays inside, or None."""
+
+        if self._is_reviewing_pictures() and not self.opened_from_person:
+            return _("Back to %s") % _("Artists")
 
         if self.opened_from_person or self.page_id == "profile" or self._is_at_entry():
             return None
@@ -1671,6 +1685,7 @@ class OwnProfileView:
             self.show("profile")
             return
 
+        self.collection_page.leave_review()
         self.go_back()
 
     def get_place_state(self):
@@ -3231,6 +3246,10 @@ class OwnProfileView:
 
     def clear_search(self):
         """Esc: first what you searched for, then the page. The name that History was opened with isn't a search."""
+
+        if self._is_reviewing_pictures():
+            # Its field isn't in sight
+            return False
 
         if self.page_id == "collection":
             return clear_text(self.collection_page.search_entry)

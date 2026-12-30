@@ -21,6 +21,9 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.core import core  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import UNSEEN  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import ArtistPicture  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import set_list  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
 
     results = {}
@@ -95,6 +98,15 @@ def main():
             label = chrome._get_back_text() if chrome.can_go_back() else None  # pylint: disable=protected-access
             results[current_name[0]].append(
                 [page.kind, page.query, page.scrolled.get_vadjustment().get_value() > 100, label])
+
+        def start_review():
+            set_list(UNSEEN, [ArtistPicture(item.name).file_name for item in own.collection_page.items["artists"]])
+            own.collection_page.on_review_pictures()
+
+        def note_review():
+            page = own.collection_page
+            label = chrome._get_back_text() if chrome.can_go_back() else None  # pylint: disable=protected-access
+            results[current_name[0]].append([page.kind, page.review.widget.get_visible(), label])
 
         def by_tab(page):
             # As choosing the section in the tab bar: nothing behind it
@@ -262,6 +274,22 @@ def main():
                 (lambda: own.collection_page.search_entry.set_text("song 1"), None), (note_list, None),
                 (lambda: click_tab("collection"), None), (note_list, None),
                 (back, None), (note_list, None)]),
+            # Reviewing the pictures of the artists: back, Esc and forward are between them and the artists, whatever
+            # you had clicked before
+            ("review-pictures", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(songs), chrome.select_group_num(5)), None),
+                (lambda: own.collection_page.show_kind("songs"), None),
+                (lambda: click_tab("collection"), None),
+                (lambda: own.collection_page.show_kind("artists"), None), (note_review, None),
+                (start_review, None), (note_review, None),
+                (back, None), (note_review, None),
+                (chrome.go_forward, None), (note_review, None),
+                (users.on_own_profile_escape, None), (note_review, None),
+                (start_review, None), (lambda: click_tab("collection"), None), (note_review, None),
+                (back, None), (note_review, None), (back, None), (note_review, None),
+                (back, None), (note_review, None),
+                (lambda: set_list(UNSEEN, ()), None)]),
             # Without albums, it starts in the songs
             ("start-collection-only-songs", [
                 (lambda: by_tab(window.downloads_page), None),
