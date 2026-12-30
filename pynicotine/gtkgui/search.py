@@ -90,6 +90,7 @@ from pynicotine.sdowned import is_lossless
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
+from pynicotine.gtkgui.widgets.treeview import remove_grouping_menu
 from pynicotine.search import SearchMode
 from pynicotine.sdsongs import count_folder_songs
 from pynicotine.sdsongs import get_album_quality
@@ -3218,6 +3219,7 @@ class Search:  # pylint: disable=too-many-public-methods
         for combobox in self.filter_comboboxes.values():
             combobox.destroy()
 
+        remove_grouping_menu(self.window, self.grouping_button.get_menu_model())
         self.info_bar.destroy()
         self.tree_view.destroy()
         self.window.update_title()

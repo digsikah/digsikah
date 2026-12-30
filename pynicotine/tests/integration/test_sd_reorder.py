@@ -94,6 +94,22 @@ class ReorderTest(TestCase):
         self.assertEqual(self.rows.moves, [(1, 3)])
         self.assertFalse(self.rows.get_row_at_index(1).has_css_class("sd-lifted"))
 
+    def test_the_shadow_has_few_shapes(self):
+        """GTK keeps in memory the shadow of each radius it paints, and never lets it go. Here, one for each frame of
+        a row that is lifted or falls."""
+
+        snapshot = Mock()
+        self.reorder._card = (None, self.rows.get_row_at_index(0).compute_bounds(self.rows)[1])
+
+        for step in range(101):
+            self.reorder._lift = step / 100
+            self.reorder._paint_card(snapshot)
+
+        radii = {call.args[0].corner[0].width for call in snapshot.append_outset_shadow.call_args_list}
+        self.assertGreater(len(radii), 1)
+        self.assertLess(len(radii), 10)
+        self.assertEqual({radius % 1 for radius in radii}, {0})
+
     def test_escape_leaves_it_where_it_was(self):
 
         height = self.get_height()

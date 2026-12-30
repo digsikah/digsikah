@@ -51,6 +51,10 @@ def _take_children_out(widget):
     elif isinstance(widget, Gtk.ColumnView):
         widget.set_model(None)
 
+        for column in list(widget.get_columns()):
+            # The functions that make its cells are of the page
+            column.set_factory(None)
+
     elif isinstance(widget, Gtk.MenuButton):
         widget.set_popover(None)
         widget.set_child(None)

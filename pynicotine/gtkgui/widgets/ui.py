@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
+import weakref
 
 from gi.repository import Gtk
 
@@ -16,6 +17,24 @@ from pynicotine.utils import encode_path
 
 
 ui_data = {}
+
+
+class _Handlers:
+    """The functions of a page that its .ui file asks for. PyGObject never frees the ones it gives to a Gtk.Builder, and
+    they had the page: each search, profile or folder you closed stayed in memory. Now they only know where it was."""
+
+    def __init__(self, scope):
+        self._scope = weakref.ref(scope)
+
+    def __getattr__(self, name):
+
+        get_method = weakref.WeakMethod(getattr(self._scope(), name))
+
+        def handler(*args):
+            method = get_method()
+            return method(*args) if method is not None else None
+
+        return handler
 
 
 def load(scope, path):
@@ -46,7 +65,7 @@ def load(scope, path):
             ui_data[path] = ui_content
 
     if GTK_API_VERSION >= 4:
-        builder = Gtk.Builder(scope)
+        builder = Gtk.Builder(_Handlers(scope))
         builder.add_from_string(ui_data[path])
         Gtk.Buildable.get_name = Gtk.Buildable.get_buildable_id  # pylint: disable=no-member
     else:

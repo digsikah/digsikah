@@ -64,6 +64,7 @@ from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.sdpagemotion import PageMotion
 from pynicotine.gtkgui.widgets.sdrelease import release_children
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -2996,6 +2997,9 @@ class OwnProfileView:
         if data.rows:
             card.append(self.history_list)
         else:
+            # It won't be put anywhere
+            release_page(self.history_list)
+
             # The empty state of every other box, under the line that the titles of the columns draw otherwise
             card.append(Gtk.Separator())
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)

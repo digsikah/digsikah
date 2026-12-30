@@ -655,11 +655,7 @@ class ColumnTreeView:
 
     def destroy(self):
 
-        if self._removal_idle_id is not None:
-            GLib.source_remove(self._removal_idle_id)
-            self._removal_idle_id = None
-
-        self._pending_removals.clear()
+        self._drop_pending_removals()
         self._drop_waiting_rows()
         self._row_to_show = None
         self._apart = None
@@ -2566,6 +2562,9 @@ class ColumnTreeView:
         if is_apart:
             self._put_back()
 
+        for _parent, rows in pending_removals.values():
+            self._let_go_rows(rows)
+
         return False
 
     @staticmethod
@@ -2587,6 +2586,10 @@ class ColumnTreeView:
 
     def _drop_pending_removals(self):
 
+        for _parent, rows in self._pending_removals.values():
+            # The list may still show them for a moment
+            self._replaced_rows += rows
+
         self._pending_removals.clear()
 
         if self._removal_idle_id is not None:
@@ -2601,10 +2604,15 @@ class ColumnTreeView:
             row.load_children = None
 
             if row.children is not None and row.children.get_n_items():
+                if rows is not None:
+                    self._let_go_rows(list(row.children))
+
                 row.children.remove_all()
 
         if rows is None:
             self.iterators.clear()
+            self._let_go_rows(self._replaced_rows)
+            self._replaced_rows.clear()
 
     def clear(self):
 
