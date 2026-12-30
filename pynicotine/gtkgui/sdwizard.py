@@ -1,16 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The first-run assistant in 4 steps.
+"""The first-run assistant in 3 steps.
 
-Your account, your folders, locks (optional) and how it looks, then All set! with a summary, the port check and
-the offer of the guided tour. Everything here can be changed later in Settings."""
+Your account, what you share and how it looks, then a last page with the port check, what you share and the offer of
+the guided tour. Everything here can be changed later in Settings. Locks aren't here: they need folders first, and Shared
+Folders explains them the first time you can use one."""
 
 import os
 import threading
 
 from gi.repository import GLib
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine import sdport
 from pynicotine.sdmusicfolder import find_suggestion
@@ -19,16 +21,20 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.sdcommon import call_from_thread
+from pynicotine.gtkgui.sdcommon import is_collection_shown
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
+from pynicotine.gtkgui.widgets.sdkeyboard import label_control
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.i18n import OFFERED_LANGUAGES
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import folder_sort_key
 from pynicotine.utils import humanize
@@ -78,7 +84,7 @@ def _note_text(text="", css_class=None):
 
 class SouldiggerWizard(Dialog):
 
-    STEPS = 4
+    STEPS = 3
 
     def __init__(self, application):
 
@@ -96,22 +102,14 @@ class SouldiggerWizard(Dialog):
         self._is_changing_account = False
         self.music_suggestion = None  # (Music folder, local music files) or None
 
-        content = Gtk.Box(vexpand=True, hexpand=True)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True)
         add_css_class(content, "sd-wizard")
 
-        content.append(self._create_sidebar())
-
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-
-        # "Step 1 of 4" above the content, in grey
-        self.step_label = _label("", "dim-label", wrap=False)
-        add_css_class(self.step_label, "sd-wizard-step-count")
-        right.append(self.step_label)
+        content.append(self._create_progress())
         self.stack = Gtk.Stack(vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.pages = [
             self._create_account_page(),
             self._create_folders_page(),
-            self._create_locks_page(),
             self._create_appearance_page(),
             self._create_done_page()
         ]
@@ -120,9 +118,8 @@ class SouldiggerWizard(Dialog):
             scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, child=page)
             self.stack.add_child(scrolled)
 
-        right.append(self.stack)
-        right.append(self._create_footer())
-        content.append(right)
+        content.append(self.stack)
+        content.append(self._create_footer())
 
         super().__init__(
             application=application,
@@ -130,11 +127,12 @@ class SouldiggerWizard(Dialog):
             show_callback=self.on_show,
             close_callback=self.on_close,
             title=_("Welcome to Digsikah"),
-            width=860,
-            height=600,
+            width=640,
+            height=560,
             resizable=False,
             show_title=False
         )
+        self._add_brand()
 
         self._event_callbacks = (
             ("server-login", self._server_login),
@@ -158,35 +156,56 @@ class SouldiggerWizard(Dialog):
 
         super().destroy()
 
-    # Sidebar: the 4 steps #
+    def _add_brand(self):
+        """The name of the program at the start of the title bar, as in the main window."""
 
-    def _create_sidebar(self):
+        header_bar = self.widget.get_titlebar()
 
-        sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=220)
-        add_css_class(sidebar, "sd-wizard-sidebar")
+        if header_bar is None:
+            return
 
-        brand = Gtk.Box(spacing=8, margin_bottom=16)
-        brand.append(Gtk.Image(icon_name="sd-logo-symbolic"))
+        brand = Gtk.Box(spacing=8)
+        add_css_class(brand, "sd-wizard-brand")
+        logo = Gtk.Image(icon_name="sd-logo-symbolic")
+        add_css_class(logo, "sd-logo")
+        brand.append(logo)
         brand.append(_label("Digsikah", "sd-brand", wrap=False))
-        sidebar.append(brand)
+        header_bar.pack_start(brand)
 
-        self.step_rows = []
-        names = (_("Your account"), _("Your folders"), _("Locks (optional)"), _("Appearance"))
+    def _create_progress(self):
+        """"Step 1 of 3" and a line for each step, the same ones as in the guided tour."""
 
-        # Only the names, with the current step marked (no numbers or ✓)
-        for name in names:
-            row = Gtk.Box(spacing=8)
-            add_css_class(row, "sd-wizard-step")
-            row.append(_label(name, wrap=False))
-            sidebar.append(row)
-            self.step_rows.append(row)
+        progress = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        add_css_class(progress, "sd-wizard-progress")
+        lines = Gtk.Box(spacing=4, homogeneous=True)
+        self.step_lines = []
 
-        return sidebar
+        for _step in range(self.STEPS):
+            line = Gtk.Box(hexpand=True)
+            add_css_class(line, "sd-tour-dot")
+            lines.append(line)
+            self.step_lines.append(line)
+
+        self.step_label = _label("", "sd-t2", wrap=False)
+        add_css_class(self.step_label, "sd-small")
+        progress.append(self.step_label)
+        progress.append(lines)
+        return progress
 
     def _create_footer(self):
 
         footer = Gtk.Box(spacing=8)
         add_css_class(footer, "sd-wizard-footer")
+
+        # The language first, in the corner: who needs it finds it without reading, and the others start with their account
+        self.languages = list(OFFERED_LANGUAGES)
+        self.language_dropdown = create_dropdown([name for _code, name in self.languages])
+        self.language_dropdown.set_tooltip_text(_("Language"))
+        self.language_dropdown.connect("notify::selected", self.on_language_changed)
+        self.language_field = Gtk.Box(spacing=8, hexpand=True)
+        self.language_field.append(Gtk.Image(icon_name="sd-fl-local-language-symbolic", css_classes=["sd-t2"]))
+        self.language_field.append(self.language_dropdown)
+        footer.append(self.language_field)
 
         self.footer_label = _label("", hexpand=True)
         footer.append(self.footer_label)
@@ -200,6 +219,89 @@ class SouldiggerWizard(Dialog):
         footer.append(self.back_button)
         footer.append(self.next_button)
         return footer
+
+    @staticmethod
+    def _card():
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-settings-card")
+        return card
+
+    @staticmethod
+    def _card_row(icon_name, title, subtitle="", control=None, is_path=False):
+        """An option as a card of Settings: icon, title, a grey line and the control at the end. Returns the row and its
+        two labels."""
+
+        row = Gtk.Box(spacing=24, margin_start=16, margin_end=16, margin_top=12, margin_bottom=12)
+        head = Gtk.Box(spacing=16, hexpand=True)
+        icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-settings-row-icon")
+        head.append(icon)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+        title_label = Gtk.Label(label=title, xalign=0, wrap=not is_path)
+        add_css_class(title_label, "sd-settings-row-title")
+        subtitle_label = Gtk.Label(label=subtitle, xalign=0, wrap=not is_path)
+        add_css_class(subtitle_label, "sd-t2")
+        add_css_class(subtitle_label, "sd-small")
+
+        if is_path:
+            for label in (title_label, subtitle_label):
+                label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+                full_text_when_cut(label)
+
+        subtitle_box = subtitle_label if is_path else card_text(subtitle_label)
+
+        def on_subtitle_changed(*_args):
+            subtitle_box.set_visible(bool(subtitle_label.get_label()))  # Without one, the title is in the middle
+
+        subtitle_label.connect("notify::label", on_subtitle_changed)
+        on_subtitle_changed()
+        texts.append(title_label)
+        texts.append(subtitle_box)
+        head.append(texts)
+        row.append(head)
+
+        if control is not None:
+            control.set_valign(Gtk.Align.CENTER)
+            add_css_class(control, "sd-settings-control")
+            row.append(control)
+            label_control(control, title_label, subtitle_label)
+
+        return row, title_label, subtitle_label
+
+    @staticmethod
+    def _set_state(row, is_good, icon_name, pending_icon_name):
+        """On the last page, what is right has a green ✓ and what needs something its icon in amber. None: neither."""
+
+        icon = row.get_first_child().get_first_child()
+        remove_css_class(icon, "sd-wizard-good")
+        remove_css_class(icon, "sd-wizard-pending")
+
+        if is_good is None:
+            icon.set_from_icon_name(icon_name)
+            return
+
+        icon.set_from_icon_name("sd-fl-checkmark-circle-symbolic" if is_good else pending_icon_name)
+        add_css_class(icon, "sd-wizard-good" if is_good else "sd-wizard-pending")
+
+    @staticmethod
+    def _switch():
+        """A switch with "On" or "Off" before it, as in Settings. Returns the box and the switch."""
+
+        box = Gtk.Box(spacing=12)
+        state_label = Gtk.Label(xalign=1)
+        add_css_class(state_label, "sd-switch-state")
+        switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+
+        def on_switched(*_args):
+            state_label.set_label(_("On") if switch.get_active() else _("Off"))
+
+        switch.connect("notify::active", on_switched)
+        on_switched()
+        box.append(state_label)
+        box.append(switch)
+        return box, switch
 
     @staticmethod
     def _page():
@@ -224,26 +326,13 @@ class SouldiggerWizard(Dialog):
 
     def _create_account_page(self):
 
-        from pynicotine.i18n import OFFERED_LANGUAGES
-
         page = self._page()
-        page.append(_label(_("Hi!"), "sd-wizard-title"))
+        page.append(_label(_("Welcome to Digsikah"), "sd-wizard-title"))
+        page.append(card_text(_note_text(
+            _("Sign in with your Soulseek account or choose a new one."))))
 
-        # Only complete languages: with just one, there is nothing to choose
-        self.languages = list(OFFERED_LANGUAGES)
-        self.language_dropdown = create_dropdown([name for _code, name in self.languages])
-        self.language_dropdown.set_halign(Gtk.Align.START)
-        self.language_dropdown.connect("notify::selected", self.on_language_changed)
-        language_field = self._field(_("Language"), self.language_dropdown,
-                                     _("Digsikah restarts to apply it"))
-        page.append(language_field)
-        self.language_field = language_field
-
-        self.account_error_label = _label("", "error")
-        page.append(self.account_error_label)
-
-        page.append(_label(_("If you already have a Soulseek username, use the same one. If it doesn't exist, it "
-                             "will be created automatically with this password.")))
+        self.account_error_label = _note_text(css_class="error")
+        page.append(card_text(self.account_error_label))
 
         self.username_entry = Gtk.Entry(max_length=core.users.USERNAME_MAX_LENGTH, width_chars=28,
                                         halign=Gtk.Align.START)
@@ -256,50 +345,35 @@ class SouldiggerWizard(Dialog):
 
         page.append(self._field(_("Username"), self.username_entry))
         password_field = self._field(_("Password"), self.password_entry)
-        self.password_note = _label(_("Write it down: Soulseek can't recover it. And don't reuse one from another "
-                                      "site: it's sent without encryption."), "dim-label")
+        self.password_note = card_text(_note_text(
+            _("Write it down: Soulseek can't recover it.") + "\n"
+            + _("And don't reuse one from another site: it's sent without encryption."), "dim-label"))
         password_field.append(self.password_note)
         page.append(password_field)
 
-        # An offer to bring the data of Nicotine+, if it's on this computer. Compact and under the form, so that the
-        # step fits without scrolling
-        self.import_card = Gtk.Box(spacing=24)
-        add_css_class(self.import_card, "sd-wizard-note")
-        import_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        import_text.append(_label(_("Coming from Nicotine+?"), "sd-wizard-field-title"))
-        import_text.append(card_text(_note_text(
-            _("We found it on this computer. We can import your account, the people you follow, bans, folders, "
-              "pending downloads and wishes."))))
-        import_button = Gtk.Button(label=_("Import…"), valign=Gtk.Align.CENTER)
+        # Who comes from another program or computer
+        import_button = self.import_button = Gtk.Button(label=_("SoulseekQt or Nicotine+…"))
         import_button.connect("clicked", self.on_import)
-        self.import_card.append(import_text)
-        self.import_card.append(import_button)
-        page.append(self.import_card)
-
-        other_button = Gtk.Button(label=_("Import from SoulseekQt or Nicotine+…"), halign=Gtk.Align.START)
-        add_css_class(other_button, "flat")
-        add_css_class(other_button, "sd-wizard-inline-link")  # Its text on the same edge as the fields
-        other_button.connect("clicked", self.on_import)
-        self.other_import_button = other_button
-
-        restore_button = Gtk.Button(label=_("Restore a backup…"), halign=Gtk.Align.START)
-        add_css_class(restore_button, "flat")
-        add_css_class(restore_button, "sd-wizard-inline-link")
+        restore_button = self.restore_button = Gtk.Button(label=_("Digsikah backup…"))
         restore_button.connect("clicked", self.on_restore_backup)
 
-        # Side by side, so that the step still fits without scrolling
-        links = Gtk.Box(spacing=24)
-        links.append(other_button)
-        links.append(restore_button)
-        page.append(links)
+        buttons = Gtk.Box(spacing=8)
+        buttons.append(import_button)
+        buttons.append(restore_button)
+        self.earlier_label = _label("", "sd-wizard-field-title", wrap=False)
+        earlier_field = self.earlier_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12)
+        earlier_field.append(self.earlier_label)
+        earlier_field.append(buttons)
+        page.append(earlier_field)
         return page
 
-    def _show_import_card(self, is_visible):
-        """With Nicotine+ here, its button opens the same window as the link under it, and the account isn't new."""
+    def _show_import_offer(self, is_found):
+        """With Nicotine+ on this computer, it says so. Its account isn't new either: nothing to write down."""
 
-        self.import_card.set_visible(is_visible)
-        self.other_import_button.set_visible(not is_visible)
-        self.password_note.set_visible(not is_visible)
+        self.earlier_label.set_label(
+            _("We found Nicotine+ on this computer") if is_found
+            else _("Bring your data"))
+        self.password_note.set_visible(not is_found)
 
     def on_import(self, *_args):
         self.application.show_import(done_callback=self.on_imported)
@@ -311,7 +385,7 @@ class SouldiggerWizard(Dialog):
 
         self.username_entry.set_text(config.sections["server"]["login"])
         self.password_entry.set_text(config.sections["server"]["passw"])
-        self._show_import_card(False)
+        self._show_import_offer(False)
         self.update_shares()
         self.update_download_folder()
         self.update_buttons()
@@ -438,10 +512,9 @@ class SouldiggerWizard(Dialog):
                 _("The username %s isn't valid. Choose another one: only letters (A-Z), numbers and "
                   "spaces.") % username)
 
-        # With an error, what you have to correct comes right after it, without scrolling
         has_error = self.invalid_password or self.invalid_username
         self.account_error_label.set_visible(has_error)
-        self.language_field.set_visible(not has_error and len(self.languages) > 1)
+        self.earlier_field.set_visible(not has_error)  # Room for the error, without scrolling
 
     # Step 2: your folders #
 
@@ -449,41 +522,35 @@ class SouldiggerWizard(Dialog):
 
         page = self._page()
         page.append(_label(_("Your folders"), "sd-wizard-title"))
-
-        note = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        add_css_class(note, "sd-wizard-note")
-        note.append(_label(_("This works because we all share."), "sd-wizard-field-title"))
         self.sharing_label = _note_text()
-        note.append(card_text(self.sharing_label))
-        page.append(note)
+        self.sharing_label.set_margin_bottom(4)
+        page.append(card_text(self.sharing_label))
 
-        self.shares_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_button = self.add_share_button = Gtk.Button(label=_("Add another"), halign=Gtk.Align.START)
-        add_css_class(add_button, "flat")
+        cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.shares_card = self._card()
+        add_button = self.add_share_button = Gtk.Button(label=_("Add folder…"))
         add_button.connect("clicked", self.on_add_share)
+        row, _title, self.shares_note = self._card_row(
+            "sd-fl-folder-multiple-symbolic", _("Shared folders"), "", add_button)
+        self.shares_card.append(row)
+        self.shares_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.shares_card.append(self.shares_box)
+        cards.append(self.shares_card)
 
-        shares_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        shares_field.append(_label(_("Music you share"), "sd-wizard-field-title", wrap=False))
-        shares_field.append(self.shares_box)
-        shares_field.append(add_button)
-        page.append(shares_field)
+        control, self.share_downloads_switch = self._switch()
+        card = self._card()
+        card.append(self._card_row("sd-fl-share-symbolic", _("Also share what you download"),
+                                   _("This way there's more music for everyone"), control)[0])
+        cards.append(card)
 
-        download_row = Gtk.Box(spacing=8)
-        self.download_label = _label("", "sd-wizard-path", wrap=False, hexpand=True, ellipsize=2)
-        choose_button = Gtk.Button(label=_("Choose…"))
+        choose_button = Gtk.Button(label=_("Change…"))
         choose_button.connect("clicked", self.on_choose_download_folder)
-        download_row.append(self.download_label)
-        download_row.append(choose_button)
-        page.append(self._field(_("Downloads"), download_row))
-
-        share_downloads_row = Gtk.Box(spacing=12)
-        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        text.append(_label(_("Share what you download too"), wrap=False))
-        text.append(_label(_("Recommended: this way the network works better for everyone."), "dim-label"))
-        self.share_downloads_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
-        share_downloads_row.append(text)
-        share_downloads_row.append(self.share_downloads_switch)
-        page.append(share_downloads_row)
+        row, _title, self.download_label = self._card_row(
+            "sd-folder-symbolic", _("Download folder"), "", choose_button, is_path=True)
+        card = self._card()
+        card.append(row)
+        cards.append(card)
+        page.append(cards)
         return page
 
     def _get_own_shares(self):
@@ -507,45 +574,80 @@ class SouldiggerWizard(Dialog):
             self.shares_box.remove(child)
 
         shares = self._get_own_shares()
-        # Without any, "Choose…" already adds the first one
-        self.add_share_button.set_visible(bool(shares))
 
-        if not shares:
-            empty = Gtk.Box(spacing=8)
-            empty.append(_label(_("You don't share any folders yet"), "dim-label", hexpand=True))
-            choose_button = Gtk.Button(label=_("Choose…"))
-            choose_button.connect("clicked", self.on_add_share)
-            empty.append(choose_button)
-            self.shares_box.append(empty)
+        for virtual_name, folder_path in shares:
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Stop sharing"))
+            add_css_class(remove_button, "flat")
+            add_css_class(remove_button, "sd-icon-button")
+            remove_button.connect("clicked", self.on_remove_share, virtual_name)
+            self._append_share(folder_path, self._get_count_text(folder_path), remove_button)
+
+            if folder_path not in self.folder_counts:
+                self._start_counting(folder_path)
 
         # The Windows Music folder, as a suggestion you press (never shared by itself)
         suggestion = self.music_suggestion
 
         if suggestion is not None and not is_already_shared(suggestion[0], [path for _name, path in shares]):
-            num_music = suggestion[1]
-            suggest_button = Gtk.Button(halign=Gtk.Align.START, tooltip_text=suggestion[0])
-            suggest_button.set_child(Gtk.Label(label=ngettext(
-                "Add Music (%s file)", "Add Music (%s files)", num_music) % humanize(num_music)))
+            suggest_button = Gtk.Button(label=_("Add"))
             suggest_button.connect("clicked", self.on_add_music_folder)
-            self.shares_box.append(suggest_button)
+            self._append_share(suggestion[0], _("Suggested · %s") % self._get_files_text(suggestion[1]),
+                               suggest_button)
 
-        for virtual_name, folder_path in shares:
-            row = Gtk.Box(spacing=8)
-            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-            text.append(_label(folder_path, "sd-wizard-path", wrap=False, ellipsize=2))
-            text.append(_label(self._get_count_text(folder_path), "dim-label", wrap=False))
-            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Stop sharing"),
-                                       valign=Gtk.Align.CENTER)
-            add_css_class(remove_button, "flat")
-            remove_button.connect("clicked", self.on_remove_share, virtual_name)
-            row.append(text)
-            row.append(remove_button)
-            self.shares_box.append(row)
-
-            if folder_path not in self.folder_counts:
-                self._start_counting(folder_path)
-
+        self.shares_note.set_label(self._get_shares_note())
         self.update_sharing_text()
+
+    def _append_share(self, folder_path, note, button):
+        """A folder under the card of what you share, with its texts under those of the card."""
+
+        row = Gtk.Box(spacing=24, margin_start=48, margin_end=16, margin_top=8, margin_bottom=8)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+
+        for text, css_class in ((folder_path, "sd-t0"), (note, "sd-t2")):
+            label = Gtk.Label(label=text, xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE)
+            add_css_class(label, "sd-small")
+            add_css_class(label, css_class)
+            full_text_when_cut(label)
+            texts.append(label)
+
+        button.set_valign(Gtk.Align.CENTER)
+        row.append(texts)
+        row.append(button)
+        self.shares_box.append(Gtk.Separator())
+        self.shares_box.append(row)
+
+    @staticmethod
+    def _get_files_text(num_files):
+        return ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
+
+    def _get_num_files(self):
+        """How many files you share, or None while a folder is still being counted."""
+
+        counts = [self.folder_counts.get(path) for _name, path in self._get_own_shares()]
+        return None if None in counts else sum(num_files for num_files, _num_folders in counts)
+
+    def _get_shares_note(self):
+        """What you still need to share, or that it's enough."""
+
+        num_files = self._get_num_files()
+        minimum = self._get_minimum()
+
+        if num_files is None:
+            return _("Counting files…")
+
+        if num_files >= minimum:
+            return _("You already share enough to download") if num_files else _("You don't share any folders yet")
+
+        missing = minimum - num_files
+        days = core.leechrules.get_own_grace_days_left()
+
+        if not days:
+            return ngettext("You need %s more file to download", "You need %s more files to download",
+                            missing) % humanize(missing)
+
+        return ngettext("In %(days)s day you'll need %(num)s files to download",
+                        "In %(days)s days you'll need %(num)s files to download",
+                        days) % {"num": humanize(minimum), "days": days}
 
     def _get_count_text(self, folder_path):
 
@@ -555,13 +657,8 @@ class SouldiggerWizard(Dialog):
             return _("Counting files…")
 
         num_files, num_folders = counts
-        text = (ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)} + " · "
+        return (self._get_files_text(num_files) + " · "
                 + ngettext("%(num)s folder", "%(num)s folders", num_folders) % {"num": humanize(num_folders)})
-
-        if num_files >= self._get_minimum():
-            text += " · " + _("you can already download")
-
-        return text
 
     @staticmethod
     def _get_minimum():
@@ -594,13 +691,10 @@ class SouldiggerWizard(Dialog):
 
         minimum = self._get_minimum()
 
+        text = _("Each album is on the computer of someone who chose to share it.")
+
         if minimum:
-            text = _("There's no server full of music: each record is on the computer of someone who chose to share "
-                     "it. To download, we ask you to share at least %(min)s files. You have a month to get there, but "
-                     "some users may ask you for a minimum from day one.") % {"min": humanize(minimum)}
-        else:
-            text = _("There's no server full of music: each record is on the computer of someone who chose to share "
-                     "it.")
+            text += "\n" + _("That's why we ask everyone for at least %s files.") % humanize(minimum)
 
         self.sharing_label.set_label(text)
 
@@ -686,54 +780,7 @@ class SouldiggerWizard(Dialog):
     def update_download_folder(self):
         self.download_label.set_label(core.downloads.get_default_download_folder())
 
-    # Step 3: locks (optional) #
-
-    def _create_locks_page(self):
-
-        page = self._page()
-        page.append(_label(_("Locks (optional)"), "sd-wizard-title"))
-
-        page.append(_label(_("What's a lock for?"), "sd-wizard-field-title"))
-        # No trades, as r/Soulseek's moderators ask; a lock is sharing with trust
-        page.append(_label(_("You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and "
-                             "share them only with people you trust. Everything else stays open to everyone.")))
-
-        mark_row = Gtk.Box(spacing=12)
-        mark = Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START)
-        add_css_class(mark, "sd-souldigger-mark")
-        mark_row.append(mark)
-        mark_row.append(_label(_("This mark next to a name means the other person uses Digsikah too: you'll "
-                                 "be able to ask them for access with a message."), hexpand=True))
-        page.append(mark_row)
-
-        self.minimum_note_label = _label("", "dim-label")
-        page.append(self.minimum_note_label)
-
-        locks_row = Gtk.Box(spacing=12, margin_top=8)
-        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        text.append(_label(_("I want to lock some folders now"), wrap=False))
-        text.append(_label(_("We'll open My Shares for you when you finish."), "dim-label"))
-        self.locks_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
-        locks_row.append(text)
-        locks_row.append(self.locks_switch)
-        page.append(locks_row)
-        return page
-
-    def update_minimum_note(self):
-
-        minimum = self._get_minimum()
-
-        if minimum:
-            text = _("By default, people who share fewer than %(min)s files can't download anything from you. You "
-                     "can change it in Settings › Shared folders (with 0, it works like Soulseek).") % {
-                "min": humanize(minimum)}
-        else:
-            text = _("Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files "
-                     "in Settings › Shared folders.")
-
-        self.minimum_note_label.set_label(text)
-
-    # Step 4: appearance #
+    # Step 3: appearance #
 
     def _create_appearance_page(self):
 
@@ -741,7 +788,7 @@ class SouldiggerWizard(Dialog):
         from pynicotine.gtkgui.widgets import sdtheme
 
         page = self._page()
-        page.append(_label(_("How would you like it to look?"), "sd-wizard-title"))
+        page.append(_label(_("How do you want to see Digsikah?"), "sd-wizard-title"))
 
         theme_box = self.theme_box = SelectorBar(halign=Gtk.Align.START)
         add_css_class(theme_box, "sd-segmented")
@@ -761,7 +808,10 @@ class SouldiggerWizard(Dialog):
             button.connect("notify::active", self.on_theme_toggled, theme_id)
             self.theme_buttons[theme_id] = button
 
-        page.append(self._field(_("Theme"), theme_box))
+        cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        card = self._card()
+        card.append(self._card_row("sd-theme-dark-symbolic", _("Theme"), "", theme_box)[0])
+        cards.append(card)
 
         accents = accent_labels()
         self.accent_names = accents
@@ -786,10 +836,24 @@ class SouldiggerWizard(Dialog):
             self.accent_buttons[accent_id] = button
             group_button = group_button or button
 
-        self.accent_label = _label("", "dim-label", wrap=False)
-        accent_field = self._field(_("Accent color"), flow)
-        accent_field.append(self.accent_label)
-        page.append(accent_field)
+        # The circles go under their title, as in Settings when they don't fit beside it
+        card = self._card()
+        row, _title, self.accent_label = self._card_row("sd-color-symbolic", _("Accent color"))
+        row.set_margin_bottom(0)
+        flow.set_margin_start(48)
+        flow.set_margin_top(12)
+        flow.set_margin_bottom(16)
+        card.append(row)
+        card.append(flow)
+        cards.append(card)
+
+        control, self.collection_switch = self._switch()
+        self.collection_switch.connect("notify::active", self.on_collection_switched)
+        card = self._card()
+        card.append(self._card_row("sd-fl-music-note-2-symbolic", _("Your collection"),
+                                   _("A tab with your music by artists and albums"), control)[0])
+        cards.append(card)
+        page.append(cards)
         return page
 
     def update_appearance(self):
@@ -814,7 +878,19 @@ class SouldiggerWizard(Dialog):
             button.set_active(True)
             self._updating = False
 
-        self.accent_label.set_label(_("Chosen: %s") % self.accent_names.get(accent, accent))
+        self.accent_label.set_label(self.accent_names.get(accent, accent))
+        self.collection_switch.set_active(is_collection_shown())
+
+    def on_collection_switched(self, switch, *_args):
+
+        if switch.get_active() == is_collection_shown():
+            return
+
+        config.sections["souldigger"]["collection_tab"] = switch.get_active()
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.update_tab_order()
 
     def on_theme_toggled(self, button, _pspec, theme_id):
 
@@ -852,35 +928,32 @@ class SouldiggerWizard(Dialog):
     def _create_done_page(self):
 
         page = self._page()
-        page.append(_label(_("All set!"), "sd-wizard-title"))
+        page.append(_label(_("You can start now"), "sd-wizard-title"))
+        cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
-        self.summary_label = _label("")
-        page.append(self.summary_label)
-
-        port_row = Gtk.Box(spacing=24)
-        add_css_class(port_row, "sd-wizard-note")
-        port_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        self.port_title_label = _label("", "sd-wizard-field-title")
-        self.port_subtitle_label = _note_text(css_class="dim-label")
-        port_text.append(self.port_title_label)
-        port_text.append(card_text(self.port_subtitle_label))
-        self.port_fix_button = Gtk.Button(label=_("How to fix it"), valign=Gtk.Align.CENTER, visible=False)
+        self.port_fix_button = Gtk.Button(label=_("How to fix it"), visible=False)
         self.port_fix_button.connect("clicked", self.on_fix_port)
-        port_row.append(port_text)
-        port_row.append(self.port_fix_button)
-        page.append(port_row)
+        self.port_row, self.port_title_label, self.port_subtitle_label = self._card_row(
+            "sd-globe-symbolic", "", "", self.port_fix_button)
+        card = self._card()
+        card.append(self.port_row)
+        cards.append(card)
 
-        tour = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8)
-        tour.append(_label(_("Want a guided tour?"), "sd-wizard-field-title"))
-        tour.append(_label(_("We'll show you where everything is with small bubbles, one per area of the screen. It "
-                             "takes about 2 minutes and you can skip it whenever you want. If you don't want it, "
-                             "press “Start”.")))
-        tour_button = Gtk.Button(label=_("Take the tour"), halign=Gtk.Align.START)
+        self.done_add_button = Gtk.Button(label=_("Add folder…"))
+        self.done_add_button.connect("clicked", self.on_add_share)
+        self.summary_row, self.summary_label, self.summary_note = self._card_row(
+            "sd-fl-folder-multiple-symbolic", "", "", self.done_add_button)
+        card = self._card()
+        card.append(self.summary_row)
+        cards.append(card)
+
+        tour_button = Gtk.Button(label=_("Take the tour"))
         tour_button.connect("clicked", self.on_take_tour)
-        tour.append(tour_button)
-        tour.append(_label(_("You can take it again whenever you want from Help (F1)."),
-                           "dim-label"))
-        page.append(tour)
+        card = self._card()
+        card.append(self._card_row("sd-fl-location-symbolic", _("Guided tour"),
+                                   _("It takes 2 minutes, and it's also in Help (F1)"), tour_button)[0])
+        cards.append(card)
+        page.append(cards)
         return page
 
     def update_summary(self):
@@ -889,37 +962,21 @@ class SouldiggerWizard(Dialog):
 
     def update_summary_text(self):
 
-        shares = self._get_own_shares()
-        is_counting = any(self.folder_counts.get(path) is None for _name, path in shares)
-        num_files = sum((self.folder_counts.get(path) or (0, 0))[0] for _name, path in shares)
-        lines = []
+        num_files = self._get_num_files()
+        is_enough = num_files is not None and num_files >= self._get_minimum()
 
-        if shares:
-            folders = ", ".join(path for _name, path in shares)
-            files = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
-
-            if is_counting:
-                lines.append(f"{folders} · {_('Counting files…')}")
-
-            elif self.share_downloads_switch.get_active():
-                lines.append(_("You share %(files)s from %(folders)s, and also what you download.") % {
-                    "files": files, "folders": folders})
-            else:
-                lines.append(_("You share %(files)s from %(folders)s.") % {
-                    "files": files, "folders": folders})
-
-        elif self.share_downloads_switch.get_active():
-            lines.append(_("You share what you download."))
+        if num_files is None:
+            title = _("Counting files…")
+            note = ""
         else:
-            lines.append(_("You don't share anything yet."))
+            title = _("You share %s") % self._get_files_text(num_files)
+            note = _("And also what you download") if self.share_downloads_switch.get_active() else ""
 
-        lines.append(_("Downloads will go to %s.") % core.downloads.get_default_download_folder())
-        minimum = self._get_minimum()
-
-        if minimum:
-            lines.append(_("Minimum to download from you: %s files.") % humanize(minimum))
-
-        self.summary_label.set_label("\n".join(lines))
+        self.summary_label.set_label(title)
+        self.summary_note.set_label(note if is_enough or num_files is None else self._get_shares_note())
+        self.done_add_button.set_visible(num_files is not None and not is_enough)
+        self._set_state(self.summary_row, None if num_files is None else is_enough, "sd-fl-folder-multiple-symbolic",
+                        "sd-fl-hourglass-half-symbolic")
 
     def update_port_text(self):
 
@@ -927,15 +984,16 @@ class SouldiggerWizard(Dialog):
             title = _("Checking the connection…")
             subtitle = _("We're checking that other people can reach you")
         elif self.port_result:
-            title = _("Connection checked: the port is open.")
-            subtitle = _("Everyone will be able to download from you without problems")
+            title = _("The connection works well")
+            subtitle = _("The port is open: other people can reach you")
         else:
-            title = _("Port closed: fewer people will be able to download from you.")
-            subtitle = _("You can still download. In Settings › Connection, you can try again or change it")
+            title = _("The port is closed")
+            subtitle = _("You can download, but fewer people will be able to download from you")
 
         self.port_title_label.set_label(title)
         self.port_subtitle_label.set_label(subtitle)
         self.port_fix_button.set_visible(self.port_result is False)
+        self._set_state(self.port_row, self.port_result, "sd-globe-symbolic", "sd-error-circle-symbolic")
 
     def _log_in(self):
 
@@ -1057,11 +1115,11 @@ class SouldiggerWizard(Dialog):
         self.step = max(0, min(step, self.STEPS))
         self.stack.set_visible_child(self.stack.get_pages().get_item(self.step).get_child())
 
-        for index, row in enumerate(self.step_rows):
-            if index == self.step:
-                add_css_class(row, "sd-wizard-step-current")
+        for index, line in enumerate(self.step_lines):
+            if index <= self.step:
+                add_css_class(line, "sd-tour-dot-done")
             else:
-                remove_css_class(row, "sd-wizard-step-current")
+                remove_css_class(line, "sd-tour-dot-done")
 
         if self.step < self.STEPS:
             self.step_label.set_label(_("Step %(num)s of %(total)s") % {"num": self.step + 1, "total": self.STEPS})
@@ -1073,9 +1131,6 @@ class SouldiggerWizard(Dialog):
             self.update_download_folder()
 
         elif self.step == 2:
-            self.update_minimum_note()
-
-        elif self.step == 3:
             self.update_appearance()
 
         elif self.step == self.STEPS:
@@ -1099,10 +1154,14 @@ class SouldiggerWizard(Dialog):
         for entry in (self.username_entry, self.password_entry):
             entry.set_editable(not is_checking)
 
-        for widget in (self.language_dropdown, self.import_card, self.other_import_button):
+        for widget in (self.language_dropdown, self.import_button, self.restore_button):
             widget.set_sensitive(not is_checking)
 
         self.back_button.set_visible(self.step > 0)
+        self.language_field.set_visible(self.step == 0 and len(self.languages) > 1)
+        # On the last page nothing is chosen; "There's no connection" does stay
+        self.footer_label.set_opacity(0 if self.step == self.STEPS and self.footer_label.has_css_class("dim-label") else 1)
+        self.footer_label.set_visible(self.step > 0)
         self.next_button.set_sensitive(complete and not is_checking)
 
         if is_checking:
@@ -1134,14 +1193,9 @@ class SouldiggerWizard(Dialog):
 
     def on_finished(self, *_args):
 
-        wants_locks = self.locks_switch.get_active()
         wants_tour = self.wants_tour
-        window = self.application.window
         self._finished = True
         self.close()
-
-        if wants_locks and getattr(window, "myshares", None) is not None:
-            window.change_main_page(window.myshares.page)
 
         if wants_tour:
             self.application.start_tour()
@@ -1189,9 +1243,8 @@ class SouldiggerWizard(Dialog):
         self.share_downloads_switch.set_active(config.sections["transfers"]["sd_share_downloads"])
 
         from pynicotine.sdimport import find_nicotine
-        self._show_import_card(not config.sections["souldigger"]["last_import"]
+        self._show_import_offer(not config.sections["souldigger"]["last_import"]
                                and find_nicotine(config.defaults) is not None)
-        self.locks_switch.set_active(False)
         self.port_result = None
         self.music_suggestion = None
         self._start_music_suggestion()

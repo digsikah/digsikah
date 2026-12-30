@@ -1850,13 +1850,14 @@ list.sd-settings-sidebar > row:selected .sd-pill { background-color: var(--sd-ac
 .sd-settings-card > separator { background-color: var(--sd-l1); min-height: 1px; }
 
 /* First-run assistant */
-.sd-wizard-sidebar { background-color: var(--sd-win); border-right: 1px solid var(--sd-page-l1); padding: 24px 16px 16px 16px; }
-.sd-wizard-step { padding: 8px 12px; border-radius: 4px; color: var(--sd-t2); }  /* The other steps in grey */
-button.sd-wizard-inline-link { padding-left: 0; padding-right: 0; }
-.sd-wizard-step.sd-wizard-step-current { background-color: var(--sd-sel); color: var(--sd-t00); font-weight: 600; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
-/* "Step 1 of 4" above the content, grey */
-label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: var(--sd-fs-small); }
-.sd-wizard-page { padding: 8px 32px 16px 32px; }
+.sd-wizard-brand { padding-left: 12px; }
+.sd-wizard-progress { padding: 16px 32px 0 32px; }
+.sd-wizard-progress .sd-tour-dot:not(.sd-tour-dot-done) { background-color: var(--sd-l3); }
+.sd-wizard-page .sd-segmented > button, .sd-wizard-page .sd-segmented > button:checked { font-size: var(--sd-fs-body); }  /* as the other controls of the cards */
+.sd-settings-card > box.sd-swatches { min-height: 0; }
+image.sd-settings-row-icon.sd-wizard-good { color: var(--sd-ok); }
+image.sd-settings-row-icon.sd-wizard-pending { color: var(--sd-warn); }
+.sd-wizard-page { padding: 16px 32px 16px 32px; }
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
 .sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 4px; padding: 12px 16px; }
@@ -3924,8 +3925,7 @@ listview.sd-folder-tree > row:not(:selected),
 columnview.sd-browse-tree > listview > row:not(:selected),
 list.sd-chat-list > row:not(.sd-current),
 list.sd-users-list > row:not(.sd-current),
-button.sd-song-tile:not(.sd-current),
-.sd-wizard-step:not(.sd-wizard-step-current) { background-size: 3px 0; }
+button.sd-song-tile:not(.sd-current) { background-size: 3px 0; }
 
 list.sd-nav > row:selected,
 columnview > listview > row:selected,
@@ -3938,8 +3938,7 @@ listview.sd-folder-tree > row:selected,
 columnview.sd-browse-tree > listview > row:selected,
 list.sd-chat-list > row.sd-current,
 list.sd-users-list > row.sd-current,
-button.sd-song-tile.sd-current,
-.sd-wizard-step.sd-wizard-step-current { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
+button.sd-song-tile.sd-current { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
 
 /* While you press a row that is already chosen, the pill shrinks (ComboBoxItem: to 62.5 %, 167 ms) */
 list.sd-nav > row:selected:active,
