@@ -16,6 +16,7 @@ import wave
 
 
 ICON = 709
+MAIN = []
 
 
 def record(folder):
@@ -119,6 +120,7 @@ def steps(window, folder, log_event):
 
     from pynicotine.gtkgui import sdwindowpicture
     pictures = window.sd_window_picture
+    pictures._on_refresh = lambda: False
     print("PROBE picture", pictures, flush=True)
 
     click(664, 746)
@@ -135,49 +137,66 @@ def steps(window, folder, log_event):
             user32.mouse_event(1, 0, 4, 0, 0)
             yield 15
 
-    for name in ("first", "again", "nopeek", "live", "open", "minimized"):
-        if name == "again":
-            print("PROBE hr", pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd), flush=True)
-        if name == "nopeek":
-            print("PROBE hr", [dwmapi.DwmSetWindowAttribute(hwnd, a, ctypes.byref(ctypes.c_int(1)), 4)
-                               for a in (7, 10, 11)], pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd), flush=True)
-        if name == "live":
-            pictures._set_ours(False)
-        if name == "open":
-            dwmapi.DwmSetWindowAttribute(hwnd, 11, ctypes.byref(ctypes.c_int(0)), 4)
-            pictures._set_ours(True)
-        if name == "minimized":
-            log_event("click min")
-            window.widget.minimize()
-            yield 1200
+    # What Explorer says when it shows its windows
+    user32.FindWindowW.restype = ctypes.c_void_p
+    user32.GetWindowThreadProcessId.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+    user32.GetClassNameW.argtypes = (ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int)
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(user32.FindWindowW("Shell_TrayWnd", None), ctypes.byref(pid))
+    event_type = ctypes.WINFUNCTYPE(None, ctypes.c_void_p, wintypes.DWORD, ctypes.c_void_p, wintypes.LONG,
+                                    wintypes.LONG, wintypes.DWORD, wintypes.DWORD)
+
+    def on_event(_hook, event, handle, thing, child, _thread, _time):
+        text = ctypes.create_unicode_buffer(80)
+        user32.GetClassNameW(handle, text, 80)
+        print("PROBE winevent", round(time.perf_counter() * 1000), hex(event), text.value, thing, child, flush=True)
+
+    window.keep = event_type(on_event)
+    user32.SetWinEventHook.argtypes = (wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, event_type, wintypes.DWORD,
+                                       wintypes.DWORD, wintypes.DWORD)
+    user32.SetWinEventHook.restype = ctypes.c_void_p
+    for event in (0x8002, 0x8018):
+        print("PROBE hooked", user32.SetWinEventHook(event, event, None, window.keep, pid.value, 0, 0), flush=True)
+
+    def alt_tab():
+        user32.keybd_event(0x12, 0, 0, 0)
+        user32.keybd_event(0x09, 0, 0, 0)
+        user32.keybd_event(0x09, 0, 2, 0)
+
+    def alt_tab_end():
+        user32.keybd_event(0x1B, 0, 0, 0)
+        user32.keybd_event(0x1B, 0, 2, 0)
+        user32.keybd_event(0x12, 0, 2, 0)
+
+    window.answers = False
+    pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd)
+    yield 1500
+    for name in ("unanswered", "answered", "answered2"):
+        window.answers = name != "unanswered"
+        if name != "unanswered":
+            pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd)
+            yield 1000
+        log_event("start hover-" + name)
         yield from point()
-        yield 2500
+        yield 1500
         log_event("click hover-" + name)
         yield 900
-        # Over the picture: the window in its place
-        for _ in range(20):
-            user32.mouse_event(1, 0, -5, 0, 0)
-            yield 15
-        yield 1500
-        log_event("click peek-" + name)
-        yield 900
         mouse(300, 200)
-        yield 800
-        log_event("click left-" + name)
         yield 1500
-    log_event("click res")
-    window.widget.unminimize()
-    yield 1200
-    user32.keybd_event(0x12, 0, 0, 0)
-    user32.keybd_event(0x09, 0, 0, 0)
-    user32.keybd_event(0x09, 0, 2, 0)
+        log_event("start alttab-" + name)
+        alt_tab()
+        yield 1500
+        log_event("click alttab-" + name)
+        yield 900
+        alt_tab_end()
+        yield 1000
+    window.widget.minimize()
     yield 1500
-    log_event("click alttab")
+    log_event("start hover-minimized")
+    yield from point()
+    yield 1500
+    log_event("click hover-minimized")
     yield 900
-    user32.keybd_event(0x1B, 0, 0, 0)
-    user32.keybd_event(0x1B, 0, 2, 0)
-    user32.keybd_event(0x12, 0, 2, 0)
-    yield 500
 
 
 def drive(folder):
@@ -209,14 +228,15 @@ def drive(folder):
     seen = set()
 
     def on_message(self, handle, message, *args):
-        if message in (0x0323, 0x0326) or message not in seen:
-            seen.add(message)
-            print("PROBE message", hex(message), args[:2], flush=True)
+        if message in (0x0323, 0x0326):
+            print("PROBE message", round(time.perf_counter() * 1000), hex(message), args[:2], flush=True)
+            if not getattr(MAIN[0] if MAIN else None, "answers", True):
+                return 0
         return message_method(self, handle, message, *args)
 
     sdwindowpicture.WindowPicture._on_message = on_message
 
-    for name in ("send_small", "send_large", "_install", "_set_ours", "_on_refresh"):
+    for name in ("send_small", "send_large", "_install", "_set_ours"):
         follow(name)
 
     def log_event(name):
@@ -225,6 +245,7 @@ def drive(folder):
 
     def init(self, *args, **kwargs):
         original(self, *args, **kwargs)
+        MAIN.append(self)
         generator = steps(self, folder, log_event)
 
         def go():
