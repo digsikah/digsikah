@@ -11,9 +11,10 @@ from unittest.mock import patch
 
 from pynicotine import sdartistplaces
 from pynicotine.sdartistplaces import ArtistPlace
-from pynicotine.sdartistplaces import find_area_countries
+from pynicotine.sdartistplaces import find_area_places
 from pynicotine.sdartistplaces import find_city_names
 from pynicotine.sdartistplaces import get_area_id
+from pynicotine.sdartistplaces import get_region_area_id
 from pynicotine.sdartistplaces import read_place
 from pynicotine.sdcovers import NoConnectionError
 
@@ -37,7 +38,7 @@ def _area(number, *parents, **codes):
 class ArtistPlacesTest(TestCase):
 
     def setUp(self):
-        sdartistplaces._area_countries.clear()  # pylint: disable=protected-access
+        sdartistplaces._known_areas.clear()  # pylint: disable=protected-access
 
     def test_area_id(self):
 
@@ -67,7 +68,8 @@ class ArtistPlacesTest(TestCase):
             return {"areas": [area for area in areas if area["id"] in url]}
 
         def find(*numbers):
-            return find_area_countries([_id(number) for number in numbers], fetch, lambda data: data)
+            places = find_area_places([_id(number) for number in numbers], fetch, lambda data: data)
+            return {area_id: place.country for area_id, place in places.items() if place.country is not None}
 
         self.assertEqual(find(1, 4, 7, 10, 14, 15), {_id(1): "US", _id(4): "FR"})
         self.assertEqual(len(urls), 3)
@@ -78,9 +80,53 @@ class ArtistPlacesTest(TestCase):
 
         # Without an answer it isn't taken for unknown
         with self.assertRaises(NoConnectionError):
-            find_area_countries([_id(5)], Mock(side_effect=NoConnectionError), json.loads)
+            find_area_places([_id(5)], Mock(side_effect=NoConnectionError), json.loads)
 
         self.assertEqual(find(5), {_id(5): "FR"})
+
+    def test_area_regions(self):
+        """Up to the country, that is only asked for when nothing under it says which one it is."""
+
+        def under(area, country_number):
+            area["relation-list"][0]["relations"][0]["area"] = {"id": _id(country_number), "type": "Country"}
+            return area
+
+        areas = [
+            _area(1, 2), _area(2, 3, **{"iso-3166-2-codes": ["ES-B"]}),   # Cornellà
+            under(_area(3, 9, **{"iso-3166-2-codes": ["ES-CT"]}), 9), _area(9, **{"iso-3166-1-codes": ["ES"]}),
+            under(_area(4, 8), 8), _area(8, **{"iso-3166-1-codes": ["MC"]}),
+            _area(5, 3, 6), under(_area(6, 9, **{"iso-3166-2-codes": ["ES-AR"]}), 9),   # in two regions at once
+            under(_area(7, 9, **{"iso-3166-2-codes": ["ES-NC", "ES-NA", "x"]}), 9)
+        ]
+        urls = []
+
+        def fetch(url):
+            urls.append(url)
+            return {"areas": [area for area in areas if area["id"] in url]}
+
+        places = find_area_places([_id(number) for number in (1, 4, 5, 7)], fetch, lambda data: data)
+        self.assertEqual(places, {
+            _id(1): ("ES", ("ES-B", "ES-CT")), _id(4): ("MC", ()), _id(5): ("ES", ()),
+            _id(7): ("ES", ("ES-NA", "ES-NC"))})
+        self.assertEqual(len(urls), 2)
+        self.assertFalse(any(_id(9) in url for url in urls))
+
+    def test_region_area(self):
+
+        area, city = {"id": _id(1), "type": "Subdivision"}, {"id": CITY_ID, "type": "City"}
+        country = {"id": _id(2), "type": "Country"}
+
+        for details, expected in (
+            ({"area": area, "begin-area": city, "type": "Group"}, _id(1)),
+            ({"area": country, "begin-area": city, "type": "Group"}, CITY_ID),
+            ({"begin-area": city, "type": "Group"}, CITY_ID),
+            ({"area": country, "begin-area": city, "type": "Person"}, None),   # only where they were born
+            ({"area": area, "type": "Person"}, _id(1)),
+            ({"area": country, "begin-area": country, "type": "Group"}, None),
+            ({"area": {"id": "../x"}}, None), ({}, None)
+        ):
+            with self.subTest(details=details):
+                self.assertEqual(get_region_area_id(details), expected)
 
     def test_read_place(self):
 
@@ -146,7 +192,7 @@ class ArtistPlacesTest(TestCase):
 
         fetch = Mock(return_value=b"{}")
         database = self.save(fetch)
-        database.set_artist_place.assert_called_once_with("tremenda jauria", "ES", CITY_ID)
+        database.set_artist_place.assert_called_once_with("tremenda jauria", "ES", CITY_ID, None)
         database.set_city_names.assert_called_once_with(CITY_ID, "ES", {})
         self.assertFalse(any("auria" in str(call).lower() for call in fetch.call_args_list))
 
@@ -191,11 +237,25 @@ class ArtistPlacesTest(TestCase):
 
     def test_places_in_the_language(self):
 
-        with patch.object(sdartistplaces, "core") as core:
+        with patch.object(sdartistplaces, "core") as core, patch.object(sdartistplaces, "get_chosen", list):
             core.souldigger.db.get_artist_places.return_value = {
-                "a": ("GB", {"ca": "Londres", "en": "London"}), "b": ("ES", {})}
+                "a": ("GB", {"ca": "Londres", "en": "London"}, None), "b": ("ES", {}, None)}
+            core.souldigger.db.get_artist_territories.return_value = {}
 
             for language, city in (("ca", "Londres"), ("en", "London"), ("pl", "")):
                 with patch.object(sdartistplaces, "get_language", return_value=language):
                     self.assertEqual(sdartistplaces.get_places(), {
                         "a": ArtistPlace("GB", city), "b": ArtistPlace("ES")})
+
+    def test_territories(self):
+        """Yours for an artist goes before what you chose for all of them, and that before the country."""
+
+        config = Mock(sections={"souldigger": {"artist_territories": ["PPCC"]}})
+
+        with patch.object(sdartistplaces, "core") as core, patch("pynicotine.sdterritories.config", config):
+            core.souldigger.db.get_artist_places.return_value = {
+                "a": ("ES", {}, ("ES-B", "ES-CT")), "b": ("ES", {}, None), "c": ("ES", {}, ("ES-GA",)),
+                "d": ("ES", {}, ("ES-CT",)), "e": ("ES", {}, ())}
+            core.souldigger.db.get_artist_territories.return_value = {"b": "EH", "d": "ES-CT", "e": "XX-1"}
+            self.assertEqual({artist: place.territory for artist, place in sdartistplaces.get_places().items()},
+                             {"a": "PPCC", "b": "EH", "c": None, "d": "ES-CT", "e": None})

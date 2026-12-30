@@ -16,6 +16,7 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdplacetag import get_place_name
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_month
 from pynicotine.gtkgui.sdstatsdata import format_short_day
@@ -280,7 +281,7 @@ class Stories:
 
         if self.is_up and place is not None and place.country != country:
             return Story(_("Departure: %(origin)s. Arrival: %(country)s. %(amount)s: %(music)s") % {
-                "origin": bold(place.city or get_country_name(place.country)),
+                "origin": bold(place.city or get_place_name(place)),
                 "country": bold(get_country_name(country)), "amount": amount, "music": what
             }, country=country, username=find.transfer.username, day=find.transfer.day)
 

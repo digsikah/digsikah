@@ -19642,3 +19642,74 @@ msgstr ""
 
 msgid "Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."
 msgstr ""
+
+#: pynicotine/sdlegal.py
+msgid "Names of the regions of each country"
+msgstr "Names of the regions of each country"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "Change where they're from"
+msgstr "Change where they're from"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "All the artists from: %s"
+msgstr "All the artists from: %s"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "Only for this artist…"
+msgstr "Only for this artist…"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "Those you already use"
+msgstr "Those you already use"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "In the same state"
+msgstr "In the same state"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Only for this artist"
+msgstr "Only for this artist"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "No region"
+msgstr "No region"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Find a region"
+msgstr "Find a region"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Uncheck all"
+msgstr "Uncheck all"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Sets of regions"
+msgstr "Sets of regions"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Of your artists"
+msgstr "Of your artists"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "All regions"
+msgstr "All regions"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Where artists are from"
+msgstr "Where artists are from"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The regions you choose are shown instead of the state. Without any, it's the state"
+msgstr "The regions you choose are shown instead of the state. Without any, it's the state"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "country, region, nation, stateless, Catalonia, Scotland, Quebec, map"
+msgstr "country, region, nation, stateless, Catalonia, Scotland, Quebec, map"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+#, python-format
+msgid "%s region"
+msgid_plural "%s regions"
+msgstr[0] "%s region"
+msgstr[1] "%s regions"

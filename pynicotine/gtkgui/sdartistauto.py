@@ -95,7 +95,8 @@ class PlaceFinder:
         places = sdartistplaces.get_places()
         self._queue.extend(
             artist for artist in list_artists(*summary["items"], summary.get("artists", {}))
-            if fold_text(artist.name) not in places and (store := ArtistPicture(artist.name)).file_name not in asked
+            if ((place := places.get(fold_text(artist.name))) is None or place.regions is None)
+            and (store := ArtistPicture(artist.name)).file_name not in asked
             and (store.file_name in searched or store.get_source_path() is not None))
         self._num_failed = 0
 

@@ -399,6 +399,9 @@ class Config:
                 "covers_enabled": False,
                 "covers_embed": False,
                 "collection_grouping": "years",  # "Your collection": "years", "genres", "recent" or "played"
+                # Regions shown instead of the state an artist is from ("ES-CT"), or sets of them; chosen by you, never
+                # by Digsikah
+                "artist_territories": [],
                 "artist_pictures": False,  # On its own, a picture for each artist that comes
                 "collection_artists": "name",  # And its artists: "name", "genres" or "recent"
                 "collection_genre_list": "families",  # All its genres: by "families" or by "name"

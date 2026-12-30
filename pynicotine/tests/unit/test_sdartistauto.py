@@ -15,6 +15,7 @@ from pynicotine.sdartistpicture import PLACED
 from pynicotine.sdartistpicture import SEARCHED
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import read_list
+from pynicotine.sdartistplaces import ArtistPlace
 from pynicotine.sdartistsearch import ArtistPhoto
 from pynicotine.sdcollectionitems import ArtistTitles
 from pynicotine.sdcovers import NO_CONNECTION
@@ -148,7 +149,8 @@ class PictureFillerTest(TestCase):
         for artist in self.artists:
             self._put_picture(ArtistPicture(artist.name))
 
-        self.known_places = {"boris": "JP"}
+        # It's known that Manel are from Spain, but not yet from which region of it
+        self.known_places = {"boris": ArtistPlace("JP", regions=()), "manel": ArtistPlace("ES")}
         self.filler.search_new()
         self.events.schedule.assert_not_called()
 
