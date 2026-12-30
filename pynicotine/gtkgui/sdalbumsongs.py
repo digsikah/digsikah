@@ -242,6 +242,10 @@ class AlbumSongs(Gtk.ListBox):
         lists = self.collection_page.lists
         heart = HeartButton(lambda: lists.toggle_favorite(song.file_path))
         heart.set_on(lists.lists.is_favorite(song.file_path))
+        # On the line of the letters, not in the middle of the row, that is over them. An icon stands on it by the size
+        # of the letter it has
+        heart.set_valign(Gtk.Align.BASELINE_CENTER)
+        add_css_class(heart, "sd-small")
         content.append(heart)
         duration_label = new_label(format_time(song.duration) if song.duration else "",
                                    css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
