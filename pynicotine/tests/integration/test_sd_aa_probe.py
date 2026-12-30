@@ -627,7 +627,7 @@ def record(folder):
     gdi32.SelectObject.argtypes = (p, p)
     gdi32.CreateDIBSection.argtypes = (p, p, wintypes.UINT, p, p, wintypes.DWORD)
     gdi32.StretchBlt.argtypes = (p, n, n, n, n, p, n, n, n, n, wintypes.DWORD)
-    width, height = 1024, 768
+    width, height = 400, 620
     header = (wintypes.DWORD * 13)(40, width, -height & 0xffffffff, 1 | 32 << 16)
     address, screen = p(), user32.GetDC(None)
     context = gdi32.CreateCompatibleDC(screen)
@@ -638,7 +638,7 @@ def record(folder):
     while not os.path.exists(os.path.join(folder, "end")):
         dwmapi.DwmFlush()
         moment = time.perf_counter()
-        gdi32.StretchBlt(context, 0, 0, width, height, screen, 0, 0, 1024, 768, 0x40CC0020)
+        gdi32.StretchBlt(context, 0, 0, width, height, screen, 600, 20, 400, 620, 0x40CC0020)
         pixels = ctypes.string_at(address, width * height * 4)
         all_times.append(moment)
 
@@ -656,11 +656,11 @@ def record(folder):
         if not name.startswith("click") or "skip" in name:
             continue
 
-        taken = [round((moment - click) * 1000) for moment in all_times if -0.05 < moment - click < 0.8]
+        taken = [round((moment - click) * 1000) for moment in all_times if -0.05 < moment - click < 0.45]
         print("PROBE taken", name[6:], taken)
 
         for moment, pixels in frames:
-            if -0.05 < moment - click < 0.8:
+            if -0.05 < moment - click < 0.45:
                 data = bytearray(pixels)
                 data[0::4], data[2::4], data[3::4] = pixels[2::4], pixels[0::4], b"\xff" * (len(data) // 4)
                 picture = GdkPixbuf.Pixbuf.new_from_bytes(
@@ -687,19 +687,20 @@ def sample(folder):
 
     while not os.path.exists(os.path.join(folder, "end")):
         root = user32.GetAncestor(user32.WindowFromPoint(wintypes.POINT(760, 200)), 2)
-        colours = tuple(f"{gdi32.GetPixel(screen, x, y):06x}" for x, y in ((660, 75), (650, 400)))
-        row = (root, colours)
+        row = (root, ())
 
         if not rows or rows[-1][1:] != row:
             rows.append((time.perf_counter(), *row))
 
+        time.sleep(0.0005)
+
     events = [line.split(" ", 1) for line in open(os.path.join(folder, "events"), encoding="utf-8")]
     lines = [(float(moment), name.strip()) for moment, name in events]
-    clicks = [moment for moment, name in lines if name.startswith("click close")]
+    clicks = [moment for moment, name in lines if name.startswith("click")]
     lines += [(moment, f"        SCREEN {root} {colours}") for moment, root, colours in rows]
 
     for moment, text in sorted(lines):
-        click = next((click for click in clicks if -0.1 < moment - click < 0.8), None)
+        click = next((click for click in clicks if -0.1 < moment - click < 0.45), None)
 
         if click is not None:
             print("PROBE trace", round((moment - click) * 1000, 1), text, flush=True)
@@ -799,38 +800,39 @@ def steps(window, folder, log_event):
     window.widget.connect("notify::is-active", lambda widget, _p: log_event(f"main active {widget.is_active()}"))
     place = player.get_cover_place()
 
-    for number in range(3):
-        # Opened with the pointer on the button, then closed there; or closed after having been in the other window
+    for number in range(8):
         point(place)
-        yield 700
-        button(True)
-        yield 90
-        button(False)
-        yield 1800
+        yield 500
+        player.on_cover_clicked()
+        yield 1100
         view = player.window_view
-        print("PROBE state", number, view.is_visible(), view.is_covered(), view.widget.is_active(), flush=True)
-
-        if number:
-            point(get_screen_place(view.stage))
-            yield 300
-            button(True)
-            yield 90
-            button(False)
-            yield 700
-
-        if number == 2:
-            closing = next(widget for widget in walk(view.widget) if widget.has_css_class("sd-player-close"))
-            point(get_screen_place(closing))
-        else:
-            point(place)
-
-        yield 700
+        point(get_screen_place(view.stage))
+        yield 200
+        button(True)
+        yield 60
+        button(False)
+        yield 300
+        point(place)
+        yield 500
         log_event(f"click close{number}{version}")
         button(True)
         yield 90
         button(False)
-        yield 1800
-        print("PROBE closed", number, view.is_visible(), flush=True)
+        yield 900
+
+        if view.is_visible():
+            print("PROBE still open", number, flush=True)
+
+    # Between the window and the picture of it that leaves
+    sdcoverflight.START_TIME = 0.4
+    user32.SetCursorPos(500, 300)
+
+    for number in range(8):
+        view.present()
+        yield 1500
+        log_event(f"click gap{number}{version}")
+        view.close()
+        yield 1100
 
 
 def walk(widget):
@@ -935,7 +937,7 @@ class ProbeTest(unittest.TestCase):
             time.sleep(1)
 
             try:
-                subprocess.run([sys.executable, __file__, "drive", folder], env=environment, timeout=90, check=False)
+                subprocess.run([sys.executable, __file__, "drive", folder], env=environment, timeout=120, check=False)
             except subprocess.TimeoutExpired:
                 print("PROBE timeout")
 
