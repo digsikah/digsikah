@@ -100,6 +100,29 @@ def main():
         wizard.close()
         events.emit("server-connect-failed")
         see("closed")
+        yield
+
+        # From now on there's an account: a small dialog asks for it, and not the assistant again
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+        def get_sign_in_dialogs():
+            return [window for window in Gtk.Window.list_toplevels()
+                    if window.get_visible() and window.get_title() == _("Sign in to Soulseek")]
+
+        core.users.log_out()
+        results["signed out"] = [config.sections["server"]["login"], config.sections["server"]["passw"],
+                                 config.need_config()]
+        window.application.on_fast_configure()
+        yield
+        results["sign in"] = [len(get_sign_in_dialogs()), wizard.is_visible()]
+        get_sign_in_dialogs()[0].close()
+        yield
+
+        window.application.on_fast_configure()
+        yield
+        window.application.on_fast_configure(invalid_password=True)  # instead of the first, not on top of it
+        yield
+        results["sign in again"] = [len(get_sign_in_dialogs()), wizard.is_visible()]
 
     def run(window):
 

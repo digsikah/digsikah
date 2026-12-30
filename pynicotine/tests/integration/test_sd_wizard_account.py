@@ -71,3 +71,11 @@ class WizardAccountTest(TestCase):
 
         self.assertEqual(self.results["closed"]["step"], 0)
         self.assertFalse(self.results["closed"]["checking"])
+
+    def test_signing_out_forgets_the_password(self):
+        self.assertEqual(self.results["signed out"], ["someone", "", True])
+
+    def test_with_an_account_the_assistant_does_not_come_back(self):
+
+        self.assertEqual(self.results["sign in"], [1, False])
+        self.assertEqual(self.results["sign in again"], [1, False])

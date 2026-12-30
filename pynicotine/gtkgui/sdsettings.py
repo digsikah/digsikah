@@ -1274,14 +1274,18 @@ class SouldiggerSettings:
             "button", _("Can others connect to you?"), _("We check that your port is open"),
             button=_("Check the connection"), callback=self.on_check_port)
 
+        self.username_row = Row(
+            "label", _("Username"), _("Your name on Soulseek. It can't be changed"),
+            get=lambda: "—" if config.need_config() else config.sections["server"]["login"])
+        self.session_row = Row(
+            "button", _("Session"), _("To leave this account or sign in with another one"),
+            button=_("Sign in") if config.need_config() else _("Sign out"), callback=self.on_log_out)
+
         connection = [
             group(_("Your account")),
-            Row("label", _("Username"), _("Your name on Soulseek. It can't be changed: for another one, you need a new "
-                                          "account"),
-                get=lambda: config.sections["server"]["login"] or "—"),
+            self.username_row,
             Row("button", _("Password"), "", button=_("Change…"), callback=self.on_change_password),
-            Row("button", _("Session"), _("Disconnects from Soulseek. You'll need your password to sign in again"),
-                button=_("Sign out"), callback=self.on_log_out),
+            self.session_row,
             group(_("Network")),
             self.port_row,
             Row("switch", _("Open the port automatically (UPnP)"),
@@ -2007,9 +2011,9 @@ class SouldiggerSettings:
             return box
 
         if row.kind == "button":
-            button = Gtk.Button(label=row.button)
-            button.connect("clicked", lambda *_args: row.callback())
-            return button
+            row.widget = Gtk.Button(label=row.button)
+            row.widget.connect("clicked", lambda *_args: row.callback())
+            return row.widget
 
         if row.kind == "label":
             # Not selectable: it came up highlighted when opening the section
@@ -2390,10 +2394,22 @@ class SouldiggerSettings:
             if row.timer_id is None:  # what you're typing isn't lost
                 self._update_control(row)
 
+    def update_account(self):
+        """You signed in or out, maybe from here."""
+
+        for row in (self.username_row, self.session_row):
+            self._update_control(row)
+
     def _update_control(self, row):
         """The control of an option shows its value."""
 
         if row.widget is None or row.kind == "custom":
+            return
+
+        if row.kind == "button":
+            if row is self.session_row:
+                row.widget.set_label(_("Sign in") if config.need_config() else _("Sign out"))
+
             return
 
         value = row.get_value()
@@ -2995,7 +3011,7 @@ class SouldiggerSettings:
         ).present()
 
     def on_log_out(self):
-        core.disconnect()
+        self.application.on_sign_out()
 
     def _keep_row_text(self, row):
         """What puts back the text it has now."""

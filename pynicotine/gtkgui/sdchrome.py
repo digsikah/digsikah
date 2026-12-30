@@ -122,7 +122,7 @@ class SouldiggerChrome:
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card
         self.me_header_avatar = None  # grows as the menu opens
         self.me_picture = self.me_header_picture = None  # your picture, round
-        self.me_header_dot = None
+        self.me_header_dot = self.me_nobody_icon = None
 
         self._status_bar_place = (None, None)  # its box and what is under it, while it's in Your collection
         self.collection_state = None  # how you left Your collection, as the other sections remember it
@@ -344,7 +344,8 @@ class SouldiggerChrome:
 
         elif needs_account:
             self.offline_label.set_text(
-                _("You haven't signed in yet. To search and download, sign in or create your Soulseek account."))
+                _("You're signed out. To search and download, sign in.") if config.sections["server"]["login"]
+                else _("You haven't signed in yet. To search and download, sign in or create your Soulseek account."))
 
         elif self.is_relogged:
             self.offline_label.set_text(
@@ -1742,6 +1743,11 @@ class SouldiggerChrome:
         self.me_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
         add_css_class(self.me_initial, "sd-me-initial")
         overlay.set_child(self.me_initial)
+        # Signed out, there's no name to take a letter from
+        self.me_nobody_icon = Gtk.Image(icon_name="sd-person-symbolic", pixel_size=14, halign=Gtk.Align.CENTER,
+                                        valign=Gtk.Align.CENTER, can_target=False)
+        add_css_class(self.me_nobody_icon, "sd-me-nobody")
+        overlay.add_overlay(self.me_nobody_icon)
         self.me_picture = round_picture(22)
 
         for frame in (self.me_picture, self.me_header_picture):
@@ -1858,9 +1864,15 @@ class SouldiggerChrome:
 
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
         username = (core.users.login_username if core.users is not None else None) or \
-            config.sections["server"]["login"] or ""
+            ("" if config.need_config() else config.sections["server"]["login"])
 
-        self.me_initial.set_text(get_initial(username))
+        settings = getattr(self.window.application, "sd_settings", None)
+
+        if settings is not None:
+            settings.update_account()
+
+        self.me_initial.set_text(get_initial(username) if username else "")
+        self.me_nobody_icon.set_visible(not username)
 
         for css_class in ("sd-online", "sd-absent", "sd-offline"):
             remove_css_class(self.me_dot, css_class)
@@ -1869,7 +1881,7 @@ class SouldiggerChrome:
             status, "sd-offline"))
 
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
-        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("Your profile"))
+        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("Sign in"))
 
         # Your account on top (it opens your profile), then your status and Disconnect
         self.me_header_initial.set_text(get_initial(username))
@@ -1887,29 +1899,40 @@ class SouldiggerChrome:
 
         is_offline = (status == UserStatus.OFFLINE)
 
-        if is_offline == self.me_menu_offline:
+        menu_state = (is_offline, config.need_config())
+
+        if menu_state == self.me_menu_offline:
             # The same rows: made again, the one with the keyboard would lose it, and the switch would not slide
             return
 
-        self.me_menu_offline = is_offline
+        self.me_menu_offline = menu_state
 
         while (child := self.me_menu.get_first_child()) is not None:
             self.me_menu.remove(child)
 
-        self.me_menu.append(self.me_header)
-        self.me_menu.append(Gtk.Separator())
+        if not config.need_config():
+            self.me_menu.append(self.me_header)
+            self.me_menu.append(Gtk.Separator())
+
         self._append_status_rows(self.me_menu, self.me_away_item)
+
+        if not config.need_config():
+            self.me_menu.append(self.create_menu_item(_("Sign out"), "sd-fl-sign-out-symbolic", "app.sign-out"))
 
     def _append_status_rows(self, menu, away_item):
 
         from pynicotine.slskmessages import UserStatus
 
         if core.users is None or core.users.login_status == UserStatus.OFFLINE:
+            if config.need_config():
+                menu.append(self.create_menu_item(_("Sign in"), "sd-person-symbolic", "app.connect"))
+                return
+
             menu.append(self.create_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
             return
 
         menu.append(away_item)
-        menu.append(self.create_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
+        menu.append(self.create_menu_item(_("Disconnect"), "sd-fl-plug-disconnected-symbolic", "app.disconnect"))
 
     def create_away_item(self):
         """"Away" with a switch: off is connected. The same row in the avatar's menu, the status bar's and the tray's.

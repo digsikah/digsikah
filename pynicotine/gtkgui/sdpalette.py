@@ -83,7 +83,7 @@ class CommandPalette:
             away_icon = "sd-fl-person-arrow-back-symbolic" if away else "sd-fl-person-clock-symbolic"
             commands.append((_("Back online") if away else _("Away"), away_icon, "Ctrl+Shift+A", "",
                              application.on_away))
-            commands.append((_("Disconnect"), "sd-fl-sign-out-symbolic", "Ctrl+Shift+D", "",
+            commands.append((_("Disconnect"), "sd-fl-plug-disconnected-symbolic", "Ctrl+Shift+D", "",
                              lambda: application.lookup_action("disconnect").activate()))
 
         commands += [

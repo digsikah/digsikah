@@ -8600,10 +8600,6 @@ msgstr ""
 msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
 msgstr "Tot va també a la campana, durant 30 dies. Les baixades amb candau només surten allà"
 
-#: pynicotine/gtkgui/sdsettings.py:923
-msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
-msgstr "El teu nom a Soulseek. No es pot canviar: per tenir-ne un altre, cal un compte nou"
-
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
 msgid "Password"
 msgstr "Contrasenya"
@@ -8611,11 +8607,6 @@ msgstr "Contrasenya"
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Sessió"
-
-#: pynicotine/gtkgui/sdsettings.py:927
-msgid "Disconnects from Soulseek. You'll need your password to sign in again"
-msgstr ""
-"Es desconnecta de Soulseek. Necessitaràs la contrasenya per tornar a entrar"
 
 #: pynicotine/gtkgui/sdsettings.py:928
 msgid "Sign out"
@@ -19778,10 +19769,6 @@ msgid "account, change, security"
 msgstr "clau, compte, canviar, seguretat"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "sign out, log out, disconnect, account"
-msgstr "tancar, sortir, desconnectar, compte"
-
-#: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "port, firewall, router, test, connection"
 msgstr "port, tallafoc, router, comprovar, connexió"
 
@@ -24106,3 +24093,49 @@ msgstr "Sàpigues qui et segueix"
 #: pynicotine/gtkgui/sdnews.py
 msgid "If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy."
 msgstr "Si tots dos feu servir Digsikah, reps un avís. Per seguir sense avisar, ves a Configuració › Privacitat."
+
+#, python-format
+msgid "Sign out of %s?"
+msgstr "Vols tancar la sessió de %s?"
+
+msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
+msgstr "Per tornar a entrar et caldrà la contrasenya, i Soulseek no la pot recuperar: apunta-te-la abans."
+
+msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
+msgstr "Les transferències s'aturen. Les converses i la gent que segueixes es queden aquí, i les veurà qui hi entri després."
+
+msgid "If the username doesn't exist, it's created with this password."
+msgstr "Si el nom d'usuari no existeix, es crea amb aquesta contrasenya."
+
+msgid "Sign in to Soulseek"
+msgstr "Inicia la sessió a Soulseek"
+
+msgid "Your name on Soulseek. It can't be changed"
+msgstr "El teu nom a Soulseek. No es pot canviar"
+
+msgid "To leave this account or sign in with another one"
+msgstr "Per sortir d'aquest compte o entrar amb un altre"
+
+msgid "You're signed out. To search and download, sign in."
+msgstr "Has tancat la sessió. Per cercar i baixar, inicia-la."
+
+msgid "This username already exists and the password is wrong."
+msgstr "Aquest usuari ja existeix i la contrasenya no és correcta."
+
+msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
+msgstr "Aquest nom d'usuari no és vàlid: només lletres (A-Z), números i espais."
+
+msgid "sign out, log out, disconnect, account, switch user"
+msgstr "tancar, sortir, desconnectar, compte, canviar d'usuari"
+
+msgid "To use another username"
+msgstr "Per fer servir un altre nom d'usuari"
+
+msgid "Click your initial, at the top right, and choose “Sign out”. The password is deleted from this computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next will see them. If there are two of you, use two Windows accounts."
+msgstr "Clica la teva inicial, a dalt a la dreta, i tria «Tanca la sessió». La contrasenya s'esborra d'aquest ordinador. Les converses, la gent que segueixes i les baixades pendents es queden, i les veurà qui hi entri després. Si sou dues persones, feu servir dos comptes de Windows."
+
+msgid "Switch users"
+msgstr "Canvia d'usuari"
+
+msgid "Click your initial, at the top right, and choose “Sign out”."
+msgstr "Clica la teva inicial, a dalt a la dreta, i tria «Tanca la sessió»."

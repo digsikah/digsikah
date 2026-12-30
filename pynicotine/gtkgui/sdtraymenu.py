@@ -151,7 +151,7 @@ class TrayMenu:
                 self.away_item = chrome.create_away_item()
 
             self.menu.append(self.away_item)
-            disconnect_item = chrome.create_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic")
+            disconnect_item = chrome.create_menu_item(_("Disconnect"), "sd-fl-plug-disconnected-symbolic")
             disconnect_item.connect("clicked", self.on_item, self.application.on_disconnect)
             self.menu.append(disconnect_item)
 

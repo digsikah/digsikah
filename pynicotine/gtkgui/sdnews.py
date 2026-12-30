@@ -26,7 +26,9 @@ def get_news():
     return [
         (19, [
             ("sd-person-add-symbolic", _("Know who follows you"),
-             _("If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy."))
+             _("If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy.")),
+            ("sd-fl-sign-out-symbolic", _("Switch users"),
+             _("Click your initial, at the top right, and choose “Sign out”."))
         ]),
         (18, [
             ("sd-fl-text-bullet-list-symbolic", _("Your lists and your other songs, together"),

@@ -2480,6 +2480,8 @@ list.sd-browse-home-list > row:hover button.sd-row-remove { opacity: 1; }
 
 /* You, at the top right: initial in a rounded square, like the avatars, and a status dot */
 menubutton.sd-me-button > button { padding: 0 4px; }
+image.sd-me-nobody { color: var(--sd-me-letter); }
+
 label.sd-me-initial {
     min-width: 22px;
     min-height: 22px;

@@ -8674,10 +8674,6 @@ msgstr ""
 msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
 msgstr "Alles kommt auch 30 Tage in die Glocke. Downloads mit Schloss stehen nur dort"
 
-#: pynicotine/gtkgui/sdsettings.py:923
-msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
-msgstr "Dein Name bei Soulseek. Nicht änderbar: Für einen anderen brauchst du ein neues Konto"
-
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
 msgid "Password"
 msgstr "Passwort"
@@ -8685,12 +8681,6 @@ msgstr "Passwort"
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Sitzung"
-
-#: pynicotine/gtkgui/sdsettings.py:927
-msgid "Disconnects from Soulseek. You'll need your password to sign in again"
-msgstr ""
-"Trennt die Verbindung zu Soulseek. Du brauchst dein Passwort, um dich wieder "
-"anzumelden"
 
 #: pynicotine/gtkgui/sdsettings.py:928
 msgid "Sign out"
@@ -21120,10 +21110,6 @@ msgid "account, change, security"
 msgstr "Konto, ändern, Sicherheit"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "sign out, log out, disconnect, account"
-msgstr "abmelden, trennen, Konto"
-
-#: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "port, firewall, router, test, connection"
 msgstr "Port, Firewall, Router, testen, Verbindung"
 
@@ -25441,3 +25427,49 @@ msgstr "Wissen, wer dir folgt"
 #: pynicotine/gtkgui/sdnews.py
 msgid "If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy."
 msgstr "Nutzt ihr beide Digsikah, erfährst du es. Ohne Mitteilung folgen: Einstellungen › Datenschutz."
+
+#, python-format
+msgid "Sign out of %s?"
+msgstr "Von %s abmelden?"
+
+msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
+msgstr "Um zurückzukommen, brauchst du das Passwort, und Soulseek kann es nicht wiederherstellen: Schreib es dir vorher auf."
+
+msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
+msgstr "Übertragungen halten an. Deine Chats und die Benutzer, denen du folgst, bleiben hier, und wer sich danach anmeldet, sieht sie."
+
+msgid "If the username doesn't exist, it's created with this password."
+msgstr "Wenn es den Benutzernamen nicht gibt, wird er mit diesem Passwort erstellt."
+
+msgid "Sign in to Soulseek"
+msgstr "Bei Soulseek anmelden"
+
+msgid "Your name on Soulseek. It can't be changed"
+msgstr "Dein Name bei Soulseek. Er lässt sich nicht ändern"
+
+msgid "To leave this account or sign in with another one"
+msgstr "Um dieses Konto zu verlassen oder ein anderes zu verwenden"
+
+msgid "You're signed out. To search and download, sign in."
+msgstr "Du hast dich abgemeldet. Zum Suchen und Herunterladen melde dich an."
+
+msgid "This username already exists and the password is wrong."
+msgstr "Diesen Benutzer gibt es schon und das Passwort ist falsch."
+
+msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
+msgstr "Dieser Benutzername ist ungültig: nur Buchstaben (A-Z), Ziffern und Leerzeichen."
+
+msgid "sign out, log out, disconnect, account, switch user"
+msgstr "abmelden, trennen, Konto, Benutzer wechseln"
+
+msgid "To use another username"
+msgstr "Einen anderen Benutzernamen verwenden"
+
+msgid "Click your initial, at the top right, and choose “Sign out”. The password is deleted from this computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next will see them. If there are two of you, use two Windows accounts."
+msgstr "Klick auf deinen Anfangsbuchstaben oben rechts und wähle „Abmelden“. Das Passwort wird von diesem Computer gelöscht. Deine Chats, die Benutzer, denen du folgst, und ausstehende Downloads bleiben, und wer sich danach anmeldet, sieht sie. Seid ihr zu zweit, nehmt zwei Windows-Konten."
+
+msgid "Switch users"
+msgstr "Benutzer wechseln"
+
+msgid "Click your initial, at the top right, and choose “Sign out”."
+msgstr "Klick auf deinen Anfangsbuchstaben oben rechts und wähle „Abmelden“."
