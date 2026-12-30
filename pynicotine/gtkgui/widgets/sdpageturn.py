@@ -54,6 +54,30 @@ def _rect(x, y, width, height):
     return Graphene.Rect().init(x, y, width, height)
 
 
+def cut(texture, scale):
+    """[(top, height, texture)]. The same pixels in strips that fit in the cache of the processor: painting them
+    takes half the time that the whole image does."""
+
+    width, height = texture.get_width(), texture.get_height()
+
+    if scale != int(scale):
+        # The edges of a strip would be between two pixels, and they would show
+        return [(0, height / scale, texture)]
+
+    downloader = Gdk.TextureDownloader.new(texture)
+    downloader.set_format(texture.get_format())
+    pixels, stride = downloader.download_bytes()
+    strips = []
+
+    for top in range(0, height, STRIP):
+        strip_height = min(STRIP, height - top)
+        strips.append((top / scale, strip_height / scale, Gdk.MemoryTexture.new(
+            width, strip_height, texture.get_format(),
+            GLib.Bytes.new_from_bytes(pixels, top * stride, strip_height * stride), stride)))
+
+    return strips
+
+
 class PageTurn(Gtk.Box):
     """Holds the content of the window."""
 
@@ -172,31 +196,7 @@ class PageTurn(Gtk.Box):
         snapshot.append_node(node)
         texture = native.get_renderer().render_texture(
             snapshot.to_node(), _rect(*(value * scale for value in self.region)))
-        self._image = self._cut(texture, scale)
-
-    @staticmethod
-    def _cut(texture, scale):
-        """[(top, height, texture)]. The same pixels in strips that fit in the cache of the processor: painting them
-        takes half the time that the whole image does."""
-
-        width, height = texture.get_width(), texture.get_height()
-
-        if scale != int(scale):
-            # The edges of a strip would be between two pixels, and they would show
-            return [(0, height / scale, texture)]
-
-        downloader = Gdk.TextureDownloader.new(texture)
-        downloader.set_format(texture.get_format())
-        pixels, stride = downloader.download_bytes()
-        strips = []
-
-        for top in range(0, height, STRIP):
-            strip_height = min(STRIP, height - top)
-            strips.append((top / scale, strip_height / scale, Gdk.MemoryTexture.new(
-                width, strip_height, texture.get_format(),
-                GLib.Bytes.new_from_bytes(pixels, top * stride, strip_height * stride), stride)))
-
-        return strips
+        self._image = cut(texture, scale)
 
     def _update_region(self):
         """False if there's nothing to move."""

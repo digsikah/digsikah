@@ -99,7 +99,7 @@ class PageTurnTest(WindowTest):
         height = self.module.STRIP * 2 + 5
         pixels = bytes(number % 251 for number in range(3 * 4 * height))
         texture = Gdk.MemoryTexture.new(3, height, Gdk.MemoryFormat.R8G8B8A8, GLib.Bytes.new(pixels), 12)
-        strips = self.turn._cut(texture, 1)  # pylint: disable=protected-access
+        strips = self.module.cut(texture, 1)
         found = b""
 
         for top, strip_height, strip in strips:
