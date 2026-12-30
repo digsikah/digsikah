@@ -60,7 +60,7 @@ min-public-methods = 0
 
 [tool.pylint.format]
 max-line-length = 120
-max-module-lines = 4500
+max-module-lines = 4600
 
 [tool.pylint.refactoring]
 max-nested-blocks = 6

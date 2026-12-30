@@ -151,7 +151,7 @@ class LeechRules:
         for username in sorted(self._held_users):
             if (self._probed_users.get(username) == "requesting_shares"
                     and core.uploads is not None and core.uploads.queued_users.get(username)):
-                core.userbrowse.request_user_shares(username)
+                core.userbrowse.count_user_shares(username)
 
     def _is_new(self, username):
         """They haven't downloaded anything from us yet."""
@@ -197,7 +197,7 @@ class LeechRules:
 
             elif self.is_held(username) and state == "requesting_shares":
                 # Their list didn't arrive last time
-                core.userbrowse.request_user_shares(username)
+                core.userbrowse.count_user_shares(username)
             return
 
         if self.is_disabled() and not config.sections["souldigger"]["heavy_downloaders"]:
@@ -246,7 +246,7 @@ class LeechRules:
             self._probed_users[username] = "requesting_shares"
             self._claimed_num_files[username] = num_files
             self._held_users.add(username)
-            core.userbrowse.request_user_shares(username)
+            core.userbrowse.count_user_shares(username)
             return
 
         if num_files <= 0 and source != "peer" and state == "requesting_stats":
@@ -258,7 +258,7 @@ class LeechRules:
                 # A program that never answers must not get more than one that says the truth
                 self._held_users.add(username)
 
-            core.userbrowse.request_user_shares(username)
+            core.userbrowse.count_user_shares(username)
             return
 
         claimed_num_files = self._claimed_num_files.pop(username, 0)

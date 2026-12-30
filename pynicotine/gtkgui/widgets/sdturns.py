@@ -10,6 +10,7 @@ from pynicotine.gtkgui.widgets.sdmotion import when_still
 from pynicotine.sdgc import collect_only_here
 from pynicotine.sdgc import collect_what_is_left
 from pynicotine.sdgc import set_window_busy
+from pynicotine.sdmemory import give_back_if_needed
 
 FIRST = -1000  # before any other source, or GLib wouldn't always ask this one
 COLLECT_INTERVAL = 10  # seconds: in small pieces, or it would be noticed
@@ -35,8 +36,13 @@ class _State:
     collect_id = None
 
 
+def _tidy_up():
+    collect_what_is_left()
+    give_back_if_needed()
+
+
 def _on_collect():
-    when_still(collect_what_is_left)
+    when_still(_tidy_up)
     return GLib.SOURCE_CONTINUE
 
 

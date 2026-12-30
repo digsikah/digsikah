@@ -8,9 +8,12 @@ from unittest.mock import patch
 
 from pynicotine import userbrowse
 from pynicotine.events import events
+from pynicotine.slskmessages import ONLY_COUNT
+from pynicotine.slskmessages import AddAllowedResponse
 from pynicotine.slskmessages import ConnectionType
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import SharedFile
+from pynicotine.slskmessages import SharedFileListCount
 from pynicotine.slskmessages import SharedFileListRequest
 from pynicotine.slskmessages import SharedFileListResponse
 from pynicotine.slskmessages import UserStatus
@@ -24,10 +27,12 @@ class RequestedListsTest(TestCase):
     def setUp(self):
 
         self.requested = []
+        self.allowed = set()
+        self.pluginhandler = MagicMock()
         core = SimpleNamespace(
             users=SimpleNamespace(login_username="me", login_status=UserStatus.ONLINE, watch_user=MagicMock(),
                                   unwatch_user=MagicMock(), check_souldigger_marker=MagicMock()),
-            leechrules=None, pluginhandler=MagicMock(), send_message_to_network_thread=MagicMock(),
+            leechrules=None, pluginhandler=self.pluginhandler, send_message_to_network_thread=self.allow,
             send_message_to_server=MagicMock(),
             send_message_to_peer=lambda username, _message: self.requested.append(username))
 
@@ -42,6 +47,19 @@ class RequestedListsTest(TestCase):
 
         self.addCleanup(events._callbacks.clear)  # pylint: disable=protected-access
         self.browse = userbrowse.UserBrowse()
+
+    def allow(self, msg):
+
+        if isinstance(msg, AddAllowedResponse):
+            self.allowed.add(msg.response_id)
+        else:
+            self.allowed.discard(msg.response_id)
+
+    def receive_count(self, username):
+
+        msg = SharedFileListCount()
+        msg.username, msg.sd_num_files, msg.sd_num_folders, msg.sd_shared_size = username, 7, 1, 70
+        self.browse._shared_file_list_count(msg)  # pylint: disable=protected-access
 
     def receive(self, username):
 
@@ -91,3 +109,40 @@ class RequestedListsTest(TestCase):
         self.browse.browse_user("anna", new_request=True)
         self.browse.browse_user("bea")
         self.assertEqual(self.requested, ["anna", "bea"])
+
+    def test_only_how_many_files(self):
+
+        self.browse.count_user_shares("anna")
+        self.browse.count_user_shares("anna")
+        self.assertEqual(self.requested, ["anna"])
+        self.assertEqual(self.allowed, {"anna", (ONLY_COUNT, "anna")})
+
+        self.receive_count("anna")
+        self.assertEqual(self.allowed, set())
+        stats = self.pluginhandler.user_stats_notification.call_args.kwargs["stats"]
+        self.assertEqual((stats["files"], stats["dirs"], stats["shared_size"]), (7, 1, 70))
+
+    def test_a_page_wants_the_list_that_was_being_counted(self):
+
+        # Before it comes: the same answer, whole
+        self.browse.count_user_shares("anna")
+        self.browse.browse_user("anna")
+        self.assertEqual((self.requested, self.allowed), (["anna"], {"anna"}))
+
+        # When it had just been counted: asked for again
+        self.receive_count("anna")
+        self.assertEqual((self.requested, self.allowed), (["anna"] * 2, {"anna"}))
+        self.receive("anna")
+        self.assertEqual(self.browse.users["anna"].num_files, 1)
+        self.assertEqual(self.allowed, set())
+
+    def test_a_list_on_its_way_to_a_page_is_not_only_counted(self):
+
+        self.browse.request_user_shares("anna")
+        self.browse.count_user_shares("anna")
+        self.assertEqual((self.requested, self.allowed), (["anna"], {"anna"}))
+
+        self.browse.count_user_shares("bea")
+        self.browse._peer_connection_error(  # pylint: disable=protected-access
+            "bea", ConnectionType.PEER, [SharedFileListRequest()])
+        self.assertEqual(self.allowed, {"anna"})

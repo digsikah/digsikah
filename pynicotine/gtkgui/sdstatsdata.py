@@ -6,6 +6,7 @@ the albums, and how each thing is written."""
 
 import sqlite3
 import threading
+import time
 
 from collections import deque
 from datetime import date
@@ -405,6 +406,8 @@ class StatisticsSource:
 # Covers #
 
 COVER_SIZE = 320
+QUIET_TIME = 60          # seconds
+MAX_QUIET_COVERS = 40    # of each list that nobody has moved for that long
 MAX_COVER_BYTES = 30 * 1024 * 1024
 
 
@@ -440,7 +443,7 @@ def _read_song_cover(file_path, size):
 
 
 def _read_cover(album, size=COVER_SIZE):
-    """The cover of a song, an album or a folder from your disk, never from the internet. As (sharp, blurred) images, or
+    """The cover of a song, an album or a folder from your disk, never from the internet. As a tuple with the image, or
     None. A song has its own inside, and the image of its folder only counts when everything there is of the same
     album: with none that is surely its own, better the icon than the cover of another one."""
 
@@ -450,7 +453,7 @@ def _read_cover(album, size=COVER_SIZE):
         # The picture you chose for them: a cover isn't the artist
         picture_path = ArtistPicture(album.name).get_source_path()
         pixbuf = _read_image(picture_path, size) if picture_path is not None else None
-        return (pixbuf, pixbuf) if pixbuf is not None else None
+        return (pixbuf,) if pixbuf is not None else None
 
     if kind == "pile":
         pixbuf = _read_mosaic(album.cover_songs, size)
@@ -462,13 +465,7 @@ def _read_cover(album, size=COVER_SIZE):
         pixbuf = (_read_folder_cover(album.folder_paths, is_for_songs=kind == "album", size=size)
                   or _read_song_cover(album.file_path, size))
 
-    if pixbuf is None:
-        return None
-
-    # Down to a few pixels and up again: a soft blur that costs nothing to paint
-    blurred = pixbuf.scale_simple(6, 6, GdkPixbuf.InterpType.BILINEAR).scale_simple(
-        96, 96, GdkPixbuf.InterpType.BILINEAR)
-    return pixbuf, blurred
+    return (pixbuf,) if pixbuf is not None else None
 
 
 def _read_mosaic(songs, size):
@@ -543,9 +540,13 @@ def _on_size_prepared(loader, width, height, size):
 
 
 class CoverLoader:
-    """The covers of the albums, read one by one in a thread as they come into sight."""
+    """The covers of the albums, read one by one in a thread as they come into sight.
+
+    They are kept to go back to them without waiting, but only while you move: after a minute, those that aren't on
+    the screen take up memory for nothing. What shows has its own hold of its image, and stays."""
 
     loaders = WeakSet()  # all there are, so that a cover that is added shows everywhere
+    _quiet_timer_id = None
 
     def __init__(self, max_covers=None, size=COVER_SIZE):
         """max_covers: how many are remembered, where each song has one. The oldest are read again. size: the pixels
@@ -554,14 +555,17 @@ class CoverLoader:
         self.loaders.add(self)
         self.max_covers = max_covers
         self.size = size
-        self._covers = {}    # album key: (texture, blurred texture) or None
+        self._covers = {}    # album key: (texture,) or None
         self._digests = {}   # album key: the same for the same image
         self._waiting = deque()
         self._callbacks = {}
         self._thread = None
+        self._last_time = 0
 
     def get(self, key, album, callback):
-        """callback((texture, blurred) or None), at once if the cover is known."""
+        """callback((texture,) or None), at once if the cover is known."""
+
+        self._last_time = time.monotonic()
 
         if key in self._covers:
             callback(self._covers[key])
@@ -591,6 +595,42 @@ class CoverLoader:
         self._covers.pop(key, None)
         self._digests.pop(key, None)
 
+    @classmethod
+    def _watch(cls):
+        """Until all of them are quiet: with nothing to forget, nothing wakes the program up."""
+
+        if CoverLoader._quiet_timer_id is None:
+            CoverLoader._quiet_timer_id = GLib.timeout_add_seconds(QUIET_TIME, cls._forget_quiet)
+
+    @classmethod
+    def _forget_quiet(cls):
+
+        latest_time = time.monotonic() - QUIET_TIME
+        is_any_left = False
+
+        for loader in cls.loaders:
+            if loader._last_time > latest_time or loader._waiting:
+                is_any_left = is_any_left or loader._has_many()
+            else:
+                loader.forget_old()
+
+        if is_any_left:
+            return GLib.SOURCE_CONTINUE
+
+        CoverLoader._quiet_timer_id = None
+        return GLib.SOURCE_REMOVE
+
+    def _has_many(self):
+        return len(self._covers) > MAX_QUIET_COVERS
+
+    def forget_old(self):
+        """All but the newest. Their digests are kept, to know which ones are the same, and those without a cover."""
+
+        keys = [key for key, textures in self._covers.items() if textures is not None]
+
+        for key in keys[:-MAX_QUIET_COVERS]:
+            del self._covers[key]
+
     def is_same_cover(self, key, other_key):
         """Whether two known covers are the same image, as those of the songs of an album."""
         return self._digests.get(key) == self._digests.get(other_key)
@@ -609,10 +649,13 @@ class CoverLoader:
         while self.max_covers is not None and len(self._covers) >= self.max_covers:
             oldest_key = next(iter(self._covers))
             del self._covers[oldest_key]
-            del self._digests[oldest_key]
+            self._digests.pop(oldest_key, None)
 
         self._digests[key] = digest
         self._covers[key] = tuple(Gdk.Texture.new_for_pixbuf(image) for image in images) if images else None
+
+        if self._has_many():
+            self._watch()
 
         for callback in self._callbacks.pop(key, ()):
             callback(self._covers[key])

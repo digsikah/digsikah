@@ -6,6 +6,7 @@
 import os
 import shutil
 import struct
+import sys
 import tempfile
 
 from types import SimpleNamespace
@@ -18,6 +19,7 @@ from pynicotine.sdcheck import CHECK_NOT_CHECKED
 from pynicotine.sdcheck import CHECK_OK
 from pynicotine.sdcheck import check_file
 from pynicotine.sdcheck import FileChecker
+from pynicotine.sdcheck import load_numpy
 from pynicotine.sddb import SouldiggerDatabase
 
 
@@ -206,3 +208,27 @@ class FileCheckTest(TestCase):
 
             with patch.dict("sys.modules", {"flac_detective": module}):
                 self.assertEqual(check_file("song.flac"), expected)
+
+    def test_its_library_uses_a_single_thread(self):
+        """With one for each of the processor it reserved 2.2 GB. The programs opened from Digsikah don't get it."""
+
+        numbers = []
+
+        class Finder:
+            @staticmethod
+            def find_spec(name, *_args):
+                if name == "numpy":
+                    numbers.append(os.environ.get("OMP_NUM_THREADS"))
+
+        for number in (None, "4"):
+            with patch.dict("os.environ"), patch.dict("sys.modules"), patch("sys.meta_path", [Finder]):
+                sys.modules.pop("numpy", None)
+                os.environ.pop("OMP_NUM_THREADS", None)
+
+                if number is not None:
+                    os.environ["OMP_NUM_THREADS"] = number
+
+                self.assertIsNone(load_numpy())
+                self.assertEqual(os.environ.get("OMP_NUM_THREADS"), number)
+
+        self.assertEqual(numbers, ["1", "1"])

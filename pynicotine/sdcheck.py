@@ -110,13 +110,36 @@ def _add_frozen_library_path():
         os.environ["PATH"] = os.pathsep.join([lib_path] + paths)
 
 
+def load_numpy():
+    """The numpy of FLAC Detective, or None if it isn't installed, with a single thread for its calculations. Its
+    library, OpenBLAS, asks Windows for 128 MB for each thread of the processor and never gives them back: 2.2 GB with
+    16 of them, and a check doesn't end any sooner. It's only read when the library is loaded, and the programs opened
+    from here mustn't get it."""
+
+    _add_frozen_library_path()
+    num_threads = os.environ.get("OMP_NUM_THREADS")
+    os.environ["OMP_NUM_THREADS"] = "1"
+
+    try:
+        import numpy  # pylint: disable=import-outside-toplevel
+        return numpy
+
+    except ImportError:
+        return None
+
+    finally:
+        if num_threads is None:
+            del os.environ["OMP_NUM_THREADS"]
+        else:
+            os.environ["OMP_NUM_THREADS"] = num_threads
+
+
 def check_flac(file_path):
     """FLAC Detective's verdict, or None if it isn't installed."""
 
-    _add_frozen_library_path()
-
     try:
         import logging  # pylint: disable=import-outside-toplevel
+        load_numpy()
         from flac_detective import FLACAnalyzer  # pylint: disable=import-error,import-outside-toplevel
 
     except ImportError as error:
