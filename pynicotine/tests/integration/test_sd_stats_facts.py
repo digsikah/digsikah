@@ -238,6 +238,40 @@ class FunFactsTest(TestCase):
 
         self.assertEqual(get_buttons(Glimpse(statistics, transfers, Mock())), [])
 
+    def test_glimpse_with_downloads(self):
+        """With nothing uploaded yet, what you've downloaded, and both while there's little to say of your uploads."""
+
+        from pynicotine.gtkgui.sdglimpse import Glimpse  # pylint: disable=import-outside-toplevel
+
+        statistics = Statistics([], {}, lambda _username: None)
+        transfers = [transfer._replace(username=username, artist=artist, country="ES")
+                     for transfer, (artist, username) in zip(self.get_transfers(), (
+                         ("a", "anna"), ("a", "pol"), ("a", "eva"), ("b", "anna"), ("b", "pol"), ("c", "eva")))]
+        nowhere = [transfer._replace(country=None) for transfer in transfers[:1]]
+
+        def get_rows(uploads, downloads):
+
+            self.on_open = Mock()
+            glimpse = Glimpse(statistics, uploads, Mock(), self.on_open, downloads)
+            return [list(row) for row in glimpse if row.has_css_class("sd-glimpse-numbers")]
+
+        rows = get_rows([], transfers)
+        self.assertEqual([len(row) for row in rows], [5])
+
+        for button in rows[0]:
+            button.emit("clicked")
+
+        self.assertEqual([call.kwargs for call in self.on_open.call_args_list], [
+            {"direction": "down"}, {"direction": "down"}, {"direction": "down", "card_id": "users"},
+            {"direction": "down", "card_id": "map"}, {"direction": "down", "card_id": "map"}])
+
+        # Both rows have the same columns, also when a country isn't known
+        rows = get_rows(nowhere, transfers)
+        self.assertEqual([len(row) for row in rows], [5, 5])
+
+        # Once there are artists to tell, only your uploads
+        self.assertEqual(len(get_rows(transfers, transfers)), 1)
+
     def test_glimpse_countries_are_never_cut(self):
         """Always the three of them: with their name, with a shorter one or, if there's no room, the flags alone."""
 

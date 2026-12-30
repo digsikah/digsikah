@@ -1059,6 +1059,7 @@ class OwnProfileView:
         # left over stays under it, not inside the tiles
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
         self.profile_width = self.CONTENT_WIDTH
+        self._awaited_directions = set()  # what the glimpse of Statistics has nothing of yet
         self.stories = None         # the fun facts under your collection, while they are all the glimpse has
         self.is_profile_stacked = False
         self.is_about_open = False  # the whole About me, if it's long
@@ -1089,6 +1090,8 @@ class OwnProfileView:
             events.connect(event_name, self.on_ban_changed)
 
         events.connect("quit", self._close_editor)
+        events.connect("souldigger-download-finished", partial(self._on_transfer_finished, "down"))
+        events.connect("souldigger-upload-finished", partial(self._on_transfer_finished, "up"))
         events.connect("shares-ready", on_shares_scanned)
 
     def clamp(self, content):
@@ -1320,7 +1323,17 @@ class OwnProfileView:
         self.history_user = None
         self.history_only_refused = only_refused
         self.collection_page.reset()
+
+        if direction is None and page_id in {"history", "stats"}:
+            direction = self._get_first_direction()
+
         self.show(page_id, direction=direction)
+
+    def _get_first_direction(self):
+        """Downloads when that's all there is: the page wouldn't open saying that there's nothing. None: as it was."""
+
+        self.source.load()
+        return "down" if self.source.get_rows("down") and not self.source.get_rows("up") else None
 
     def _keep_section(self):
 
@@ -1860,6 +1873,22 @@ class OwnProfileView:
             # In the tray or behind Settings: when it's seen again
             self._is_outdated = True
 
+    def _on_transfer_finished(self, direction, *_args):
+        """The first one ever, with your profile open: it doesn't say any more that there's nothing."""
+
+        if direction in self._awaited_directions:
+            self._awaited_directions.discard(direction)
+            # Once it's in the history
+            GLib.idle_add(self._show_first_transfer)
+
+    def _show_first_transfer(self):
+
+        if self.page_id == "profile":
+            self.source.load()
+            self._on_statistics_changed()
+
+        return GLib.SOURCE_REMOVE
+
     def on_map(self, *_args):
 
         if self._is_outdated:
@@ -2141,7 +2170,7 @@ class OwnProfileView:
 
         if not rules:
             section.append(self.text_with_link(_("What you ask of those who download from you."),
-                                               _("Add some"), lambda: self.show_edit_part("rules")))
+                                               _("Add a rule"), lambda: self.show_edit_part("rules")))
 
         sections_box.append(section)
 
@@ -2391,6 +2420,13 @@ class OwnProfileView:
 
         statistics = self.source.get_statistics("up")
         uploads = statistics.transfers
+        down_statistics = self.source.get_statistics("down")
+        downloads = down_statistics.transfers
+        has_any = bool(uploads or downloads)
+        # What there is of: with only downloads, everything is about them
+        direction = "down" if downloads and not uploads else "up"
+        self._awaited_directions = {name for name, transfers in (("up", uploads), ("down", downloads))
+                                    if not transfers}
 
         if self.page_id == "edit":
             # As your collection: nothing to edit and nowhere to go
@@ -2398,24 +2434,29 @@ class OwnProfileView:
         else:
             control = Gtk.Button(label=_("Show statistics"))
             # The page says the same as the box: everything
-            control.connect("clicked", lambda *_args: self._open_statistics(period="all"))
+            control.connect("clicked", lambda *_args: self._open_statistics(direction=direction, period="all"))
 
-        box = self._create_summary_box(_("Your statistics"), _("Since the first day") if uploads else "", control)
+        box = self._create_summary_box(_("Your statistics"), _("Since the first day") if has_any else "", control)
         add_css_class(box, "sd-glimpse-box")
 
-        if uploads:
+        if has_any:
             box.append(Glimpse(statistics, uploads, self.covers, None if self.page_id == "edit" else partial(
-                self._open_statistics, period="all")))
+                self._open_statistics, period="all"), downloads))
+
+            if direction == "down":
+                statistics = down_statistics
+
             period = self.source.get_period(self.STORIES_PERIOD)
             self.stories = StoryList(self, self.covers, has_click=self.page_id != "edit")
-            self.stories.fill(statistics, statistics.get_period_transfers(period), period.today, True,
-                              self.source.is_reading("up", period))
+            self.stories.fill(statistics, statistics.get_period_transfers(period), period.today, direction == "up",
+                              self.source.is_reading(direction, period))
             self.stories.widget.set_visible(False)  # until there's room for one
             box.append(self.stories.widget)
             return box
 
         self.stories = None
-        text = _("Nobody has downloaded anything from you yet")
+        text = (_("No download has finished yet") if core.downloads.transfers
+                else _("There are no uploads or downloads yet"))
         content = Gtk.Box(spacing=12)
         add_css_class(content, "sd-dash-latest")
         icon = Gtk.Image(icon_name="sd-fl-data-histogram-symbolic", valign=Gtk.Align.CENTER)

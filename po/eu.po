@@ -22302,3 +22302,33 @@ msgstr "Zure zerrendak eta beste abestiak, elkarrekin"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat da, eskuinean."
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've downloaded"
+msgstr "Deskargatu duzu"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has given you files"
+msgid_plural "Have given you files"
+msgstr[0] "Bidali dizu"
+msgstr[1] "Bidali dizute"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They come from"
+msgstr "Jatorria"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where you download most from"
+msgstr "Herrialde nagusiak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No download has finished yet"
+msgstr "Oraindik ez da deskargarik amaitu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no uploads or downloads yet"
+msgstr "Oraindik ez dago igoerarik ez deskargarik"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've sent you"
+msgstr "Jaso dituzu"

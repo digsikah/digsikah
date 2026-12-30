@@ -4207,6 +4207,7 @@ button.sd-glimpse-number, box.sd-glimpse-number { padding: 12px 8px 12px 12px; b
 .sd-glimpse-number label.sd-large-strong { min-height: 28px; }
 .sd-glimpse-country { margin-top: 4px; }
 .sd-glimpse-country image { -gtk-icon-size: 16px; -gtk-icon-shadow: 1px 0 rgba(0, 0, 0, .2), -1px 0 rgba(0, 0, 0, .2), 0 1px rgba(0, 0, 0, .2), 0 -1px rgba(0, 0, 0, .2); }
+.sd-glimpse-numbers + .sd-glimpse-numbers { border-top: 1px solid var(--sd-glimpse-line); }
 .sd-glimpse-numbers:last-child > :first-child { border-bottom-left-radius: 4px; }
 .sd-glimpse-numbers:last-child > :last-child { border-bottom-right-radius: 4px; }
 .sd-glimpse-artists { border-top: 1px solid var(--sd-glimpse-line); }
