@@ -25,6 +25,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Graphene
+from gi.repository import Gsk
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -179,6 +180,7 @@ ARTIST_SIZES = {"large": 148, "small": 108}
 SMALL_WIDTH = 288                           # about: the small rows of artists
 SMALL_ARTIST_HEIGHT = 48
 LARGE_SONGS = "large-songs"
+LIST_CORNER_RADIUS = 4
 LIST_COVER_SIZE = 48                        # your lists: low, and with their name beside, unlike the piles under them
 LIST_GAP = 8
 LIST_TEXT_MARGIN = 12                       # at both sides of their texts
@@ -562,11 +564,13 @@ class ListCell(CollectionCell):
 
     def paint_texts(self, snapshot):
 
-        # Its box doesn't go away while the covers under it change their size
-        start = self.cover_box.get_width()
-        snapshot.append_color(
-            self.texts.get_color(),
-            Graphene.Rect().init(start, 0, self.cell.get_width() - start, self.cell.get_height()))
+        # Its box, with its corners, doesn't go away while the covers under it change their size
+        box = Gsk.RoundedRect()
+        box.init_from_rect(
+            Graphene.Rect().init(0, 0, self.cell.get_width(), self.cell.get_height()), LIST_CORNER_RADIUS)
+        snapshot.push_rounded_clip(box)
+        snapshot.append_color(self.texts.get_color(), box.bounds)
+        snapshot.pop()
         self.cell.snapshot_child(self.texts, snapshot)
 
     def _fit_second_line(self, text):
@@ -4247,10 +4251,11 @@ class CollectionPage:
         return self.rows[index][0], top if is_exact else max(0, top)
 
     def _get_pieces(self):
-        """For the motion: ({what it is: Piece}, their texts), of what is in sight."""
+        """For the motion: ({what it is: Piece}, {(what it is, its place): the node of its texts}), of what is in
+        sight."""
 
         pieces = {}
-        texts = Gtk.Snapshot()
+        texts = {}
         height = self.scrolled.get_height()
 
         for row in self._get_rows():
@@ -4261,10 +4266,14 @@ class CollectionPage:
 
             items = self.rows[row.index] if row.index < len(self.rows) else ()
 
-            row.paint_titles(texts, self.scrolled)
+            if items:
+                is_title = isinstance(items[0], Divider)
+                name = items[0]._replace(album=None, beside=None) if is_title else items[0].key
+                self._add_texts(texts, ("title", name), bounds, lambda snapshot, row=row: row.paint_titles(
+                    snapshot, self.scrolled))
 
-            if items and isinstance(items[0], Divider):
-                continue
+                if is_title:
+                    continue
 
             for item, cell in zip(items, row.cells):
                 success, point = cell.cell.compute_point(self.scrolled, Graphene.Point())
@@ -4274,12 +4283,22 @@ class CollectionPage:
                     continue
 
                 pieces[item.key] = Piece((point.x, point.y, width), width, cell.paint_cover)
-                texts.save()
-                texts.translate(point)
-                cell.paint_texts(texts)
-                texts.restore()
+                cell_bounds = Graphene.Rect().init(point.x, point.y, cell.cell.get_width(), cell.cell.get_height())
+                self._add_texts(texts, item.key, cell_bounds, lambda snapshot, cell=cell, point=point: (
+                    snapshot.translate(point), cell.paint_texts(snapshot)))
 
-        return pieces, texts.to_node()
+        return pieces, texts
+
+    @staticmethod
+    def _add_texts(texts, name, bounds, paint):
+
+        snapshot = Gtk.Snapshot()
+        paint(snapshot)
+        node = snapshot.to_node()
+
+        if node is not None:
+            place = (bounds.get_x(), bounds.get_y(), bounds.get_width(), bounds.get_height())
+            texts[name, tuple(round(value) for value in place)] = node
 
     def on_search_changed(self, entry, can_wait=True):
         """can_wait: you may still be typing."""

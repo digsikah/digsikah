@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The covers of a page growing or shrinking to their new place when you choose another size. The list is laid out once,
-already as it ends up; this widget, over it, paints the covers on their way there, so no row is measured again."""
+already as it ends up; this widget, over it, paints the covers on their way there, so no row is measured again.
+
+The texts are {(what it is, its place): its node}. Those that are the same in the same place, before and after, don't
+fade: what you didn't change stays as it was."""
 
 from typing import NamedTuple
 
@@ -18,6 +21,7 @@ DURATION = 0.333                  # seconds, and the curve: those of Windows for
 EASE = bezier(0.55, 0.55, 0, 1)
 SMALLEST = 0.8                    # what wasn't in sight appears from this size
 TEXTS_OUT = 0.25                  # the old texts are gone by then
+SAME_PLACE = 0.5                  # less than this, in pixels, isn't moving
 TEXTS_IN = 0.4                    # and the new ones start here
 
 
@@ -42,8 +46,8 @@ class GridMotion(Gtk.Widget):
         self.view = view
         self._old_pieces = {}
         self._new_pieces = {}
-        self._old_texts = None
-        self._new_texts = None
+        self._old_texts = {}
+        self._new_texts = {}
         self._motion = Motion(self, DURATION, self._on_step, self._on_end)
         self.is_held = False      # from hold() until it ends
         # Off the screen there are no frames: the list would stay hidden
@@ -56,16 +60,17 @@ class GridMotion(Gtk.Widget):
             if self._new_pieces:
                 pieces = {key: Piece(self._get_rect(key), piece.size, piece.paint)
                           for key, piece in self._new_pieces.items()}
+                # The others were halfway through their fading
+                texts = {key: node for key, node in self._new_texts.items() if key in self._old_texts}
             else:
                 pieces = self._old_pieces
-
-            texts = None
+                texts = self._old_texts
 
         self._stop()
         self._old_pieces = {key: Piece(piece.rect, piece.size, _keep(piece)) for key, piece in pieces.items()}
         self._new_pieces = {}
         self._old_texts = texts
-        self._new_texts = None
+        self._new_texts = {}
         self.is_held = True
         self.view.set_opacity(0)
         self.set_visible(True)
@@ -80,10 +85,18 @@ class GridMotion(Gtk.Widget):
         # every frame, and only 25 of them came in a second
         self._old_pieces = {key: self._flatten(piece) if key not in pieces else piece
                             for key, piece in self._old_pieces.items()}
-        self._new_pieces = {key: self._flatten(piece) for key, piece in pieces.items()}
+        self._new_pieces = {key: piece if self._is_still(key, piece) else self._flatten(piece)
+                            for key, piece in pieces.items()}
         self._new_texts = texts
         self._motion.start()
         self.queue_draw()
+
+    def _is_still(self, key, piece):
+        """It doesn't move: as an image, it would only look a bit blurred meanwhile."""
+
+        old_piece = self._old_pieces.get(key)
+        return old_piece is not None and all(
+            abs(start - end) < SAME_PLACE for start, end in zip(old_piece.rect, piece.rect))
 
     def _flatten(self, piece):
 
@@ -115,7 +128,8 @@ class GridMotion(Gtk.Widget):
         self.is_held = False
         self._old_pieces = {}
         self._new_pieces = {}
-        self._old_texts = self._new_texts = None
+        self._old_texts = {}
+        self._new_texts = {}
         self.view.set_opacity(1)
         self.set_visible(False)
 
@@ -139,11 +153,20 @@ class GridMotion(Gtk.Widget):
         amount = EASE(progress)
 
         # Under the covers, which go over them
+        still_keys = self._old_texts.keys() & self._new_texts.keys()
+
+        for key in still_keys:
+            snapshot.append_node(self._new_texts[key])
+
         for texts, opacity in ((self._old_texts, 1 - progress / TEXTS_OUT),
                                (self._new_texts, (progress - TEXTS_IN) / (1 - TEXTS_IN))):
-            if texts is not None and opacity > 0:
+            if opacity > 0:
                 snapshot.push_opacity(min(1, opacity))
-                snapshot.append_node(texts)
+
+                for key, node in texts.items():
+                    if key not in still_keys:
+                        snapshot.append_node(node)
+
                 snapshot.pop()
 
         for key, piece in self._old_pieces.items():

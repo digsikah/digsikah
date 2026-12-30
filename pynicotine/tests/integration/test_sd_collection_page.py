@@ -238,6 +238,7 @@ class CollectionPageTest(TestCase):
                      "New list"],
             "counts": ["Lists", "1", False, False, False],
             "box": ["ListCell", 64, True, True], "dragged": True, "removed": [1, True], "added": True,
+            "still": [[2, True, True]] * 2,
             "deleted": ["collection", "songs", 0]})
 
         self.assertEqual(results["played"], {

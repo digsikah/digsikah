@@ -1539,6 +1539,30 @@ def main():
         list_row = next(row for row in page._get_rows() if row.index == 1)  # pylint: disable=protected-access
         in_lists["box"] = [type(list_row.cells[0]).__name__, page.get_row_height(1), page.num_list_columns > 1,
                            list_row.cells[0].get_width() == round(page.list_width * sdcollectionpage.get_ui_scale())]
+        # With covers of another size they don't change: neither them nor their title fade or move meanwhile
+        # pylint: disable=protected-access
+        motion, in_lists["still"] = page.motion, []
+        Gtk.Settings.get_default().props.gtk_enable_animations = True
+
+        for button in (*page.size_box, page.size_box.get_first_child()):
+            if button.get_active():
+                continue
+
+            button.set_active(True)
+
+            for _try in range(400):
+                if motion.is_moving():
+                    break
+
+                yield 5
+
+            in_lists["still"].append([
+                len(motion._old_texts), motion._old_texts.keys() == motion._new_texts.keys(),
+                all(motion._is_still(key, piece) for key, piece in motion._new_pieces.items())])
+
+        yield 600
+        Gtk.Settings.get_default().props.gtk_enable_animations = False
+        # pylint: enable=protected-access
         page.open_item(page.items["lists"][0])
         yield 500
         song_list = page.album_page.song_list
