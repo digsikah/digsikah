@@ -40,6 +40,7 @@ from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdcountdown import CountdownLine
 from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -356,9 +357,8 @@ class Transfers:
         self.sd_clear_button = None
         self.sd_undo_revealer = None
         self.sd_undo_label = None
-        self.sd_undo_progress = None
+        self.sd_undo_line = None
         self.sd_undo_timer_id = None
-        self.sd_undo_start = 0
         self.sd_incomplete = frozenset()
         self.sd_num_albums = 0
         self.sd_find_missing_visible = None
@@ -1089,7 +1089,8 @@ class Transfers:
 
     def create_undo_bar(self):
 
-        undo_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # The line goes over the lower edge of the box, whose round corners cut it
+        undo_box = Gtk.Overlay(overflow=Gtk.Overflow.HIDDEN)
         add_css_class(undo_box, "sd-undo-bar")
 
         content = Gtk.Box(spacing=12, margin_start=12, margin_end=6)
@@ -1101,12 +1102,10 @@ class Transfers:
         add_css_class(undo_button, "sd-undo-button")
         undo_button.connect("clicked", self.on_undo_clear)
         content.append(undo_button)
-        undo_box.append(content)
+        undo_box.set_child(content)
 
-        # A bar that empties while "Undo" is possible
-        self.sd_undo_progress = Gtk.ProgressBar(fraction=1)
-        add_css_class(self.sd_undo_progress, "sd-undo-progress")
-        undo_box.append(self.sd_undo_progress)
+        self.sd_undo_line = CountdownLine()
+        undo_box.add_overlay(self.sd_undo_line)
 
         # The 12 px below go on the bar, not on the revealer: on the revealer they'd stay when it's closed, and the list
         # would end 24 px above the status bar instead of 12 as in the other sections
@@ -1173,28 +1172,21 @@ class Transfers:
         if self.type == "download":
             core.downloads.downloads_being_cleared = pending
 
-        self.sd_undo_start = time.monotonic()
         self.tree_view.set_hidden_rows(hidden_rows)
 
         num_files = len(transfers)
         self.sd_undo_label.set_text(
             _("1 file removed") if num_files == 1 else _("%(num)s files removed") % {"num": humanize(num_files)})
-        self.sd_undo_progress.set_fraction(1)
+        self.sd_undo_line.start(self.UNDO_SECONDS)
         self.sd_undo_revealer.set_reveal_child(True)
-        self.sd_undo_timer_id = GLib.timeout_add(100, self._on_undo_tick)
+        self.sd_undo_timer_id = GLib.timeout_add(self.UNDO_SECONDS * 1000, self._on_undo_over)
         self.update_clear_button()
 
-    def _on_undo_tick(self):
+    def _on_undo_over(self):
 
-        remaining = 1 - ((time.monotonic() - self.sd_undo_start) / self.UNDO_SECONDS)
-
-        if remaining <= 0:
-            self.sd_undo_timer_id = None
-            self.finish_pending_clear()
-            return False
-
-        self.sd_undo_progress.set_fraction(remaining)
-        return True
+        self.sd_undo_timer_id = None
+        self.finish_pending_clear()
+        return False
 
     def _stop_undo_timer(self):
 
@@ -1203,6 +1195,7 @@ class Transfers:
             self.sd_undo_timer_id = None
 
         if self.sd_undo_revealer is not None:
+            self.sd_undo_line.stop()
             self.sd_undo_revealer.set_reveal_child(False)
 
     def _take_pending_clear(self):
