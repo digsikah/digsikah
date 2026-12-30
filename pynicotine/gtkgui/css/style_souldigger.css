@@ -1284,18 +1284,14 @@ window.sd-content-dialog .sd-dialog-footer .dialog-action-area { margin: 0; padd
 }
 
 window.sd-dialog-reading .sd-dialog-footer { padding: 24px; }
-/* A box inside a dialog: --sd-card is already the body of the dialog, and it couldn't be told from it. In light mode it's
-   whiter, like the fields; in dark, with the tone of the band of the buttons, so that the fields don't look like it */
+/* A box inside a dialog: --sd-card is already the body of the dialog, and it couldn't be told from it. The tone of the
+   band of the buttons, in both modes, so that the fields and the buttons in it stand out */
 window.sd-content-dialog .sd-card,
 window.sd-content-dialog .sd-wizard-note {
     --sd-l1: color-mix(in srgb, var(--sd-t0) 14%, transparent);
-    background-color: var(--sd-ctl);
+    background-color: var(--sd-win);
     border-color: color-mix(in srgb, var(--sd-t0) 18%, transparent);
     box-shadow: none;
-}
-@media (prefers-color-scheme: dark) {
-    window.sd-content-dialog .sd-card,
-    window.sd-content-dialog .sd-wizard-note { background-color: var(--sd-win); }
 }
 
 /* Temporary notice with Undo (AdwToast): at the bottom, about 6 s */

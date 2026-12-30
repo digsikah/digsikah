@@ -76,11 +76,14 @@ class FlyoutTintTest(TestCase):
         for box in ("sd-card", "sd-wizard-note"):
             rules = re.findall(rf"window\.sd-content-dialog \.{box}[^{{}}]*\{{([^}}]*)\}}", css)
             backgrounds = [re.search(r"background-color: ([^;]+);", rule).group(1) for rule in rules]
-            self.assertEqual(backgrounds, ["var(--sd-ctl)", "var(--sd-win)"])
+            self.assertEqual(backgrounds, ["var(--sd-win)"])
 
         for wallpaper in itertools.product(range(0, 256, 51), repeat=3):
-            body, box = (get_flyout_colour(wallpaper, True, base) for base in (DARK_DIALOG, DARK_DIALOG_FOOTER))
-            self.assertGreaterEqual(get_contrast(body, box), 1.1, wallpaper)
+            for is_dark, *bases in (
+                (True, DARK_DIALOG, DARK_DIALOG_FOOTER), (False, LIGHT_DIALOG, LIGHT_DIALOG_FOOTER)
+            ):
+                body, box = (get_flyout_colour(wallpaper, is_dark, base) for base in bases)
+                self.assertGreaterEqual(get_contrast(body, box), 1.1, wallpaper)
 
     def test_hue_of_the_wallpaper(self):
 
