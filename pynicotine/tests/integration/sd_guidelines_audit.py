@@ -409,6 +409,9 @@ def get_mark_problems(widget):
 
     color, name, problems = widget.get_color(), widget.get_prev_sibling(), []
 
+    while name is not None and not name.get_visible():
+        name = name.get_prev_sibling()  # the name as a link, while it isn't one
+
     if max(color.red, color.green, color.blue) - min(color.red, color.green, color.blue) < 0.15:
         problems.append(("digsikah-mark", "without the accent color"))
 
