@@ -86,8 +86,7 @@ WAVEFORM_MARGIN = 12         # from the waveform to its lines, and from the seco
 CONTROLS_MARGIN = 4
 WAVEFORM_CONTROLS_MARGIN = 11  # so that the last button ends where the lines do
 FADE_TIME = 167              # ms
-FLY_IN_TIME = 300            # of the cover, from the bar
-FLY_OUT_TIME = 250
+FLY_TIME = 333               # of the cover, from the bar and back
 FRAME_TIME = 16
 LONGEST_HIDE_TIME = 1000     # whatever happens, the window you've opened is seen
 MICA_SETTLE_TIME = 300       # Windows makes it come little by little too
@@ -1393,13 +1392,13 @@ class PlayerWindow(Window):
         if self.is_list:
             # The cover stays in the bar: it's the window that comes from there
             self.flight = CoverFlight(
-                self._get_texture(0, self.stage.get_height()), start, end, FLY_IN_TIME,
+                self._get_texture(0, self.stage.get_height()), start, end, FLY_TIME,
                 on_start=lambda: self.on_cover_here(False, False), on_land=self._on_flown_in,
                 panel=self._get_panel(), fade=FADE_IN)
             return
 
         self.flight = CoverFlight(
-            texture, start, end, FLY_IN_TIME,
+            texture, start, end, FLY_TIME,
             on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in, panel=self._get_panel())
 
     def _on_flown_in(self):
@@ -1419,7 +1418,8 @@ class PlayerWindow(Window):
 
         if has_way and not self.is_list and self.cover.picture is not None:
             self.flight = CoverFlight(
-                self.cover.picture.texture, start, end, FLY_OUT_TIME, on_start=self.hide, on_land=self._on_flown_out)
+                self.cover.picture.texture, start, end, FLY_TIME, on_start=self._hide_at_once,
+                on_land=self._on_flown_out, panel=self._get_panel(self._get_shown_colour(start)))
             return True
 
         if self._is_cloaked or self.is_covered():
@@ -1429,7 +1429,7 @@ class PlayerWindow(Window):
         colour = self._get_shown_colour(start)
         self.flight = CoverFlight(
             self._get_texture(0, self.stage.get_height(), colour), start, end if has_way else start,
-            FLY_OUT_TIME if has_way else FADE_TIME, on_start=self._hide_at_once, on_land=self._on_faded_out,
+            FLY_TIME if has_way else FADE_TIME, on_start=self._hide_at_once, on_land=self._on_faded_out,
             panel=self._get_panel(colour), fade=FADE_OUT)
         return True
 
