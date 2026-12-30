@@ -24864,3 +24864,16 @@ msgstr "Gli avvisi, le Impostazioni e, nella tua foto, il tuo profilo. Per rifar
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A short tour shows you what you can do, section by section."
 msgstr "Un breve tour ti mostra cosa puoi fare, sezione per sezione."
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommend a folder…"
+msgstr "Consiglia una cartella…"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+#, python-format
+msgid "%(num)s of %(total)s · take one out to add another"
+msgstr "%(num)s di %(total)s · togline uno per aggiungerne un altro"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommended"
+msgstr "Consigliato"

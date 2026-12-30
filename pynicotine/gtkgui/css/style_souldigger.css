@@ -4283,6 +4283,16 @@ listview.sd-stats-shelf > row:focus:focus-visible { outline: none; }
 listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-cover { outline: 2px solid var(--sd-t00); outline-offset: -2px; }
 listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-cover > picture { outline: 1px solid var(--sd-win); outline-offset: -3px; }
 listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-album.sd-dim { opacity: .7; }
+/* The albums to pick for your profile. The frame of the picked ones is that of what is playing, which isn't there */
+gridview.sd-pick-grid { padding: 0; background: none; }
+gridview.sd-pick-grid > child { padding: 0 12px 12px 0; margin: 0; border-radius: 4px; background: none; outline: none; }
+gridview.sd-pick-grid > child:hover .sd-stats-album:not(.sd-dim) .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
+gridview.sd-pick-grid > child:active .sd-stats-album:not(.sd-dim) .sd-stats-cover { filter: brightness(.9); }
+.sd-pick-cell.sd-picked .sd-stats-cover { outline: 3px solid var(--sd-accent); outline-offset: -3px; }
+.sd-pick-cell.sd-picked .sd-stats-cover > picture { outline: 2px solid var(--sd-win); outline-offset: -5px; }
+gridview.sd-pick-grid > child:focus:focus-visible .sd-stats-cover { outline: 2px solid var(--sd-t00); outline-offset: -2px; }
+gridview.sd-pick-grid > child:focus:focus-visible .sd-stats-cover > picture { outline: 1px solid var(--sd-win); outline-offset: -3px; }
+image.sd-pick-mark { min-width: 24px; min-height: 24px; margin: 4px; border-radius: 12px; color: var(--sd-onA); background-color: var(--sd-accent); }
 
 /* The strips of facts: a line between them, as the numbers of your profile */
 .sd-stats-fact { min-height: 64px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }

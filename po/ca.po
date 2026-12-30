@@ -24044,3 +24044,16 @@ msgstr "Els avisos, la Configuració i, a la teva foto, el teu perfil. Per repet
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A short tour shows you what you can do, section by section."
 msgstr "Una visita curta t'ensenya què hi pots fer, secció per secció."
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommend a folder…"
+msgstr "Recomana una carpeta…"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+#, python-format
+msgid "%(num)s of %(total)s · take one out to add another"
+msgstr "%(num)s de %(total)s · treu-ne un per posar-n'hi un altre"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommended"
+msgstr "Recomanat"
