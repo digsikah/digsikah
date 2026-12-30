@@ -4,8 +4,11 @@
 """The window in small that Windows shows with the pointer over Digsikah in the taskbar.
 
 By itself, Windows makes it smaller by skipping pixels, and the text is left as loose dots. Here each pixel is the
-average of all those that it stands for, so that words can still be made out. It's only drawn when Windows asks for it,
-and nothing is kept."""
+average of all those that it stands for, so that words can still be made out.
+
+Windows keeps the last one and doesn't say when it's looked at, so Explorer tells when it shows the window that has it, or
+that of Alt+Tab: only then is it drawn again, and every second while it's in sight. The rest of the time it costs
+nothing."""
 
 import sys
 
@@ -23,7 +26,12 @@ WM_DWMSENDICONICTHUMBNAIL, WM_DWMSENDICONICLIVEPREVIEWBITMAP = 0x0323, 0x0326
 PICTURE_MESSAGES = {WM_DWMSENDICONICTHUMBNAIL, WM_DWMSENDICONICLIVEPREVIEWBITMAP}
 DWMWA_FORCE_ICONIC_REPRESENTATION, DWMWA_HAS_ICONIC_BITMAP = 7, 10
 SUBCLASS_ID = 1
-REFRESH_TIME = 1000  # milliseconds. While it's in sight, Windows asks for another one as soon as it's told that it's old
+EVENT_OBJECT_SHOW = 0x8002
+# Where Explorer shows it: the taskbar and Alt+Tab, in Windows 11 and in Windows 10
+VIEWER_CLASSES = {"Xaml_WindowedPopupClass", "XamlExplorerHostIslandWindow", "TaskListThumbnailWnd",
+                  "MultitaskingViewFrame"}
+REFRESH_TIME = 1000  # milliseconds
+MAX_REFRESHES = 30   # In a row, in case Explorer leaves its window there without showing it
 BACKGROUNDS = {True: "#202020", False: "#f3f3f3"}  # Under it: with Mica, the window is see-through
 
 
@@ -74,10 +82,13 @@ class WindowPicture:
         self._ctypes, self._wintypes = ctypes, wintypes
         self._handle = None
         self._timer_id = None
+        self._viewer = self._event_hook = None
+        self._refreshes = 0
 
         # Copies of its own of the libraries: the types said here are only for here
-        pointer, unsigned, result = ctypes.c_void_p, ctypes.c_size_t, ctypes.c_ssize_t
-        self._gdi32, self._dwmapi, self._comctl32 = (ctypes.WinDLL(name) for name in ("gdi32", "dwmapi", "comctl32"))
+        pointer, unsigned, result, number = ctypes.c_void_p, ctypes.c_size_t, ctypes.c_ssize_t, ctypes.c_int
+        self._user32, self._gdi32, self._dwmapi, self._comctl32 = (
+            ctypes.WinDLL(name) for name in ("user32", "gdi32", "dwmapi", "comctl32"))
         procedure_type = ctypes.WINFUNCTYPE(
             result, pointer, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM, unsigned, unsigned)
         self._comctl32.SetWindowSubclass.argtypes = (pointer, procedure_type, unsigned, unsigned)
@@ -95,10 +106,26 @@ class WindowPicture:
             function.argtypes = argtypes
             function.restype = ctypes.HRESULT  # It raises an error if Windows doesn't take it
 
+        event_type = ctypes.WINFUNCTYPE(
+            None, pointer, wintypes.DWORD, pointer, wintypes.LONG, wintypes.LONG, wintypes.DWORD, wintypes.DWORD)
+        self._user32.FindWindowW.argtypes = (wintypes.LPCWSTR, wintypes.LPCWSTR)
+        self._user32.FindWindowW.restype = pointer
+        self._user32.GetWindowThreadProcessId.argtypes = (pointer, pointer)
+        self._user32.GetClassNameW.argtypes = (pointer, wintypes.LPWSTR, number)
+        self._user32.IsWindowVisible.argtypes = (pointer,)
+        self._user32.SetWinEventHook.argtypes = (
+            wintypes.DWORD, wintypes.DWORD, pointer, event_type, wintypes.DWORD, wintypes.DWORD, wintypes.DWORD)
+        self._user32.SetWinEventHook.restype = pointer
+        self._user32.UnhookWinEvent.argtypes = (pointer,)
+
         self._procedure = procedure_type(self._on_message)
+        self._event_procedure = event_type(self._on_explorer_show)
+        # Also when Explorer starts again
+        self._button_created = self._user32.RegisterWindowMessageW("TaskbarButtonCreated")
 
         # A window that is hidden and shown again can have a new handle
         window.connect("map", lambda *_args: self._install())
+        window.connect("unrealize", lambda *_args: self._stop_listening())
 
         if window.get_mapped():
             self._install()
@@ -108,6 +135,61 @@ class WindowPicture:
         self._handle = self.window.get_surface().get_handle()
         self._comctl32.SetWindowSubclass(self._handle, self._procedure, SUBCLASS_ID, 0)
         self._set_ours(True)
+        self._listen_to_explorer()
+
+    def _listen_to_explorer(self):
+
+        self._stop_listening()
+        process_id = self._wintypes.DWORD()
+        taskbar = self._user32.FindWindowW("Shell_TrayWnd", None)
+
+        if taskbar:
+            self._user32.GetWindowThreadProcessId(taskbar, self._ctypes.byref(process_id))
+            self._event_hook = self._user32.SetWinEventHook(
+                EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, None, self._event_procedure, process_id.value, 0, 0)
+
+    def _stop_listening(self):
+
+        if self._event_hook:
+            self._user32.UnhookWinEvent(self._event_hook)
+            self._event_hook = None
+
+        if self._timer_id is not None:
+            GLib.source_remove(self._timer_id)
+            self._timer_id = None
+
+    def _on_explorer_show(self, _hook, _event, handle, object_id, _child_id, _thread_id, _time):
+
+        try:
+            if object_id or not handle:  # Something inside a window
+                return
+
+            name = self._ctypes.create_unicode_buffer(64)
+            self._user32.GetClassNameW(handle, name, 64)
+
+            if name.value not in VIEWER_CLASSES:
+                return
+
+            self._viewer = handle
+            self._refreshes = 0
+
+            if self._timer_id is None:
+                self._timer_id = GLib.timeout_add(REFRESH_TIME, self._on_refresh)
+                self._dwmapi.DwmInvalidateIconicBitmaps(self._handle)
+
+        except Exception as error:  # pylint: disable=broad-except
+            log.add_debug("Window in the taskbar: %s", error)
+
+    def _on_refresh(self):
+
+        self._refreshes += 1
+
+        if self._refreshes > MAX_REFRESHES or not self._user32.IsWindowVisible(self._viewer):
+            self._timer_id = None
+            return GLib.SOURCE_REMOVE
+
+        self._dwmapi.DwmInvalidateIconicBitmaps(self._handle)
+        return GLib.SOURCE_CONTINUE
 
     def _set_ours(self, is_ours):
 
@@ -121,15 +203,18 @@ class WindowPicture:
     def _on_message(self, handle, message, wparam, lparam, _subclass_id, _data):
 
         try:
-            if message in PICTURE_MESSAGES and not self.window.get_width():
+            if message == self._button_created:
+                self._listen_to_explorer()
+
+            elif message in PICTURE_MESSAGES and not self.window.get_width():
                 # Not painted yet: Windows is told when it is
                 return 0
 
-            if message == WM_DWMSENDICONICTHUMBNAIL:
+            elif message == WM_DWMSENDICONICTHUMBNAIL:
                 self.send_small((lparam >> 16) & 0xFFFF, lparam & 0xFFFF)
                 return 0
 
-            if message == WM_DWMSENDICONICLIVEPREVIEWBITMAP:
+            elif message == WM_DWMSENDICONICLIVEPREVIEWBITMAP:
                 self.send_large()
                 return 0
 
@@ -147,15 +232,6 @@ class WindowPicture:
             self._dwmapi.DwmSetIconicThumbnail(self._handle, bitmap, 0)
         finally:
             self._gdi32.DeleteObject(bitmap)
-
-        if self._timer_id is None:
-            self._timer_id = GLib.timeout_add(REFRESH_TIME, self._on_refresh)
-
-    def _on_refresh(self):
-
-        self._timer_id = None
-        self._dwmapi.DwmInvalidateIconicBitmaps(self._handle)
-        return GLib.SOURCE_REMOVE
 
     def send_large(self):
         """With the pointer over the small one, the window in its place."""

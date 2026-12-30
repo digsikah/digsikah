@@ -120,7 +120,6 @@ def steps(window, folder, log_event):
 
     from pynicotine.gtkgui import sdwindowpicture
     pictures = window.sd_window_picture
-    pictures._on_refresh = lambda: False
     print("PROBE picture", pictures, flush=True)
 
     click(664, 746)
@@ -137,27 +136,6 @@ def steps(window, folder, log_event):
             user32.mouse_event(1, 0, 4, 0, 0)
             yield 15
 
-    # What Explorer says when it shows its windows
-    user32.FindWindowW.restype = ctypes.c_void_p
-    user32.GetWindowThreadProcessId.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
-    user32.GetClassNameW.argtypes = (ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int)
-    pid = wintypes.DWORD()
-    user32.GetWindowThreadProcessId(user32.FindWindowW("Shell_TrayWnd", None), ctypes.byref(pid))
-    event_type = ctypes.WINFUNCTYPE(None, ctypes.c_void_p, wintypes.DWORD, ctypes.c_void_p, wintypes.LONG,
-                                    wintypes.LONG, wintypes.DWORD, wintypes.DWORD)
-
-    def on_event(_hook, event, handle, thing, child, _thread, _time):
-        text = ctypes.create_unicode_buffer(80)
-        user32.GetClassNameW(handle, text, 80)
-        print("PROBE winevent", round(time.perf_counter() * 1000), hex(event), text.value, thing, child, flush=True)
-
-    window.keep = event_type(on_event)
-    user32.SetWinEventHook.argtypes = (wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, event_type, wintypes.DWORD,
-                                       wintypes.DWORD, wintypes.DWORD)
-    user32.SetWinEventHook.restype = ctypes.c_void_p
-    for event in (0x8002, 0x8018):
-        print("PROBE hooked", user32.SetWinEventHook(event, event, None, window.keep, pid.value, 0, 0), flush=True)
-
     def alt_tab():
         user32.keybd_event(0x12, 0, 0, 0)
         user32.keybd_event(0x09, 0, 0, 0)
@@ -168,18 +146,26 @@ def steps(window, folder, log_event):
         user32.keybd_event(0x1B, 0, 2, 0)
         user32.keybd_event(0x12, 0, 2, 0)
 
-    window.answers = False
-    pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd)
-    yield 1500
-    for name in ("unanswered", "answered", "answered2"):
-        window.answers = name != "unanswered"
-        if name != "unanswered":
-            pictures._dwmapi.DwmInvalidateIconicBitmaps(hwnd)
-            yield 1000
+    for name in ("open", "again", "minimized"):
+        if name == "again":
+            window.change_main_page(window.search_page)
+            yield 700
+        if name == "minimized":
+            window.change_main_page(window.downloads_page)
+            yield 700
+            log_event("click min")
+            window.widget.minimize()
+            yield 1500
         log_event("start hover-" + name)
         yield from point()
-        yield 1500
+        yield 2500
         log_event("click hover-" + name)
+        yield 900
+        for _ in range(20):
+            user32.mouse_event(1, 0, -5, 0, 0)
+            yield 15
+        yield 1500
+        log_event("click peek-" + name)
         yield 900
         mouse(300, 200)
         yield 1500
@@ -189,14 +175,11 @@ def steps(window, folder, log_event):
         log_event("click alttab-" + name)
         yield 900
         alt_tab_end()
-        yield 1000
-    window.widget.minimize()
-    yield 1500
-    log_event("start hover-minimized")
-    yield from point()
-    yield 1500
-    log_event("click hover-minimized")
-    yield 900
+        log_event("start nobody")
+        yield 4000
+    log_event("click res")
+    window.widget.unminimize()
+    yield 1200
 
 
 def drive(folder):
@@ -236,7 +219,7 @@ def drive(folder):
 
     sdwindowpicture.WindowPicture._on_message = on_message
 
-    for name in ("send_small", "send_large", "_install", "_set_ours"):
+    for name in ("send_small", "send_large", "_install", "_set_ours", "_listen_to_explorer", "_on_refresh"):
         follow(name)
 
     def log_event(name):
@@ -304,6 +287,9 @@ class ProbeTest(unittest.TestCase):
         print("PROBE animations", user32.SystemParametersInfoW(0x103F, 0, 1, 3),  # UI effects
               user32.SystemParametersInfoW(0x1043, 0, 1, 3),  # those of the controls
               user32.SystemParametersInfoW(0x49, 8, (ctypes.c_uint * 2)(8, 1), 3))  # those of the windows
+        subprocess.run(["reg", "add", r"HKCU\Software\Microsoft\Windows\DWM", "/v", "EnableAeroPeek", "/t", "REG_DWORD",
+                        "/d", "1", "/f"], check=False)
+        user32.SendMessageTimeoutW(0xFFFF, 0x31A, 0, 0, 2, 500, None)
         folder = tempfile.mkdtemp()
         prepare(folder)
         environment = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONPATH": os.getcwd()}

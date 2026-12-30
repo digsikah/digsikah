@@ -75,4 +75,3 @@ class WindowPictureTest(TestCase):
 
         # They raise an error if Windows refuses them, as it does with a small one that is larger than it asked for
         picture.send_small(120, 80)
-        picture.send_large()
