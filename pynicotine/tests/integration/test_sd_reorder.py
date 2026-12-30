@@ -208,6 +208,12 @@ class ReorderTest(TestCase):
         self.reorder._on_drag_update(gesture, 0, -10)
         self.wait_for(lambda: adjustment.get_value() < height * 2)
 
+    def fill_rows_at_1010(self, rows):
+
+        self.scrolled.get_vadjustment().set_value(1010)
+        rows[:] = [row for row in self.reorder._get_rows() if row[2] >= 0]
+        return len(rows) > 4 and rows[0][0] > 15 and rows[0][2] < rows[0][3]
+
     def test_the_view_stays_where_it_falls(self):
 
         self.rows = RowView(60)
@@ -215,17 +221,11 @@ class ReorderTest(TestCase):
         self.reorder = self.rows.reorder
         self.wait_for(lambda: len(self.reorder._get_rows()) > 3)
         adjustment = self.scrolled.get_vadjustment()
+        rows = []
 
         for direction in (1, -1):
             with self.subTest(direction=direction):
-                rows = []
-
-                def has_rows(rows=rows):
-                    adjustment.set_value(1010)
-                    rows[:] = [row for row in self.reorder._get_rows() if row[2] >= 0]
-                    return len(rows) > 4 and rows[0][0] > 15 and rows[0][2] < rows[0][3]
-
-                self.wait_for(has_rows)
+                self.wait_for(lambda: self.fill_rows_at_1010(rows))
                 index, _row, top, height = rows[1 if direction > 0 else 3]
                 name = self.rows.names.get_string(index)
                 self.drag(top + height / 2, height * 2 * direction)
