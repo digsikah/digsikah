@@ -264,6 +264,7 @@ class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
         self._is_read = False
 
     def _close_voice(self):
+        self._waiting.clear()
         self.pieces.clear()
 
     def _submit(self, piece):
@@ -275,8 +276,9 @@ class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
         self.seek_to = seconds
         self._seek()
 
-        while not self.pieces:
+        while not self.pieces and not self._is_read:
             self._read()
+            self._send()
 
         level = struct.unpack_from("<f", self.pieces[0])[0]
         return self._start_time, round(level * 32768 / 500)
