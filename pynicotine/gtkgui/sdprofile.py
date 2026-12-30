@@ -1975,6 +1975,8 @@ class OwnProfileView:
     def _build_profile_card(self, username):
         """Who you are and what others read."""
 
+        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
+
         merge_sections()
         left = _card(spacing=0)
         add_css_class(left, "sd-profile-left")
@@ -2047,6 +2049,9 @@ class OwnProfileView:
 
         lines.append(self._build_following_link())
         header = create_profile_header(frame, picture_path, username, identity)
+
+        if get_recommended():
+            add_css_class(header, "sd-low-band")  # the covers beside it start higher: they have no line above
 
         if not is_editing:
             header.add_overlay(self._create_edit_button())

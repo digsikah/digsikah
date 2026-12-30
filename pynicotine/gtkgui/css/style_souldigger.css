@@ -3570,6 +3570,10 @@ window.sd-mica .sd-own-sheet { --sd-ring: var(--sd-fly); }  /* There a card is a
 .sd-profile-band-shade { background-image: linear-gradient(to bottom, rgba(0, 0, 0, .1), rgba(0, 0, 0, .3)); }
 .sd-profile-header { min-height: 181px; }
 .sd-profile-ring { margin: 53px 0 16px 16px; border-radius: 9999px; background-color: var(--sd-ring); box-shadow: 0 0 0 4px var(--sd-ring); }
+/* The same, 24 px less, beside the albums you recommend */
+.sd-low-band .sd-profile-band { min-height: 61px; }
+.sd-profile-header.sd-low-band { min-height: 157px; }
+.sd-low-band .sd-profile-ring { margin-top: 29px; }
 /* Over the picture's band, dark in both modes so the pencil is seen over any picture */
 button.sd-profile-edit { min-width: 32px; min-height: 32px; padding: 0; margin: 8px; border: none; border-radius: 4px; color: #fff; background-color: rgba(0, 0, 0, .45); box-shadow: none; }
 button.sd-profile-edit:hover { background-color: rgba(0, 0, 0, .6); }

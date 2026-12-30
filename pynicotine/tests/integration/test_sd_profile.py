@@ -206,3 +206,10 @@ class ProfileTest(TestCase):
 
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])
+
+    def test_band_ends_where_the_covers_start(self):
+        """The two of them on one line, with and without albums that you recommend."""
+
+        for (num_recommended, distance), expected in zip(self.results["band"], (1, 0)):
+            self.assertEqual(num_recommended, expected)
+            self.assertLessEqual(abs(distance), 1)

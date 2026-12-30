@@ -248,6 +248,7 @@ def main():
             results["long_text"]["own"] = own_long_text
             check_recommended()
             check_editing(own, wait)
+            check_band(own, wait)
             finish()
 
         def check_collection_page(own, wait):
@@ -356,6 +357,37 @@ def main():
                 steps.append(ring.get_mapped())
 
             core.users.login_status = login_status
+
+        def check_band(own, wait):
+            """How far the end of the picture's band is from the covers beside it, with and without albums you recommend,
+            that have no line over their covers."""
+
+            from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
+
+            options = config.sections["souldigger"]
+            recommended = options["profile_recommended"]
+            results["band"] = []
+            own.show("profile")
+            files = ("/m/1/1.flac", "/m/1/2.flac")
+            item = create_items(
+                [("/m/1", list(files))], [], dict.fromkeys(files, FileTags("Dub", "Artist", "Title", None, 1990)),
+                {})[0][0]
+
+            summary = {"files": 1, "bytes": 1, "num_albums": 1, "formats": [], "titles": {}, "albums": [],
+                       "latest": [(item, item.title, item.artist)]}
+
+            with patch("pynicotine.gtkgui.sdprofile.get_collection_summary", return_value=summary):
+                for paths in (recommended, []):
+                    options["profile_recommended"] = paths
+                    own.refresh()
+                    wait(400)
+                    band = next(widget for widget in walk(own.profile_box) if widget.has_css_class("sd-profile-band"))
+                    _done, band_bounds = band.compute_bounds(own.profile_box)
+                    _done, cover_bounds = own.latest_covers[0].compute_bounds(own.profile_box)
+                    results["band"].append([len(paths), round(
+                        band_bounds.get_y() + band_bounds.get_height() - cover_bounds.get_y())])
+
+            options["profile_recommended"] = recommended
 
         def check_likes(own):
             """Likes shows them all, and says what goes there when there are none."""
