@@ -16586,8 +16586,8 @@ msgid "In a folder per user"
 msgstr "Erabiltzaileko karpeta batean"
 
 #: souldigger D-561/D-567/D-643
-msgid "Show who"
-msgstr "Erakutsi nor"
+msgid "Uploads denied · see what they wanted"
+msgstr "Igoerak ukatuta · ikusi zer nahi zuten"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -16614,10 +16614,10 @@ msgstr "eta beste %s"
 
 #: souldigger D-561/D-643
 #, python-format
-msgid "%(num)s person who doesn't share: uploads denied"
-msgid_plural "%(num)s people who don't share: uploads denied"
-msgstr[0] "Partekatzen ez duen erabiltzaile %(num)s: igoerak ukatuta"
-msgstr[1] "Partekatzen ez duten %(num)s erabiltzaile: igoerak ukatuta"
+msgid "%(num)s person who doesn't share"
+msgid_plural "%(num)s people who don't share"
+msgstr[0] "Partekatzen ez duen erabiltzaile %(num)s"
+msgstr[1] "Partekatzen ez duten %(num)s erabiltzaile"
 
 #: souldigger D-646
 #, python-format

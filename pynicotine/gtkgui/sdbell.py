@@ -174,7 +174,8 @@ class ActivityBell:
         box.append(header)
         box.append(Gtk.Separator())
 
-        self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4, margin_top=4)
+        self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4,
+                                margin_top=4, margin_bottom=8)
         self.scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                            propagate_natural_height=True,
                                            max_content_height=round(520 * get_ui_scale()))
@@ -411,12 +412,18 @@ class ActivityBell:
         return day_label
 
     def group_items(self, items):
-        """Notification grouping, as in Windows 11 and Android: the same kind of notice, one after another on the
-        same day, is one line with a summary that unfolds. Only uploads denied, the one that piles up: once a day
-        for each person, but many people. Returns [(day, [(item, text)])], a person only once in each group, with the text
-        of get_item_text."""
+        """Notification grouping, as in Windows 11 and Android. Uploads denied, the ones that pile up and matter least,
+        are one line at the end of their day: a summary that unfolds. Returns [(day, [(item, text)])], a person only
+        once in each group, with the text of get_item_text."""
 
         groups = []
+        piled = {}
+        current_day = None
+
+        def end_day():
+            if piled:
+                groups.append((current_day, list(piled.values())))
+                piled.clear()
 
         for item in items:
             text = self.get_item_text(item)
@@ -425,21 +432,24 @@ class ActivityBell:
                 continue
 
             day = format_day_heading(item["time"])
-            last = groups[-1] if groups else None
 
-            if (item["kind"] in self.GROUPED_KINDS and last is not None and last[0] == day
-                    and last[1][0][0]["kind"] == item["kind"]):
-                users = {other["data"].get("user") for other, _text in last[1]}
+            if day != current_day:
+                end_day()
+                current_day = day
 
-                if item["data"].get("user") in users:
-                    # The same person twice: one name, and its dot goes out with the line
-                    last[1][0][0].setdefault("also_ids", []).append(item["id"])
-                else:
-                    last[1].append((item, text))
+            if item["kind"] not in self.GROUPED_KINDS:
+                groups.append((day, [(item, text)]))
                 continue
 
-            groups.append((day, [(item, text)]))
+            user = item["data"].get("user")
 
+            if user in piled:
+                # The same person twice: one name, and its dot goes out with the line
+                piled[user][0].setdefault("also_ids", []).append(item["id"])
+            else:
+                piled[user] = (item, text)
+
+        end_day()
         return groups
 
     def _create_group(self, group):
@@ -454,9 +464,10 @@ class ActivityBell:
         button.get_child().append(self._first_line_cell(chevron))
         box.append(button)
 
-        # The people of a group keep the same columns: no dot and no icon (the line above has them), so their
-        # names start where the title of the group starts
+        # The people of a group in a box of their own, from the title of the group to its chevron, so it's clear where
+        # it ends
         box.sd_people = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(box.sd_people, "sd-activity-people")
         revealer = Gtk.Revealer(child=box.sd_people, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
         box.append(revealer)
 
@@ -489,15 +500,10 @@ class ActivityBell:
 
         first = group[0][0]
         num_users = len(group)
-        markup = ngettext("%(num)s person who doesn't share: uploads denied",
-                          "%(num)s people who don't share: uploads denied", num_users) % {
+        markup = ngettext("%(num)s person who doesn't share", "%(num)s people who don't share", num_users) % {
             "num": _bold(humanize(num_users))}
-        names = ", ".join(item["data"].get("user", "") for item, _text in group[:3])
-
-        if num_users > 3:
-            names = _("%(names)s and %(num)s more") % {"names": names, "num": humanize(num_users - 3)}
-
-        detail = "%s · %s" % (as_line_start(format_time_ago(first["time"])), names)
+        # Without a time: it's at the end of the day whenever the last one came, and each person has theirs
+        detail = _("Uploads denied · see what they wanted")
         summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item, _text in group),
                    "data": first["data"], "time": first["time"], "is_group": True,
                    "also_ids": [item_id for item, _text in group for item_id in (
@@ -550,7 +556,8 @@ class ActivityBell:
 
         # Fixed columns: icon | texts | chevron. The icon starts where "Activity" and the days do, and the unread dot
         # sits on its corner, as on the bell of the top bar (WinUI's InfoBadge): with a column of its own, every read
-        # notice was left with an empty space before its icon. Icon and chevron are level with the title's first line
+        # notice was left with an empty space before its icon. Icon and chevron are level with the title's first line.
+        # The people of a group have neither dot nor icon (the line above has them)
         row = Gtk.Box(spacing=16)
         button = Gtk.Button(child=row)
         add_css_class(button, "flat")
@@ -561,19 +568,37 @@ class ActivityBell:
         button.sd_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
         button.sd_is_person = is_person
         button.sd_toggle = None
-        lead = Gtk.Overlay(child=icon, valign=Gtk.Align.START, opacity=int(not is_person))
-        lead.add_overlay(button.sd_dot)
-        row.append(lead)
+
+        if not is_person:
+            lead = Gtk.Overlay(child=icon, valign=Gtk.Align.START)
+            lead.add_overlay(button.sd_dot)
+            row.append(lead)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
-        button.sd_title = Gtk.Label(xalign=0, wrap=True, max_width_chars=40, use_markup=True)
+        button.sd_title = Gtk.Label(xalign=0, use_markup=True)
         add_css_class(button.sd_title, "sd-activity-title")
-        texts.append(button.sd_title)
+
+        if is_person:
+            # The name and, at the end of its line, when
+            button.sd_title.set_ellipsize(Pango.EllipsizeMode.END)
+            button.sd_title.set_hexpand(True)
+            button.sd_time = Gtk.Label(xalign=1)
+            add_css_class(button.sd_time, "sd-t2")
+            add_css_class(button.sd_time, "sd-small")
+            title_line = Gtk.Box(spacing=8)
+            title_line.append(button.sd_title)
+            title_line.append(button.sd_time)
+            texts.append(title_line)
+            button.set_tooltip_text(_("Open their profile"))
+        else:
+            button.sd_title.set_wrap(True)
+            button.sd_title.set_max_width_chars(40)
+            texts.append(button.sd_title)
 
         button.sd_songs = ()
         button.sd_songs_label = None
         button.sd_detail = Gtk.Label(xalign=0, wrap=True, max_width_chars=40)
-        add_css_class(button.sd_detail, "sd-t3")
+        add_css_class(button.sd_detail, "sd-t2" if is_person else "sd-t3")
         add_css_class(button.sd_detail, "sd-small")
         texts.append(button.sd_detail)
         row.append(texts)
@@ -587,6 +612,14 @@ class ActivityBell:
         button.sd_item_ids = {item["id"], *item.get("also_ids", ())}
         button.sd_action = action
         self._set_dot(button, item["seen"])
+
+        if button.sd_is_person:
+            # The title of the group already says what happened to them
+            num_files = item["data"].get("files", 0)
+            markup = _bold(item["data"].get("user", ""))
+            detail = as_line_start(ngettext("shares %(num)s file", "shares %(num)s files", num_files) % {
+                "num": humanize(num_files)})
+            button.sd_time.set_text(as_line_start(format_time_ago(item["time"])))
 
         # A label that is told the same text again asks for another layout
         for label, set_text, text in (
@@ -603,14 +636,19 @@ class ActivityBell:
             item["data"].get("user", ""), item["time"])
 
         if songs != list(button.sd_songs):
+            texts = button.sd_detail.get_parent()
+
             if button.sd_songs_label is not None:
-                button.sd_title.get_parent().remove(button.sd_songs_label)
+                texts.remove(button.sd_songs_label)
 
             button.sd_songs = songs
             button.sd_songs_label = self._create_songs_label(songs)
 
             if button.sd_songs_label is not None:
-                button.sd_title.get_parent().insert_child_after(button.sd_songs_label, button.sd_title)
+                texts.insert_child_after(button.sd_songs_label, texts.get_first_child())
+
+            # What a person wanted says more than how much they share
+            button.sd_detail.set_visible(not songs or not button.sd_is_person)
 
     @staticmethod
     def _set_dot(button, is_seen):

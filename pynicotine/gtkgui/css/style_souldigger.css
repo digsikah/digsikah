@@ -1803,7 +1803,8 @@ list.sd-wish-sources { background-color: transparent; }
 
 /* The bell, the activity center */
 .sd-bell-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); margin-top: 1px; margin-right: 0; }
-popover.sd-activity-popover > contents { padding: 0 0 8px 0; }
+/* The air at the end is in the list: a long one is cut at the edge of the flyout, not before it */
+popover.sd-activity-popover > contents { padding: 0; }
 button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
 .sd-unseen-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); }
@@ -1814,6 +1815,9 @@ button.sd-activity-item:hover { background-color: var(--sd-hover); }
 /* The title is 12/16 (Fluent Caption), like the grey line under it, and the chevron is centred on its first line */
 .sd-activity-item .sd-activity-title { line-height: 16px; }
 .sd-activity-item .sd-activity-cell { min-height: 16px; }
+/* The people of a group, from its title (12 + 16 + 16) to its chevron */
+.sd-activity-people { margin: 0 12px 8px 44px; padding: 4px; border-radius: 4px; background-color: var(--sd-inset); }
+.sd-activity-people button.sd-activity-item { padding: 8px; }
 
 /* Settings in 12 sections */
 list.sd-settings-sidebar { background-color: transparent; }

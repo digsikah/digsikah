@@ -77,34 +77,44 @@ class BellRowsTest(TestCase):
     def test_reading_keeps_the_rows(self):
 
         rows = self.get_rows()
-        self.assertEqual([row.sd_key for row in rows], [("group", 4), ("item", 3), ("item", 2)])
-        self.assertTrue(rows[0].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertEqual([row.sd_key for row in rows], [("item", 3), ("group", 2)])
+        self.assertTrue(rows[1].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
 
-        for item in self.items[:2]:
-            item["seen"] = True
+        for item in self.items:
+            item["seen"] = item["kind"] == "leech"
 
         self.bell.on_activity_seen()
         self.assertEqual(self.get_rows(), rows)
-        self.assertFalse(rows[0].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
-        self.assertTrue(rows[1].sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertFalse(rows[1].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertTrue(rows[0].sd_dot.has_css_class("sd-unseen-dot"))
+
+    def test_uploads_denied_once_a_day_and_last(self):
+
+        for item in self.items[2:]:
+            item["time"] -= 86400
+
+        self.items += [self.create_item(1, "", kind="done")]
+        self.items[-1]["time"] -= 86400
+        groups = self.bell.group_items(self.items)
+        self.assertEqual([[item["id"] for item, _text in group] for _day, group in groups], [[5, 4], [3], [1], [2]])
 
     def test_open_group_stays_open_when_one_more_comes(self):
 
         rows = self.get_rows()
-        rows[0].sd_button.emit("clicked")
-        people = list(rows[0].sd_people)
+        rows[1].sd_button.emit("clicked")
+        people = list(rows[1].sd_people)
         self.items.insert(0, self.create_item(6, "dora"))
         self.bell.populate()
 
         self.assertEqual(self.get_rows(), rows)
-        self.assertEqual(list(rows[0].sd_people)[1:], people)
-        self.assertEqual(self.bell.expanded_groups, {4})
-        self.assertTrue(rows[0].sd_people.get_parent().get_reveal_child())
-        self.assertIn("3", rows[0].sd_button.sd_title.get_text())
+        self.assertEqual(list(rows[1].sd_people)[1:], people)
+        self.assertEqual(self.bell.expanded_groups, {2})
+        self.assertTrue(rows[1].sd_people.get_parent().get_reveal_child())
+        self.assertIn("4", rows[1].sd_button.sd_title.get_text())
 
     def test_double_click_on_a_group_opens_nobody(self):
 
-        group = self.get_rows()[0]
+        group = self.get_rows()[1]
         person = group.sd_people.get_first_child()
         revealer = group.sd_people.get_parent()
         revealer.get_child_revealed = lambda: False
@@ -120,7 +130,7 @@ class BellRowsTest(TestCase):
 
     def test_what_is_gone_leaves_and_the_order_holds(self):
 
-        kept = self.get_rows()[1]
+        kept = self.get_rows()[0]
         self.items = [self.create_item(7, "", kind="done"), self.items[2]]
         self.bell.populate()
         rows = self.get_rows()
