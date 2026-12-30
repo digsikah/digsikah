@@ -150,6 +150,57 @@ class LeechRulesTest(TestCase):
         self.assertEqual(self.uploads.cleared, [])
         self.assertEqual(self.messages, [])
 
+    def test_possible_bot_with_an_empty_list_is_denied(self):
+        """Either the name or the number of files is enough to look at the list."""
+
+        for user, num_files in (("paperKettle1234", 640), ("someone", 1000)):
+            transfer = self.queue(user)
+            core.leechrules.user_stats(user, num_files)
+
+            self.assertEqual(self.browsed[-1], user)
+            self.assertFalse(core.leechrules.is_denied(user))
+
+            # The server repeats its number while the list is on its way
+            core.leechrules.user_stats(user, num_files)
+            self.assertFalse(core.leechrules.is_denied(user))
+
+            core.leechrules.user_stats(user, 0, source="peer")
+            self.assertTrue(core.leechrules.is_denied(user))
+            self.assertEqual(self.uploads.cleared[-1], ([transfer], "Share at least 10 files"))
+
+    def test_possible_bot_that_shares_is_accepted(self):
+
+        self.queue("paperKettle1234")
+        core.leechrules.user_stats("paperKettle1234", 640)
+        core.leechrules.user_stats("paperKettle1234", 4, source="peer")
+
+        self.assertFalse(core.leechrules.is_denied("paperKettle1234"))
+        self.assertEqual(self.uploads.cleared, [])
+        self.assertEqual(self.messages, [])
+
+    def test_possible_bot_without_an_answer_is_not_denied(self):
+
+        self.queue("paperKettle1234")
+        core.leechrules.user_stats("paperKettle1234", 640)
+        self.queue("paperKettle1234", "Music\\other.flac")
+
+        self.assertFalse(core.leechrules.is_denied("paperKettle1234"))
+        self.assertEqual(self.uploads.cleared, [])
+
+    def test_only_possible_bots_are_asked_for_their_list(self):
+
+        database = core.souldigger.db
+        database.add_group_member(database.create_group("Amics"), "tallCedar5678")
+
+        for user, num_files in (
+            ("marta1987", 640), ("DarkWolf1987", 640), ("twoWords12", 640), ("someone", 1001), ("tallCedar5678", 1000)
+        ):
+            self.queue(user)
+            core.leechrules.user_stats(user, num_files)
+
+        self.assertEqual(self.browsed, [])
+        self.assertEqual(self.uploads.cleared, [])
+
     def test_zero_is_like_soulseek(self):
 
         config.sections["souldigger"]["min_shared_files"] = 0

@@ -10,10 +10,13 @@ itself when they reach it.
 - Slow down people who download a lot and share nothing: if someone has downloaded more than X files from you and
 shares nothing, slow them down or deny them.
 - The same minimum applies to you, after a grace period of 30 days.
+- The number of files is whatever their program tells the server. If someone looks like a bot, their real list is
+checked, and an empty one counts as sharing nothing.
 
 People in your groups are never stopped (they replace Nicotine+'s buddies). Based on the Leech Detector plugin of
 Nicotine+, which is a core part here."""
 
+import re
 import time
 
 from pynicotine.config import config
@@ -26,15 +29,21 @@ from pynicotine.utils import humanize
 
 DAY = 24 * 60 * 60
 
+# Bots that download without sharing: generated names (two words and four digits), or a made-up number of files
+BOT_NAME = re.compile(r"[a-z]+[A-Z][a-z]+[0-9]{4}")
+BOT_NUM_FILES = 1000
+
 
 class LeechRules:
 
-    __slots__ = ("_probed_users", "_last_num_files", "_slowed_users", "_denied_heavy_users")
+    __slots__ = ("_probed_users", "_last_num_files", "_slowed_users", "_denied_heavy_users",
+                 "_claimed_num_files")
 
     def __init__(self):
 
         self._probed_users = {}       # username: state of the check this session
         self._last_num_files = {}     # username: last number of shared files we know
+        self._claimed_num_files = {}  # username: what the server says, while we wait for the list of a possible bot
         self._slowed_users = set()
         self._denied_heavy_users = set()
 
@@ -54,11 +63,13 @@ class LeechRules:
     def _quit(self):
         self._probed_users.clear()
         self._last_num_files.clear()
+        self._claimed_num_files.clear()
         self._slowed_users.clear()
         self._denied_heavy_users.clear()
 
     def _server_disconnect(self, _msg):
         self._probed_users.clear()
+        self._claimed_num_files.clear()
 
     # Options #
 
@@ -81,6 +92,11 @@ class LeechRules:
         return bool(database.get_user_groups(username))
 
     # Other people #
+
+    @staticmethod
+    def looks_like_bot(username, num_files):
+        """Never enough to deny anyone: only a reason to look at their real list."""
+        return num_files == BOT_NUM_FILES or BOT_NAME.fullmatch(username) is not None
 
     def upload_queued(self, username):
         """Someone asks to download from us: check their stats again (they may have
@@ -120,6 +136,24 @@ class LeechRules:
             self._probed_users[username] = "requesting_shares"
             core.userbrowse.request_user_shares(username)
             return
+
+        if (source != "peer" and state == "requesting_stats" and self.looks_like_bot(username, num_files)
+                and not self._is_in_my_groups(username)):
+            # If the list never arrives, nothing is decided: they can keep downloading
+            self._probed_users[username] = "requesting_shares"
+            self._claimed_num_files[username] = num_files
+            core.userbrowse.request_user_shares(username)
+            return
+
+        claimed_num_files = self._claimed_num_files.pop(username, 0)
+
+        if num_files > 0:
+            # Their list has something: they are judged by the number of the server, like everyone else
+            num_files = max(num_files, claimed_num_files)
+
+        elif claimed_num_files > 0:
+            log.add_debug("Leech rules: %s says they share %s files, but their list is empty",
+                          (username, claimed_num_files))
 
         if state == "okay" and num_files < self._last_num_files.get(username, 0):
             # Already accepted in this session. The server's number and the list they show you can disagree, and opening
