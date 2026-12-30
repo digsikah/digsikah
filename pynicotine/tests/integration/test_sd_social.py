@@ -65,7 +65,8 @@ WIDE = {
     "banned-list": [True, True, False],
     "back-from-banned": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
     # Whether the songs show beside the list and the person, and whether the window keeps the width it was given
-    "three-columns": [True, False],
+    # The line between them goes from the header, 48 px and its line, to the edge
+    "three-columns": [True, False, [49, 0]],
     "narrower-elsewhere": [True, True],
     "discover-in-a-narrower-window": [False, True],
     # Their profile, asked for as soon as you connect

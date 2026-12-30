@@ -15,21 +15,17 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 
-HEADER_HEIGHT = 48  # px at 100 %
-LINE_MARGIN = 12
+HEADER_HEIGHT = 49  # px at 100 %: 48 and its line
 
 
 def allocate_column_line(line, pos_x, height, is_whole=False):
-    """The line between two columns with a header starts under the line of both and ends before the edge of the card, so
-    they never cross. is_whole: the column on the left has no header, so the line goes from edge to edge and the one of
-    the header on the right starts from it, without a cross."""
+    """The line between two columns with a header starts at the line of both, without crossing it, and goes down to the
+    edge of the card. is_whole: the column on the left has no header, so the line goes from edge to edge and the one of
+    the header on the right starts from it."""
 
-    scale = get_ui_scale()
-    margin = 0 if is_whole else round(LINE_MARGIN * scale)
-    pos_y = 0 if is_whole else round(HEADER_HEIGHT * scale) + margin
+    pos_y = 0 if is_whole else round(HEADER_HEIGHT * get_ui_scale())
     line.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
-    line.allocate(1, max(1, height - pos_y - margin), -1,
-                  Gsk.Transform().translate(Graphene.Point().init(pos_x, pos_y)))
+    line.allocate(1, max(1, height - pos_y), -1, Gsk.Transform().translate(Graphene.Point().init(pos_x, pos_y)))
 
 
 class PersonColumns(Gtk.Widget):

@@ -413,6 +413,13 @@ def main():
             columns.set_has_songs = lambda _has_songs: None
             window.sd_users.discover_page.person_column.set_size_request(440, -1)
 
+        def get_line_place():
+            """Where the line between the albums and the songs starts and how far from the edge it ends"""
+
+            columns = window.sd_users.discover_page.album_columns
+            _success, bounds = columns.line.compute_bounds(columns)
+            return [round(bounds.get_y()), round(columns.get_height() - bounds.get_y() - bounds.get_height())]
+
         def make_narrower_elsewhere():
             window.change_main_page(window.search_page)
             window.widget.set_default_size(round(1024 * get_ui_scale()), 720)
@@ -758,6 +765,10 @@ def main():
                 # Whether the songs show, and whether the window is as narrow as it was made
                 results[name] = [window.sd_users.discover_page.album_columns.shows_both,
                                  window.widget.get_width() <= round(1024 * get_ui_scale())]
+
+                if name == "three-columns":
+                    results[name].append(get_line_place())
+
                 GLib.timeout_add(50, step)
                 return False
 
