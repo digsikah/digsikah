@@ -68,6 +68,7 @@ from pynicotine.gtkgui.widgets.sdreorder import keep_scroll
 from pynicotine.gtkgui.widgets.sdsolidbox import SolidBox
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.sdwaveform import WaveformScale
+from pynicotine.gtkgui.widgets.sdwindowhandle import new_window_handle
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import is_dark_mode
@@ -501,7 +502,7 @@ class PlayerWindow(Window):
 
         self.stage = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         # The window is moved by its cover: there's no title bar
-        self.stage.add_named(Gtk.WindowHandle(child=self.cover), "cover")
+        self.stage.add_named(new_window_handle(self.cover), "cover")
         self.stage.add_named(self._create_next_box(), "list")
 
         overlay = Gtk.Overlay(child=self.stage)
@@ -528,7 +529,7 @@ class PlayerWindow(Window):
         self.info_line = InfoLine(COVER_SIZE - 2 * MARGIN)
         self.info_line.set_margin_top(4)
         box.append(self.info_line)
-        return Gtk.WindowHandle(child=box)
+        return new_window_handle(box)
 
     def _create_next_box(self):
 
@@ -569,7 +570,7 @@ class PlayerWindow(Window):
         self.next_stack.add_named(last_state.widget, "last")
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.append(Gtk.WindowHandle(child=header))
+        box.append(new_window_handle(header))
         box.append(self.next_stack)
         box.append(self._create_note())
         return box
