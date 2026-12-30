@@ -19593,7 +19593,7 @@ msgstr "Vos fichiers de musique par format"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Only denied"
-msgstr "Refusées seulement"
+msgstr "Refusés seulement"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Add a picture"

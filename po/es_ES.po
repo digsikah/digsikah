@@ -4001,7 +4001,7 @@ msgstr "Acceso dado"
 
 #: pynicotine/gtkgui/myshares.py:2149 pynicotine/gtkgui/sdprofile.py:274
 msgid "Denied"
-msgstr "Denegado"
+msgstr "Denegada"
 
 #: pynicotine/gtkgui/myshares.py:2191
 msgid "You follow them"
@@ -7464,8 +7464,8 @@ msgstr "A quién más descargas"
 #, python-format
 msgid "%(num)s denied"
 msgid_plural "%(num)s denied"
-msgstr[0] "%(num)s denegado"
-msgstr[1] "%(num)s denegados"
+msgstr[0] "%(num)s denegada"
+msgstr[1] "%(num)s denegadas"
 
 #: pynicotine/gtkgui/sdprofile.py:1458
 msgid "In red, people who were denied a file because they don't share."

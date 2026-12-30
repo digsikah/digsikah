@@ -7186,7 +7186,7 @@ msgstr "Interrotto dall'utente"
 
 #: pynicotine/gtkgui/sdprofile.py:279 pynicotine/gtkgui/uploads.py:64
 msgid "Failed"
-msgstr "Falliti"
+msgstr "Fallito"
 
 #: pynicotine/gtkgui/sdprofile.py:507
 #: pynicotine/gtkgui/ui/settings/nowplaying.ui:73
@@ -19568,7 +19568,7 @@ msgstr "I tuoi file musicali per formato"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Only denied"
-msgstr "Solo negate"
+msgstr "Solo negati"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Add a picture"
