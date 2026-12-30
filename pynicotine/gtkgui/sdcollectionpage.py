@@ -1586,6 +1586,53 @@ class CollectionPage:
         if self._shown is not None and self.places:
             self._show_place(self.places[0])
 
+    def go_to_top(self):
+        """The list as it is, from its top. False if it's there already, or on its way."""
+
+        self._open_next_kind()
+
+        if self.jump_motion.is_held:
+            return False
+
+        if self.kind == LISTENED:
+            is_down = self.listened_page.get_value() >= 1
+            self.listened_page.scroll_to_top()
+            return is_down
+
+        if self.scrolled.get_vadjustment().get_value() < 1:
+            return False
+
+        self._go_to_row(0, self.places[0] if self.places else None)
+        return True
+
+    def go_to_first_kind(self):
+        """The tab where the collection starts, without a search. False if it's there already."""
+
+        if self.jump_motion.is_held:
+            # A double click: still on its way to the top
+            return False
+
+        has_only_songs = self.items[SONGS] and not self.items[ALBUMS]
+        kind = SONGS if has_only_songs else ALBUMS
+
+        if self.kind == kind and not (self.query or self.is_reviewing or self.is_various):
+            return False
+
+        self.go_to_kind(kind)
+        return True
+
+    def get_view_label(self, view):
+        """For the back button, with the list in sight. None if it's the same one, further down."""
+
+        if view.query and view.query != self.query:
+            return f"“{view.query}”"
+
+        if view.kind == self.kind:
+            return None
+
+        return {ALBUMS: _("Albums"), ARTISTS: _("Artists"), SONGS: _("Songs"),
+                LISTENED: _("Listened to")}.get(view.kind)
+
     def _set_search_text(self, text):
         self._setting = True
         self.search_entry.set_text(text)

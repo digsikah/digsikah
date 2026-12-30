@@ -24,6 +24,7 @@ def main():
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
 
     results = {}
+    current_name = [None]
     original_init = mainwindow.MainWindow.__init__
 
     def init(self, *args, **kwargs):  # pylint: disable=too-many-locals,too-many-statements
@@ -77,9 +78,23 @@ def main():
             is_compilation=False, year=2001, genre="Dub", added_at=0, is_song=False, sort_name="someone",
             search_text=title) for title in ("one", "two")]
 
-        def fill_collection():
+        songs = [CollectionItem(
+            file_paths=(f"/music/loose/{number}.flac",), folder_path="/music/loose", title=f"Song {number}",
+            artist=f"Artist {number % 40}", is_compilation=False, year=2001, genre="Dub", added_at=0, is_song=True,
+            sort_name=f"artist {number % 40}", search_text=f"song {number}") for number in range(300)]
+
+        def fill_collection(loose_songs=(), its_albums=albums):
+            # Another list, or the page would think that nothing has changed
+            its_albums = list(its_albums)
             own.get_collection = lambda *_args: {
-                "items": (albums, []), "artists": {album.file_path: album.artist for album in albums}}
+                "items": (its_albums, list(loose_songs)),
+                "artists": {item.file_path: item.artist for item in (*its_albums, *loose_songs)}}
+
+        def note_list():
+            page = own.collection_page
+            label = chrome._get_back_text() if chrome.can_go_back() else None  # pylint: disable=protected-access
+            results[current_name[0]].append(
+                [page.kind, page.query, page.scrolled.get_vadjustment().get_value() > 100, label])
 
         def by_tab(page):
             # As choosing the section in the tab bar: nothing behind it
@@ -229,6 +244,32 @@ def main():
                 (lambda: results["start-collection"].append(own.collection_page.album.title), None),
                 (lambda: click_tab("collection"), None),
                 (lambda: click_tab("search"), None)]),
+            # One step with each click: all of the collection, its top and its first tab. Back undoes them one by one
+            ("start-collection-steps", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(songs), chrome.select_group_num(5)), None),
+                (lambda: own.collection_page.show_kind("songs"), None),
+                (lambda: own.collection_page.scrolled.get_vadjustment().set_value(900), None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (lambda: click_tab("collection"), None), (note_list, None),
+                (lambda: (click_tab("collection"), click_tab("collection")), None), (note_list, None),
+                (lambda: click_tab("collection"), None), (note_list, None),
+                (lambda: click_tab("collection"), None), (note_list, None),
+                (back, None), (note_list, None), (back, None), (note_list, None)]),
+            ("start-collection-search", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(songs), chrome.select_group_num(5)), None),
+                (lambda: own.collection_page.search_entry.set_text("song 1"), None), (note_list, None),
+                (lambda: click_tab("collection"), None), (note_list, None),
+                (back, None), (note_list, None)]),
+            # Without albums, it starts in the songs
+            ("start-collection-only-songs", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(songs, []), chrome.select_group_num(5)), None),
+                (lambda: own.collection_page.show_kind("artists"), None), (note_list, None),
+                (lambda: click_tab("collection"), None), (note_list, None),
+                (lambda: click_tab("collection"), None), (note_list, None),
+                (lambda: fill_collection(), None)]),
             # The new page comes from the side you're going to, and ← always from the left
             ("page-turns", [
                 (lambda: by_tab(window.downloads_page), None),
@@ -632,6 +673,7 @@ def main():
                 os._exit(0)  # pylint: disable=protected-access
 
             name, action = queue.pop(0)
+            current_name[0] = name
 
             try:
                 action()
