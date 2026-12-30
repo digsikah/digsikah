@@ -7555,6 +7555,9 @@ msgstr "Formatuak"
 msgid "Where they download from"
 msgstr "Nondik deskargatzen dizuten"
 
+msgid "Where you download from"
+msgstr "Nondik deskargatzen duzun"
+
 #: pynicotine/gtkgui/sdprofile.py:1778
 msgid ""
 "No countries yet: they show up as Soulseek tells us where people connect "
@@ -19153,6 +19156,10 @@ msgstr "Mundua osatuta!"
 #, python-format
 msgid "They have downloaded from you in all %s countries"
 msgstr "%s herrialdeetatik deskargatu dizkizute fitxategiak"
+
+#, python-format
+msgid "You have downloaded from all %s countries"
+msgstr "%s herrialdeetatik deskargatu dituzu fitxategiak"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format

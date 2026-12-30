@@ -33,9 +33,9 @@ class WorldProgressTest(TestCase):
         self.addCleanup(patcher.stop)
         self.progress = WorldProgress()
 
-    def get_texts(self, first_days):
+    def get_texts(self, first_days, is_up=True):
 
-        self.progress.set_countries(first_days, TODAY)
+        self.progress.set_countries(first_days, TODAY, is_up)
         return self.progress.count_label.get_text(), self.progress.news_label.get_text()
 
     def test_texts(self):
@@ -68,6 +68,8 @@ class WorldProgressTest(TestCase):
         with patch("pynicotine.gtkgui.sdstatspage.get_country_name", {"ES": "Spain"}.get):
             self.assertEqual(self.get_texts(dict.fromkeys(codes, OLD_DAY)), (
                 "World complete! They have downloaded from you in all 195 countries", ""))
+            self.assertEqual(self.get_texts(dict.fromkeys(codes, OLD_DAY), is_up=False), (
+                "World complete! You have downloaded from all 195 countries", ""))
 
         self.assertFalse(self.progress.meter.get_visible())
         self.assertFalse(self.progress.news_label.get_visible())

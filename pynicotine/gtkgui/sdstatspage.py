@@ -149,6 +149,9 @@ class RowCell(Gtk.Box):
 
         # The last line of a list: what isn't in it
         self.note_label = new_label(css_classes=("sd-t2", "sd-small"), hexpand=True)
+        # As far from the row over it with one line as with two, in cards side by side
+        self.note_label.set_valign(Gtk.Align.START)
+        self.note_label.set_margin_top(8 if is_tall else 4)
         self.append(self.note_label)
 
     def show_note(self, text):
@@ -1195,8 +1198,8 @@ class MapZoomButtons(Gtk.Box):
 
 
 class WorldProgress(Gtk.Box):
-    """Under the map, how many countries of the world have taken something from you since the first day: a bar that
-    fills up. It doesn't follow the period nor the filters, or it would empty again."""
+    """Under the map, how many countries of the world have taken something from you, or given it to you, since the
+    first day: a bar that fills up. It doesn't follow the period nor the filters, or it would empty again."""
 
     __gtype_name__ = "SdStatsWorldProgress"
 
@@ -1215,8 +1218,8 @@ class WorldProgress(Gtk.Box):
         for widget in (self.count_label, self.meter, self.news_label):
             self.append(widget)
 
-    def set_countries(self, first_days, today):
-        """first_days: {country: day its first file went there}, the first one at the beginning."""
+    def set_countries(self, first_days, today, is_up):
+        """first_days: {country: day of its first file}, the first one at the beginning."""
 
         names = [get_country_name(code) for code in first_days]
         month_start = today.replace(day=1).toordinal()
@@ -1231,9 +1234,10 @@ class WorldProgress(Gtk.Box):
 
         if is_complete:
             # Nothing left to fill: a prize instead of the bar
+            text = (_("They have downloaded from you in all %s countries") if is_up
+                    else _("You have downloaded from all %s countries"))
             self.count_label.set_markup("<span weight='600'>%s</span> %s" % (
-                GLib.markup_escape_text(_("World complete!")),
-                GLib.markup_escape_text(_("They have downloaded from you in all %s countries") % humanize(len(names)))))
+                GLib.markup_escape_text(_("World complete!")), GLib.markup_escape_text(text % humanize(len(names)))))
             self.count_label.set_tooltip_text(_("The latest one: %s") % names[-1])
             text = ""
         elif len(names) == 1:
@@ -1272,23 +1276,23 @@ class StatisticsPage:
         "facts": CardShape("facts", span=4, has_header=False)
     }
     # What others take says what they like most. You download each thing once: what came last and, below, only what
-    # repeats
-    DOWN_GROUPS = ("latest", "activity", "own_tastes", "facts")
+    # repeats. The map and its people are in the same place as those of uploads
+    DOWN_GROUPS = ("latest", "activity", "users", "own_tastes", "facts")
     DOWN_CARDS = {
         "albums": CardShape("latest", span=4),
         "activity": CardShape("activity", span=4, has_header=False),
+        "map": CardShape("users", span=3, height=344),
+        "users": CardShape("users", height=344),
         "artists": CardShape("own_tastes"),
         "genres": CardShape("own_tastes"),
-        "formats": CardShape("own_tastes"),
-        "users": CardShape("own_tastes"),
         "decades": CardShape("own_tastes"),
+        "formats": CardShape("own_tastes"),
         "new_artists": CardShape("own_tastes"),
-        "map": CardShape("own_tastes"),
         "facts": CardShape("facts", span=4, has_header=False)
     }
-    # Shown from Customize: they say little of songs from here and there
-    DOWN_HIDDEN = ("decades", "map", "new_artists")
-    DOWN_LISTS = {"artists": "artist", "genres": "genre", "formats": "format", "users": "username"}
+    # Shown from Customize: it says little of songs from here and there
+    DOWN_HIDDEN = ("new_artists",)
+    DOWN_LISTS = {"artists": "artist", "genres": "genre", "decades": "decade", "formats": "format"}
     MIN_LIST_HEIGHT = 192  # two or three rows
     MIN_DOWN_FILES = 10  # with less, there's nothing to compare yet
 
@@ -1379,6 +1383,7 @@ class StatisticsPage:
 
         # Whose users they are, when the page is about a country
         self.users_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        self.users_label.set_margin_top(2)  # on the line of the title, that is bigger
         cards["users"].extras.append(self.users_label)
         self.country_arrows = CountryArrows(lambda code: self.toggle("country", code))
         cards["map"].add_controls(self.country_arrows)
@@ -1401,8 +1406,7 @@ class StatisticsPage:
             self._down_height = max(self.MIN_LIST_HEIGHT, min(LIST_HEIGHT, HEADER_HEIGHT + tallest))
 
     def _create_map(self):
-        """The map and, beside it, its countries. For downloads, only the countries: where you take it from matters less
-        than who from."""
+        """The map and, beside it, its countries."""
 
         box = Gtk.Box()
         self.map = None
@@ -1427,7 +1431,7 @@ class StatisticsPage:
     def _on_map_size(self, width, height):
         """The list is as wide as a card of one column, so that its edge goes on with the ones above and below."""
 
-        has_map = self.map is not None and self._is_up and width / get_ui_scale() >= self.MIN_MAP_CARD_WIDTH
+        has_map = self.map is not None and width / get_ui_scale() >= self.MIN_MAP_CARD_WIDTH
         list_width = (width - 2 * round(GAP * get_ui_scale())) // 3 if has_map else width
 
         if self.map is not None:
@@ -1845,7 +1849,7 @@ class StatisticsPage:
             "albums": (_("Albums they download most"), _("Albums")) if is_up else (_("Latest downloads"), None),
             "artists": (_("Artists they download most") if is_up else _("Artists"), _("Artists")),
             "songs": (_("Songs they download most"), _("Songs")),
-            "map": (_("Where they download from") if is_up else _("Countries"), _("Countries")),
+            "map": (_("Where they download from") if is_up else _("Where you download from"), _("Countries")),
             "users": (_("Who downloads most from you") if is_up else _("Who you download most from"), _("Users")),
             "facts": (_("Fun facts"), None),
             "genres": (_("Genres"), None),
@@ -1863,7 +1867,7 @@ class StatisticsPage:
 
         # Under the map there's already a number of countries, since the first day. Another one here, of the period,
         # would seem to contradict it
-        num_countries = 0 if self._is_up and self.map is not None else len(
+        num_countries = 0 if self.map is not None else len(
             {transfer.country for transfer in self._select() if transfer.country is not None})
         # The only card of "latest" already says its name
         self.board.set_group_texts({
@@ -2190,7 +2194,7 @@ class StatisticsPage:
         maximum = known[0].num_files if known else 1
         self._num_country_files = total
         self.country_arrows.set_country(
-            self.filters.get("country"), [count.key for count in known] if self._is_up else [])
+            self.filters.get("country"), [count.key for count in known])
         rows = [
             Row(count.key, get_country_name(count.key), count.num_files / maximum,
                 format_percent(count.num_files, total),
@@ -2207,9 +2211,8 @@ class StatisticsPage:
             self.map.set_values({count.key: count.num_files for count in known}, self.filters.get("country"))
             self.map_legend.set_maximum(known[0].num_files if known else 0)
 
-            if self._is_up:
-                self.world_progress.set_countries(self.statistics.get_world_countries(), self.period.today)
-
+            self.world_progress.set_countries(
+                self.statistics.get_world_countries(), self.period.today, self._is_up)
             self.map.update_property([Gtk.AccessibleProperty.LABEL], [self.board.cards["map"].title])
 
     def _get_country_tooltip(self, code):

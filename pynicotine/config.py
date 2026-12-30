@@ -372,7 +372,8 @@ class Config:
                 "stats_board_order": [],
                 "stats_board_hidden": [],
                 "stats_downloads_order": [],  # those of downloads, that are placed in another way
-                "stats_downloads_hidden": ["decades", "map", "new_artists"],
+                "stats_downloads_hidden": ["new_artists"],
+                "stats_downloads_map_shown": False,  # once, for who had it hidden from the start
                 # Artists already added to Likes automatically (normalized); only read when migrating
                 "likes_seeded": [],
                 "likes_auto": [],  # Likes that came automatically from your shares (they follow them)
@@ -1003,6 +1004,13 @@ class Config:
                     room_columns.pop("country", None)
 
             self.sections["transfers"]["sd_room_flags_shown"] = True
+
+        # The map and the decades of downloads, the same: they used to be hidden, and it was saved
+        if not self.sections["souldigger"]["stats_downloads_map_shown"]:
+            self.sections["souldigger"]["stats_downloads_hidden"] = [
+                card_id for card_id in self.sections["souldigger"]["stats_downloads_hidden"]
+                if card_id not in {"decades", "map"}]
+            self.sections["souldigger"]["stats_downloads_map_shown"] = True
 
         # Migrate accidentally inverted CTCP option (3.4.0)
         if self.sections["server"].get("ctcpmsgs", False):

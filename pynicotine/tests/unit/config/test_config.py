@@ -99,3 +99,19 @@ class ConfigTest(TestCase):
         self.assertFalse(rooms["nicotine"]["country"]["visible"])
 
         del rooms["nicotine"]
+
+    def test_map_of_downloads_is_shown_once(self):
+        """The map and the decades of your downloads used to be hidden: they're shown, only once."""
+
+        options = config.sections["souldigger"]
+        options["stats_downloads_hidden"] = ["decades", "map", "new_artists", "genres"]
+        options["stats_downloads_map_shown"] = False
+        config._migrate_config()  # pylint: disable=protected-access
+        self.assertEqual(options["stats_downloads_hidden"], ["new_artists", "genres"])
+
+        # Hidden by the person
+        options["stats_downloads_hidden"].append("map")
+        config._migrate_config()  # pylint: disable=protected-access
+        self.assertEqual(options["stats_downloads_hidden"], ["new_artists", "genres", "map"])
+
+        options["stats_downloads_hidden"] = ["new_artists"]

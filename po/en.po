@@ -7108,6 +7108,9 @@ msgstr ""
 msgid "Where they download from"
 msgstr ""
 
+msgid "Where you download from"
+msgstr "Where you download from"
+
 #: pynicotine/gtkgui/sdprofile.py:1408
 msgid ""
 "No countries yet: they show up as Soulseek tells us where people connect "
@@ -16802,6 +16805,10 @@ msgstr "World complete!"
 #, python-format
 msgid "They have downloaded from you in all %s countries"
 msgstr "They have downloaded from you in all %s countries"
+
+#, python-format
+msgid "You have downloaded from all %s countries"
+msgstr "You have downloaded from all %s countries"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
