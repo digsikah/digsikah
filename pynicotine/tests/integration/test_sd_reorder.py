@@ -220,7 +220,7 @@ class ReorderTest(TestCase):
             with self.subTest(direction=direction):
                 rows = []
 
-                def has_rows():
+                def has_rows(rows=rows):
                     adjustment.set_value(1010)
                     rows[:] = [row for row in self.reorder._get_rows() if row[2] >= 0]
                     return len(rows) > 4 and rows[0][0] > 15 and rows[0][2] < rows[0][3]
@@ -229,7 +229,8 @@ class ReorderTest(TestCase):
                 index, _row, top, height = rows[1 if direction > 0 else 3]
                 name = self.rows.names.get_string(index)
                 self.drag(top + height / 2, height * 2 * direction)
-                self.wait_for(lambda index=index: self.reorder._goal_index == index + 2 * direction)
+                self.wait_for(
+                    lambda goal_index=index + 2 * direction: self.reorder._goal_index == goal_index)
                 value = adjustment.get_value()
                 self.reorder._on_drag_end()
                 self.wait_for(lambda: not self.reorder.is_dragging)

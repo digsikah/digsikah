@@ -244,8 +244,8 @@ class CompilationsNameTest(TestCase):
             self.assertTrue(is_compilations_name(name), name)
 
         # An album, an artist, a genre, and what can be anything
-        for name in ("VA - Disco 2001", "V.A. Summer", "Various Positions", "Vaya Con Dios", "Van Halen", "Eva", "HOUSE",
-                     "Varios", "Diversos", "2020", ""):
+        for name in ("VA - Disco 2001", "V.A. Summer", "Various Positions", "Vaya Con Dios", "Van Halen", "Eva",
+                     "HOUSE", "Varios", "Diversos", "2020", ""):
             self.assertFalse(is_compilations_name(name), name)
 
 

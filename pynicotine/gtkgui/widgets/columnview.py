@@ -619,6 +619,7 @@ class ColumnTreeView:
         # For a list that fills up downwards, as a chat: it opens at its end, and stays there while rows arrive if you
         # were there. Only in its own order; sorted by a column the new ones can go anywhere
         self.follows_end = False
+        self._end_frames = []
         self._wants_end = True
         self._scroll_end_idle_id = None
 
@@ -2988,13 +2989,18 @@ class ColumnTreeView:
             self._wants_end = True
             self.widget.scroll_to(num_items - 1, None, Gtk.ListScrollFlags.NONE, None)
             self.widget.queue_resize()
-            self.widget.add_tick_callback(self._on_end_laid_out, [])
+            self._end_frames = []
+            self.widget.add_tick_callback(self._on_end_laid_out, self._end_frames)
 
         self._scroll_end_idle_id = None
         return False
 
     def _on_end_laid_out(self, _widget, _frame_clock, frames):
         """The rows that have just come have no height until they're laid out, so the end was one row further down."""
+
+        if frames is not self._end_frames:
+            # More rows came meanwhile, and whoever waits for them ends it
+            return GLib.SOURCE_REMOVE
 
         frames.append(True)
 

@@ -24,7 +24,7 @@ def new_window_handle(child, **properties):
 
 
 def keep_window_menu_off(header_bar, button):
-    """A button in a title bar isn't title bar, not even while it's greyed out, when it doesn't get the clicks itself."""
+    """A button in a title bar isn't title bar, not even greyed out, when it doesn't get the clicks itself."""
 
     def on_pressed(gesture, _num_press, pos_x, pos_y):
 

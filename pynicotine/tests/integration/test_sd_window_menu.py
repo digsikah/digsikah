@@ -31,7 +31,8 @@ class WindowMenuTest(TestCase):
         import gi  # pylint: disable=import-outside-toplevel
         gi.require_version("Gtk", "4.0")
         from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.widgets.sdwindowhandle import new_window_handle  # pylint: disable=import-outside-toplevel
+        # pylint: disable-next=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdwindowhandle import new_window_handle
 
         handle = new_window_handle(Gtk.Box())
         phases = {type(controller): controller.get_propagation_phase()
