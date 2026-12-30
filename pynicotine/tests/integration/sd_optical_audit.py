@@ -6,7 +6,9 @@
 - each icon is level with the letters beside it. The letters of Segoe UI sit lower than the middle of their line, so an
   icon and a text with their boxes centred look a pixel apart, and more if the icon takes its height from another letter
 - texts of several sizes on one line, and the bars of what plays, stand on the same baseline
+- a number with a fill of its own is in the middle of it, and the fill in the middle of the row
 - the first row of a list is in the middle of its two lines, as the others: no room over it only
+- the controls of a row (a selector, a drop-down, a field, a button) are as tall as each other, and their texts level
 - a text doesn't take a second line while there is an empty strip beside it
 - a secondary text (grey) isn't larger or heavier than the one it goes with
 
@@ -22,6 +24,7 @@ from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-posi
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.theme import get_ui_scale  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.tests.integration.sd_guidelines_audit import get_ancestors  # noqa: E402  pylint: disable=wrong-import-position
+from pynicotine.tests.integration.sd_guidelines_audit import get_edges  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.tests.integration.sd_guidelines_audit import get_lines  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.tests.integration.sd_guidelines_audit import is_on_screen  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.tests.integration.sd_guidelines_audit import walk  # noqa: E402  pylint: disable=wrong-import-position
@@ -36,6 +39,9 @@ BLOCK_TOLERANCE = 1.5      # Beside a title and its description, centred in the 
 WINDOWS_LINE = 2724 / 2048  # Height of a line of Segoe UI for the size of its letter
 SHORT_LINE = 36            # Letters. A longer line can end there because of its next word or of a short sentence
 EMPTY_STRIP = 96           # Less is what the last words leave when they go together to the next line
+ALMOST = 2                 # Up to this between two controls isn't a choice, it's a mistake
+BADGE_CLASSES = {"sd-badge", "sd-subtab-count"}
+CONTROL_CLASSES = {"sd-segmented", "sd-selector-bar"}
 SECONDARY_CLASSES = {"sd-t2", "sd-t3", "sd-small", "sd-caption", "dim-label"}
 
 
@@ -241,10 +247,11 @@ def _get_line(box):
 
     while child is not None:
         if is_on_screen(child):
-            # A key or a counter with a shape of its own is centred in it, and the shape in the line
+            # A key or a number with a shape of its own is centred in it, and the shape in the line (get_badge_problems)
             if isinstance(child, PlayingBars) and child.is_in_line or isinstance(child, Gtk.Label) and (
                     child.get_text().strip() and child.get_layout().get_line_count() == 1
-                    and not child.has_css_class("sd-badge") and not child.get_style_context().get_border().top):
+                    and not BADGE_CLASSES & set(child.get_css_classes())
+                    and not child.get_style_context().get_border().top):
                 yield child
 
             elif isinstance(child, Gtk.Box) and child.get_orientation() == Gtk.Orientation.HORIZONTAL:
@@ -315,6 +322,120 @@ def get_base_problems(root):
             problems += _get_group_base_problems(group, root)
 
     return problems
+
+
+def get_badge_problems(root):
+    """A number with a fill of its own: in the middle of it, and the fill in the middle of its row."""
+
+    problems = []
+
+    for badge in walk(root):
+        if (not isinstance(badge, Gtk.Label) or not BADGE_CLASSES & set(badge.get_css_classes())
+                or not is_on_screen(badge) or not badge.get_text().strip()):
+            continue
+
+        _left, top, _right, bottom = get_edges(badge, root)
+        _left, row_top, _right, row_bottom = _get_rect(badge.get_parent(), root)
+        _left, letters_top, _right, letters_bottom, _last_base = _get_text(badge, root)
+        number = badge.get_text().strip()
+        middle = (top + bottom) / 2
+        offsets = [((letters_top + letters_bottom) / 2 - middle, f"the number {number} in its fill")]
+
+        if badge.get_valign() == Gtk.Align.CENTER:
+            offsets.append((middle - (row_top + row_bottom) / 2, f"the fill of the number {number}"))
+
+        beside = badge.get_prev_sibling()
+
+        if isinstance(beside, Gtk.Label) and is_on_screen(beside) and beside.get_layout().get_line_count() == 1:
+            _left, capitals_top, _right, capitals_bottom, _last_base = _get_text(beside, root)
+            offset = (letters_top + letters_bottom - capitals_top - capitals_bottom) / 2
+
+            if abs(offset) > 1 or _get_letter(badge)[0] == _get_letter(beside)[0]:
+                # Letters of two sizes, each in the middle of its own shape, can't be nearer than a pixel
+                offsets.append((offset, f"the number {number}, beside {beside.get_text()}"))
+
+        for offset, what in offsets:
+            if abs(offset) > LINE_TOLERANCE:
+                problems.append(("badge-level", f"{abs(offset):.1f} px too {'low' if offset > 0 else 'high'}: {what}"))
+
+    return problems
+
+
+def _get_controls(box):
+    """The controls in the row of a horizontal box, also inside others. A selector is one, not its pieces."""
+
+    for child in box:
+        if not is_on_screen(child):
+            continue
+
+        if (CONTROL_CLASSES & set(child.get_css_classes())
+                or isinstance(child, (Gtk.Button, Gtk.MenuButton, Gtk.DropDown, Gtk.Entry, Gtk.SearchEntry))):
+            yield child
+
+        elif isinstance(child, Gtk.Box) and child.get_orientation() == Gtk.Orientation.HORIZONTAL:
+            yield from _get_controls(child)
+
+
+def get_control_problems(root):
+    """Two controls that are almost as tall as each other were meant to be the same: 28 and twice 2 are 32, but 41 px at
+    125 %, beside others of 40. Their texts are only compared then, and with the same size of letter."""
+
+    problems = []
+
+    for box in [root, *walk(root)]:
+        if (not isinstance(box, Gtk.Box) or box.get_orientation() != Gtk.Orientation.HORIZONTAL
+                or CONTROL_CLASSES & set(box.get_css_classes()) or isinstance(box.get_parent(), Gtk.Box)
+                and box.get_parent().get_orientation() == Gtk.Orientation.HORIZONTAL):
+            continue
+
+        controls = [(control, _get_control_text(control), *get_edges(control, root)[1::2])
+                    for control in _get_controls(box)]
+
+        for index, control in enumerate(controls):
+            # Each one is told once, with the first of the others that it doesn't match
+            for rule in ("control-height", "control-text"):
+                what = next(filter(None, (_compare_controls(rule, control, other, root)
+                                          for other in controls[:index])), None)
+                if what is not None:
+                    problems.append((rule, what))
+
+    return problems
+
+
+def _compare_controls(rule, control, other, root):
+
+    widget, text, top, bottom = control
+    other_widget, other_text, other_top, other_bottom = other
+    almost = ALMOST * get_ui_scale()
+    names = f"{_get_control_name(widget)}, beside {_get_control_name(other_widget)}"
+    difference = (bottom - top) - (other_bottom - other_top)
+
+    if abs(difference) > almost:
+        return None
+
+    if rule == "control-height":
+        size, side = f"{abs(difference):.0f} px", "taller" if difference > 0 else "shorter"
+        return f"{size} {side}: {names}" if abs(difference) > 0.5 else None
+
+    if not has_whole_pixels() or not text or not other_text or _get_letter(text)[0] != _get_letter(other_text)[0]:
+        return None
+
+    offset = _get_text(text, root)[3] - _get_text(other_text, root)[3]
+    side = "low" if offset > 0 else "high"
+    return f"{abs(offset):.1f} px too {side}: {names}" if BASE_TOLERANCE < abs(offset) <= almost else None
+
+
+def _get_control_text(control):
+    return next((widget for widget in walk(control) if isinstance(widget, Gtk.Label) and is_on_screen(widget)
+                 and widget.get_opacity() and widget.get_text().strip()
+                 and not widget.has_css_class("sd-selector-room")
+                 and widget.get_layout().get_line_count() == 1), None)
+
+
+def _get_control_name(control):
+
+    text = _get_control_text(control)
+    return text.get_text().strip()[:30] if text is not None else control.get_tooltip_text() or type(control).__name__
 
 
 def get_row_problems(root):
@@ -431,9 +552,10 @@ def audit(root):
     """The problems under a widget (a window, a page or a popover), as a list of [rule, what]."""
 
     problems = get_strip_problems(root) + get_rank_problems(root) + get_row_problems(root)
+    problems += get_control_problems(root)
 
     if has_windows_letters(root):
-        problems += get_icon_problems(root)
+        problems += get_icon_problems(root) + get_badge_problems(root)
 
         if has_whole_pixels():
             problems += get_base_problems(root)
