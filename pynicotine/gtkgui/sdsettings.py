@@ -226,6 +226,8 @@ OPTION_ICONS = {
     'Soulseek is not encrypted': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
+    'Tell people when I start following them': "sd-person-check-symbolic",
+    'Someone starts following you': "sd-person-add-symbolic",
     'Say that I use Digsikah when my profile is empty': "sd-fl-person-tag-symbolic",
     'Do not disturb': "sd-alert-off-symbolic",
     'Sounds': "sd-speaker-symbolic",
@@ -1195,6 +1197,9 @@ class SouldiggerSettings:
                 callback=self.on_show_my_profile, link="page"),
             Row("switch", _("Show my picture"), _("Soulseek shows it to everyone, in any program"), "userinfo",
                 "picture_visible"),
+            Row("switch", _("Tell people when I start following them"),
+                _("Only if they use Digsikah too. When you follow someone, you can choose that they don't know"),
+                "souldigger", "follow_notices"),
             Row("switch", _("Say that I use Digsikah when my profile is empty"),
                 _("Others read “I use Digsikah, a client for the Soulseek network.”"),
                 "souldigger", "profile_default_line"),
@@ -1227,8 +1232,8 @@ class SouldiggerSettings:
                          ("private", _("Only private messages")), ("never", _("Never")),
                          ("all", _("Everything"))]),
             group(_("Tell me when…")),
-            Row("note", _("Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. "
-                          "Downloads of locked files only show up there.")),
+            Row("note", _("Downloads, requests, wishes, new music, followers and errors also go to the bell, for "
+                          "30 days. Downloads of locked files only show up there.")),
         ]
 
         for kind, title, subtitle, is_advanced in (
@@ -1239,6 +1244,8 @@ class SouldiggerSettings:
             ("music", _("New music by your artists"),
              _("From those whose bell you turned on, in “Your collection”"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
+            ("follow", _("Someone starts following you"),
+             _("Only if they use Digsikah and want you to know"), False),
             ("room", _("Mentions in rooms"),
              _("When someone writes your name in a room, also in a muted one"), False),
             ("upload", _("Someone downloads from you"),

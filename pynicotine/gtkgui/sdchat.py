@@ -1826,6 +1826,15 @@ class ChatSidebar:
 
         return unanswered
 
+    def get_unread(self):
+        """[(username, when, the last one, how many)] of the conversations with messages you haven't read, the ones of
+        people you don't know too."""
+
+        window = self.window
+        return [(username, *self._get_last_message(page), window.privatechat.unread_counts.get(page.container, 1))
+                for username, page in window.privatechat.pages.items()
+                if page.container in window.privatechat.unread_pages]
+
     @staticmethod
     def _get_last_message(page):
         """(when, "You: see you later") of a conversation, or (0, None)."""

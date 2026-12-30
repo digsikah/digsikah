@@ -435,6 +435,12 @@ SCHEMA_MIGRATIONS = (
         territory TEXT NOT NULL
     );
     """,
+
+    # Version 22: whether this person has to be told that you follow them. 1: waiting for both to be online; 2: told,
+    # and never again. The other way round is follows_me: when they told you
+    """
+    ALTER TABLE people ADD COLUMN follow_notice INTEGER;
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -797,6 +803,21 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             self._ensure_person(connection, username)
             connection.execute("UPDATE people SET stars = ? WHERE username = ?", (stars, username))
+
+    FOLLOW_NOTICE_WAITING = 1
+    FOLLOW_NOTICE_TOLD = 2
+
+    def set_follow_notice(self, username: str, state: int | None) -> None:
+        with self.transaction() as connection:
+            self._ensure_person(connection, username)
+            connection.execute("UPDATE people SET follow_notice = ? WHERE username = ?", (state, username))
+
+    def set_follows_me(self, username: str) -> None:
+        """They told us. When, so that the bell says it only once."""
+
+        with self.transaction() as connection:
+            self._ensure_person(connection, username)
+            connection.execute("UPDATE people SET follows_me = ? WHERE username = ?", (_now(), username))
 
     def set_last_seen(self, username: str, seen_at: int | None = None) -> None:
         """The last time this program saw the person connected."""

@@ -179,10 +179,34 @@ def unfollow(username):
 
 # What you do about a person says the same wherever you click: their profile, a menu or the list of banned users
 
+def will_be_told(username):
+    """Whether they'll know if you follow them now: another Digsikah user, unless you don't want to."""
+
+    return core.follownotices is not None and not is_following(username) and core.follownotices.can_tell(username)
+
+
+def _show_told_note(text, username):
+    """With time to change your mind: nothing is sent while the note is on show."""
+
+    def dont_tell():
+        core.follownotices.cancel(username)
+        show_note(_("%s won't be told") % username)
+
+    core.follownotices.tell(username)
+
+    if Note.current is not None:
+        Note.current.show(text, show_time=ACTION_TIME, button_label=_("Don't tell them"), callback=dont_tell)
+
+
 def follow_and_tell(username):
 
+    is_told = will_be_told(username)
     follow(username)
-    show_note(_("You now follow %s") % username)
+
+    if is_told:
+        _show_told_note(_("You now follow %s, and they'll get a notice") % username, username)
+    else:
+        show_note(_("You now follow %s") % username)
 
 
 def unfollow_and_tell(username):
@@ -192,7 +216,13 @@ def unfollow_and_tell(username):
 def set_alert_and_tell(username, notify):
 
     is_new = notify and not is_following(username)
+    is_told = is_new and will_be_told(username)
     set_alert(username, notify)
+
+    if is_told:
+        _show_told_note(
+            _("You now follow %s, and they'll know. You'll get an alert when they come online") % username, username)
+        return
 
     if is_new:
         text = _("You now follow %s, and you'll get an alert when they come online")

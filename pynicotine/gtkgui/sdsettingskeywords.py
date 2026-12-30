@@ -73,6 +73,8 @@ def get_option_keywords():
         _("Soulseek is not encrypted"): _("privacy, data, encryption, IP address"),
         _("About me, my rules and who sees them"): _("profile, description, bio"),
         _("Show my picture"): _("photo, avatar, profile"),
+        _("Tell people when I start following them"): _("follower, notice, private, secret"),
+        _("Someone starts following you"): _("follower, notice"),
         _("People in your groups can send you folders"): _("receive, files, accept"),
         _("Username"): _("account, name, login, nickname"),
         _("Password"): _("account, change, security"),

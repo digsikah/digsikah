@@ -29,6 +29,7 @@ KIND_DEFAULTS = {
     "done": True,         # Albums and songs finished
     "big": False,         # Someone downloads a lot from you at once
     "music": True,        # New music by an artist you chose
+    "follow": True,       # Someone who uses Digsikah starts following you
     "send": True,         # Someone wants to send you a folder
     "watch": True,        # Someone you watch connects
     "version": True,      # New versions
@@ -47,11 +48,15 @@ def is_do_not_disturb():
 
 
 class Activity:
-    __slots__ = ("_old_titles", "_pm_items", "_leech_days", "_leech_held", "_leech_timer_id")
+    __slots__ = ("_old_titles", "_pm_items", "_leech_days", "_leech_held", "_leech_timer_id",
+                 "_last_follow_notice")
 
     # Notification grouping: after a Leecher blocked notice, the next ones wait this long and come together as one. They
     # arrive minutes apart, so a short wait wouldn't join them
     LEECH_NOTICE_WINDOW = 30 * 60
+
+    # Several people may start following you at once. One pop-up; the others wait in the bell
+    FOLLOW_NOTICE_WINDOW = 30 * 60
 
     # In the list, but they don't light the dot of the bell: many a day, and nothing for you to do
     QUIET_KINDS = ("leech",)
@@ -63,6 +68,7 @@ class Activity:
         self._leech_days = set()
         self._leech_held = []
         self._leech_timer_id = None
+        self._last_follow_notice = None
 
         for event_name, callback in (
             ("access-request-added", self._access_request_added),
@@ -363,6 +369,23 @@ class Activity:
             self.update(item_id, "pm", user=msg.username, count=count, first=first_time, last=sent_at)
 
         self._pm_items[msg.username] = (item_id, count, first_time)
+
+    def followed_by(self, username):
+        """Someone who uses Digsikah follows you now, and lets you know."""
+
+        self.add("follow", user=username)
+
+        if not is_kind_enabled("follow") or is_do_not_disturb():
+            return
+
+        now = time.monotonic()
+
+        if self._last_follow_notice is not None and now - self._last_follow_notice < self.FOLLOW_NOTICE_WINDOW:
+            return
+
+        self._last_follow_notice = now
+        core.notifications.show_notification(
+            _("%s now follows you") % username, title=_("New follower"), target=make_target("person", username))
 
     def leecher_blocked(self, username, num_files, minimum):
         """Once a day per person."""

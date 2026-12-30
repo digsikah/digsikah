@@ -1816,25 +1816,30 @@ list.sd-wish-sources { background-color: transparent; }
 .sd-bell-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); margin-top: 1px; margin-right: 0; }
 /* The air at the end is in the list: a long one is cut at the edge of the flyout, not before it */
 popover.sd-activity-popover > contents { padding: 0; }
-button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
+button.sd-activity-item { padding: 8px 12px; border-radius: 4px; font-weight: 400; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
+.sd-activity-item .sd-activity-title { font-weight: 600; }
+.sd-activity-group { padding: 4px 12px; }
+.sd-activity-item + .sd-activity-group { margin-top: 8px; }
+/* The lines of the panel and of its page, all of them of the same tone. Between two notices, from their text on */
+separator.sd-activity-line { min-height: 1px; margin: 0; background-color: color-mix(in srgb, currentColor 14%, transparent); }
 .sd-unseen-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); }
-/* On the corner of the icon, as the bell's own dot, with a ring in the colour of the row so it doesn't touch the lines */
+/* On the corner of the tile, as the bell's own dot, with a ring in the colour of the row so it doesn't touch it */
 .sd-activity-item .sd-unseen-dot { margin: -2px -2px 0 0; box-shadow: 0 0 0 1.5px var(--sd-fly); }
 .sd-activity-item:hover .sd-unseen-dot { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sd-t00) 6%, var(--sd-fly)); }
-.sd-seen-dot { min-width: 6px; min-height: 6px; }
-/* The title is 12/16 (Fluent Caption), like the grey line under it, and the chevron is centred on its first line */
-.sd-activity-item .sd-activity-title { line-height: 16px; }
-.sd-activity-item .sd-activity-cell { min-height: 16px; }
-button.sd-activity-all { min-height: 32px; border-radius: 4px; font-weight: 400; }
 
 /* Activity, the page behind the bell */
 list.sd-activity-list { background: none; padding: 4px; }
-row.sd-activity-page-row { border-radius: 4px; padding: 8px 12px; }  /* 4 + 12: the text under the title of its box */
+row.sd-activity-page-row { border-radius: 4px; padding: 8px 12px; }
 row.sd-activity-page-row:hover { background-color: var(--sd-hover); }
-.sd-activity-tile { min-width: 40px; min-height: 40px; border-radius: 4px; background-color: var(--sd-inset); }
-.sd-activity-page-row .sd-stats-cover > image { -gtk-icon-size: 16px; color: var(--sd-t2); }  /* as in the tiles */
-.sd-activity-page-row .sd-unseen-dot { margin: -2px -2px 0 0; }
+.sd-activity-day { font-size: var(--sd-fs-large); font-weight: 600; }
+.sd-activity-tile { border-radius: 4px; background-color: var(--sd-inset); }
+/* What locks have on their right (the shield, the open shackle) took them off the centre */
+.sd-activity-lock { -gtk-icon-transform: translateX(-1px); }
+.sd-activity-item .sd-stats-cover, .sd-activity-page-row .sd-stats-cover { background-color: var(--sd-inset); }
+.sd-activity-item .sd-stats-cover > image, .sd-activity-page-row .sd-stats-cover > image { -gtk-icon-size: 16px; color: var(--sd-t2); }  /* as in the tiles */
+.sd-activity-page-row .sd-unseen-dot { margin: -2px -2px 0 0; box-shadow: 0 0 0 1.5px var(--sd-card); }
+.sd-activity-page-row:hover .sd-unseen-dot { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sd-t00) 6%, var(--sd-card)); }
 .sd-activity-empty { min-height: 320px; }
 
 /* Settings in 12 sections */

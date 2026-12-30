@@ -4274,6 +4274,33 @@ class UploadQueueNotification(PeerMessage):
 
 
 @dataclass(slots=True, eq=False, repr=False)
+class DigsikahMessage(PeerMessage):
+    """What two Digsikah clients say to each other directly. Only sent to users whose marker we've seen; other
+    clients, and earlier versions of Digsikah, ignore a code they don't know and keep the connection. It only shows
+    something: it never gives access to anything.
+
+    The body is a version and a kind. Later versions can add fields at the end, and kinds that this one ignores.
+    """
+
+    CODE = SOULDIGGER_MARKER
+    EVENT_NAME = "digsikah-message"
+    VERSION = 1
+
+    FOLLOWS_YOU = 1
+    FOLLOW_RECEIVED = 2  # the answer, so it isn't sent again
+
+    kind: int
+
+    def pack(self) -> bytes:
+        return pack_uint32(self.VERSION) + pack_uint32(self.kind)
+
+    @classmethod
+    def unpack(cls, parser: MessageParser) -> Self:
+        parser.unpack_uint32()  # version
+        return cls(kind=parser.unpack_uint32())
+
+
+@dataclass(slots=True, eq=False, repr=False)
 class UnknownPeerMessage(PeerMessage):
     """UNKNOWN"""
 

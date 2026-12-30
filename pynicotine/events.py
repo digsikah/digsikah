@@ -202,6 +202,7 @@ EVENT_NAMES = {
     "access-request-removed",
     "download-not-shared",
     "sent-request-changed",
+    "digsikah-message",
     "souldigger-activity-added",
     "souldigger-activity-seen",
     "souldigger-watched-artist-lost",

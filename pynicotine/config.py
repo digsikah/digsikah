@@ -388,6 +388,7 @@ class Config:
                 "room_history": {},  # Room name: [last time you were there, last user, last message]
                 "search_home_side_wishes": True,  # Your wishes, shown beside the start of Search
                 "wish_ideas_searches": [],  # [term, reason, time] of searches that found nothing you can download
+                "follow_notices": True,  # Tell other Digsikah users that you follow them
                 "follow_news": True,  # Once a day, the new folders of the people you follow
                 "users_news_folded": False,  # The news block at the top of Users, folded
                 "sound_pack": "",  # "windows", "retro" or "none"; empty: taken from the old Sounds switch

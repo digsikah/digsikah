@@ -4286,21 +4286,6 @@ msgstr ""
 msgid "%(user)s asks you for access to %(item)s"
 msgstr "%(user)s fragt dich um Zugriff auf %(item)s"
 
-#: pynicotine/gtkgui/sdbell.py:245
-#, python-format
-msgid "%s · open Access requests"
-msgstr "%s · Zugriffsanfragen öffnen"
-
-#: pynicotine/gtkgui/sdbell.py:251
-#, python-format
-msgid "%(user)s downloaded %(folder)s · locked"
-msgstr "%(user)s hat %(folder)s geholt · verschlossen"
-
-#: pynicotine/gtkgui/sdbell.py:253
-#, python-format
-msgid "%s · open Uploads"
-msgstr "%s · Uploads öffnen"
-
 #: pynicotine/gtkgui/sdbell.py:259
 #, python-format
 msgid "Wish found: %s"
@@ -4317,61 +4302,6 @@ msgstr[1] "%s Benutzer haben es"
 #, python-format
 msgid "%s · open Wishes"
 msgstr "%s · Wunschliste öffnen"
-
-#: pynicotine/gtkgui/sdbell.py:268
-#, python-format
-msgid "Wish downloaded: %s"
-msgstr "Wunsch heruntergeladen: %s"
-
-#: pynicotine/gtkgui/sdbell.py:269 pynicotine/gtkgui/sdbell.py:276
-#: pynicotine/gtkgui/sdbell.py:285
-#, python-format
-msgid "%s · open Downloads"
-msgstr "%s · Downloads öffnen"
-
-#: pynicotine/gtkgui/sdbell.py:275
-#, python-format
-msgid "Album finished: %s"
-msgstr "Album fertig: %s"
-
-#: pynicotine/gtkgui/sdbell.py:281
-#, python-format
-msgid "Suspicious FLAC: %(file)s in %(folder)s"
-msgstr "Verdächtiges FLAC: %(file)s in %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py:282
-#, python-format
-msgid "Broken file: %(file)s in %(folder)s"
-msgstr "Beschädigte Datei: %(file)s in %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py:293
-#, python-format
-msgid "%(user)s · %(num)s private message while you were away"
-msgid_plural "%(user)s · %(num)s private messages while you were away"
-msgstr[0] "%(user)s · %(num)s private Nachricht, während du weg warst"
-msgstr[1] "%(user)s · %(num)s private Nachrichten, während du weg warst"
-
-#: pynicotine/gtkgui/sdbell.py:296
-#, python-format
-msgid "%s · open the conversation"
-msgstr "%s · Unterhaltung öffnen"
-
-#: pynicotine/gtkgui/sdbell.py:304
-#, python-format
-msgid "New version: %s"
-msgstr "Neue Version: %s"
-
-#: pynicotine/gtkgui/sdbell.py:305
-#, python-format
-msgid "%s · open the download page"
-msgstr "%s · Downloadseite öffnen"
-
-#: pynicotine/gtkgui/sdbell.py:311
-#, python-format
-msgid "%(user)s shares %(num)s file: uploads denied"
-msgid_plural "%(user)s shares %(num)s files: uploads denied"
-msgstr[0] "%(user)s teilt %(num)s Datei: Uploads abgelehnt"
-msgstr[1] "%(user)s teilt %(num)s Dateien: Uploads abgelehnt"
 
 #: pynicotine/gtkgui/sdbell.py:314
 #, python-format
@@ -5490,10 +5420,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py:181
 msgid "Following, giving access and banning"
 msgstr "Folgen, Zugriff geben und sperren"
-
-#: pynicotine/gtkgui/sdhelp.py:182
-msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
-msgstr "Das sind drei verschiedene Dinge. Folgen dient dazu, auf dem Laufenden zu bleiben, und öffnet nichts, außer den Teilen deines Profils, die du „Wem du folgst“ zeigst. Zugriff geben öffnet die Schlösser für einen Benutzer oder eine Gruppe. Sperren sorgt dafür, dass jemand nichts von dir sieht. Niemand weiß, wem du folgst."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""
@@ -19505,17 +19431,6 @@ msgstr "Im Download-Ordner"
 msgid "In a folder per user"
 msgstr "In einem Ordner pro Benutzer"
 
-#: pynicotine/gtkgui/sdbell.py
-msgid "Show all activity"
-msgstr "Alle Aktivitäten anzeigen"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%(artist)s: %(num)s album finished"
-msgid_plural "%(artist)s: %(num)s albums finished"
-msgstr[0] "%(artist)s: %(num)s Album fertig"
-msgstr[1] "%(artist)s: %(num)s Alben fertig"
-
 #: pynicotine/gtkgui/sdactivitypage.py
 #, python-format
 msgid "%(num)s song downloaded"
@@ -19532,10 +19447,6 @@ msgid "Nothing in the last 30 days"
 msgstr "Nichts in den letzten 30 Tagen"
 
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied"
-msgstr "Uploads abgelehnt"
-
-#: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
 msgstr "Leecher blockiert"
 
@@ -19547,13 +19458,6 @@ msgstr "Personen anzeigen, denen du folgst"
 #, python-format
 msgid "and %s more"
 msgstr "und %s weitere"
-
-#: souldigger D-561/D-643
-#, python-format
-msgid "%(num)s person who doesn't share"
-msgid_plural "%(num)s people who don't share"
-msgstr[0] "%(num)s Benutzer, der nichts teilt"
-msgstr[1] "%(num)s Benutzer, die nichts teilen"
 
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
@@ -19721,10 +19625,6 @@ msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Du teilst dann nichts mehr und erhältst keine Nachrichten, bis du es wieder öffnest."
 
 #: pynicotine/gtkgui/search.py
-msgid "%s · see the results"
-msgstr "%s · Ergebnisse ansehen"
-
-#: pynicotine/gtkgui/search.py
 msgid "No results yet"
 msgstr "Noch keine Ergebnisse"
 
@@ -19857,10 +19757,6 @@ msgstr[0] "%s Album"
 msgstr[1] "%s Alben"
 
 #: souldigger D-692
-msgid "%s · open their profile"
-msgstr "%s · Profil öffnen"
-
-#: souldigger D-692
 msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
 msgstr "Ein Album, ein Song, ein Buch oder etwas anderes, das du noch nicht herunterladen kannst: Niemand hat es, oder nur verschlossen. Digsikah sucht weiter danach und sagt dir Bescheid, wenn jemand es so hat, wie du es willst."
 
@@ -19874,10 +19770,6 @@ msgid_plural "%s artists in common"
 msgstr[0] "%s gemeinsamer Künstler"
 msgstr[1] "%s gemeinsame Künstler"
 
-#: pynicotine/gtkgui/sdbell.py:424
-msgid "%s · open the folder"
-msgstr "%s · Ordner öffnen"
-
 #: pynicotine/gtkgui/sdbell.py:402
 msgid "%(user)s unlocked %(folder)s for you"
 msgstr "%(user)s hat dir %(folder)s geöffnet"
@@ -19885,10 +19777,6 @@ msgstr "%(user)s hat dir %(folder)s geöffnet"
 #: pynicotine/sdactivity.py:180
 msgid "%s unlocked it for you"
 msgstr "%s hat es dir geöffnet"
-
-#: pynicotine/gtkgui/sdbell.py:404
-msgid "%s · download it now"
-msgstr "%s · jetzt herunterladen"
 
 #: pynicotine/gtkgui/sdusers.py:1438
 msgid "Access you asked for"
@@ -21816,21 +21704,6 @@ msgstr "Download fertig"
 msgid "%(num)s songs of %(folder)s, from %(user)s"
 msgstr "%(num)s Songs aus %(folder)s, von %(user)s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Song downloaded: %s"
-msgstr "Song heruntergeladen: %s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%(num)s songs downloaded from: %(folder)s"
-msgstr "%(num)s Songs heruntergeladen aus: %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Download finished: %s"
-msgstr "Download fertig: %s"
-
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Finished downloads"
 msgstr "Abgeschlossene Downloads"
@@ -22232,9 +22105,6 @@ msgstr "Die Datei konnte nicht gespeichert werden. Versuche einen anderen Ordner
 
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah kann nicht in „%s“ schreiben. Prüfe, ob die Festplatte angeschlossen ist. Es versucht es automatisch erneut."
-
-msgid "Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
-msgstr "Downloads, Anfragen, Wünsche, neue Musik und Fehler kommen auch 30 Tage in die Glocke. Downloads mit Schloss stehen nur dort."
 
 msgid "Gift sent to %s"
 msgstr "Geschenk an %s gesendet"
@@ -22954,11 +22824,6 @@ msgstr "Verlauf, Wünsche und Schlösser stammen aus der Sicherung vom %s. Prüf
 #: pynicotine/sdactivity.py
 msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
 msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner sind verschlossen, bis du entscheidest, wer sie herunterladen darf."
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%s · open Shared Folders"
-msgstr "%s · Freigegebene Ordner öffnen"
 
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
@@ -24238,10 +24103,6 @@ msgstr "Deine Daten wurden seit einiger Zeit nicht gesichert"
 msgid "Digsikah can't write in “%s”. Check that the disk is connected and has space, or choose another folder."
 msgstr "Digsikah kann nicht in „%s“ schreiben. Prüfe, ob die Festplatte angeschlossen ist und Platz hat, oder wähle einen anderen Ordner."
 
-#, python-format
-msgid "%s · open Settings"
-msgstr "%s · Einstellungen öffnen"
-
 msgid "Choose a backup"
 msgstr "Sicherung wählen"
 
@@ -24551,16 +24412,6 @@ msgstr "Du bekommst keine Hinweise mehr zu neuer Musik von %s"
 #, python-format
 msgid "MusicBrainz can't tell which artist %s is, so you won't get notices about their new music"
 msgstr "MusicBrainz kann %s nicht sicher zuordnen, deshalb bekommst du keine Hinweise zu neuer Musik"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "New music by %(artist)s: %(title)s"
-msgstr "Neue Musik von %(artist)s: %(title)s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%s · search for it"
-msgstr "%s · danach suchen"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Tell me about new music"
@@ -25431,3 +25282,162 @@ msgstr "Noch keine Uploads oder Downloads"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "They've sent you"
 msgstr "Du hast geladen"
+
+#: pynicotine/gtkgui/sdhelp.py:182
+msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. If you both use Digsikah, whoever you start following gets a notice, unless you click “Don't tell them” or turn it off in Settings › Privacy. Nobody else knows who you follow."
+msgstr "Das sind drei verschiedene Dinge. Folgen dient dazu, auf dem Laufenden zu bleiben, und öffnet nichts, außer den Teilen deines Profils, die du „Wem du folgst“ zeigst. Zugriff geben öffnet die Schlösser für einen Benutzer oder eine Gruppe. Sperren sorgt dafür, dass jemand nichts von dir sieht. Wenn ihr beide Digsikah nutzt, wird benachrichtigt, wem du neu folgst, außer du klickst auf „Nicht mitteilen“ oder schaltest es unter Einstellungen › Datenschutz aus. Sonst weiß niemand, wem du folgst."
+
+msgid "Downloads, requests, wishes, new music, followers and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Downloads, Anfragen, Wünsche, neue Musik, Follower und Fehler kommen auch 30 Tage in die Glocke. Downloads mit Schloss stehen nur dort."
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Waiting for you"
+msgstr "Ausstehend"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Latest news"
+msgstr "Neueste Meldungen"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s album finished"
+msgid_plural "%(num)s albums finished"
+msgstr[0] "%(num)s Album fertig"
+msgstr[1] "%(num)s Alben fertig"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Uploads denied · doesn't share"
+msgid_plural "Uploads denied · they don't share"
+msgstr[0] "Uploads abgelehnt · teilt nichts"
+msgstr[1] "Uploads abgelehnt · teilen nichts"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Asks you for access to %s"
+msgstr "Fragt dich um Zugriff auf %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Asked you for access to %s"
+msgstr "Hat dich um Zugriff auf %s gebeten"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(user)s asked you for access to %(item)s"
+msgstr "%(user)s hat dich um Zugriff auf %(item)s gebeten"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Downloaded %s · locked"
+msgstr "Hat %s geholt · verschlossen"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Unlocked %s for you"
+msgstr "Hat dir %s geöffnet"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "New music: %s"
+msgstr "Neue Musik: %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s private message while you were away"
+msgid_plural "%(num)s private messages while you were away"
+msgstr[0] "%(num)s private Nachricht, während du weg warst"
+msgstr[1] "%(num)s private Nachrichten, während du weg warst"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Waiting for your answer"
+msgstr "Wartet auf deine Antwort"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You didn't answer in time"
+msgstr "Du hast nicht rechtzeitig geantwortet"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You gave them access"
+msgstr "Du hast Zugriff gegeben"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You gave them access to a part"
+msgstr "Du hast Zugriff auf einen Teil gegeben"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You didn't give them access"
+msgstr "Du hast keinen Zugriff gegeben"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Uploads denied to %s"
+msgstr "Uploads abgelehnt für %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s unread message"
+msgid_plural "%(num)s unread messages"
+msgstr[0] "%(num)s ungelesene Nachricht"
+msgstr[1] "%(num)s ungelesene Nachrichten"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You now follow %s, and they'll get a notice"
+msgstr "Du folgst jetzt %s, mit Benachrichtigung"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You now follow %s, and they'll know. You'll get an alert when they come online"
+msgstr "Du folgst jetzt %s, mit Benachrichtigung. Bei der Anmeldung erfährst du es"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Don't tell them"
+msgstr "Nicht mitteilen"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s won't be told"
+msgstr "%s erfährt nichts davon"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Follow. They'll get a notice."
+msgstr "Folgen, mit Benachrichtigung an die Person."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They'll get a notice"
+msgstr "Die Person wird benachrichtigt"
+
+#: pynicotine/sdactivity.py
+msgid "%s now follows you"
+msgstr "%s folgt dir jetzt"
+
+#: pynicotine/sdactivity.py
+msgid "New follower"
+msgstr "Jemand folgt dir"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Tell people when I start following them"
+msgstr "Mitteilen, wem ich neu folge"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Only if they use Digsikah too. When you follow someone, you can choose that they don't know"
+msgstr "Nur wer auch Digsikah nutzt. Beim Folgen kannst du wählen, dass die Person es nicht erfährt"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone starts following you"
+msgstr "Jemand folgt dir neu"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Only if they use Digsikah and want you to know"
+msgstr "Nur wer Digsikah nutzt und es dich wissen lässt"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "follower, notice, private, secret"
+msgstr "Follower, Benachrichtigung, privat, geheim"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "follower, notice"
+msgstr "Follower, Benachrichtigung"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Started following you"
+msgstr "Folgt dir jetzt"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "They started following you"
+msgstr "Folgen dir jetzt"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Know who follows you"
+msgstr "Wissen, wer dir folgt"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy."
+msgstr "Nutzt ihr beide Digsikah, erfährst du es. Ohne Mitteilung folgen: Einstellungen › Datenschutz."

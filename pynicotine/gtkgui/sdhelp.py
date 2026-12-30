@@ -277,7 +277,9 @@ def get_topics():
              (_("Following, giving access and banning"),
               _("They are three different things. Following keeps you up to date and opens nothing, except the "
                 "parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or "
-                "a group. Banning means someone sees nothing of yours. Nobody knows who you follow.")),
+                "a group. Banning means someone sees nothing of yours. If you both use Digsikah, whoever "
+                "you start following gets a notice, unless you click “Don't tell them” or turn it off in Settings › "
+                "Privacy. Nobody else knows who you follow.")),
              (_("Who has access"),
               _("In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you "
                 "for, everyone who has access and your groups. When someone is waiting for your answer, a number says "
