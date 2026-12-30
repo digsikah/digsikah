@@ -4261,21 +4261,6 @@ msgstr ""
 msgid "%(user)s asks you for access to %(item)s"
 msgstr "%(user)s ti chiede l'accesso a %(item)s"
 
-#: pynicotine/gtkgui/sdbell.py:245
-#, python-format
-msgid "%s · open Access requests"
-msgstr "%s · apri richieste di accesso"
-
-#: pynicotine/gtkgui/sdbell.py:251
-#, python-format
-msgid "%(user)s downloaded %(folder)s · locked"
-msgstr "%(user)s ha preso %(folder)s · con lucchetto"
-
-#: pynicotine/gtkgui/sdbell.py:253
-#, python-format
-msgid "%s · open Uploads"
-msgstr "%s · apri Upload"
-
 #: pynicotine/gtkgui/sdbell.py:259
 #, python-format
 msgid "Wish found: %s"
@@ -4292,61 +4277,6 @@ msgstr[1] "Ce l'hanno %s utenti"
 #, python-format
 msgid "%s · open Wishes"
 msgstr "%s · apri Desideri"
-
-#: pynicotine/gtkgui/sdbell.py:268
-#, python-format
-msgid "Wish downloaded: %s"
-msgstr "Desiderio scaricato: %s"
-
-#: pynicotine/gtkgui/sdbell.py:269 pynicotine/gtkgui/sdbell.py:276
-#: pynicotine/gtkgui/sdbell.py:285
-#, python-format
-msgid "%s · open Downloads"
-msgstr "%s · apri Download"
-
-#: pynicotine/gtkgui/sdbell.py:275
-#, python-format
-msgid "Album finished: %s"
-msgstr "Album finito: %s"
-
-#: pynicotine/gtkgui/sdbell.py:281
-#, python-format
-msgid "Suspicious FLAC: %(file)s in %(folder)s"
-msgstr "FLAC sospetto: %(file)s in %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py:282
-#, python-format
-msgid "Broken file: %(file)s in %(folder)s"
-msgstr "File danneggiato: %(file)s in %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py:293
-#, python-format
-msgid "%(user)s · %(num)s private message while you were away"
-msgid_plural "%(user)s · %(num)s private messages while you were away"
-msgstr[0] "%(user)s · %(num)s messaggio privato mentre non c'eri"
-msgstr[1] "%(user)s · %(num)s messaggi privati mentre non c'eri"
-
-#: pynicotine/gtkgui/sdbell.py:296
-#, python-format
-msgid "%s · open the conversation"
-msgstr "%s · apri la conversazione"
-
-#: pynicotine/gtkgui/sdbell.py:304
-#, python-format
-msgid "New version: %s"
-msgstr "Nuova versione: %s"
-
-#: pynicotine/gtkgui/sdbell.py:305
-#, python-format
-msgid "%s · open the download page"
-msgstr "%s · apri la pagina di download"
-
-#: pynicotine/gtkgui/sdbell.py:311
-#, python-format
-msgid "%(user)s shares %(num)s file: uploads denied"
-msgid_plural "%(user)s shares %(num)s files: uploads denied"
-msgstr[0] "%(user)s condivide %(num)s file: upload negati"
-msgstr[1] "%(user)s condivide %(num)s file: upload negati"
 
 #: pynicotine/gtkgui/sdbell.py:314
 #, python-format
@@ -5405,14 +5335,6 @@ msgstr ""
 "Se chiudi il programma, chi stava scaricando da te resta a metà. Per questo "
 "Digsikah resta nell'area di notifica."
 
-#: pynicotine/gtkgui/sdhelp.py:171
-msgid ""
-"With locks, you can share everything but keep your gems for whoever you "
-"choose."
-msgstr ""
-"Con i lucchetti puoi condividere tutto ma tenere le tue chicche per chi "
-"scegli."
-
 #: pynicotine/gtkgui/sdhelp.py:172 pynicotine/gtkgui/sdprofile.py:851
 msgid "What others see"
 msgstr "Cosa vedono gli altri"
@@ -5456,10 +5378,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py:181
 msgid "Following, giving access and banning"
 msgstr "Seguire, dare accesso e bannare"
-
-#: pynicotine/gtkgui/sdhelp.py:182
-msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
-msgstr "Sono tre cose diverse. Seguire serve a restare aggiornato e non apre niente, tranne le parti del tuo profilo che mostri a «Chi segui». Dare l'accesso apre i lucchetti a un utente o a un gruppo. Bannare fa sì che qualcuno non veda niente di tuo. Nessuno sa chi segui."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""
@@ -6928,10 +6846,6 @@ msgstr "Il suo profilo è vuoto."
 #: pynicotine/gtkgui/sdpersonprofile.py:400
 msgid "Connect to see their profile."
 msgstr "Connettiti per vedere il suo profilo."
-
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They're offline. You'll see their profile when they connect."
-msgstr "È disconnesso. Vedrai il suo profilo quando si connette."
 
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
@@ -8696,10 +8610,6 @@ msgstr ""
 msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
 msgstr "Tutto va anche nella campanella, per 30 giorni. I download con lucchetto escono solo lì"
 
-#: pynicotine/gtkgui/sdsettings.py:923
-msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
-msgstr "Il tuo nome su Soulseek. Non si può cambiare: per averne un altro, serve un nuovo account"
-
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
 msgid "Password"
 msgstr "Password"
@@ -8707,10 +8617,6 @@ msgstr "Password"
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Sessione"
-
-#: pynicotine/gtkgui/sdsettings.py:927
-msgid "Disconnects from Soulseek. You'll need your password to sign in again"
-msgstr "Si disconnette da Soulseek. Ti servirà la password per rientrare"
 
 #: pynicotine/gtkgui/sdsettings.py:928
 msgid "Sign out"
@@ -9446,7 +9352,7 @@ msgstr "Banna…"
 
 #: pynicotine/gtkgui/sdwizard.py:106
 msgid "Welcome to Digsikah"
-msgstr "Benvenuto in Digsikah"
+msgstr "Ti diamo il benvenuto in Digsikah"
 
 #: pynicotine/gtkgui/sdwizard.py:142 pynicotine/gtkgui/sdwizard.py:293
 msgid "Your folders"
@@ -15237,9 +15143,6 @@ msgstr[1] "%(num)s di %(total)s completati"
 #~ msgid "Show me"
 #~ msgstr "Mostramelo"
 
-#~ msgid "Guided tour"
-#~ msgstr "Tour guidato"
-
 #~ msgid "Set as connected"
 #~ msgstr "Imposta come connesso"
 
@@ -18640,22 +18543,8 @@ msgstr "%(num)s delle tue %(total)s cartelle di musica non contano per i tuoi gu
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Tutte le tue cartelle di musica sono riconosciute, ma alcune potrebbero essere più chiare per chi le sfoglia."
 
-msgid "When it starts"
-msgstr "Quando parte"
-
 msgid "Switch source"
 msgstr "Cambia fonte"
-
-msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
-msgstr "%(album)s. %(reason)sQuesti utenti hanno la stessa cartella, con i %(num)s file e la stessa qualità o migliore:"
-
-#: pynicotine/gtkgui/sdswitchsource.py
-#, python-format
-msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
-msgstr "%(album)s. %(reason)sQuesti utenti hanno lo stesso file, con la stessa qualità o migliore:"
-
-msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
-msgstr "Quando cambi, i file che mancano vengono chiesti al nuovo utente e tolti dall'elenco e dalla coda di %s. Niente cambia automaticamente: scegli tu."
 
 msgid "Do a full search"
 msgstr "Fai una ricerca completa"
@@ -18663,17 +18552,11 @@ msgstr "Fai una ricerca completa"
 msgid "Connect to look for other sources."
 msgstr "Connettiti per cercare altre fonti."
 
-msgid "Looking for the same album…"
-msgstr "Ricerca dello stesso album…"
-
 msgid "Nobody else has this folder right now"
 msgstr "In questo momento nessun altro ha questa cartella"
 
 msgid "Try again later, or do a full search to look for other versions."
 msgstr "Riprova più tardi, o fai una ricerca completa per cercare altre versioni."
-
-msgid "Now (no queue)"
-msgstr "Adesso (senza coda)"
 
 msgid "Queue: %s ahead"
 msgstr "Coda: %s davanti"
@@ -19011,17 +18894,6 @@ msgstr "Nella cartella dei download"
 msgid "In a folder per user"
 msgstr "In una cartella per utente"
 
-#: pynicotine/gtkgui/sdbell.py
-msgid "Show all activity"
-msgstr "Mostra tutta l'attività"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%(artist)s: %(num)s album finished"
-msgid_plural "%(artist)s: %(num)s albums finished"
-msgstr[0] "%(artist)s: %(num)s album finito"
-msgstr[1] "%(artist)s: %(num)s album finiti"
-
 #: pynicotine/gtkgui/sdactivitypage.py
 #, python-format
 msgid "%(num)s song downloaded"
@@ -19038,10 +18910,6 @@ msgid "Nothing in the last 30 days"
 msgstr "Niente negli ultimi 30 giorni"
 
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied"
-msgstr "Upload negati"
-
-#: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
 msgstr "Leecher bloccati"
 
@@ -19053,13 +18921,6 @@ msgstr "Mostra le persone che segui"
 #, python-format
 msgid "and %s more"
 msgstr "e altri %s"
-
-#: souldigger D-561/D-643
-#, python-format
-msgid "%(num)s person who doesn't share"
-msgid_plural "%(num)s people who don't share"
-msgstr[0] "%(num)s utente che non condivide"
-msgstr[1] "%(num)s utenti che non condividono"
 
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
@@ -19227,10 +19088,6 @@ msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Smetterai di condividere e non riceverai messaggi finché non lo riaprirai."
 
 #: pynicotine/gtkgui/search.py
-msgid "%s · see the results"
-msgstr "%s · vedi i risultati"
-
-#: pynicotine/gtkgui/search.py
 msgid "No results yet"
 msgstr "Ancora nessun risultato"
 
@@ -19363,10 +19220,6 @@ msgstr[0] "%s album"
 msgstr[1] "%s album"
 
 #: souldigger D-692
-msgid "%s · open their profile"
-msgstr "%s · apri il profilo"
-
-#: souldigger D-692
 msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
 msgstr "Un album, un brano, un libro o qualsiasi altra cosa che non puoi ancora scaricare: non ce l'ha nessuno, o solo con lucchetto. Digsikah continua a cercare e ti avvisa quando qualcuno ce l'ha come hai chiesto."
 
@@ -19380,10 +19233,6 @@ msgid_plural "%s artists in common"
 msgstr[0] "%s artista in comune"
 msgstr[1] "%s artisti in comune"
 
-#: pynicotine/gtkgui/sdbell.py:424
-msgid "%s · open the folder"
-msgstr "%s · apri la cartella"
-
 #: pynicotine/gtkgui/sdbell.py:402
 msgid "%(user)s unlocked %(folder)s for you"
 msgstr "%(user)s ti ha aperto %(folder)s"
@@ -19391,10 +19240,6 @@ msgstr "%(user)s ti ha aperto %(folder)s"
 #: pynicotine/sdactivity.py:180
 msgid "%s unlocked it for you"
 msgstr "%s te l'ha aperto"
-
-#: pynicotine/gtkgui/sdbell.py:404
-msgid "%s · download it now"
-msgstr "%s · scaricalo ora"
 
 #: pynicotine/gtkgui/sdusers.py:1438
 msgid "Access you asked for"
@@ -20164,11 +20009,6 @@ msgstr "Non puoi mettere così tanti lucchetti"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
-msgstr "Al massimo il %(limit)s di ciò che condividi può avere un lucchetto. Soulseek funziona perché tutti condividono: tieni i tuoi gioielli sotto lucchetto e lascia il resto aperto a tutti."
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
 msgid "Right now, %(percent)s of what you share is locked."
 msgstr "In questo momento, il %(percent)s di ciò che condividi ha un lucchetto."
 
@@ -20176,11 +20016,6 @@ msgstr "In questo momento, il %(percent)s di ciò che condividi ha un lucchetto.
 #, python-format
 msgid "How much you can lock"
 msgstr "Quanto puoi chiudere con il lucchetto"
-
-#: pynicotine/gtkgui/sdhelp.py
-#, python-format
-msgid "At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
-msgstr "Al massimo il %(limit)s di ciò che condividi, in dimensione, può avere un lucchetto. I tuoi gioielli restano protetti, ma la maggior parte della tua musica resta aperta a tutti, come Soulseek è sempre stato."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Name your folders well"
@@ -20739,10 +20574,6 @@ msgstr "account, soprannome, accesso"
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "account, change, security"
 msgstr "account, cambiare, sicurezza"
-
-#: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "sign out, log out, disconnect, account"
-msgstr "uscire, disconnettere, account"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "port, firewall, router, test, connection"
@@ -21325,21 +21156,6 @@ msgstr "Download finito"
 msgid "%(num)s songs of %(folder)s, from %(user)s"
 msgstr "%(num)s brani di %(folder)s, da %(user)s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Song downloaded: %s"
-msgstr "Brano scaricato: %s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%(num)s songs downloaded from: %(folder)s"
-msgstr "%(num)s brani scaricati da: %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Download finished: %s"
-msgstr "Download finito: %s"
-
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Finished downloads"
 msgstr "Download completati"
@@ -21741,9 +21557,6 @@ msgstr "Impossibile salvare il file. Prova un'altra cartella."
 
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah non può scrivere in «%s». Controlla che il disco sia collegato. Riproverà automaticamente."
-
-msgid "Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
-msgstr "Download, richieste, desideri, nuova musica ed errori vanno anche nella campanella, per 30 giorni. I download con lucchetto escono solo lì."
 
 msgid "Gift sent to %s"
 msgstr "Regalo inviato a %s"
@@ -22221,10 +22034,6 @@ msgstr[1] "%(num)s brani"
 msgid "Your music as covers"
 msgstr "La tua musica in copertine"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e gli altri brani. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con «Mostra la collezione»."
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
 msgstr "Non hai ancora parlato con nessuno"
@@ -22467,11 +22276,6 @@ msgstr "Cronologia, desideri e lucchetti vengono dal backup del %s. Controlla ch
 #: pynicotine/sdactivity.py
 msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
 msgstr "Non c'era nessun backup: cronologia e desideri ripartono da zero. Le tue cartelle hanno il lucchetto finché non decidi chi può scaricarle."
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%s · open Shared Folders"
-msgstr "%s · apri Cartelle condivise"
 
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
@@ -23255,10 +23059,6 @@ msgstr "Usa questa"
 msgid "All your artists have a picture"
 msgstr "Tutti i tuoi artisti hanno una foto"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures of your artists…"
-msgstr "Cerca foto dei tuoi artisti…"
-
 #: pynicotine/gtkgui/sdartistpass.py
 #, python-format
 msgid "%(num)s artist without a picture"
@@ -23292,10 +23092,6 @@ msgstr "Spazio mette in pausa il brano"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "Ovunque, con il lettore attivo. Mentre scrivi, usa Ctrl+Spazio."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures"
-msgstr "Cerca foto"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large pictures"
@@ -23478,18 +23274,6 @@ msgid "Remove the picture"
 msgstr "Togli la foto"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Those added automatically, to change the ones you don't like"
-msgstr "Quelle aggiunte automaticamente, per cambiare quelle che non ti piacciono"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Click the one you don't like to change it or remove it."
-msgstr "Fai clic su quella che non ti piace per cambiarla o toglierla."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "All fine"
-msgstr "Tutte a posto"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Later"
 msgstr "Più tardi"
 
@@ -23517,17 +23301,6 @@ msgstr "fotografia, immagine, copertina, automatico, MusicBrainz"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Pictures of artists, on their own"
 msgstr "Foto degli artisti, da sole"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "In “Your collection” › Artists, “Search for pictures” can add them for you."
-msgstr "In «La tua collezione» › Artisti, «Cerca foto» può aggiungerle per te."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "%(num)s picture added automatically"
-msgid_plural "%(num)s pictures added automatically"
-msgstr[0] "%(num)s foto aggiunta automaticamente"
-msgstr[1] "%(num)s foto aggiunte automaticamente"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -23782,10 +23555,6 @@ msgstr "Da un po' non viene fatto un backup dei tuoi dati"
 msgid "Digsikah can't write in “%s”. Check that the disk is connected and has space, or choose another folder."
 msgstr "Digsikah non può scrivere in «%s». Controlla che il disco sia collegato e abbia spazio, o scegli un'altra cartella."
 
-#, python-format
-msgid "%s · open Settings"
-msgstr "%s · apri Impostazioni"
-
 msgid "Choose a backup"
 msgstr "Scegli un backup"
 
@@ -23851,9 +23620,6 @@ msgstr "recuperare, copia, computer nuovo, annullare"
 
 msgid "To move to another computer"
 msgstr "Per passare a un altro computer"
-
-msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
-msgstr "Porta lì l'ultimo backup (Impostazioni › Strumenti › Backup) e scegli «Ripristina un backup» quando il programma si apre per la prima volta. Tornano i gruppi, i lucchetti, i desideri, la cronologia e le impostazioni; la password e i download in attesa no. La musica la devi copiare tu."
 
 #, python-format
 msgid "%s shared folder"
@@ -24095,16 +23861,6 @@ msgstr "Non riceverai più avvisi sulla nuova musica di %s"
 #, python-format
 msgid "MusicBrainz can't tell which artist %s is, so you won't get notices about their new music"
 msgstr "MusicBrainz non sa con certezza chi sia %s, quindi non potremo avvisarti della sua nuova musica"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "New music by %(artist)s: %(title)s"
-msgstr "Nuova musica di %(artist)s: %(title)s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%s · search for it"
-msgstr "%s · cercala"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Tell me about new music"
@@ -24715,3 +24471,592 @@ msgstr "Le tue liste e gli altri brani, insieme"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "In «La tua collezione», la scheda Brani ha entrambi. Quello che ascolti è un pulsante, a destra."
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
+msgstr "Un altro computer della tua rete usa la porta %(port)s, quindi ora Digsikah usa la porta %(new_port)s. Non devi fare nulla."
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "To be changed"
+msgstr "Da cambiare"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Click the pictures that aren't right"
+msgstr "Fai clic sulle foto che non vanno bene"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Previous ones"
+msgstr "Precedenti"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Next ones"
+msgstr "Successive"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it now"
+msgid_plural "Change them now"
+msgstr[0] "Cambiala ora"
+msgstr[1] "Cambiale ora"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it"
+msgid_plural "Change them"
+msgstr[0] "Cambiala"
+msgstr[1] "Cambiale"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(first)s–%(last)s of %(total)s"
+msgstr "%(first)s–%(last)s di %(total)s"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(num)s to change at the end"
+msgid_plural "%(num)s to change at the end"
+msgstr[0] "%(num)s da cambiare alla fine"
+msgstr[1] "%(num)s da cambiare alla fine"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "No picture"
+msgstr "Senza foto"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "Artist %(num)s of %(total)s"
+msgstr "Artista %(num)s di %(total)s"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture changed"
+msgid_plural "%(num)s pictures changed"
+msgstr[0] "%(num)s foto cambiata"
+msgstr[1] "%(num)s foto cambiate"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Search for the one that is missing…"
+msgid_plural "Search for the %(num)s missing ones…"
+msgstr[0] "Cerca quella che manca…"
+msgstr[1] "Cerca le %(num)s che mancano…"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection” › Artists, the picture button can add them for you."
+msgstr "In «La tua collezione» › Artisti, il pulsante della foto può aggiungerle per te."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "You'll see their profile when they connect."
+msgstr "Vedrai il suo profilo quando si connette."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
+msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e gli altri brani. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con un clic sul suo titolo."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Your artists"
+msgstr "I tuoi artisti"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Open the large map"
+msgstr "Apri la mappa grande"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "All the countries"
+msgstr "Tutti i paesi"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Where your artists are from"
+msgstr "Da dove vengono i tuoi artisti"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More artists"
+msgstr "Più artisti"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "It isn't known yet where your artists are from: Digsikah finds it out along with their photos."
+msgstr "Non si sa ancora da dove vengono i tuoi artisti: Digsikah lo scopre quando cerca le loro foto."
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Took"
+msgstr "Ha preso"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "They took"
+msgstr "Hanno preso"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Decade"
+msgstr "Decennio"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "The last time"
+msgstr "L'ultima volta"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "Main decade"
+msgstr "Decennio principale"
+
+#: pynicotine/gtkgui/sdmappage.py
+msgid "More details"
+msgstr "Altri dettagli"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "You've filtered the whole page"
+msgstr "Hai filtrato tutta la pagina"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Add more filters, or remove them with their cross."
+msgstr "Aggiungi altri filtri, o toglili con la loro croce."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Search for whatever you want"
+msgstr "Cerca quello che vuoi"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” and Digsikah will keep searching for it."
+msgstr "Scrivi il nome e fai doppio clic su un risultato per scaricarlo. Se non lo trovi, salvalo in «Desideri» e Digsikah continuerà a cercarlo."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Follow your downloads"
+msgstr "Segui i tuoi download"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
+msgstr "Se uno non parte, fai clic destro e scegli «Perché non si scarica?». In «Upload» vedi cosa scaricano da te."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Listen to your music"
+msgstr "Ascolta la tua musica"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
+msgstr "Tutto quello che hai, per album, artisti e brani. Qui lo ascolti: quello che condividi si sceglie in Cartelle condivise."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Choose what you share"
+msgstr "Scegli cosa condividere"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
+msgstr "Gli altri possono scaricare quello che c'è in queste cartelle. Se ne chiudi una con un lucchetto, entra solo chi vuoi tu."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Meet the others"
+msgstr "Conosci gli altri"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in their folders."
+msgstr "In «Chat», le conversazioni e i canali. In «Utenti», le persone che segui e le loro novità."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "And up here, what's yours"
+msgstr "Le tue cose, qui in alto"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Your notices, Settings, and your profile in your picture. To take the tour again, open Help with F1."
+msgstr "Gli avvisi, le Impostazioni e, nella tua foto, il tuo profilo. Per rifare il tour, apri la Guida con F1."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A short tour shows you what you can do, section by section."
+msgstr "Un breve tour ti mostra cosa puoi fare, sezione per sezione."
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommend a folder…"
+msgstr "Consiglia una cartella…"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+#, python-format
+msgid "%(num)s of %(total)s · take one out to add another"
+msgstr "%(num)s di %(total)s · togline uno per aggiungerne un altro"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommended"
+msgstr "Consigliato"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Looking for who else has it…"
+msgstr "Ricerca di chi altro ce l'ha…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Still looking for more…"
+msgstr "Ricerca di altri utenti…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Only those who have it in the same quality or better are shown."
+msgstr "Compare solo chi ce l'ha nella stessa qualità o migliore."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Only those with the %s files in the same quality or better are shown."
+msgstr "Compare solo chi ha i %s file nella stessa qualità o migliore."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Ask them for what's missing and take it off %s's queue"
+msgstr "Chiedi quello che manca e toglilo dalla coda di %s"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%s file missing"
+msgid_plural "%s files missing"
+msgstr[0] "manca %s file"
+msgstr[1] "mancano %s file"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've downloaded"
+msgstr "Hai scaricato"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has given you files"
+msgid_plural "Have given you files"
+msgstr[0] "Hai scaricato da"
+msgstr[1] "Hai scaricato da"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They come from"
+msgstr "Arrivano da"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where you download most from"
+msgstr "Da dove scarichi di più"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No download has finished yet"
+msgstr "Nessun download è ancora terminato"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no uploads or downloads yet"
+msgstr "Ancora nessun upload o download"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've sent you"
+msgstr "Hai ricevuto"
+
+#: pynicotine/gtkgui/sdhelp.py:182
+msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. If you both use Digsikah, whoever you start following gets a notice, unless you click “Don't tell them” or turn it off in Settings › Privacy. Nobody else knows who you follow."
+msgstr "Sono tre cose diverse. Seguire serve a restare aggiornato e non apre niente, tranne le parti del tuo profilo che mostri a «Chi segui». Dare l'accesso apre i lucchetti a un utente o a un gruppo. Bannare fa sì che qualcuno non veda niente di tuo. Se usate entrambi Digsikah, chi inizi a seguire riceve un avviso, a meno che tu non faccia clic su «Non avvisare» o lo disattivi in Impostazioni › Privacy. Nessun altro sa chi segui."
+
+msgid "Downloads, requests, wishes, new music, followers and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Download, richieste, desideri, nuova musica, follower ed errori vanno anche nella campanella, per 30 giorni. I download con lucchetto escono solo lì."
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Waiting for you"
+msgstr "In sospeso"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Latest news"
+msgstr "Ultime novità"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s album finished"
+msgid_plural "%(num)s albums finished"
+msgstr[0] "%(num)s album completato"
+msgstr[1] "%(num)s album completati"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Uploads denied · doesn't share"
+msgid_plural "Uploads denied · they don't share"
+msgstr[0] "Upload negati · non condivide"
+msgstr[1] "Upload negati · non condividono"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Asks you for access to %s"
+msgstr "Ti chiede l'accesso a %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Asked you for access to %s"
+msgstr "Ti ha chiesto l'accesso a %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(user)s asked you for access to %(item)s"
+msgstr "%(user)s ti ha chiesto l'accesso a %(item)s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Downloaded %s · locked"
+msgstr "Ha preso %s · con lucchetto"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Unlocked %s for you"
+msgstr "Ti ha aperto %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "New music: %s"
+msgstr "Nuova musica: %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s private message while you were away"
+msgid_plural "%(num)s private messages while you were away"
+msgstr[0] "%(num)s messaggio privato mentre non c'eri"
+msgstr[1] "%(num)s messaggi privati mentre non c'eri"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Waiting for your answer"
+msgstr "Attende la tua risposta"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You didn't answer in time"
+msgstr "Non hai risposto in tempo"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You gave them access"
+msgstr "Gli hai dato accesso"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You gave them access to a part"
+msgstr "Gli hai dato accesso a una parte"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You didn't give them access"
+msgstr "Non gli hai dato accesso"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Uploads denied to %s"
+msgstr "Upload negati a %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s unread message"
+msgid_plural "%(num)s unread messages"
+msgstr[0] "%(num)s messaggio non letto"
+msgstr[1] "%(num)s messaggi non letti"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You now follow %s, and they'll get a notice"
+msgstr "Ora segui %s, che riceverà un avviso"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You now follow %s, and they'll know. You'll get an alert when they come online"
+msgstr "Ora segui %s, che lo saprà. Riceverai un avviso quando si connette"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Don't tell them"
+msgstr "Non avvisare"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s won't be told"
+msgstr "%s non riceverà avvisi"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Follow. They'll get a notice."
+msgstr "Segui. Riceverà un avviso."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They'll get a notice"
+msgstr "Riceverà un avviso"
+
+#: pynicotine/sdactivity.py
+msgid "%s now follows you"
+msgstr "%s ti segue"
+
+#: pynicotine/sdactivity.py
+msgid "New follower"
+msgstr "Qualcuno ti segue"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Tell people when I start following them"
+msgstr "Avvisa chi inizio a seguire"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Only if they use Digsikah too. When you follow someone, you can choose that they don't know"
+msgstr "Solo se anche lui usa Digsikah. Quando segui qualcuno, puoi scegliere che non lo sappia"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone starts following you"
+msgstr "Qualcuno inizia a seguirti"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Only if they use Digsikah and want you to know"
+msgstr "Solo se usa Digsikah e vuole che tu lo sappia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "follower, notice, private, secret"
+msgstr "follower, avviso, privato, segreto"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "follower, notice"
+msgstr "follower, avviso"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Started following you"
+msgstr "Ha iniziato a seguirti"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "They started following you"
+msgstr "Hanno iniziato a seguirti"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Know who follows you"
+msgstr "Scopri chi ti segue"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy."
+msgstr "Se usate entrambi Digsikah, ricevi un avviso. Per seguire senza avvisare, vai in Impostazioni › Privacy."
+
+#, python-format
+msgid "Sign out of %s?"
+msgstr "Vuoi uscire dall'account di %s?"
+
+msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
+msgstr "Per rientrare ti servirà la password, e Soulseek non può recuperarla: prima annotala."
+
+msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
+msgstr "I trasferimenti si fermano. Le conversazioni e gli utenti che segui restano qui, e li vedrà chi accede dopo."
+
+msgid "If the username doesn't exist, it's created with this password."
+msgstr "Se il nome utente non esiste, viene creato con questa password."
+
+msgid "Sign in to Soulseek"
+msgstr "Accedi a Soulseek"
+
+msgid "Your name on Soulseek. It can't be changed"
+msgstr "Il tuo nome su Soulseek. Non si può cambiare"
+
+msgid "To leave this account or sign in with another one"
+msgstr "Per uscire da questo account o usarne un altro"
+
+msgid "You're signed out. To search and download, sign in."
+msgstr "Sei uscito dall'account. Per cercare e scaricare, accedi."
+
+msgid "This username already exists and the password is wrong."
+msgstr "Questo utente esiste già e la password non è corretta."
+
+msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
+msgstr "Questo nome utente non è valido: solo lettere (A-Z), numeri e spazi."
+
+msgid "sign out, log out, disconnect, account, switch user"
+msgstr "uscire, disconnettere, account, cambiare utente"
+
+msgid "To use another username"
+msgstr "Per usare un altro nome utente"
+
+msgid "Click your initial, at the top right, and choose “Sign out”. The password is deleted from this computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next will see them. If there are two of you, use two Windows accounts."
+msgstr "Fai clic sulla tua iniziale, in alto a destra, e scegli «Esci dall'account». La password viene eliminata da questo computer. Le conversazioni, gli utenti che segui e i download in attesa restano, e li vedrà chi accede dopo. Se siete in due, usate due account di Windows."
+
+msgid "Switch users"
+msgstr "Cambia utente"
+
+msgid "Click your initial, at the top right, and choose “Sign out”."
+msgstr "Fai clic sulla tua iniziale, in alto a destra, e scegli «Esci dall'account»."
+
+#: pynicotine/gtkgui/sdhelp.py:171
+msgid "With locks, you can share everything and choose who can download each folder."
+msgstr "Con i lucchetti puoi condividere tutto e scegliere chi può scaricare ogni cartella."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares, so the rest stays open to everyone."
+msgstr "Al massimo il %(limit)s di ciò che condividi può avere un lucchetto. Soulseek funziona perché tutti condividono, perciò il resto rimane aperto a tutti."
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "At most %(limit)s of what you share, by size, can have a lock. Most of what you share stays open to everyone, as Soulseek has always been."
+msgstr "Al massimo il %(limit)s di ciò che condividi, in dimensione, può avere un lucchetto. La maggior parte resta aperta a tutti, come Soulseek è sempre stato."
+
+msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Digsikah backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
+msgstr "Porta lì l'ultimo backup (Impostazioni › Strumenti › Backup) e scegli «Backup di Digsikah» quando il programma si apre per la prima volta. Tornano i gruppi, i lucchetti, i desideri, la cronologia e le impostazioni; la password e i download in attesa no. La musica la devi copiare tu."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Sign in with your Soulseek account or choose a new one."
+msgstr "Accedi con il tuo account Soulseek o scegline uno nuovo."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Write it down: Soulseek can't recover it."
+msgstr "Annotala: Soulseek non può recuperarla."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "And don't reuse one from another site: it's sent without encryption."
+msgstr "E non usarne una di un altro sito: viene inviata senza cifratura."
+
+#: pynicotine/gtkgui/sdwizard.py:1
+msgid "SoulseekQt or Nicotine+…"
+msgstr "SoulseekQt o Nicotine+…"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Digsikah backup…"
+msgstr "Backup di Digsikah…"
+
+#: pynicotine/gtkgui/sdwizard.py:1
+msgid "We found Nicotine+ on this computer"
+msgstr "Abbiamo trovato Nicotine+ su questo computer"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "This way there's more music for everyone"
+msgstr "Così c'è più musica per tutti"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "Suggested · %s"
+msgstr "Suggerita · %s"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You already share enough to download"
+msgstr "Condividi già abbastanza per scaricare"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "You need %s more file to download"
+msgid_plural "You need %s more files to download"
+msgstr[0] "Ti manca %s file per scaricare"
+msgstr[1] "Ti mancano %s file per scaricare"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "In %(days)s day you'll need %(num)s files to download"
+msgid_plural "In %(days)s days you'll need %(num)s files to download"
+msgstr[0] "Tra %(days)s giorno ti serviranno %(num)s file per scaricare"
+msgstr[1] "Tra %(days)s giorni ti serviranno %(num)s file per scaricare"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Each album is on the computer of someone who chose to share it."
+msgstr "Ogni album è sul computer di qualcuno che ha scelto di condividerlo."
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "That's why we ask everyone for at least %s file."
+msgid_plural "That's why we ask everyone for at least %s files."
+msgstr[0] "Per questo chiediamo a tutti almeno %s file."
+msgstr[1] "Per questo chiediamo a tutti almeno %s file."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "How do you want to see Digsikah?"
+msgstr "Come vuoi vedere Digsikah?"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "A tab with your music by artists and albums"
+msgstr "Una scheda con la tua musica per artisti e album"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You can start now"
+msgstr "Ora puoi iniziare"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Guided tour"
+msgstr "Tour guidato"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "It takes 2 minutes, and it's also in Help (F1)"
+msgstr "Dura 2 minuti ed è anche nella Guida (F1)"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "You share %s"
+msgstr "Condividi %s"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "And also what you download"
+msgstr "E anche ciò che scarichi"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The connection works well"
+msgstr "La connessione funziona bene"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The port is open: other people can reach you"
+msgstr "La porta è aperta: gli altri utenti possono raggiungerti"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The port is closed"
+msgstr "La porta è chiusa"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You can download, but fewer people will be able to download from you"
+msgstr "Puoi scaricare, ma meno persone potranno scaricare da te"

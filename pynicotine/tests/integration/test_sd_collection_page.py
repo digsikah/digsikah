@@ -177,7 +177,15 @@ class CollectionPageTest(TestCase):
 
         artists = results["artists"]
         self.assertEqual(artists["grouping"][1], "name")
-        self.assertEqual(artists["reviewing"], [True, True])
+        self.assertTrue(artists["reviewing"])
+        # [pictures to go through, marked, whether the review, the search and the list are there]
+        self.assertEqual(artists["review"], [
+            [39, 0, True, False, False], [39, 1, True, False, False], [1, 1, False, True, True]])
+        self.assertEqual(artists["review_fits"], [True, True, True])
+        self.assertEqual(artists["review_marks"], [True, False, False])
+        self.assertTrue(artists["review_saved"])
+        self.assertEqual(artists["review_index"], [True, True])
+        self.assertEqual(artists["review_changed"], [1])
         self.assertEqual(artists["grouping_after"], artists["grouping"][0])
         self.assertEqual(artists["num_shown"], 39)
         self.assertEqual(artists["dividers"], ["9 artists"])
@@ -207,6 +215,7 @@ class CollectionPageTest(TestCase):
             "click": [[0, True], [1, True], False], "by_date": [7, True],
             "years": [False, True],
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
+            "few": ["all", ["large-songs", 1, 0], 144, True, 1, False], "few_columns": [1, 2, 3, 2, 3, 3, 3],
             "beside": {
                 "title": ["Songs", "9", "songs"], "albums": [False, True, True, True], "names_artist": [False] * 5,
                 "short_steps": [6, None, 2],
@@ -227,7 +236,8 @@ class CollectionPageTest(TestCase):
                      "Put together the songs you want to hear one after the other, wherever they "
                      "are. No\xa0file is\xa0moved.",
                      "New list"],
-            "counts": ["Lists", "1", False, False, True], "dragged": True, "removed": [1, True], "added": True,
+            "counts": ["Lists", "1", False, False, False],
+            "box": ["ListCell", 64, True, True], "dragged": True, "removed": [1, True], "added": True,
             "deleted": ["collection", "songs", 0]})
 
         self.assertEqual(results["played"], {

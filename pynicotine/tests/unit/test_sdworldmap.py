@@ -18,7 +18,9 @@ from gi.repository import Gsk                             # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import CLOSEST_WIDTH  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import WORLD  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_closer_view  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_countries  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_hop  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_nearest_small  # noqa: E402
@@ -112,6 +114,25 @@ class WorldMapViewTest(TestCase):
         self.assertEqual(limit_view(-50, -50, 2000), WORLD)
         self.assertEqual(limit_view(790, 340, 400), (400, 175, 400, 175))
         self.assertEqual(limit_view(100, 100, 5)[2], CLOSEST_WIDTH)
+
+    def test_a_country_chosen_on_the_map_comes_closer(self):
+
+        boxes = {country.code: country.box for country in get_countries()}
+        listed = get_view(boxes["PL"])
+
+        for view in ((300, 20, 400, 175), (380, 60, 200, 87.5), (420, 70, 100, 43.75)):
+            with self.subTest(width=view[2]):
+                closer = get_closer_view(view, boxes["PL"])
+                self.assertTrue(has_box(closer, boxes["PL"]))
+                self.assertLessEqual(closer[2], view[2])
+                self.assertGreaterEqual(closer[2], min(view[2], listed[2]))
+
+                # Also where there's nowhere closer to go, it goes up and comes down on it
+                get_view_at = get_hop(view, closer)[0]
+                widths = [get_view_at(step / 40)[2] for step in range(41)]
+                self.assertGreater(max(widths), closer[2] * 1.15)
+                self.assertAlmostEqual(widths[0], view[2])
+                self.assertAlmostEqual(widths[-1], closer[2])
 
     def test_something_in_sight(self):
 

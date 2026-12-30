@@ -1238,10 +1238,40 @@ class Shares:
 
         download_folder_path = os.path.normpath(os.path.expandvars(config.sections["transfers"]["downloaddir"]))
         return any(os.path.normpath(os.path.expandvars(folder_path)) == download_folder_path
-                   for _virtual_name, folder_path, *_unused in config.sections["transfers"]["shared"])
+                   for shares in self.get_shared_folders() for _virtual_name, folder_path, *_unused in shares)
+
+    def set_download_folder(self, folder_path: str) -> None:
+        """With "Share what you download", the new folder is shared too. The one before stays shared if there is
+        something in it: it's your music, or what is still on its way there."""
+
+        transfers_config = config.sections["transfers"]
+        is_sharing_downloads = transfers_config["sd_share_downloads"]
+
+        if is_sharing_downloads and self.is_empty_folder(os.path.expandvars(transfers_config["downloaddir"])):
+            self.set_share_downloads(False)
+
+        transfers_config["downloaddir"] = folder_path
+
+        if is_sharing_downloads:
+            self.set_share_downloads(True)
+
+    @staticmethod
+    def is_empty_folder(folder_path: str) -> bool:
+        """Without any file in it, or deleted. One that can't be read, as when its disk isn't plugged in, may have
+        some."""
+
+        if not os.path.exists(encode_path(folder_path)):
+            return os.path.isdir(encode_path(os.path.dirname(os.path.normpath(folder_path))))
+
+        errors = []
+        has_files = any(file_names for _path, _folder_names, file_names in os.walk(
+            encode_path(folder_path), onerror=errors.append))
+
+        return not has_files and not errors
 
     def set_share_downloads(self, enabled: bool) -> None:
-        """The switch "Share what you download"."""
+        """The switch "Share what you download". A folder that you chose to share yourself stays shared without it, even
+        if your downloads go there."""
 
         transfers_config = config.sections["transfers"]
         transfers_config["sd_share_downloads"] = enabled
@@ -1261,7 +1291,8 @@ class Shares:
         normalized_path = os.path.normpath(os.path.expandvars(download_folder_path))
 
         for share in list(transfers_config["shared"]):
-            if os.path.normpath(os.path.expandvars(share[1])) == normalized_path:
+            if (os.path.normpath(os.path.expandvars(share[1])) == normalized_path
+                    and re.fullmatch(rf"{self.DOWNLOADS_SHARE_NAME}\d*", share[0])):
                 transfers_config["shared"].remove(share)
 
     def _quit(self) -> None:

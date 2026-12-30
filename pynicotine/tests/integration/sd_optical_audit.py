@@ -39,6 +39,7 @@ BLOCK_TOLERANCE = 1.5      # Beside a title and its description, centred in the 
 WINDOWS_LINE = 2724 / 2048  # Height of a line of Segoe UI for the size of its letter
 SHORT_LINE = 36            # Letters. A longer line can end there because of its next word or of a short sentence
 EMPTY_STRIP = 96           # Less is what the last words leave when they go together to the next line
+DIALOG_STRIP = 160         # In a dialog, which is as wide as we want, whatever the letters of the line
 ALMOST = 2                 # Up to this between two controls isn't a choice, it's a mistake
 BADGE_CLASSES = {"sd-badge", "sd-subtab-count"}
 CONTROL_CLASSES = {"sd-segmented", "sd-selector-bar"}
@@ -49,6 +50,10 @@ def _is_icon(widget):
 
     if widget.get_css_name() in ICON_NAMES:
         return True
+
+    if widget.get_parent() is not None and widget.get_parent().has_css_class("sd-me-picture"):
+        # The photo of a person goes where their initial does, at the top of their message
+        return False
 
     return isinstance(widget, Gtk.Image) and widget.get_storage_type() != Gtk.ImageType.EMPTY
 
@@ -507,12 +512,17 @@ def get_strip_problems(root):
 
         lines = [line for line, is_wrapped in get_lines(label) if is_wrapped]
 
-        if not lines or max(len(line) for line in lines) >= SHORT_LINE:
+        if not lines:
+            continue
+
+        is_long = max(len(line) for line in lines) >= SHORT_LINE
+
+        if is_long and not root.has_css_class("sd-content-dialog"):
             continue
 
         room = _get_room_beside(label, root) / get_ui_scale()
 
-        if room > EMPTY_STRIP:
+        if room > (DIALOG_STRIP if is_long else EMPTY_STRIP):
             problems.append(("empty-strip", f"{room:.0f} px beside {lines}"))
 
     return problems

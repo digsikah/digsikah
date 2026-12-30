@@ -17,7 +17,7 @@ from typing import Any, TypeAlias
 EVENT_NAMES = {
     # General
     "check-port-status",
-    "sd-listen-port",  # (port you chose, port it listens on, or None)
+    "sd-listen-port",  # (port you chose, port it listens on or None, whether another computer has yours)
     "confirm-quit",
     "enable-message-queue",
     "log-message",
@@ -153,6 +153,7 @@ EVENT_NAMES = {
 
     # Shares
     "folder-contents-request",
+    "shared-file-list-count",
     "shared-file-list-failed",
     "shared-file-list-progress",
     "shared-file-list-request",
@@ -201,6 +202,7 @@ EVENT_NAMES = {
     "access-request-removed",
     "download-not-shared",
     "sent-request-changed",
+    "digsikah-message",
     "souldigger-activity-added",
     "souldigger-activity-seen",
     "souldigger-watched-artist-lost",

@@ -122,7 +122,7 @@ class SouldiggerChrome:
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card
         self.me_header_avatar = None  # grows as the menu opens
         self.me_picture = self.me_header_picture = None  # your picture, round
-        self.me_header_dot = None
+        self.me_header_dot = self.me_nobody_icon = None
 
         self._status_bar_place = (None, None)  # its box and what is under it, while it's in Your collection
         self.collection_state = None  # how you left Your collection, as the other sections remember it
@@ -240,11 +240,11 @@ class SouldiggerChrome:
 
         self.update_offline_banner()
 
-    def on_listen_port(self, wanted_port, actual_port):
+    def on_listen_port(self, wanted_port, actual_port, is_taken_at_home=False):
 
         from pynicotine import sdport  # pylint: disable=import-outside-toplevel
 
-        sdport.on_listen_port(wanted_port, actual_port)
+        sdport.on_listen_port(wanted_port, actual_port, is_taken_at_home)
 
         if actual_port is None:
             # It won't connect by itself: "Connect" instead of "Reconnecting…" forever
@@ -314,7 +314,7 @@ class SouldiggerChrome:
 
         connecting = is_offline and self.offline_connecting
         port_problem = sdport.get_problem()
-        show_port_note = (not is_offline and port_problem is not None and port_problem[0] == "moved"
+        show_port_note = (not is_offline and port_problem is not None and port_problem[0] in {"moved", "taken"}
                           and port_problem != self.port_notice_dismissed)
 
         self.offline_banner.set_visible(is_offline or show_port_note)
@@ -329,7 +329,12 @@ class SouldiggerChrome:
         else:
             self.offline_button.set_label(_("Sign in") if needs_account else _("Connect"))
 
-        if show_port_note:
+        if show_port_note and port_problem[0] == "taken":
+            self.offline_label.set_text(
+                _("Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. "
+                  "You don't need to do anything.") % {"port": port_problem[1], "new_port": port_problem[2]})
+
+        elif show_port_note:
             self.offline_label.set_text(
                 _("Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Digsikah "
                   "connected through port %(new_port)s.") % {"port": port_problem[1], "new_port": port_problem[2]})
@@ -339,7 +344,8 @@ class SouldiggerChrome:
 
         elif needs_account:
             self.offline_label.set_text(
-                _("You haven't signed in yet. To search and download, sign in or create your Soulseek account."))
+                _("You're signed out. To search and download, sign in.") if config.sections["server"]["login"]
+                else _("You haven't signed in yet. To search and download, sign in or create your Soulseek account."))
 
         elif self.is_relogged:
             self.offline_label.set_text(
@@ -1000,6 +1006,57 @@ class SouldiggerChrome:
         page = self.window.notebook.get_current_page()
         return self._main_place(page) if page is not None else None
 
+    # The guided tour: it goes through the sections without leaving them as places to go back to #
+
+    def start_visit(self):
+        """What end_visit() needs to leave everything as it was."""
+
+        visit = (self._current_place(), list(self.back_stack), list(self.forward_stack))
+        self._forget_visit()
+        return visit
+
+    def visit_section(self, group_id):
+        """The section as its tab shows it, with the first of its pages."""
+
+        self._navigating_by_tab = True
+
+        try:
+            if group_id == COLLECTION:
+                self.window.sd_users.show_own_profile(COLLECTION)
+                self.window.sd_users.own_profile.set_section()
+            else:
+                if self._is_settings_visible():
+                    self.hide_settings()
+
+                pages = {"transfers": "downloads", "social": self.last_page_of_group["social"]}
+                self.window.change_main_page(self.window.tabs[pages.get(group_id, group_id)].page)
+        finally:
+            self._navigating_by_tab = False
+
+        self._forget_visit()
+
+    def _forget_visit(self):
+
+        self.back_stack.clear()
+        self.forward_stack.clear()
+        self.update_back_button()
+
+    def end_visit(self, visit):
+        """Back to where you were before."""
+
+        place, back_stack, forward_stack = visit
+        self._going_back = True
+
+        try:
+            if place is not None:
+                self._show_place(place)
+        finally:
+            self._going_back = False
+
+        self.back_stack[:] = back_stack
+        self.forward_stack[:] = forward_stack
+        self.update_back_button()
+
     def go_forward(self):
         """Undoes a back: the place you went back from. There's no button for it, as in Windows Settings."""
 
@@ -1123,6 +1180,10 @@ class SouldiggerChrome:
             if label and not self._is_settings_visible() and place[1].id == self.current_page_id:
                 return label
 
+        if self._is_collection_place(place) and self._is_whole_collection_shown() and place[2][0] == COLLECTION:
+            # "Back to Your collection" wouldn't say where: its tab, or what you were searching for
+            return self.window.sd_users.own_profile.collection_page.get_view_label(place[2][2])
+
         if place[0] == "overlay":
             label = self.overlay_places.get(place[1], (None, None, None))[0]
             return label(place[2]) if callable(label) else label
@@ -1160,6 +1221,9 @@ class SouldiggerChrome:
             return username or titles.get(view_id, _("Following"))
 
         return group_label
+
+    def _is_whole_collection_shown(self):
+        return self.is_in_collection() and self.window.sd_users.own_profile.is_whole_collection()
 
     def _get_back_text(self):
         """Where the back button leads, in the same order as go_back(). None if there's nowhere to go."""
@@ -1679,6 +1743,11 @@ class SouldiggerChrome:
         self.me_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
         add_css_class(self.me_initial, "sd-me-initial")
         overlay.set_child(self.me_initial)
+        # Signed out, there's no name to take a letter from
+        self.me_nobody_icon = Gtk.Image(icon_name="sd-person-symbolic", pixel_size=14, halign=Gtk.Align.CENTER,
+                                        valign=Gtk.Align.CENTER, can_target=False)
+        add_css_class(self.me_nobody_icon, "sd-me-nobody")
+        overlay.add_overlay(self.me_nobody_icon)
         self.me_picture = round_picture(22)
 
         for frame in (self.me_picture, self.me_header_picture):
@@ -1795,9 +1864,15 @@ class SouldiggerChrome:
 
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
         username = (core.users.login_username if core.users is not None else None) or \
-            config.sections["server"]["login"] or ""
+            ("" if config.need_config() else config.sections["server"]["login"])
 
-        self.me_initial.set_text(get_initial(username))
+        settings = getattr(self.window.application, "sd_settings", None)
+
+        if settings is not None:
+            settings.update_account()
+
+        self.me_initial.set_text(get_initial(username) if username else "")
+        self.me_nobody_icon.set_visible(not username)
 
         for css_class in ("sd-online", "sd-absent", "sd-offline"):
             remove_css_class(self.me_dot, css_class)
@@ -1806,7 +1881,7 @@ class SouldiggerChrome:
             status, "sd-offline"))
 
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
-        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("Your profile"))
+        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("Sign in"))
 
         # Your account on top (it opens your profile), then your status and Disconnect
         self.me_header_initial.set_text(get_initial(username))
@@ -1824,29 +1899,40 @@ class SouldiggerChrome:
 
         is_offline = (status == UserStatus.OFFLINE)
 
-        if is_offline == self.me_menu_offline:
+        menu_state = (is_offline, config.need_config())
+
+        if menu_state == self.me_menu_offline:
             # The same rows: made again, the one with the keyboard would lose it, and the switch would not slide
             return
 
-        self.me_menu_offline = is_offline
+        self.me_menu_offline = menu_state
 
         while (child := self.me_menu.get_first_child()) is not None:
             self.me_menu.remove(child)
 
-        self.me_menu.append(self.me_header)
-        self.me_menu.append(Gtk.Separator())
+        if not config.need_config():
+            self.me_menu.append(self.me_header)
+            self.me_menu.append(Gtk.Separator())
+
         self._append_status_rows(self.me_menu, self.me_away_item)
+
+        if not config.need_config():
+            self.me_menu.append(self.create_menu_item(_("Sign out"), "sd-fl-sign-out-symbolic", "app.sign-out"))
 
     def _append_status_rows(self, menu, away_item):
 
         from pynicotine.slskmessages import UserStatus
 
         if core.users is None or core.users.login_status == UserStatus.OFFLINE:
+            if config.need_config():
+                menu.append(self.create_menu_item(_("Sign in"), "sd-person-symbolic", "app.connect"))
+                return
+
             menu.append(self.create_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
             return
 
         menu.append(away_item)
-        menu.append(self.create_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
+        menu.append(self.create_menu_item(_("Disconnect"), "sd-fl-plug-disconnected-symbolic", "app.disconnect"))
 
     def create_away_item(self):
         """"Away" with a switch: off is connected. The same row in the avatar's menu, the status bar's and the tray's.
@@ -1959,27 +2045,51 @@ class SouldiggerChrome:
             users_view.show_own_profile(page_id)
 
     def show_collection(self):
-        """From its tab: as you left it, and from the album or the artist on screen, back to all of it."""
+        """From its tab: as you left it. From inside, one step each time: from the album or the artist on screen to all
+        of it, to the top of the list, and to the first of its tabs. Back undoes each one."""
 
         own_profile = self.window.sd_users.own_profile
         is_here = self.is_in_collection()
-        left_place = self._current_place() if is_here and not own_profile.is_whole_collection() else None
+        left_places = [place for place in self.back_stack if self._is_collection_place(place)] if is_here else []
+        left_place = self._current_place() if is_here else None
         self._navigating_by_tab = True
 
         try:
-            if is_here:
-                own_profile.show(COLLECTION)
+            if not is_here:
+                if self.collection_state is not None:
+                    self.window.sd_users.show_own_place_state(self.collection_state)
+                else:
+                    self.window.sd_users.show_own_profile(COLLECTION)
 
-            elif self.collection_state is not None:
-                self.window.sd_users.show_own_place_state(self.collection_state)
+            elif not own_profile.is_whole_collection():
+                own_profile.show(COLLECTION)
+                left_places.append(left_place)
+
+            elif own_profile.collection_page.go_to_top():
+                if left_places and left_places[-1] == left_place:
+                    # The same list, as you leave it now
+                    left_places.pop()
+
+                left_places.append(left_place)
+
+            elif own_profile.collection_page.go_to_first_kind():
+                if not left_places or left_places[-1] != left_place:
+                    # Or else the click before this one left it further down, and that is where back goes
+                    left_places.append(left_place)
+
             else:
-                self.window.sd_users.show_own_profile(COLLECTION)
+                # Already at its start: only the tab answers
+                return
 
             own_profile.set_section()
         finally:
             self._navigating_by_tab = False
 
-        self._start_again(left_place)
+        self._start_again(*left_places[-20:])
+
+    def _is_collection_place(self, place):
+        return (place[0] == "overlay" and place[1] == "own-profile" and place[2] is not None
+                and self.window.sd_users.own_profile.is_section_page(place[2][0]))
 
     def _go_to_start(self, group_id):
         """The tab where you already are, clicked again: to the first screen of its section. Back returns to what you
@@ -2007,15 +2117,13 @@ class SouldiggerChrome:
         elif self._current_place() != left_place:
             self._start_again(left_place)
 
-    def _start_again(self, left_place=None):
+    def _start_again(self, *left_places):
         """Choosing a section forgets where you had been, except what you had open in that same section."""
 
         self.back_stack.clear()
         self.forward_stack.clear()
 
-        if left_place is not None:
-            self.back_stack.append(left_place)
-
+        self.back_stack.extend(left_places)
         self.update_back_button()
 
     def on_group_pressed(self, _gesture, _num_press, _x, _y, button):
@@ -2044,9 +2152,7 @@ class SouldiggerChrome:
             self._is_knocked = False
 
         if group_id == COLLECTION:
-            if button.get_active() or not self.window.sd_users.own_profile.is_whole_collection():
-                self.show_collection()
-
+            self.show_collection()
             self._set_active_group(COLLECTION)
             return
 
@@ -2644,6 +2750,8 @@ class SouldiggerChrome:
 
         # Chat: number of private conversations with new messages
         num_unread_chats = len(getattr(window.privatechat, "unread_pages", ()))
+        # In Social, its own rows and lists say it, and the tab doesn't repeat it
+        says_chats, says_mention = self.chat_sidebar.update_counts()
 
         num_downloading = 0
 
@@ -2658,7 +2766,7 @@ class SouldiggerChrome:
             button = self.group_buttons[group_id]
             has_news = any(window.tabs[page_id].page in unread_main_pages for page_id in page_ids)
 
-            if group_id == "social" and num_unread_chats:
+            if group_id == "social" and num_unread_chats and says_chats:
                 badge.set_text(humanize(num_unread_chats))
                 badge.set_visible(True)
 
@@ -2677,7 +2785,7 @@ class SouldiggerChrome:
             if group_id == "social":
                 # Rooms only reach this tab when they mention you (chatrooms.py), and then with a dot; the number of
                 # private conversations already says there's something to read
-                self.group_dots[group_id].set_visible(has_news and not num_unread_chats)
+                self.group_dots[group_id].set_visible(says_mention and not num_unread_chats)
                 remove_css_class(button, "sd-has-news")
 
             elif has_news:

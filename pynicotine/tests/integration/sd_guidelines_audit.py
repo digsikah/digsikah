@@ -43,18 +43,19 @@ SENTENCE_END = (".", "!", "?", "…", ":")
 
 # Buttons that are whole rows, cards, tabs or tiles: they fill their list or grid, as in WinUI
 WIDE_BUTTON_CLASSES = {
-    "sd-settings-link", "sd-card", "sd-tile", "sd-maintab", "sd-view-tab", "sd-nav", "sd-row", "sd-chip",
+    "sd-me-item", "sd-settings-link", "sd-card", "sd-tile", "sd-maintab", "sd-view-tab", "sd-nav", "sd-row", "sd-chip",
     "sd-view-chip", "sd-artist-picture", "sd-social-nav-button"
 }
 # Smaller on purpose: what is inside the status bar, a 24 px table row, a selector's own capsule or a line of text
 SMALL_BUTTON_CLASSES = {
     "sd-status-button", "sd-status-link", "sd-row-button", "sd-chat-header-link",
-    "sd-person-crumb", "sd-link", "link", "sd-settings-expander", "sd-album-artist"
+    "sd-person-crumb", "sd-link", "link", "sd-settings-expander", "sd-album-artist",
+    "sd-value-button"
 }
 SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar"}
 # Their text is what someone wrote or chose, not the name of an action, or a link in a text
 CONTENT_BUTTON_CLASSES = {
-    "sd-text-preview", "sd-link", "link", "sd-wizard-inline-link", "sd-album-artist",
+    "sd-text-preview", "sd-link", "link", "sd-album-artist",
     "sd-inline-text", "sd-inline-add"  # A text of your profile, or what to write there: a click turns it into a field
 }
 ACCENT_CLASSES = {"suggested-action", "sd-primary"}
@@ -400,6 +401,30 @@ def get_type_problems(root, label):
     return [("dialog-type", f"{size} px: {label.get_text()}")] if size != expected_size else []
 
 
+def get_mark_problems(widget):
+    """Our logo beside the name of who uses Digsikah: in the accent color everywhere, also where the icons of a row are
+    grey, and right after the name."""
+
+    if not widget.has_css_class("sd-users-mark"):
+        return []
+
+    color, name, problems = widget.get_color(), widget.get_prev_sibling(), []
+
+    while name is not None and not name.get_visible():
+        name = name.get_prev_sibling()  # the name as a link, while it isn't one
+
+    if max(color.red, color.green, color.blue) - min(color.red, color.green, color.blue) < 0.15:
+        problems.append(("digsikah-mark", "without the accent color"))
+
+    if name is not None:
+        gap = get_edges(widget, widget.get_parent())[0] - get_edges(name, widget.get_parent())[2]
+
+        if gap > 12 * get_ui_scale():
+            problems.append(("digsikah-mark", f"{round(gap)} px from the name"))
+
+    return problems
+
+
 def audit(root):
     """The problems under a widget (a window, a page or a popover), as a list of [rule, what]."""
 
@@ -412,6 +437,7 @@ def audit(root):
 
         tooltip = (widget.get_tooltip_text() or "").strip()
         problems += get_place_problems(widget, set(widget.get_css_classes()))
+        problems += get_mark_problems(widget)
 
         if len(tooltip) > TOOLTIP_LENGTH:
             problems.append(("tooltip-length", f"{len(tooltip)}: {tooltip}"))

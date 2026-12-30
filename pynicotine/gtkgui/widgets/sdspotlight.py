@@ -31,17 +31,14 @@ class _Smoke(Gtk.Widget):
 
         super().__init__(can_focus=False, hexpand=True, vexpand=True)
         self.add_css_class("sd-spotlight")
-        self.hole = None        # (x, y, width, height) in this widget's coordinates
+        self.holes = ()         # (x, y, width, height) each, in this widget's coordinates
         self.opacity = 0.0
 
     def do_contains(self, x, y):  # pylint: disable=arguments-differ
 
         # The dim takes the clicks; the hole lets them through
-        if self.hole is None:
-            return True
-
-        hole_x, hole_y, width, height = self.hole
-        return not (hole_x <= x <= hole_x + width and hole_y <= y <= hole_y + height)
+        return not any(hole_x <= x <= hole_x + width and hole_y <= y <= hole_y + height
+                       for hole_x, hole_y, width, height in self.holes)
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
@@ -52,8 +49,10 @@ class _Smoke(Gtk.Widget):
         builder = Gsk.PathBuilder.new()
         builder.add_rect(Graphene.Rect().init(0, 0, width, height))
 
-        if self.hole is not None:
-            hole_x, hole_y, hole_width, hole_height = self.hole
+        for hole_x, hole_y, hole_width, hole_height in self.holes:
+            if hole_width < 1 or hole_height < 1:
+                continue
+
             radius = Graphene.Size().init(RADIUS, RADIUS)
             rounded = Gsk.RoundedRect()
             rounded.init(Graphene.Rect().init(hole_x, hole_y, hole_width, hole_height), radius, radius, radius, radius)
@@ -77,7 +76,7 @@ class Spotlight:
         self.content = None
         self.tick_id = None
         self.start_time = None
-        self.from_hole = self.to_hole = None
+        self.from_holes = self.to_holes = ()
         self.from_opacity = self.to_opacity = 0.0
 
     @staticmethod
@@ -109,20 +108,17 @@ class Spotlight:
         if self.titlebar is not None:
             self.titlebar.add_css_class("sd-tour-dim")
 
-        self._animate(self.smoke.hole, 1.0)
+        self._animate(self.smoke.holes, 1.0)
 
-    def light(self, widgets):
-        """Lights the widgets (one hole around all of them)."""
-
-        if self.overlay is None:
-            return None
+    def _get_hole(self, widgets, padding):
+        """One hole around all of them, inside the window, so its corners are always seen."""
 
         left = top = right = bottom = None
 
         for widget in widgets:
             success, bounds = widget.compute_bounds(self.smoke)
 
-            if not success:
+            if not success or not bounds.get_width():
                 continue
 
             left = bounds.get_x() if left is None else min(left, bounds.get_x())
@@ -131,24 +127,52 @@ class Spotlight:
             bottom = max(bottom or 0, bounds.get_y() + bounds.get_height())
 
         if left is None:
-            hole = None
-        else:
-            # Inside the window, so the corners of the hole are always seen
-            left = max(0, left - PADDING)
-            top = max(0, top - PADDING)
-            right = min(self.smoke.get_width(), right + PADDING)
-            bottom = min(self.smoke.get_height(), bottom + PADDING)
-            hole = (round(left), round(top), round(right - left), round(bottom - top))
+            return None
 
-        if self.smoke.hole is None or hole is None:
-            # The first stop, or a stop with nothing to light: no movement, only the fade
-            self.smoke.hole = hole
+        left = max(0, left - padding)
+        top = max(0, top - padding)
+        right = min(self.smoke.get_width(), right + padding)
+        bottom = min(self.smoke.get_height(), bottom + padding)
+        return (round(left), round(top), round(right - left), round(bottom - top))
+
+    def light(self, *groups):
+        """Lights each group, (widgets, padding), in a hole of its own. The holes keep their order from one stop to
+        the next: each one moves to its next place, and the one with nothing to light closes where it was. False if
+        nothing moves."""
+
+        if self.overlay is None:
+            return False
+
+        holes = []
+
+        for index, (widgets, padding) in enumerate(groups):
+            hole = self._get_hole(widgets, padding)
+
+            if hole is None:
+                x, y, width, height = self.smoke.holes[index] if index < len(self.smoke.holes) else (0, 0, 0, 0)
+                hole = (x + width / 2, y + height / 2, 0, 0)
+
+            holes.append(hole)
+
+        holes = tuple(holes)
+
+        if self.smoke.opacity > 0 and self.to_opacity > 0 and self._are_same(holes, self.to_holes):
+            return False
+
+        if len(self.smoke.holes) != len(holes) or self.smoke.opacity == 0:
+            # The first stop: no movement, only the fade
+            self.smoke.holes = holes
             self.smoke.queue_draw()
-            self._animate(hole, 1.0)
-        else:
-            self._animate(hole, 1.0)
 
-        return hole
+        self._animate(holes, 1.0)
+        return True
+
+    @staticmethod
+    def _are_same(holes, others):
+        """A closed hole is the same wherever it is."""
+
+        return len(holes) == len(others) and all(
+            hole == other or not (hole[2] or other[2]) for hole, other in zip(holes, others))
 
     def hide(self):
 
@@ -158,7 +182,7 @@ class Spotlight:
         if self.titlebar is not None:
             self.titlebar.remove_css_class("sd-tour-dim")
 
-        self._animate(self.smoke.hole, 0.0)
+        self._animate(self.smoke.holes, 0.0)
 
     def _remove(self):
 
@@ -170,18 +194,18 @@ class Spotlight:
         self.overlay.set_child(None)
         self.window_widget.set_child(self.content)
         self.overlay = self.content = None
-        self.smoke.hole = None
+        self.smoke.holes = ()
         self.smoke.opacity = 0.0
 
         if focus is not None and focus.get_root() is not None:
             focus.grab_focus()
 
-    def _animate(self, hole, opacity):
+    def _animate(self, holes, opacity):
 
-        self.from_hole, self.to_hole = self.smoke.hole, hole
+        self.from_holes, self.to_holes = self.smoke.holes, holes
         self.from_opacity, self.to_opacity = self.smoke.opacity, opacity
 
-        if not self._animations_on() or (self.from_hole == self.to_hole and self.from_opacity == self.to_opacity):
+        if not self._animations_on() or (self.from_holes == self.to_holes and self.from_opacity == self.to_opacity):
             self._set(1.0)
             self._done()
             return
@@ -193,11 +217,9 @@ class Spotlight:
 
     def _set(self, amount):
 
-        if self.from_hole is not None and self.to_hole is not None:
-            self.smoke.hole = tuple(
-                start + (end - start) * amount for start, end in zip(self.from_hole, self.to_hole))
-        else:
-            self.smoke.hole = self.to_hole
+        self.smoke.holes = tuple(
+            tuple(start + (end - start) * amount for start, end in zip(from_hole, to_hole))
+            for from_hole, to_hole in zip(self.from_holes, self.to_holes))
 
         self.smoke.opacity = self.from_opacity + (self.to_opacity - self.from_opacity) * amount
         self.smoke.queue_draw()
@@ -209,7 +231,7 @@ class Spotlight:
         if self.start_time is None:
             self.start_time = now
 
-        moving = self.from_hole != self.to_hole
+        moving = self.from_holes != self.to_holes
         duration = MOVE_DURATION if moving else FADE_DURATION
         progress = min(1.0, (now - self.start_time) / duration)
         self._set(EASE_SHRINK(progress))

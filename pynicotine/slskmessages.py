@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import struct
 import zlib
 
 try:
@@ -443,7 +444,7 @@ class AddAllowedResponse(InternalMessage):
     """
 
     msg_class: type[SlskMessage]
-    response_id: str | int
+    response_id: str | int | tuple[str, str]
 
 
 @dataclass(slots=True, eq=False, repr=False)
@@ -453,12 +454,13 @@ class RemoveAllowedResponse(InternalMessage):
     """
 
     msg_class: type[SlskMessage]
-    response_id: str | int
+    response_id: str | int | tuple[str, str]
 
 
 # Network Messages #
 
 
+ONLY_COUNT = "only-count"
 UNSET = "<unset>"
 UNSET_ADDR = Address(ip=UNSET, port=-1)
 UNSET_STATS = UserStats(username=UNSET)
@@ -753,6 +755,99 @@ class MessageParser:
                 files.append(file)
 
         return files
+
+
+class ListCounter(MessageParser):
+    """Goes through a compressed list of files a piece at a time, without keeping any: a list with a million of them
+    takes 300 MB, and a good part of it stays reserved when it's no longer needed."""
+
+    PIECE_SIZE = 1024 * 1024
+
+    def __init__(self, content: memoryview, max_size: int):
+
+        super().__init__(memoryview(b""))
+        self.num_files = self.num_folders = self.shared_size = 0
+        self._decompressor = zlib.decompressobj()
+        self._compressed = content
+        self._remaining_size = max_size
+
+    def _read_piece(self) -> bool:
+        """False if there's nothing else."""
+
+        if self._decompressor.eof:
+            return False
+
+        rest = self.content[self.offset:].tobytes()
+        piece = self._decompressor.decompress(self._compressed, max(self.PIECE_SIZE, len(rest)))
+        self._compressed = self._decompressor.unconsumed_tail
+        self._remaining_size -= len(piece)
+
+        if self._remaining_size < 0 or not (piece or self._decompressor.eof):
+            raise ValueError("Compressed message invalid or too large")
+
+        self.content = memoryview(rest + piece)
+        self.offset = 0
+        return True
+
+    def read(self, unpack: Callable):
+        """unpack() with all that it needs, however many pieces it takes."""
+
+        while True:
+            start = self.offset
+
+            try:
+                result = unpack()
+
+                if self.offset <= len(self.content):
+                    return result
+
+            except (IndexError, struct.error):
+                pass
+
+            self.offset = start
+
+            if not self._read_piece():
+                raise ValueError("Incomplete list of files")
+
+    def has_more(self) -> bool:
+
+        while self.offset >= len(self.content):
+            if not self._read_piece():
+                return False
+
+        return True
+
+    def _unpack_size(self) -> int | None:
+        """The size of the next file, or None if its name isn't possible (see sdsafety)."""
+
+        self.unpack_code()
+        path_length, = UINT32_UNPACK(self.content, self.offset)
+        is_possible = True
+
+        if path_length <= MAX_NAME_LENGTH:
+            self.offset += 4 + path_length
+        else:
+            is_possible = is_possible_path(self.unpack_string())
+
+        size = self.unpack_file_size()
+        self.skip_string()
+        num_attributes = self.unpack_uint32()
+        self.offset += num_attributes * 8
+
+        return size if is_possible else None
+
+    def count_folders(self) -> None:
+
+        for _ in range(self.read(self.unpack_uint32)):
+            is_possible = is_possible_path(self.read(self.unpack_string))
+            self.num_folders += is_possible
+
+            for _file in range(self.read(self.unpack_uint32)):
+                size = self.read(self._unpack_size)
+
+                if is_possible and size is not None:
+                    self.num_files += 1
+                    self.shared_size += size
 
 
 def pack_string(content: str, is_legacy: bool = False) -> bytes:
@@ -3420,6 +3515,7 @@ class SharedFileListResponse(PeerMessage):
     # What the files add up to, counted in the thread that reads the list
     sd_num_files: int | None = field(default=None, repr=False)
     sd_shared_size: int | None = field(default=None, repr=False)
+    sd_num_folders: int | None = field(default=None, repr=False)
 
     def count_files(self) -> None:
 
@@ -3434,6 +3530,7 @@ class SharedFileListResponse(PeerMessage):
 
         self.sd_num_files = num_files
         self.sd_shared_size = shared_size
+        self.sd_num_folders = len(self.public_folders) + len(self.private_folders)
 
     @staticmethod
     def merge_share_groups(share_groups) -> dict[str, bytes]:
@@ -3512,6 +3609,9 @@ class SharedFileListResponse(PeerMessage):
 
     @classmethod
     def unpack(cls, parser: MessageParser) -> Self:
+        if (ONLY_COUNT, parser.source) in (parser.allowed_ids or ()):
+            return SharedFileListCount.unpack(parser)
+
         with pause_garbage_collection():
             msg = cls._unpack(parser)
             msg.count_files()
@@ -3558,6 +3658,32 @@ class SharedFileListResponse(PeerMessage):
         if len(msg.private_folders) > 1:
             msg.private_folders.sort(key=itemgetter(0))
 
+        return msg
+
+
+@dataclass(slots=True, eq=False, repr=False)
+class SharedFileListCount(SharedFileListResponse):
+    """The same answer when we only want to know how many files they share: it comes without folders. To ask for it,
+    allow a SharedFileListResponse from (ONLY_COUNT, username), besides the one from username."""
+
+    EVENT_NAME = "shared-file-list-count"
+
+    @classmethod
+    def unpack(cls, parser: MessageParser) -> Self:
+
+        msg = cls()
+        counter = ListCounter(parser.content, max_expanded_size(len(parser.content), 2147483648))
+        counter.count_folders()
+
+        if counter.has_more():
+            msg.unknown = counter.read(counter.unpack_uint32)
+
+        if counter.has_more():
+            counter.count_folders()
+
+        msg.sd_num_files = counter.num_files
+        msg.sd_num_folders = counter.num_folders
+        msg.sd_shared_size = counter.shared_size
         return msg
 
 
@@ -4145,6 +4271,33 @@ class UploadQueueNotification(PeerMessage):
     @classmethod
     def unpack(cls, _parser: MessageParser) -> Self:
         return cls()
+
+
+@dataclass(slots=True, eq=False, repr=False)
+class DigsikahMessage(PeerMessage):
+    """What two Digsikah clients say to each other directly. Only sent to users whose marker we've seen; other
+    clients, and earlier versions of Digsikah, ignore a code they don't know and keep the connection. It only shows
+    something: it never gives access to anything.
+
+    The body is a version and a kind. Later versions can add fields at the end, and kinds that this one ignores.
+    """
+
+    CODE = SOULDIGGER_MARKER
+    EVENT_NAME = "digsikah-message"
+    VERSION = 1
+
+    FOLLOWS_YOU = 1
+    FOLLOW_RECEIVED = 2  # the answer, so it isn't sent again
+
+    kind: int
+
+    def pack(self) -> bytes:
+        return pack_uint32(self.VERSION) + pack_uint32(self.kind)
+
+    @classmethod
+    def unpack(cls, parser: MessageParser) -> Self:
+        parser.unpack_uint32()  # version
+        return cls(kind=parser.unpack_uint32())
 
 
 @dataclass(slots=True, eq=False, repr=False)

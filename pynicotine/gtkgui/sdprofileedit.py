@@ -21,6 +21,7 @@ from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
+from pynicotine.sdprofiletext import MAX_RECOMMENDED
 from pynicotine.sdprofiletext import get_city
 from pynicotine.sdprofiletext import get_profile_wishes
 from pynicotine.sdprofiletext import get_recommended
@@ -34,7 +35,7 @@ VISIBILITY_ICONS = {"everyone": "sd-eye-symbolic", "following": "sd-users-symbol
 VISIBILITY_KEYS = ("profile_city_visible", "profile_rules_visible", "profile_wishes_visible",
                    "profile_recommended_visible")
 MAX_RULES = 10
-CITY_WIDTH = 200
+CITY_WIDTH = 160  # what there is beside the picture
 LONG_FIELD_HEIGHT = 72
 
 
@@ -435,28 +436,17 @@ class ProfileEditor:
         self.sections_box.append(section)
         return section
 
-    def build_picture(self, picture):
-        """The picture with a pencil at its edge, that opens its own editor."""
-
-        overlay = Gtk.Overlay(child=picture, halign=Gtk.Align.CENTER)
-        button = Gtk.Button(icon_name="sd-edit-symbolic", tooltip_text=_("Change the picture…"),
-                            halign=Gtk.Align.END, valign=Gtk.Align.END)
-        add_css_class(button, "sd-inline-badge")
-        button.connect("clicked", self.on_change_picture)
-        overlay.add_overlay(button)
-        return overlay
-
     def build_city(self, country):
         """Under your name: the city, that you write, and the country, that comes by itself. Who sees the city goes
         with it, only while it's being written."""
 
-        row = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
+        row = Gtk.Box(spacing=4)
         country_label = new_label(country, css_classes=("sd-t2",), wrap=True)
         country_label.set_visible(bool(country))
 
         def create_footer():
-            tag = VisibilityTag(self.own_profile, "profile_city_visible", Gtk.Align.CENTER)
-            tag.widget.set_halign(Gtk.Align.CENTER)
+            tag = VisibilityTag(self.own_profile, "profile_city_visible", Gtk.Align.START)
+            tag.widget.set_halign(Gtk.Align.START)
             return tag.widget
 
         def on_open():
@@ -586,6 +576,7 @@ class ProfileEditor:
         """Your Likes on Soulseek: the artists you share most come by themselves, and what you add."""
 
         section = self._add_section(_("Likes"), spacing=8)
+        self.likes = []
         self.likes_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)  # its height follows the width it has
         section.append(self.likes_box)
         self.like_field = InlineField(_("Likes"), "", self.on_add_like, _("Add an artist or a genre"), max_length=100,
@@ -596,21 +587,13 @@ class ProfileEditor:
 
     def _fill_likes(self):
 
-        from pynicotine.gtkgui.sddiscover import create_removable_chip  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdprofileheader import create_likes  # pylint: disable=import-outside-toplevel
 
         clear_box(self.likes_box)
-        self.likes = list(config.sections["interests"]["likes"])
-        wrap_box = create_wrap_box()
-
-        if hasattr(wrap_box, "set_natural_line_length"):
-            wrap_box.set_natural_line_length(200)
-
-        for key in self.likes:
-            wrap_box.append(create_removable_chip(get_like_name(key), _("Remove"), self.on_remove_like, key))
-
-        self.likes_box.append(wrap_box)
+        likes = config.sections["interests"]["likes"]
+        chips, self.likes = create_likes(
+            likes, self.own_profile.covers, self.own_profile.get_sheet_width(), self.likes, self.on_remove_like)
+        self.likes_box.append(chips)
         self.likes_box.set_visible(bool(self.likes))
 
     def _change_like(self, key, name, is_added, has_undo=True):
@@ -688,19 +671,22 @@ class ProfileEditor:
         section.append(link)
 
     def _build_recommended(self):
-        """The albums you recommend, until there are some: then they're on the right, by their cover."""
-
         self.recommended_tag = VisibilityTag(self.own_profile, "profile_recommended_visible")
-        self.recommended_section = self._add_section(_("Albums I recommend"))
+        self.recommended_section = self._add_section(_("Albums I recommend"), spacing=8)
+        self.recommended_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.recommended_section.get_first_child().append(self.recommended_tag.widget)
-        self.recommended_section.append(self.own_profile.create_add_recommended())
+        self.recommended_section.append(self.recommended_box)
+        self.add_recommended_button = self.own_profile.create_add_recommended()
+        self.recommended_section.append(self.add_recommended_button)
 
     def update_recommended(self):
-        self.recommended_section.set_visible(not get_recommended())
-        self.recommended_tag.update()
 
-    def on_change_picture(self, *_args):
-        self.own_profile.on_choose_picture()
+        recommended = get_recommended()
+        clear_box(self.recommended_box)
+        self.recommended_box.append(self.own_profile.build_recommended())
+        self.recommended_box.set_visible(bool(recommended))
+        self.add_recommended_button.set_visible(len(recommended) < MAX_RECOMMENDED)
+        self.recommended_tag.update()
 
 
 class SeenByOthersFlyout:

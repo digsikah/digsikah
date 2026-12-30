@@ -65,6 +65,7 @@ class RowReorder:
         self._is_falling = False
         self._index = self._goal_index = 0
         self._row = None
+        self._pressed = None         # the widget under the pointer when it was pressed
         self._card = None            # (what is painted of the row, its rectangle)
         self._grab_y = 0             # of the pointer, inside the row
         self._pointer_y = 0          # in the page
@@ -144,6 +145,16 @@ class RowReorder:
             return
 
         self._row = row
+        self._pressed = self.view.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
+
+    def _set_cursor(self, cursor):
+        """While a button is held, GTK only looks at the cursor of what was pressed, not of what is around it. If that
+        row goes out of sight, it's the list's turn."""
+
+        self.view.set_cursor(cursor)
+
+        if self._pressed is not None:
+            self._pressed.set_cursor(cursor)
 
     def _pick_row(self, pos_x, pos_y):
 
@@ -202,7 +213,7 @@ class RowReorder:
         self._last_time = 0
         add_css_class(self.view, "sd-reordering")
         add_css_class(self._row, "sd-lifted")
-        self.view.set_cursor(get_grab_cursor(is_grabbing=True))
+        self._set_cursor(get_grab_cursor(is_grabbing=True))
         self._tick_id = self.view.add_tick_callback(self._on_tick)
 
         self._keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -232,7 +243,7 @@ class RowReorder:
         """The row slides from the pointer to its place."""
 
         self._is_falling = True
-        self.view.set_cursor(None)
+        self._set_cursor(None)
 
     def finish(self):
         """What was falling is already there."""
@@ -257,7 +268,7 @@ class RowReorder:
         self.view.remove_tick_callback(self._tick_id)
         self._root.remove_controller(self._keys)
         self._keys = self._root = None
-        self.view.set_cursor(None)
+        self._set_cursor(None)
 
         remove_css_class(self.view, "sd-reordering")
         self._lift_row(None)

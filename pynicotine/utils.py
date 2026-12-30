@@ -9,12 +9,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import sys
 
 from collections.abc import Callable, Iterable
 from functools import lru_cache
+from io import StringIO
 from typing import Literal, ParamSpec, TextIO, TypeVar
 
 from pynicotine.sdfind import strip_accents
@@ -897,11 +899,48 @@ def load_file(file_path: str, load_func: Callable[[str], T], use_old_file: bool 
     return None
 
 
+_saved_files = {}  # path: (digest of the contents, size and time of the file) as it was left
+
+
+def _get_file_mark(path_encoded: bytes) -> tuple[int, int] | None:
+
+    try:
+        file_stat = os.stat(path_encoded)
+
+    except OSError:
+        return None
+
+    return file_stat.st_size, file_stat.st_mtime_ns
+
+
 def write_file_and_backup(path: str, callback: Callable[[TextIO], None], protect: bool = False) -> None:
+    """Nothing is written if the file already says the same: lists that are saved every few minutes would keep the
+    disk awake all day."""
 
     from pynicotine.logfacility import log
 
     path_encoded = encode_path(path)
+
+    try:
+        contents = StringIO()
+        callback(contents)
+        text = contents.getvalue()
+        digest = hashlib.blake2b(text.encode("utf-8", "surrogatepass")).digest()
+
+    except Exception as error:
+        # The file stays as it was
+        log.add(_("Unable to save file %(path)s: %(error)s"), {
+            "path": path,
+            "error": error
+        })
+        return
+
+    saved_digest, file_mark = _saved_files.get(path, (None, None))
+
+    if digest == saved_digest and file_mark is not None and file_mark == _get_file_mark(path_encoded):
+        return
+
+    _saved_files.pop(path, None)
     path_old_encoded = encode_path(f"{path}.old")
 
     # Back up old file to path.old
@@ -924,12 +963,13 @@ def write_file_and_backup(path: str, callback: Callable[[TextIO], None], protect
 
     try:
         with open(path_encoded, "w", encoding="utf-8") as file_handle:
-            callback(file_handle)
+            file_handle.write(text)
 
             # Force write to file immediately in case of hard shutdown
             file_handle.flush()
             os.fsync(file_handle.fileno())
 
+        _saved_files[path] = (digest, _get_file_mark(path_encoded))
         log.add_debug("Backed up and saved file %s", path)
 
     except Exception as error:

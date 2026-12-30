@@ -71,3 +71,20 @@ class WizardAccountTest(TestCase):
 
         self.assertEqual(self.results["closed"]["step"], 0)
         self.assertFalse(self.results["closed"]["checking"])
+
+    def test_signing_out_forgets_the_password(self):
+        self.assertEqual(self.results["signed out"], ["someone", "", True])
+        self.assertTrue(self.results["saved without password"])
+        self.assertFalse(self.results["old configuration"])
+
+    def test_with_an_account_the_assistant_does_not_come_back(self):
+
+        self.assertEqual(self.results["sign in"], [1, False])
+        self.assertEqual(self.results["sign in again"], [1, False])
+
+    def test_another_download_folder(self):
+        """The first one doesn't stay shared if it's empty, and the new one is shared and counted, out of the list."""
+        self.assertEqual(self.results["download folder"], [False, True, 0, 1])
+
+    def test_note_of_a_new_account(self):
+        self.assertEqual(self.results["note"], [True, False])

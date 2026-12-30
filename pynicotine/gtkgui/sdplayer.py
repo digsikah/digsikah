@@ -359,7 +359,7 @@ class MiniPlayer:
         self._num_skipped = 0     # in a row
         self.covers = None
         self._cover_data = None   # of the song, as PNG, for the controls of Windows
-        self._cover_texture = None  # the same one, for the taskbar
+        self._cover_texture = None  # the same one, for the player in a window
         self._are_keys_tried = False
         self.window_view = None   # the player in its window, made the first time
         self.listening = Listening(get_database)
@@ -762,8 +762,7 @@ class MiniPlayer:
                 return
 
             self.taskbar.show(
-                self.info.title, self.info.artist, self._cover_texture, is_playing=self.is_playing,
-                has_next=self._get_file(1) is not None, is_failed=self.is_failed,
+                is_playing=self.is_playing, has_next=self._get_file(1) is not None, is_failed=self.is_failed,
                 is_favorite=self._get_lists().lists.is_favorite(self.file_path) if self.is_in_collection() else None)
 
         except Exception as error:  # pylint: disable=broad-except
@@ -1588,6 +1587,14 @@ class MiniPlayer:
             # pylint: disable-next=import-outside-toplevel
             from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
             self.window_view = PlayerWindow(self, self.cover_button.set_open, self.cover_button.set_away)
+
+            for signal_name in ("notify::is-active", "notify::maximized"):
+                self.window.widget.connect(signal_name, self.on_windows_changed)
+
+    def on_windows_changed(self, *_args):
+
+        if self.window_view is not None:
+            self.window_view.check_sight()
 
     def on_cover_pressed(self, *_args):
         """Windows has just put the main window over the one that is about to close."""

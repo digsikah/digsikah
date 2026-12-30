@@ -120,6 +120,16 @@ class Users:
 
         core.connect()
 
+    def log_out(self) -> None:
+        """Unlike disconnecting, the password is forgotten: connecting again asks who you are."""
+
+        config.sections["server"]["passw"] = ""
+        config.write_configuration()
+        config.remove_old_configuration()  # the password is still in it
+
+        if self.login_status != UserStatus.OFFLINE:
+            core.disconnect()
+
     def set_away_mode(self, is_away: bool, save_state: bool = False) -> None:
 
         if save_state:

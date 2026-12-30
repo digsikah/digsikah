@@ -18,11 +18,12 @@ FLOATING = 8
 # Windows, dialogs, menus, notices and the bar over the statistics
 FLOATING_SURFACES = {
     "popover > contents, popover > arrow", "window.dialog.csd, window.messagedialog.csd, .sd-dialog",
-    ".sd-dialog-footer", "toast", ".sd-toast", "window.sd-tray-window",
+    ".sd-dialog-footer", "box.sd-map-card", "toast", ".sd-toast", "window.sd-tray-window",
     "window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right)"
     ":not(.tiled-bottom)",
     ".sd-player-window .sd-player-large-cover",
-    "popover.sd-add-songs scrolledwindow"  # what scrolls, down to the edge of its flyout
+    "popover.sd-add-songs scrolledwindow",  # what scrolls, down to the edge of its flyout
+    ".sd-tour-art"  # the drawing, up to the top edge of its bubble
 }
 
 # Bars, marks and columns of a few px, with 2 px (3 px the scroll bar under the pointer)
@@ -31,17 +32,22 @@ THIN = {
     "scrollbar slider", "scrollbar:hover slider", "treeview.view progressbar, treeview.view .progressbar",
     "treeview.view trough, treeview.view .trough", "list.sd-settings-sidebar > row .sd-pill",
     "levelbar.sd-profile-bar > trough", "levelbar.sd-profile-bar > trough > block", ".sd-meter",
-    ".sd-tour-dot"
+    ".sd-tour-dot", ".sd-art-line", ".sd-art-bar", ".sd-art-bar-done"
 }
 
 # The capsule of a segmented control: its pieces have 4 px and are 2 px inside, so 6 px follow them
 SEGMENTED = {".sd-segmented", ".sd-selector-bar", ".sd-segmented:not(.sd-selector-bar)"}
 
+# What fills a box to its edge, inside its border of 1 px: 4 less 1
+INSIDE_BORDER = {".sd-profile-band"}
+
 # Circles and pieces with round ends: the radius is half the height, or more
 ROUND = {
     "image.sd-cover-play",  # the ▶ over a cover
     "box.sd-cover-playing",  # and the bars of what is playing
+    "image.sd-picture-mark",  # and over the picture of an artist that isn't right
     "image.sd-cover-failed",  # and the sign of a song that can't be played
+    "image.sd-pick-mark",  # the tick of an album that is picked
     ".sd-stats-cover.sd-artist-circle", ".sd-artist-ring, .sd-playing-ring",
     "button.sd-pill", "button.sd-play", "switch", "switch > slider", "switch.sd-dense", "scale > trough > slider",
     "scale.sd-color-value > trough", "button.sd-new-results", ".sd-wish-state", ".sd-bell-dot", ".sd-unseen-dot",
@@ -57,8 +63,11 @@ ROUND = {
     "label.sd-chat-tag", "button.sd-chat-tag",
     "label.sd-profile-tag",
     "button.sd-inline-badge", ".sd-profile-picture-frame", "label.sd-profile-initial",
+    ".sd-profile-ring", ".sd-profile-like", ".sd-profile-like.sd-with-picture",
+    "button.sd-profile-like-remove", "button.sd-profile-like-button",
     ".sd-crop-frame",  # the circle over the picture, in its editor
-    "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon"
+    "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon",
+    ".sd-art-play", ".sd-art-person"
 }
 
 
@@ -85,6 +94,8 @@ class CornersTest(TestCase):
                     allowed = {0, 2, 3}
                 elif selector in SEGMENTED:
                     allowed = IN_PAGE | {6}
+                elif selector in INSIDE_BORDER:
+                    allowed = {0, 3}
                 elif selector in ROUND:
                     continue
                 else:
@@ -96,5 +107,5 @@ class CornersTest(TestCase):
         self.assertEqual(loose, [], "4 px inside a page or a dialog, 8 px only for what floats over it")
 
         # A rule that is gone or renamed doesn't leave its exception behind
-        exceptions = FLOATING_SURFACES | THIN | SEGMENTED | ROUND
+        exceptions = FLOATING_SURFACES | THIN | SEGMENTED | INSIDE_BORDER | ROUND
         self.assertEqual(sorted(exceptions - selectors), [])

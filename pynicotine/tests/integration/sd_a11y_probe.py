@@ -168,16 +168,47 @@ def main():  # pylint: disable=too-many-statements
             application.start_tour()
             tour = application.sd_tour
             tour.on_next()
-            names = {tour.close_button: "close", tour.skip_button: "skip", tour.back_button: "back",
-                     tour.next_button: "next"}
+            names = {tour.close_button: "close", tour.back_button: "back", tour.next_button: "next"}
             keys = []
 
-            for keyval in (Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
+            for keyval in (Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
                 tour.on_key_pressed(None, keyval, 0, Gdk.ModifierType.NO_MODIFIER_MASK)
                 keys.append(names.get(window.widget.get_focus()))
 
             tour.finish()
             return keys
+
+        def get_tour_ends():
+            """Where the guided tour leaves you: where you were, or in Search if it comes from the welcome"""
+
+            from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+
+            def take(is_first_time=False):
+
+                application.start_tour(is_first_time)
+                tour = application.sd_tour
+                num_stops = 0
+
+                while tour.visit is not None:
+                    num_stops += 1
+                    tour.on_next()
+
+                return num_stops
+
+            ends = {}
+            by_tab(window.chatrooms_page)()
+            application.show_help("privacy")
+            back_stack = list(chrome.back_stack)
+            ends["stops"] = take()
+            ends["returns_to_help"] = application.sd_help.is_visible()
+            ends["keeps_back"] = chrome.back_stack == back_stack
+
+            config.sections["souldigger"]["collection_tab"] = False
+            ends["stops_without_collection"] = take(is_first_time=True)
+            config.sections["souldigger"]["collection_tab"] = True
+            ends["first_time"] = window.current_page_id
+            ends["first_time_back"] = len(chrome.back_stack)
+            return ends
 
         rooms = SimpleNamespace(
             rooms=[SimpleNamespace(name=name, num_users=num_users)
@@ -227,7 +258,8 @@ def main():  # pylint: disable=too-many-statements
                         results[name].update({"compact_tabs": get_tabs(True), "wide_tabs": get_tabs(False)})
 
                 if index >= len(steps):
-                    results["tour"] = {"unnamed": [], "tab": [], "trapped_at": None, "keys": get_tour_keys()}
+                    results["tour"] = {"unnamed": [], "tab": [], "trapped_at": None, "keys": get_tour_keys(),
+                                       "ends": get_tour_ends()}
 
                     with open(output_path, "w", encoding="utf-8") as file_handle:
                         json.dump(results, file_handle)

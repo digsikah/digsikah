@@ -13,8 +13,8 @@ from pynicotine.sdsources import split_path
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
 
-# "01 - 07 - " or "3. ". Not "7 " alone, which can be the title ("7 Rings")
-TRACK_NUMBERS_PATTERN = re.compile(r"^(?:\d{1,3}(?:\.|\s*-)\s+)+")
+# "01 - 07 - ", "3. " or, with the number of the disc, "1-14. ". Not "7 " alone, which can be the title ("7 Rings")
+TRACK_NUMBERS_PATTERN = re.compile(r"^(?:(?:\d{1,2}-)?\d{1,3}(?:\.|\s*-)\s+)+")
 
 MAX_OTHER_FORMATS = 2  # of a folder without songs, after its main one
 

@@ -85,6 +85,9 @@ class ProfileTest(TestCase):
     def test_filters_are_chips(self):
         self.assertEqual(self.results["chips"], [[1, True], [3, True], False, [{}, False]])
 
+    def test_first_filter_is_explained_once(self):
+        self.assertEqual(self.results["filter_tip"], [True, True, True, False, ["stats-filters"], False])
+
     def test_each_direction_has_its_board(self):
         self.assertEqual(self.results["boards"], [
             ["latest", ["new_artists"]], ["music", []],
@@ -147,9 +150,9 @@ class ProfileTest(TestCase):
         """Neither your collection nor your statistics say "Only you", in your profile or while you edit it."""
         self.assertEqual(self.results["only_you"], [0, 0])
 
-    def test_done_is_where_edit_was(self):
-        """At the right of the title, one in the place of the other and as wide; not on the other pages."""
-        self.assertEqual(self.results["edit_buttons"], [True, True, True, False])
+    def test_done_takes_you_back_to_edit(self):
+        """One or the other, never both, and with "Done" the focus returns to the pencil."""
+        self.assertEqual(self.results["edit_buttons"], [True, False, False, True, True, False])
 
     def test_your_collection_as_covers(self):
 
@@ -163,6 +166,37 @@ class ProfileTest(TestCase):
         self.assertFalse(steps["not_an_album"])
         self.assertEqual(steps["profile_menu"], [True, False, 1])
         self.assertFalse(steps["empty"])
+
+    def test_large_map(self):
+        """What is shared there, Esc for all the countries again, and Back always to where you were."""
+
+        steps = self.results["large_map"]
+        self.assertEqual(steps["opened"], ["map", "ES", "Back to Statistics", {"ES": 2, "FR": 1}])
+        self.assertEqual(steps["facts"], [
+            "Genres", "House", "2 users", "Artists", "Artist 7", "2 users", "More details", "The first time", "Today",
+            "Main decade", "1990–1999"])
+        self.assertEqual(steps["escape"], [True, None, "map"])
+        # Of all the files, also those of no known country, as in the small map
+        self.assertEqual(steps["countries"][:4], ["Spain", "22%", "France", "11%"])
+        self.assertEqual(steps["artist"], ["artist", "map", True, "JM"])
+        self.assertEqual(steps["back"], ["stats", {"country": "ES"}])
+
+    def test_card_of_the_large_map(self):
+        """With only one user, what they took and not what is liked there. Of the others, only the name."""
+
+        self.assertEqual(self.results["large_map"]["card"], {
+            "ES": ["Spain", "2 users · 2 files", "Genre", "House", "2 users", "Artist", "Artist 7", "2 users", "Decade",
+                   "1990–1999", "2 users"],
+            "FR": ["France", "1 user · 1 file", "Took", "Artist 7", "Genre", "House"],
+            "JP": ["Japan"]})
+
+    def test_your_artists_on_the_large_map(self):
+
+        steps = self.results["large_map"]
+        self.assertEqual(steps["artists"][:2], [{"JM": 2}, False])
+        self.assertEqual(steps["artists"][2][:2], ["Jamaica", "2 artists"])
+        self.assertEqual(steps["artists_of"][:6], [
+            "Artist 7", "1 song", "Dub · Kingston", "Artist 8", "1 song", "Dub"])
 
     def test_an_album_plays_whole(self):
         self.assertEqual(self.results["collection_page"]["queue"], ["b", None, None])
@@ -206,3 +240,13 @@ class ProfileTest(TestCase):
 
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])
+
+    def test_titles_open_their_page(self):
+        self.assertEqual(self.results["titles"], ["collection", "stats", 0])
+
+    def test_band_ends_where_the_covers_start(self):
+        """The two of them on one line, with and without albums that you recommend."""
+
+        for (num_recommended, distance), expected in zip(self.results["band"], (1, 0)):
+            self.assertEqual(num_recommended, expected)
+            self.assertLessEqual(abs(distance), 1)

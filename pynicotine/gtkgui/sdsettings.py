@@ -226,6 +226,8 @@ OPTION_ICONS = {
     'Soulseek is not encrypted': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
+    'Tell people when I start following them': "sd-person-check-symbolic",
+    'Someone starts following you': "sd-person-add-symbolic",
     'Say that I use Digsikah when my profile is empty': "sd-fl-person-tag-symbolic",
     'Do not disturb': "sd-alert-off-symbolic",
     'Sounds': "sd-speaker-symbolic",
@@ -956,7 +958,8 @@ class SouldiggerSettings:
 
         downloads = [
             group(_("Where and how")),
-            Row("folder", _("Download folder"), "", "transfers", "downloaddir"),
+            Row("folder", _("Download folder"), "", "transfers", "downloaddir", set=core.shares.set_download_folder,
+                apply=core.shares.rescan_shares),
             # As in SoulseekQt, a song downloaded on its own goes in a folder named as the one it comes from
             Row("choice", _("Where single songs go"),
                 _("The ones you download one by one. Whole folders are always saved with their own name"),
@@ -967,7 +970,7 @@ class SouldiggerSettings:
             Row("switch", _("Also share what you download"),
                 _("Others can download it from you too. That way music spreads and the network works "
                   "better"), "transfers",
-                "sd_share_downloads", set=core.shares.set_share_downloads),
+                "sd_share_downloads", set=core.shares.set_share_downloads, apply=core.shares.rescan_shares),
             # The "clear finished" everyone uses in SoulseekQt
             Row("switch", _("Clear finished ones automatically"),
                 _("They disappear from the list when they finish. The files stay on your disk"), "transfers",
@@ -1194,6 +1197,9 @@ class SouldiggerSettings:
                 callback=self.on_show_my_profile, link="page"),
             Row("switch", _("Show my picture"), _("Soulseek shows it to everyone, in any program"), "userinfo",
                 "picture_visible"),
+            Row("switch", _("Tell people when I start following them"),
+                _("Only if they use Digsikah too. When you follow someone, you can choose that they don't know"),
+                "souldigger", "follow_notices"),
             Row("switch", _("Say that I use Digsikah when my profile is empty"),
                 _("Others read “I use Digsikah, a client for the Soulseek network.”"),
                 "souldigger", "profile_default_line"),
@@ -1226,8 +1232,8 @@ class SouldiggerSettings:
                          ("private", _("Only private messages")), ("never", _("Never")),
                          ("all", _("Everything"))]),
             group(_("Tell me when…")),
-            Row("note", _("Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. "
-                          "Downloads of locked files only show up there.")),
+            Row("note", _("Downloads, requests, wishes, new music, followers and errors also go to the bell, for "
+                          "30 days. Downloads of locked files only show up there.")),
         ]
 
         for kind, title, subtitle, is_advanced in (
@@ -1238,6 +1244,8 @@ class SouldiggerSettings:
             ("music", _("New music by your artists"),
              _("From those whose bell you turned on, in “Your collection”"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
+            ("follow", _("Someone starts following you"),
+             _("Only if they use Digsikah and want you to know"), False),
             ("room", _("Mentions in rooms"),
              _("When someone writes your name in a room, also in a muted one"), False),
             ("upload", _("Someone downloads from you"),
@@ -1266,14 +1274,18 @@ class SouldiggerSettings:
             "button", _("Can others connect to you?"), _("We check that your port is open"),
             button=_("Check the connection"), callback=self.on_check_port)
 
+        self.username_row = Row(
+            "label", _("Username"), _("Your name on Soulseek. It can't be changed"),
+            get=lambda: "—" if config.need_config() else config.sections["server"]["login"])
+        self.session_row = Row(
+            "button", _("Session"), _("To leave this account or sign in with another one"),
+            button=_("Sign in") if config.need_config() else _("Sign out"), callback=self.on_log_out)
+
         connection = [
             group(_("Your account")),
-            Row("label", _("Username"), _("Your name on Soulseek. It can't be changed: for another one, you need a new "
-                                          "account"),
-                get=lambda: config.sections["server"]["login"] or "—"),
+            self.username_row,
             Row("button", _("Password"), "", button=_("Change…"), callback=self.on_change_password),
-            Row("button", _("Session"), _("Disconnects from Soulseek. You'll need your password to sign in again"),
-                button=_("Sign out"), callback=self.on_log_out),
+            self.session_row,
             group(_("Network")),
             self.port_row,
             Row("switch", _("Open the port automatically (UPnP)"),
@@ -1999,9 +2011,9 @@ class SouldiggerSettings:
             return box
 
         if row.kind == "button":
-            button = Gtk.Button(label=row.button)
-            button.connect("clicked", lambda *_args: row.callback())
-            return button
+            row.widget = Gtk.Button(label=row.button)
+            row.widget.connect("clicked", lambda *_args: row.callback())
+            return row.widget
 
         if row.kind == "label":
             # Not selectable: it came up highlighted when opening the section
@@ -2382,10 +2394,22 @@ class SouldiggerSettings:
             if row.timer_id is None:  # what you're typing isn't lost
                 self._update_control(row)
 
+    def update_account(self):
+        """You signed in or out, maybe from here."""
+
+        for row in (self.username_row, self.session_row):
+            self._update_control(row)
+
     def _update_control(self, row):
         """The control of an option shows its value."""
 
         if row.widget is None or row.kind == "custom":
+            return
+
+        if row.kind == "button":
+            if row is self.session_row:
+                row.widget.set_label(_("Sign in") if config.need_config() else _("Sign out"))
+
             return
 
         value = row.get_value()
@@ -2987,7 +3011,7 @@ class SouldiggerSettings:
         ).present()
 
     def on_log_out(self):
-        core.disconnect()
+        self.application.on_sign_out()
 
     def _keep_row_text(self, row):
         """What puts back the text it has now."""

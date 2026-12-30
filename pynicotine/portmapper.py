@@ -18,6 +18,7 @@ from socket import (
     SO_BROADCAST,
     SOCK_DGRAM,
     SOL_SOCKET,
+    create_connection,
     inet_aton,
     inet_ntoa,
     socket
@@ -34,6 +35,10 @@ from pynicotine.utils import execute_command
 
 class PortmapError(Exception):
     pass
+
+
+class PortTakenError(PortmapError):
+    """The router already sends the port to another computer of the same network."""
 
 
 class BaseImplementation:
@@ -63,7 +68,7 @@ class NATPMP(BaseImplementation):
     SUCCESS_RESULT = 0
 
     class PortmapResponse:
-        __slots__ = ("message", "result")
+        __slots__ = ("message", "result", "public_port")
 
         def __init__(self, message: bytes):
 
@@ -74,7 +79,7 @@ class NATPMP(BaseImplementation):
                 self.result,
                 _sec_since_epoch,
                 _private_port,
-                _public_port,
+                self.public_port,
                 _lease_duration
             ) = struct.unpack("!BBHIHHI", message)
 
@@ -183,8 +188,7 @@ class NATPMP(BaseImplementation):
                 request.sendto(sock, self._gateway_address, self.REQUEST_PORT, i)
 
                 try:
-                    response = self.PortmapResponse(message=sock.recv(16))
-                    return response.result
+                    return self.PortmapResponse(message=sock.recv(16))
 
                 except TimeoutError:
                     timeout_seconds *= 2
@@ -196,22 +200,29 @@ class NATPMP(BaseImplementation):
     def add_port_mapping(self, lease_duration: int) -> None:
 
         self._gateway_address = self._get_gateway_address()
-        result = self._request_port_mapping(
+        response = self._request_port_mapping(
             public_port=self.port,
             private_port=self.port,
             lease_duration=lease_duration
         )
+        result = response.result if response is not None else None
 
         if result != self.SUCCESS_RESULT:
             raise PortmapError(f"NAT-PMP error code {result}")
 
+        if response.public_port != self.port:
+            # Another computer has the port, and the router gave us a different one, which nobody would know about
+            self._request_port_mapping(public_port=0, private_port=self.port, lease_duration=0)
+            raise PortTakenError(f"NAT-PMP: External port {self.port} belongs to another computer")
+
     def remove_port_mapping(self) -> None:
 
-        result = self._request_port_mapping(
+        response = self._request_port_mapping(
             public_port=0,
             private_port=self.port,
             lease_duration=0
         )
+        result = response.result if response is not None else None
         self._gateway_address = None
 
         if result != self.SUCCESS_RESULT:
@@ -234,6 +245,8 @@ class UPnP(BaseImplementation):
     MULTICAST_TTL = 2         # Should default to 2 according to UPnP specification
     MX_RESPONSE_DELAY = 1     # At least 1 second is sufficient according to UPnP specification
     HTTP_REQUEST_TIMEOUT = 5
+    OWNER_CONNECT_TIMEOUT = 1  # Another computer of the same network answers at once
+    CONFLICT_ERROR_CODE = "718"  # ConflictInMappingEntry
     MAX_RESPONSE_SIZE = 1048576  # 1 MiB; a router answers with a few KB
 
     @staticmethod
@@ -536,7 +549,67 @@ class UPnP(BaseImplementation):
 
         return error_code, error_description
 
-    def add_port_mapping(self, lease_duration: int) -> None:
+    def _find_port_owner(self) -> tuple[str, int] | None:
+        """The computer (address, port) the router sends our port to. None if there isn't one, or if the router
+        doesn't say it."""
+
+        from urllib.request import Request
+        from urllib.request import urlopen
+        from xml.etree import ElementTree
+
+        service_type = self._service.service_type
+        control_url = self._service.control_url
+        headers = {
+            "Host": urlsplit(control_url).netloc,
+            "Content-Type": "text/xml; charset=utf-8",
+            "USER-AGENT": self.USER_AGENT,
+            "SOAPACTION": f'"{service_type}#GetSpecificPortMappingEntry"'
+        }
+        body = (
+            '<?xml version="1.0"?>\r\n'
+            '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
+            's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">'
+            "<s:Body>"
+            f'<u:GetSpecificPortMappingEntry xmlns:u="{service_type}">'
+            "<NewRemoteHost></NewRemoteHost>"
+            f"<NewExternalPort>{self.port}</NewExternalPort>"
+            "<NewProtocol>TCP</NewProtocol>"
+            "</u:GetSpecificPortMappingEntry>"
+            "</s:Body>"
+            "</s:Envelope>\r\n"
+        ).encode("utf-8")
+
+        try:
+            with urlopen(Request(control_url, data=body, headers=headers),
+                         timeout=self.HTTP_REQUEST_TIMEOUT) as response:
+                xml = ElementTree.fromstring(self.get_plain_xml(response.read(self.MAX_RESPONSE_SIZE)))
+
+            ip_address = (xml.findtext(".//NewInternalClient") or "").strip()
+            inet_aton(ip_address)
+            return ip_address, int(xml.findtext(".//NewInternalPort"))
+
+        except Exception as error:
+            # Usually error 714: nobody has the port
+            log.add_debug("UPnP: No known owner of external port %s: %s", (self.port, error))
+            return None
+
+    def _is_port_taken(self) -> bool:
+        """If another computer has the port and listens on it, taking it away would leave that computer without
+        downloads, or us without ours. An entry left behind by a computer that isn't there any more doesn't count."""
+
+        owner = self._find_port_owner()
+
+        if owner is None or owner[0] == self.local_ip_address:
+            return False
+
+        try:
+            with create_connection(owner, timeout=self.OWNER_CONNECT_TIMEOUT):
+                return True
+
+        except (OSError, OverflowError):
+            return False
+
+    def add_port_mapping(self, lease_duration: int, is_renewal: bool = False) -> None:
         """This function supports creating a Port Mapping via the UPnP IGDv1
         and IGDv2 protocol.
 
@@ -552,6 +625,9 @@ class UPnP(BaseImplementation):
         if not self._service:
             raise PortmapError(_("No UPnP devices found"))
 
+        if not is_renewal and self._is_port_taken():
+            raise PortTakenError(f"UPnP: External port {self.port} belongs to another computer")
+
         # Perform the port mapping
         log.add_debug("UPnP: Trying to redirect external WAN port %s TCP => %s port %s TCP",
                       (self.port, self.local_ip_address, self.port))
@@ -566,8 +642,11 @@ class UPnP(BaseImplementation):
 
         if error_code == "725" and lease_duration > 0:
             log.add_debug("UPnP: Router requested permanent lease duration")
-            self.add_port_mapping(lease_duration=0)
+            self.add_port_mapping(lease_duration=0, is_renewal=is_renewal)
             return
+
+        if error_code == self.CONFLICT_ERROR_CODE:
+            raise PortTakenError(f"UPnP: External port {self.port} belongs to another computer")
 
         if error_code or error_description:
             raise PortmapError(f"Error code {error_code}: {error_description}")
@@ -575,6 +654,13 @@ class UPnP(BaseImplementation):
     def remove_port_mapping(self) -> None:
 
         if not self._service:
+            return
+
+        owner = self._find_port_owner()
+
+        if owner is not None and owner[0] != self.local_ip_address:
+            # Another computer took it in the meantime: it's not ours to close
+            self._service = None
             return
 
         from urllib.error import HTTPError
@@ -645,13 +731,15 @@ class PortMapper:
             # Port mapping in progress, wait until it's finished
             time.sleep(0.1)
 
-    def _add_port_mapping(self) -> None:
+    def _add_port_mapping(self) -> bool:
+        """Returns False if the port belongs to another computer of the network, and True otherwise."""
 
         self._wait_until_ready()
 
         if not config.sections["server"]["upnp"]:
-            return
+            return True
 
+        is_renewal = self._active_implementation is not None
         self._is_mapping_port = True
         log.add_debug("Creating Port Mapping rule…")
 
@@ -659,12 +747,18 @@ class PortMapper:
             self._active_implementation = self._natpmp
             self._natpmp.add_port_mapping(self.LEASE_DURATION)
 
+        except PortTakenError as error:
+            return self._leave_taken_port(error)
+
         except Exception as natpmp_error:
             log.add_debug("NAT-PMP not available, falling back to UPnP: %s", natpmp_error)
 
             try:
                 self._active_implementation = self._upnp
-                self._upnp.add_port_mapping(self.LEASE_DURATION)
+                self._upnp.add_port_mapping(self.LEASE_DURATION, is_renewal)
+
+            except PortTakenError as error:
+                return self._leave_taken_port(error)
 
             except Exception as upnp_error:
                 log.add(_("%(protocol)s: Failed to forward external port %(external_port)s: %(error)s"), {
@@ -679,7 +773,7 @@ class PortMapper:
 
                 self._active_implementation = None
                 self._is_mapping_port = False
-                return
+                return True
 
         log.add(_("%(protocol)s: External port %(external_port)s successfully forwarded to local "
                   "IP address %(ip_address)s port %(local_port)s"), {
@@ -689,6 +783,15 @@ class PortMapper:
             "local_port": self._active_implementation.port
         })
         self._is_mapping_port = False
+        return True
+
+    def _leave_taken_port(self, error: PortTakenError) -> bool:
+
+        log.add_debug("Port not forwarded: %s", error)
+
+        self._active_implementation = None
+        self._is_mapping_port = False
+        return False
 
     def _remove_port_mapping(self) -> None:
 
@@ -722,23 +825,27 @@ class PortMapper:
 
         self._has_port = (port is not None)
 
-    def add_port_mapping(self, blocking: bool = False) -> None:
+    def add_port_mapping(self, blocking: bool = False) -> bool:
+        """When blocking, returns False if the port belongs to another computer of the network."""
 
         # Check if we want to do a port mapping
         if not config.sections["server"]["upnp"]:
-            return
+            return True
 
         if not self._has_port:
-            return
+            return True
+
+        is_ours = True
 
         # Do the port mapping
         if blocking:
-            self._add_port_mapping()
+            is_ours = self._add_port_mapping()
         else:
             Thread(target=self._add_port_mapping, name="AddPortmapping").start()
 
         # Renew port mapping entry regularly
         self._start_renewal_timer()
+        return is_ours
 
     def remove_port_mapping(self, blocking: bool = False) -> None:
 

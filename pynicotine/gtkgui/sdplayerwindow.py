@@ -86,9 +86,9 @@ WAVEFORM_MARGIN = 12         # from the waveform to its lines, and from the seco
 CONTROLS_MARGIN = 4
 WAVEFORM_CONTROLS_MARGIN = 11  # so that the last button ends where the lines do
 FADE_TIME = 167              # ms
-FLY_IN_TIME = 300            # of the cover, from the bar
-FLY_OUT_TIME = 250
+FLY_TIME = 333               # of the cover, from the bar and back
 FRAME_TIME = 16
+SIGHT_TIME = 100             # what Windows takes, at most, to put a window over another one
 LONGEST_HIDE_TIME = 1000     # whatever happens, the window you've opened is seen
 MICA_SETTLE_TIME = 300       # Windows makes it come little by little too
 NUM_LANDING_FRAMES = 3       # with the cover in its place under the one that travels
@@ -328,6 +328,7 @@ class PlayerWindow(Window):
         self._flight_id = None
         self._reveal_id = None    # while the window is open but not seen yet
         self._is_cloaked = False
+        self._sight_id = None     # until Windows has put the windows one over the other
         self._mica_id = None      # until Mica is as it will be, or its colour can be read
         self._mica_colours = {}   # the one it had here, with dark mode and without it
         self.reader = SongReader()
@@ -371,6 +372,7 @@ class PlayerWindow(Window):
         widget.connect_after("map", self._on_map)
         widget.connect("notify::visible", self._on_visible)
         widget.connect("notify::css-classes", self._on_mica_changed)
+        widget.connect("notify::is-active", self.check_sight)
 
         player.file_callbacks.append(self.update)
         self.update_waveform()
@@ -1350,6 +1352,33 @@ class PlayerWindow(Window):
         return Panel(get_picture(self._get_texture(top, height - top, colour)), 2 * COVER_RADIUS * scale,
                      COVER_RADIUS * get_ui_scale() * scale)
 
+    def check_sight(self, *_args):
+        """Under the main window, nothing says that this one is open: the cover goes back to the bar until this one is
+        in sight again. Nothing tells when it's covered: it's looked at when another window becomes the active one."""
+
+        self._stop_checking_sight()
+
+        if self.is_visible():
+            self._sight_id = GLib.timeout_add(SIGHT_TIME, self._on_check_sight)
+
+    def _on_check_sight(self):
+
+        self._sight_id = None
+
+        # On its way, it's the flight that says where the cover is, and it's looked at again when it arrives
+        if self.is_visible() and self.flight is None and self._flight_id is None and not self._is_cloaked:
+            is_in_sight_now = not self.is_covered()
+            self.on_visible(is_in_sight_now)
+            self.on_cover_here(is_in_sight_now and not self.is_list, False)
+
+        return GLib.SOURCE_REMOVE
+
+    def _stop_checking_sight(self):
+
+        if self._sight_id is not None:
+            GLib.source_remove(self._sight_id)
+            self._sight_id = None
+
     def _get_place(self):
         """That of the cover, or of the list instead of it."""
         return get_screen_place(self.stage, top_radius=COVER_RADIUS)
@@ -1381,6 +1410,7 @@ class PlayerWindow(Window):
         self._grow_cover()
         self._reveal()
         self.on_cover_here(not self.is_list, False)
+        self.check_sight()
 
     def _fly_in(self, texture, start):
 
@@ -1393,24 +1423,25 @@ class PlayerWindow(Window):
         if self.is_list:
             # The cover stays in the bar: it's the window that comes from there
             self.flight = CoverFlight(
-                self._get_texture(0, self.stage.get_height()), start, end, FLY_IN_TIME,
+                self._get_texture(0, self.stage.get_height()), start, end, FLY_TIME,
                 on_start=lambda: self.on_cover_here(False, False), on_land=self._on_flown_in,
                 panel=self._get_panel(), fade=FADE_IN)
             return
 
         self.flight = CoverFlight(
-            texture, start, end, FLY_IN_TIME,
+            texture, start, end, FLY_TIME,
             on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in, panel=self._get_panel())
 
     def _on_flown_in(self):
         self._reveal()
         self._finish_flight(self.stage)
+        self.check_sight()
 
     def _fly_out(self):
 
         start = self._get_place() if can_fly() else None
 
-        if start is None:
+        if start is None or self.is_covered():  # then the bar has it already
             return False
 
         end = self.player.get_cover_place()
@@ -1419,17 +1450,18 @@ class PlayerWindow(Window):
 
         if has_way and not self.is_list and self.cover.picture is not None:
             self.flight = CoverFlight(
-                self.cover.picture.texture, start, end, FLY_OUT_TIME, on_start=self.hide, on_land=self._on_flown_out)
+                self.cover.picture.texture, start, end, FLY_TIME, on_start=self._hide_at_once,
+                on_land=self._on_flown_out, panel=self._get_panel(self._get_shown_colour(start)))
             return True
 
-        if self._is_cloaked or self.is_covered():
+        if self._is_cloaked:
             return False
 
         # The whole window goes to the bar, or away where it is if the bar isn't in sight
         colour = self._get_shown_colour(start)
         self.flight = CoverFlight(
             self._get_texture(0, self.stage.get_height(), colour), start, end if has_way else start,
-            FLY_OUT_TIME if has_way else FADE_TIME, on_start=self._hide_at_once, on_land=self._on_faded_out,
+            FLY_TIME if has_way else FADE_TIME, on_start=self._hide_at_once, on_land=self._on_faded_out,
             panel=self._get_panel(colour), fade=FADE_OUT)
         return True
 
@@ -1501,6 +1533,7 @@ class PlayerWindow(Window):
     def destroy(self):
 
         self._stop_flight()
+        self._stop_checking_sight()
         self._stop_waiting_for_mica()
         self._hide_note()
         self.waveforms.stop()
@@ -1616,6 +1649,19 @@ class PlayerWindow(Window):
             user32.WindowFromPoint.argtypes = (wintypes.POINT,)
             user32.GetAncestor.argtypes = (wintypes.HWND, wintypes.UINT)
 
+            user32.GetWindow.restype = wintypes.HWND
+            user32.GetWindow.argtypes = (wintypes.HWND, wintypes.UINT)
+
+            def is_own(found):
+                """This window, or one of its menus or boxes: Windows has this one as their owner."""
+
+                found = user32.GetAncestor(found, 2)  # GA_ROOT
+
+                while found and found != handle.value:
+                    found = user32.GetWindow(found, 4)  # GW_OWNER
+
+                return bool(found)
+
             for part_x in (0.15, 0.5, 0.85):
                 for part_y in (0.1, 0.5, 0.9):
                     point = wintypes.POINT(round(rect.left + (rect.right - rect.left) * part_x),
@@ -1623,7 +1669,7 @@ class PlayerWindow(Window):
                     found = user32.WindowFromPoint(point)
 
                     # Nothing is found out of the screen
-                    if found and user32.GetAncestor(found, 2) != handle.value:  # GA_ROOT
+                    if found and not is_own(found):
                         return True
 
             return False

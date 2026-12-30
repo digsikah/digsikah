@@ -21,7 +21,6 @@ from gi.repository import Gtk   # noqa: E402  # pylint: disable=wrong-import-pos
 
 from pynicotine.gtkgui.widgets import sdcoverflight               # noqa: E402  # pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.sdcoverflight import CoverFlight   # noqa: E402  # pylint: disable=wrong-import-position
-from pynicotine.gtkgui.widgets.sdcoverflight import ease          # noqa: E402  # pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.sdcoverflight import Place         # noqa: E402  # pylint: disable=wrong-import-position
 
 BAR = Place(196, 669, 40, 5, 5)  # inside the smallest screen, that of the tests on GitHub
@@ -86,10 +85,12 @@ def find_cover():
 class CoverFlightTest(TestCase):
 
     def test_the_way(self):
-        """Always forward, and it brakes at the end."""
+        """Always forward, it brakes at the end, and no frame has a large part of it."""
 
-        steps = [ease(number / 20) for number in range(21)]
-        self.assertEqual((steps[0], steps[-1]), (0, 1))
+        steps = [sdcoverflight.EASE(number / 20) for number in range(21)]
+        self.assertLess(max(after - before for before, after in zip(steps, steps[1:])), 0.12)
+        self.assertAlmostEqual(steps[0], 0)
+        self.assertAlmostEqual(steps[-1], 1)
         self.assertEqual(steps, sorted(steps))
         self.assertGreater(steps[10], 0.5)
         self.assertLess(steps[20] - steps[19], steps[10] - steps[9])
@@ -97,9 +98,12 @@ class CoverFlightTest(TestCase):
     def test_the_curve_in_pieces(self):
         """Each piece starts where the one before ends."""
 
-        pieces, (end_time, end_value) = sdcoverflight.get_curve(lambda progress: 40 + 360 * ease(progress), 0.3)
-        self.assertEqual(pieces[0][:2], (0, 40))
-        self.assertEqual((end_time, end_value), (sdcoverflight.START_TIME + 0.3, 400))
+        pieces, (end_time, end_value) = sdcoverflight.get_curve(
+            lambda progress: 40 + 360 * sdcoverflight.EASE(progress), 0.3)
+        self.assertEqual(pieces[0][0], 0)
+        self.assertAlmostEqual(pieces[0][1], 40, 5)
+        self.assertAlmostEqual(end_time, sdcoverflight.START_TIME + 0.3)
+        self.assertAlmostEqual(end_value, 400, 5)
 
         for (piece_time, value, speed), (next_time, next_value) in zip(
                 pieces, [piece[:2] for piece in pieces[1:]] + [(end_time, end_value)]):
@@ -115,6 +119,19 @@ class CoverFlightTest(TestCase):
                 self.assertEqual((picture.get_width(), picture.get_height()), (60, 60))
                 self.assertEqual(pixels[30 * stride:30 * stride + 4], b"\x00\x00\xff\xff")
                 self.assertEqual(pixels[30 * stride + 59 * 4:30 * stride + 60 * 4], b"\xff\x00\x00\xff")
+
+    def test_smaller_pictures(self):
+        """At each point of the way there's one that has at most twice the pixels that are seen."""
+
+        picture = sdcoverflight.get_square_picture(create_texture(400, 400))
+        widths = [smaller.get_width() for smaller in sdcoverflight.get_smaller_pictures(picture, 40)]
+        self.assertEqual(widths, [200, 100, 50])
+
+        for size in range(40, 401, 10):
+            seen = [400] + [width for width in widths if sdcoverflight.get_level_opacity(size, width) == 1]
+            self.assertLessEqual(min(seen) / size, 3)
+
+        self.assertEqual(sdcoverflight.get_smaller_pictures(picture, 400), [])
 
     def test_a_failure_leaves_the_covers_in_their_place(self):
 
@@ -275,6 +292,101 @@ class CoverButtonTest(TestCase):
             self.assertEqual(button.veil.get_icon_name(), icon_name)
             self.assertEqual(button.has_css_class("sd-away"), is_open)
             self.assertEqual(button.has_css_class("sd-at-once"), is_open)
+
+
+@skipUnless(Gtk.init_check(), "No display")
+class CoverInSightTest(TestCase):
+    """Under the main window the player's isn't seen, and the bar had an empty tile instead of the cover."""
+
+    @staticmethod
+    def check(**state):
+
+        from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
+
+        is_covered = state.pop("is_covered", False)
+        window = Mock(**{"flight": None, "_flight_id": None, "_is_cloaked": False, "is_list": False, **state})
+        window.is_covered.return_value = is_covered
+        PlayerWindow._on_check_sight(window)
+        return window
+
+    def test_covered_the_bar_has_it(self):
+
+        window = self.check(is_covered=True)
+        window.on_cover_here.assert_called_once_with(False, False)
+        window.on_visible.assert_called_once_with(False)
+
+    def test_in_front_again_the_window_has_it(self):
+
+        window = self.check()
+        window.on_cover_here.assert_called_once_with(True, False)
+        window.on_visible.assert_called_once_with(True)
+
+    def test_with_the_list_the_bar_always_has_it(self):
+        self.check(is_list=True).on_cover_here.assert_called_once_with(False, False)
+
+    def test_on_its_way_nothing_changes(self):
+
+        for state in ({"flight": Mock()}, {"_flight_id": 1}, {"_is_cloaked": True}):
+            self.check(is_covered=True, **state).on_cover_here.assert_not_called()
+
+    @skipUnless(sys.platform == "win32", "Only Windows says which window is over another")
+    def test_windows_says_it(self):
+
+        from ctypes import create_unicode_buffer, windll, wintypes  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
+
+        def wait(milliseconds):
+            context = GLib.MainContext.default()
+            end_time = time.monotonic() + milliseconds / 1000
+
+            while time.monotonic() < end_time:
+                context.iteration(False)
+                time.sleep(0.005)
+
+        def create_window(size):
+
+            widget = Gtk.Window(decorated=False, default_width=size, default_height=size,
+                                child=Gtk.MenuButton(popover=Gtk.Popover(child=Gtk.Label(label="Equalizer" * 9))))
+            widget.present()
+            wait(500)
+            return widget, wintypes.HWND(widget.get_surface().get_handle())
+
+        def place(handle, size):
+            # Always on top, so that no window of another program is in the middle. SWP_NOACTIVATE
+            windll.user32.SetWindowPos(handle, wintypes.HWND(-1), 50, 50, size, size, 0x0010)
+            wait(300)
+
+        def describe():
+            """What is there, to know why it fails."""
+
+            found = wintypes.HWND(windll.user32.WindowFromPoint(wintypes.POINT(200, 200)))
+            name, title = create_unicode_buffer(99), create_unicode_buffer(99)
+            windll.user32.GetClassNameW(found, name, 99)
+            windll.user32.GetWindowTextW(found, title, 99)
+            owner = windll.user32.GetWindow(found, 4)
+            return (f"player {player_handle.value}, main {main_handle.value}, found {found.value} {name.value} "
+                    f"{title.value} of {owner}")
+
+        player_widget, player_handle = create_window(300)
+        main_widget, main_handle = create_window(500)
+        window = Mock(_is_cloaked=False)
+        window._call_windows = lambda call: call(windll.user32, player_handle, wintypes)
+
+        place(player_handle, 300)
+        place(main_handle, 500)
+        self.assertTrue(PlayerWindow.is_covered(window), describe())
+
+        place(player_handle, 300)
+        self.assertFalse(PlayerWindow.is_covered(window), describe())
+
+        # Its own menus don't count
+        player_widget.get_child().popup()
+        wait(500)
+        self.assertTrue(player_widget.get_child().get_popover().get_mapped())
+        self.assertFalse(PlayerWindow.is_covered(window), describe())
+
+        player_widget.destroy()
+        main_widget.destroy()
 
 
 @skipUnless(Gtk.init_check(), "No display")

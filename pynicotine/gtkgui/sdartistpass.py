@@ -164,7 +164,7 @@ class PassDialog(PhotoDialog):
 
     def _show_artist(self):
 
-        self.count_label.set_label(_("%(num)s of %(total)s") % {
+        self.count_label.set_label(_("Artist %(num)s of %(total)s") % {
             "num": humanize(self.index + 1), "total": humanize(len(self.artists))})
 
         found = self.found.get(self.index)
@@ -246,12 +246,45 @@ class PassDialog(PhotoDialog):
             self.on_done(self.num_added)
 
 
+class ChangeDialog(PassDialog):
+    """Those whose picture isn't right, that already have one: it can also be taken away. Skipped, it stays."""
+
+    can_remove = True
+
+    def on_remove(self):
+        ArtistPicture(self.artist).remove_picture()
+        self.on_saved()
+
+    def on_skip(self, *_args):
+
+        found = self.found.get(self.index)
+
+        if found is None or found.status != NO_CONNECTION:
+            ArtistPicture(self.artist).set_seen()
+
+        self._go_on()
+
+
 def is_available():
     return core.covers is not None
 
 
 def show_num_added(num_added):
     show_note(ngettext("%(num)s picture added", "%(num)s pictures added", num_added) % {"num": humanize(num_added)})
+
+
+def change(application, artists, on_closed):
+    """artists: [ArtistTitles]. on_closed(): with all of them seen, or only some."""
+
+    def on_done(num_changed):
+
+        on_closed()
+
+        if num_changed:
+            show_note(ngettext("%(num)s picture changed", "%(num)s pictures changed", num_changed) % {
+                "num": humanize(num_changed)})
+
+    ChangeDialog(application, artists, on_done).present()
 
 
 def start(application, artists, genre, filler, on_changed):

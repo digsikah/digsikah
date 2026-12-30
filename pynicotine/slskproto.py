@@ -584,6 +584,42 @@ class NetworkThread(Thread):
         self._listen_port = None
         self._num_sockets -= 1
 
+    def _open_listen_port(self) -> None:
+        """Asks the router to open the port. If it already sends it to another computer of the same network (another
+        Digsikah at home), whoever sends us a file would reach that computer: we move to the next port."""
+
+        if self._portmapper is None:
+            return
+
+        wanted_port = self._listen_port
+
+        for _attempt in range(self.SD_PORT_ATTEMPTS):
+            self._portmapper.set_port(self._listen_port, self._local_ip_address)
+
+            if self._portmapper.add_port_mapping(blocking=True):
+                break
+
+            next_port = self._listen_port + 1
+            self._close_listen_socket()
+            self._listen_port = next_port
+
+            if next_port > 65535 or not self._create_listen_socket():
+                # No other port: better the first one than none
+                self._listen_port = wanted_port
+                self._create_listen_socket()
+                break
+        else:
+            # A router or a VPN that never gives the port we ask for: it isn't another computer, and moving is useless
+            self._close_listen_socket()
+            self._listen_port = wanted_port
+            self._create_listen_socket()
+
+        if self._listen_port is None or self._listen_port == wanted_port:
+            return
+
+        self._user_addresses[self._login_username] = UserAddress(Address(self._local_ip_address, self._listen_port))
+        events.emit_main_thread("sd-listen-port", wanted_port, self._listen_port, True)
+
     def _bind_listen_port(self) -> bool:
 
         if not self._bind_socket_interface(self._listen_socket):
@@ -1588,8 +1624,6 @@ class NetworkThread(Thread):
             )
         )
 
-        self._send_message_to_server(SetWaitPort(self._listen_port))
-
     def _is_outgoing_server_message_permitted(self, msg) -> bool:
         """Only permit sending login message when not authenticated."""
         return self._server_address is not None or isinstance(msg, Login)
@@ -1636,10 +1670,12 @@ class NetworkThread(Thread):
             msg.server_address = self._server_address
 
             if msg.success:
-                # Ensure listening port is open
-                if self._portmapper is not None:
-                    self._portmapper.set_port(msg.local_address.port, msg.local_address.ip)
-                    self._portmapper.add_port_mapping(blocking=True)
+                # Ensure listening port is open, and only then tell the server which one it is
+                self._open_listen_port()
+                msg.local_address = self._user_addresses[self._login_username].addr
+
+                if self._listen_port is not None:
+                    self._send_message_to_server(SetWaitPort(self._listen_port))
 
                 # Ask for a list of parents to connect to (distributed network)
                 self._send_have_no_parent()

@@ -281,7 +281,7 @@ def lock_limit_reached(application, real_paths, permission_level):
         application=application,
         title=_("You can't lock that much"),
         message=(_("At most %(limit)s of what you share can have a lock. Soulseek works because everyone "
-                   "shares: keep your gems locked and leave the rest open to everyone.")
+                   "shares, so the rest stays open to everyone.")
                  % {"limit": human_percent(round(LOCK_LIMIT * 100))}
                  + "\n\n"
                  + _("Right now, %(percent)s of what you share is locked.")
@@ -1250,8 +1250,8 @@ class MyShares:
                 position, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None))
         folder_list.add_css_class("navigation-sidebar")
         folder_list.add_css_class("sd-folder-tree")
-        folder_scroll = Gtk.ScrolledWindow(child=folder_list, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                           vexpand=True)
+        folder_scroll = self.folder_scroll = Gtk.ScrolledWindow(
+            child=folder_list, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
 
         # No permanent "How do locks work?" line: a teaching tip explains it the first time a lock can be chosen, and
         # the same words stay as the tooltip of the lock
@@ -5234,10 +5234,9 @@ class MyShares:
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         top = Gtk.Box(spacing=6)
-        top.append(_label(username, css_classes=("sd-request-name",)))
-
-        if uses_digsikah:
-            top.append(self._souldigger_mark())
+        name_label = _label(username, css_classes=("sd-request-name",))
+        top.append(sdlayout.beside_name(name_label, sdlayout.digsikah_mark(), hexpand=False) if uses_digsikah
+                   else name_label)
 
         top.append(Gtk.Box(hexpand=True))
 
@@ -5434,7 +5433,7 @@ class MyShares:
         line.append(give_button)
         content.append(line)
 
-    def _detail_header(self, header, picture, title, subtitle, buttons):
+    def _detail_header(self, header, picture, title, subtitle, buttons, uses_digsikah=False):
 
         _clear(header)
         header.append(self._back_button(_("Back"), self.close_pane_view))
@@ -5443,7 +5442,8 @@ class MyShares:
             header.append(picture)
 
         names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        names.append(_label(title, css_classes=("sd-body-strong",)))
+        title_label = _label(title, css_classes=("sd-body-strong",))
+        names.append(sdlayout.beside_name(title_label, sdlayout.digsikah_mark()) if uses_digsikah else title_label)
 
         subtitle_label = _label(subtitle, css_classes=("sd-t2",))
         subtitle_label.set_visible(bool(subtitle))
@@ -5503,7 +5503,7 @@ class MyShares:
         self.person_status_label = self._detail_header(self.person_header, self._avatar(username), username, "", (
             ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username)),
             ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username))
-        ))
+        ), uses_digsikah=core.souldigger.uses_souldigger(username))
         self._show_person_status(username)
 
     def _fill_person_detail(self, username):
@@ -5766,16 +5766,13 @@ class MyShares:
         username = request["username"]
         person = database.get_person(username)
         is_following = person is not None and bool(person["following"])
-        relation = [_("You follow them")] if is_following else []  # no "You don't follow them" label
-
-        if core.souldigger.uses_souldigger(username):
-            relation.append(_("uses Digsikah") if relation else _("Uses Digsikah"))
+        relation = _("You follow them") if is_following else ""  # no "You don't follow them" label
 
         # Who, as in the details of a user: following them and their folders are in their profile
-        self._detail_header(self.request_header, self._avatar(username), username, " · ".join(relation), (
+        self._detail_header(self.request_header, self._avatar(username), username, relation, (
             ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username)),
             ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username))
-        ))
+        ), uses_digsikah=core.souldigger.uses_souldigger(username))
 
         # What we know about them, from our own history
         stats = self._create_request_stats(username, database, person)
@@ -5979,13 +5976,6 @@ class MyShares:
             stats.attach(stat, index % 2, index // 2, 1, 1)
 
         return stats
-
-    @staticmethod
-    def _souldigger_mark():
-
-        mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"))
-        add_css_class(mark, "sd-accent-icon")
-        return mark
 
     @staticmethod
     def _stars(stars):

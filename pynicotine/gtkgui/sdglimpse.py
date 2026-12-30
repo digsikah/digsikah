@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """A glimpse of Statistics on your profile: how much you have given since the first day, how far it got and the artists
-people take most. Each piece opens its own place in Statistics."""
+people take most. While that is still little, what you have downloaded too. Each piece opens its own place in
+Statistics."""
 
 from gi.repository import Gtk
 
@@ -162,17 +163,52 @@ class Glimpse(Gtk.Box):
 
     __gtype_name__ = "SdStatsGlimpse"
 
-    def __init__(self, statistics, transfers, covers, on_open=None):
-        """on_open(card_id=None, filters=None), or None where nothing leads away."""
+    def __init__(self, statistics, transfers, covers, on_open=None, downloads=()):
+        """statistics, transfers: of your uploads. on_open(direction="up", card_id=None, filters=None), or None where
+        nothing leads away."""
 
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(self, "sd-glimpse")
         self.on_open = on_open
-        self.append(self._create_numbers(transfers))
         artists = get_top_artists(transfers)
+        rows = []
+
+        if transfers:
+            rows.append(self._create_numbers(self._get_upload_numbers(transfers), transfers))
+
+        if downloads and not artists:
+            # Until there's enough to say about what they take from you
+            rows.append(self._create_numbers(self._get_download_numbers(downloads), downloads, direction="down"))
+
+        self._line_up(rows)
+
+        for row in rows:
+            self.append(row)
 
         if artists:
             self.append(self._create_artists(statistics, transfers, artists, covers))
+
+    @staticmethod
+    def _line_up(rows):
+        """The same columns in both rows, also when the countries of one of them aren't known."""
+
+        rows = [list(row) for row in rows]
+        num_columns = max(map(len, rows), default=0)
+
+        if len(rows) < 2:
+            return
+
+        for cells in rows:
+            for _index in range(num_columns - len(cells)):
+                filler = Gtk.Box(hexpand=True)
+                cells[0].get_parent().append(filler)
+                cells.append(filler)
+
+        for column in zip(*rows):
+            size_group = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+
+            for cell in column:
+                size_group.add_widget(cell)
 
     def _create_piece(self, content, css_class, tooltip=None, **place):
         """What a click opens in Statistics, or the same without the click."""
@@ -210,19 +246,36 @@ class Glimpse(Gtk.Box):
 
         return box
 
-    def _create_numbers(self, transfers):
+    @staticmethod
+    def _get_upload_numbers(transfers):
+        """What each number says: (size, files, users, countries, the countries with the most users)."""
 
+        num_users = len({transfer.username for transfer in transfers})
+        return (_("You've uploaded"), _("They've downloaded"),
+                ngettext("Has downloaded from you", "Have downloaded from you", num_users),
+                _("You've reached"), _("Where they download most"))
+
+    @staticmethod
+    def _get_download_numbers(transfers):
+
+        num_users = len({transfer.username for transfer in transfers})
+        return (_("You've downloaded"), _("They've sent you"),
+                ngettext("Has given you files", "Have given you files", num_users),
+                _("They come from"), _("Where you download most from"))
+
+    def _create_numbers(self, titles, transfers, **direction):
+
+        size_title, files_title, users_title, countries_title, top_title = titles
         num_users = len({transfer.username for transfer in transfers})
         countries = get_top_countries(transfers)
         size = human_size(sum(transfer.size for transfer in transfers))
         numbers = [
-            (_("You've uploaded"), size, size, {}),
-            (_("They've downloaded"), format_files(len(transfers)), humanize(len(transfers)), {}),
-            (ngettext("Has downloaded from you", "Have downloaded from you", num_users), format_users(num_users),
-             humanize(num_users), {"card_id": "users"})]
+            (size_title, size, size, {}),
+            (files_title, format_files(len(transfers)), humanize(len(transfers)), {}),
+            (users_title, format_users(num_users), humanize(num_users), {"card_id": "users"})]
 
         if countries:
-            numbers.append((_("You've reached"), format_countries(len(countries)), humanize(len(countries)),
+            numbers.append((countries_title, format_countries(len(countries)), humanize(len(countries)),
                             {"card_id": "map"}))
 
         box = Gtk.Box()
@@ -233,15 +286,15 @@ class Glimpse(Gtk.Box):
             words.append(new_label(title, css_classes=("sd-t2", "sd-small"), ellipsize=False))
             words.append(self._create_number(text, number))
             words.set_size_request(MIN_NUMBER_WIDTH, -1)
-            box.append(self._create_piece(words, "sd-glimpse-number", **place))
+            box.append(self._create_piece(words, "sd-glimpse-number", **direction, **place))
 
         if countries:
             words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            words.append(new_label(_("Where they download most"), css_classes=("sd-t2", "sd-small")))
+            words.append(new_label(top_title, css_classes=("sd-t2", "sd-small")))
             names = CountryList(countries)
             names.set_vexpand(True)
             words.append(names)
-            box.append(self._create_piece(words, "sd-glimpse-number", card_id="map"))
+            box.append(self._create_piece(words, "sd-glimpse-number", **direction, card_id="map"))
 
         return box
 

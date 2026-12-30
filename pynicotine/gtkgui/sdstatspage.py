@@ -60,6 +60,8 @@ from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
+from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
+from pynicotine.gtkgui.widgets.sdteachingtip import was_seen
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
 from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -105,6 +107,7 @@ class Row(NamedTuple):
     can_cut_detail: bool = False
     second_line: str = ""           # under the name, instead of the bar
     is_inert: bool = False          # it only says something: there's nothing to filter by
+    artist: "str | None" = None     # with their picture, in a list that has where to read them from
 
 
 class RowCell(Gtk.Box):
@@ -113,11 +116,20 @@ class RowCell(Gtk.Box):
 
     __gtype_name__ = "SdStatsRow"
 
-    def __init__(self, is_tall=False):
+    def __init__(self, is_tall=False, pictures=None):
+        """pictures: the CoverLoader of the artists, if the row is about one."""
 
         super().__init__(spacing=12)
         add_css_class(self, "sd-stats-row")
         self.is_tall = is_tall
+        self.pictures = pictures
+        self.circle = None
+
+        if pictures is not None:
+            # It uses the pieces of this page
+            from pynicotine.gtkgui.sdartistcell import ArtistCircle  # pylint: disable=import-outside-toplevel
+            self.circle = ArtistCircle(32)
+            self.append(self.circle)
         self.row = None
 
         self.avatar = PersonAvatar("", size="small")
@@ -158,7 +170,7 @@ class RowCell(Gtk.Box):
 
         self.row = None
 
-        for widget in (self.avatar.widget, self.leading_flag, self.middle):
+        for widget in filter(None, (self.circle, self.avatar.widget, self.leading_flag, self.middle)):
             widget.set_visible(False)
 
         self.note_label.set_visible(True)
@@ -193,6 +205,12 @@ class RowCell(Gtk.Box):
         self.meter.set_fraction(row.fraction, start=row.fraction if start is None else start)
         self.set_tooltip_text(row.tooltip or None)
 
+        if self.circle is not None:
+            self.circle.set_visible(row.artist is not None)
+
+            if row.artist is not None:
+                self.circle.show_artist(row.artist, self.pictures)
+
         self.avatar.widget.set_visible(is_user)
         self.leading_flag.set_visible(not is_user and row.country is not None)
         # Centred with the ink of the name and the bar, not with their boxes, which leave room over the capitals
@@ -225,8 +243,9 @@ class RowList(Gtk.Stack):
     TALL_ROW_HEIGHT = 48
     MARGIN = 20  # over the first row and under the last one
 
-    def __init__(self, on_click, on_menu, is_tall=False, on_hover=None, ban_marks=None):
-        """on_click(key); on_menu(widget, row, pos_x, pos_y) → whether there is a menu; on_hover(row or None)."""
+    def __init__(self, on_click, on_menu, is_tall=False, on_hover=None, ban_marks=None, pictures=None):
+        """on_click(key); on_menu(widget, row, pos_x, pos_y) → whether there is a menu; on_hover(row or None);
+        pictures: the CoverLoader of a list of artists."""
 
         super().__init__(vexpand=True, hexpand=True)
         self.on_click = on_click
@@ -234,6 +253,7 @@ class RowList(Gtk.Stack):
         self.on_hover = on_hover
         self.is_tall = is_tall
         self.ban_marks = ban_marks
+        self.pictures = pictures
         self.rows = []
         self.note = ""
         self.selected = None
@@ -370,7 +390,7 @@ class RowList(Gtk.Stack):
 
     def _on_setup(self, _factory, list_item):
 
-        cell = RowCell(self.is_tall)
+        cell = RowCell(self.is_tall, self.pictures)
         list_item.set_child(cell)
         add_context_click(cell, lambda pos_x, pos_y: cell.row is not None and self.on_menu(
             cell, cell.row, pos_x, pos_y))
@@ -464,29 +484,27 @@ class Cover(Gtk.Widget):
 
     __gtype_name__ = "SdStatsCover"
 
-    def __init__(self, size=0, is_backdrop=False):
-        """size 0: as large as it's given. is_backdrop: the blurred image, behind the album that stands out."""
+    def __init__(self, size=0):
+        """size 0: as large as it's given."""
 
         super().__init__(overflow=Gtk.Overflow.HIDDEN, can_target=False,
                          accessible_role=Gtk.AccessibleRole.PRESENTATION)
         self.size = size
-        self.is_backdrop = is_backdrop
         self.can_shrink = False  # in columns of the same width, that must not keep the window from getting narrower
         self.key = None
         self.picture = None
         self.icon = None  # what shows without a cover: a disc, or an initial
         self._icon_name = "sd-fl-album-symbolic"
         self._initial = ""
-        add_css_class(self, "sd-stats-backdrop" if is_backdrop else "sd-stats-cover")
+        add_css_class(self, "sd-stats-cover")
 
-        if not is_backdrop:
-            self.icon = self._create_disc()
-            self.icon.set_parent(self)
-            self._update_icon()
+        self.icon = self._create_disc()
+        self.icon.set_parent(self)
+        self._update_icon()
 
     @staticmethod
-    def get_fade_key(key, is_backdrop=False):
-        return "statistics", is_backdrop, key
+    def get_fade_key(key):
+        return "statistics", key
 
     def set_initial(self, name):
         """Without a cover, the initial of this name on its colour, as the people with no photo: in a row of songs, many
@@ -545,7 +563,7 @@ class Cover(Gtk.Widget):
         loader.get(key, album, on_read)
 
     def _on_read(self, textures):
-        self._set_texture(textures[int(self.is_backdrop)] if textures else None)
+        self._set_texture(textures[0] if textures else None)
 
     def show_texture(self, key, texture, is_new=False):
         """The cover of this album, that is already on the screen in another place, or else is_new."""
@@ -553,7 +571,7 @@ class Cover(Gtk.Widget):
         self.key = key
 
         if not is_new:
-            skip_fade(self.get_fade_key(key, self.is_backdrop))
+            skip_fade(self.get_fade_key(key))
 
         self._set_texture(texture)
 
@@ -586,7 +604,7 @@ class Cover(Gtk.Widget):
                 self._show_icon(False)
 
         # The grey tile stays under it until it's whole
-        self._show_icon(fade_in(picture, self.get_fade_key(self.key, self.is_backdrop), on_whole))
+        self._show_icon(fade_in(picture, self.get_fade_key(self.key), on_whole))
 
     def _show_icon(self, is_shown):
 
@@ -1147,9 +1165,10 @@ class MapLegend(Gtk.Box):
             self.levels.append(square)
             self.append(square)
 
-        self.append(new_label(_("More files"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        self.more_label = new_label(_("More files"), css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        self.append(self.more_label)
 
-    def set_maximum(self, maximum):
+    def set_maximum(self, maximum, format_count=format_files):
         """The files of the country with the most."""
 
         for square, (first, last) in zip(self.levels, get_level_ranges(maximum)):
@@ -1157,9 +1176,9 @@ class MapLegend(Gtk.Box):
                 # With so few files, no country can be in this one
                 square.set_tooltip_text(None)
             elif first == last:
-                square.set_tooltip_text(format_files(first))
+                square.set_tooltip_text(format_count(first))
             else:
-                square.set_tooltip_text(f"{humanize(first)}–{format_files(last)}")
+                square.set_tooltip_text(f"{humanize(first)}–{format_count(last)}")
 
 
 class MapZoomButtons(Gtk.Box):
@@ -1204,24 +1223,53 @@ class WorldProgress(Gtk.Box):
     __gtype_name__ = "SdStatsWorldProgress"
 
     MAX_TOOLTIP_NAMES = 12
+    MIN_METER_WIDTH = 120
 
-    def __init__(self):
+    def __init__(self, on_country_clicked):
+        """on_country_clicked(code): the first one or the latest one, that is a link."""
 
         super().__init__(spacing=12, margin_start=16, margin_end=16, margin_bottom=12)
-        self.set_tooltip_text(
-            _("Since the first day, whatever the period") + "\n"
-            + _("The countries of the world are the 193 of the United Nations, Vatican City and Palestine"))
+        self.world_text = _("The countries of the world are the 193 of the United Nations, Vatican City and Palestine")
         self.count_label = new_label(css_classes=("sd-small",), ellipsize=False)
         self.meter = Meter()
         self.news_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        # "The latest one: Vietnam", with the country as a link
+        self.before_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        self.country_label = new_label(css_classes=("sd-small",), ellipsize=False)
+        self.country_button = Gtk.Button(child=self.country_label, valign=Gtk.Align.CENTER)
+        self.after_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        self.country_box = Gtk.Box(spacing=4)
+        self._country = None
+        self._width = None
 
-        for widget in (self.count_label, self.meter, self.news_label):
+        for css_class in ("flat", "sd-link", "sd-inline-link"):
+            add_css_class(self.country_button, css_class)
+
+        self.country_button.connect("clicked", lambda *_args: on_country_clicked(self._country))
+
+        for widget in (self.before_label, self.country_button, self.after_label):
+            self.country_box.append(widget)
+
+        for widget in (self.count_label, self.meter, self.news_label, self.country_box):
             self.append(widget)
+
+    def _show_country(self, text, code):
+        """text: what is said of a country, with %s where its name goes."""
+
+        before, _name, after = text.partition("%s")
+        self._country = code
+        self.before_label.set_label(before.strip())
+        self.country_label.set_label(get_country_name(code))
+        self.after_label.set_label(after.strip())
+        self.after_label.set_visible(bool(after.strip()))
 
     def set_countries(self, first_days, today, is_up):
         """first_days: {country: day of its first file}, the first one at the beginning."""
 
-        names = [get_country_name(code) for code in first_days]
+        self.set_tooltip_text(_("Since the first day, whatever the period") + "\n" + self.world_text)
+
+        codes = list(first_days)
+        names = [get_country_name(code) for code in codes]
         month_start = today.replace(day=1).toordinal()
         new_names = [name for name, day in zip(names, first_days.values()) if day >= month_start]
         self.count_label.set_markup(
@@ -1239,21 +1287,53 @@ class WorldProgress(Gtk.Box):
             self.count_label.set_markup("<span weight='600'>%s</span> %s" % (
                 GLib.markup_escape_text(_("World complete!")), GLib.markup_escape_text(text % humanize(len(names)))))
             self.count_label.set_tooltip_text(_("The latest one: %s") % names[-1])
-            text = ""
         elif len(names) == 1:
-            text = _("The first one: %s") % names[0]
-        elif names and len(new_names) in {0, len(names)}:
-            # None this month, or all of them in the first month: that number would say nothing
-            text = _("The latest one: %s") % names[-1]
-        else:
-            text = ngettext("%(num)s new this month", "%(num)s new this month", len(new_names)) % {
-                "num": humanize(len(new_names))} if names else ""
+            self._show_country(_("The first one: %s"), codes[0])
+        elif names:
+            self._show_country(_("The latest one: %s"), codes[-1])
 
+        # None this month, or all of them in the first month: that number would say nothing
         has_number = 0 < len(new_names) < len(names) and not is_complete
-        self.news_label.set_label(text)
-        self.news_label.set_visible(bool(text))
+        self.country_box.set_visible(bool(names) and not is_complete)
+        self.news_label.set_label(ngettext(
+            "%(num)s new this month", "%(num)s new this month", len(new_names)) % {
+                "num": humanize(len(new_names))} if has_number else "")
         self.news_label.set_tooltip_text(
             ", ".join(new_names[-self.MAX_TOOLTIP_NAMES:]) if has_number else None)
+        self._update_news()
+
+    def set_artist_countries(self, codes):
+        """Of your artists, who have no first day: only how many, and the bar."""
+
+        self.set_countries(dict.fromkeys(codes, 0), date.max, True)
+        self.country_box.set_visible(False)
+        self.set_tooltip_text(self.world_text)
+
+        if len(codes) == len(WORLD_COUNTRIES):
+            self.count_label.set_label(_("World complete!"))
+            self.count_label.set_tooltip_text(None)
+
+    def set_width(self, width):
+        """How wide the card leaves it."""
+
+        self._width = width
+        self._update_news()
+
+    def _update_news(self):
+        """How many are new is only said when there's room for the bar too: otherwise, in the tooltip of the latest."""
+
+        text = self.news_label.get_label()
+        has_room = True
+        self.news_label.set_visible(bool(text))  # hidden, it would measure nothing
+
+        if text and self._width is not None:
+            widgets = (self.count_label, self.news_label, self.country_box)
+            taken = sum(widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for widget in widgets)
+            spaces = len(widgets) * self.get_spacing() + self.get_margin_start() + self.get_margin_end()
+            has_room = self._width - taken - spaces >= self.MIN_METER_WIDTH * get_ui_scale()
+
+        self.news_label.set_visible(bool(text) and has_room)
+        self.country_button.set_tooltip_text(f"{text}\n{self.news_label.get_tooltip_text()}" if not has_room else None)
 
 
 class StatisticsPage:
@@ -1295,12 +1375,15 @@ class StatisticsPage:
     DOWN_LISTS = {"artists": "artist", "genres": "genre", "decades": "decade", "formats": "format"}
     MIN_LIST_HEIGHT = 192  # two or three rows
     MIN_DOWN_FILES = 10  # with less, there's nothing to compare yet
+    FILTER_TIP = "stats-filters"
+    FILTER_TIP_WIDTH = 340  # with its tail
 
     def __init__(self, own_profile):
 
         self.own_profile = own_profile
         self.source = own_profile.source
         self.filters = {}
+        self.filter_tip = None
         self.covers = CoverLoader()
         self._moved_paths = {}  # card: where the download is now
         self.period = None
@@ -1388,6 +1471,14 @@ class StatisticsPage:
         self.country_arrows = CountryArrows(lambda code: self.toggle("country", code))
         cards["map"].add_controls(self.country_arrows)
 
+        if self.map is not None:
+            self.large_map_button = Gtk.Button(icon_name="sd-full-screen-symbolic", valign=Gtk.Align.CENTER,
+                                               tooltip_text=_("Open the large map"))
+            add_css_class(self.large_map_button, "sd-icon-button")
+            set_name(self.large_map_button, _("Open the large map"))
+            self.large_map_button.connect("clicked", lambda *_args: self.own_profile.show_map())
+            cards["map"].add_controls(self.large_map_button)
+
         for card_id, content in contents.items():
             if card_id != "map":
                 cards[card_id].on_size_changed = content.set_card_size
@@ -1417,7 +1508,7 @@ class StatisticsPage:
                                        margin_bottom=12)
             self.map_box.add_overlay(MapZoomButtons(self.map))
             self.map_legend = MapLegend()
-            self.world_progress = WorldProgress()
+            self.world_progress = WorldProgress(self._show_world_country)
             self.map_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             self.map_box.set_vexpand(True)
             self.map_side.append(self.map_box)
@@ -1437,6 +1528,7 @@ class StatisticsPage:
         if self.map is not None:
             self.map_side.set_visible(has_map)
             self.map_legend.set_visible(has_map)
+            self.world_progress.set_width(width - list_width)
             set_css_class(self.lists["country"], "sd-stats-beside", has_map)
 
         self.lists["country"].set_hexpand(not has_map)
@@ -1476,6 +1568,24 @@ class StatisticsPage:
             self.filters[kind] = value
 
         self._fill()
+
+    def _show_world_country(self, code):
+        """The first country or the latest one: of the whole history, so it may not be in what the page shows now."""
+
+        if self.filters.get("country") == code:
+            self.map.show_selected_again()
+            return
+
+        if code not in self.counts["country"]:
+            # With the other filters, nothing would be left: only this one
+            self.filters.clear()
+
+        self.filters["country"] = code
+
+        if any(transfer.country == code for transfer in self._transfers):
+            self._fill()
+        else:
+            self._show_all_time()
 
     def _on_album_clicked(self, key):
 
@@ -1627,11 +1737,62 @@ class StatisticsPage:
             box.append(clear_button)
 
         self.own_profile.fit_filters()
+        self._update_filter_tip()
 
         if had_focus and not (self.filters and box.child_focus(Gtk.DirectionType.TAB_FORWARD)):
             # The button that was pressed is gone, and GTK would give the focus to the title bar, to its back button
             if not self.own_profile.stats_menu_button.grab_focus():
                 window.set_focus(None)
+
+    # Teaching tip #
+
+    def _update_filter_tip(self):
+        """What you click is far from the chip that appears at the top: the first time, a tip beside it says what has
+        happened. It goes away once you remove the filter or add another one, which is what it explains."""
+
+        if self.filter_tip is not None:
+            if len(self.filters) == 1:
+                # Another country instead of the first one: the chip is as wide as its name
+                idle_add(self.filter_tip.update_area)
+            else:
+                self.close_filter_tip()
+            return
+
+        if len(self.filters) != 1 or was_seen(self.FILTER_TIP):
+            return
+
+        self.filter_tip = TeachingTip(
+            self.FILTER_TIP, self.own_profile.toolbar_rows, _("You've filtered the whole page"),
+            _("Add more filters, or remove them with their cross."),
+            position=self._get_filter_tip_position, get_area=self._get_filter_box_area)
+        self.filter_tip.show_when_mapped()
+
+    def close_filter_tip(self):
+
+        if self.filter_tip is not None:
+            self.filter_tip.close()
+            self.filter_tip = None
+
+    def _get_filter_box_area(self):
+
+        box = self.own_profile.filter_box
+        found, bounds = box.compute_bounds(self.own_profile.toolbar_rows)
+
+        if not found:
+            return 0, 0, 1, 1
+
+        # As wide as the chips: in a row of its own, the box fills the row. What it measures includes its margin
+        width = box.measure(Gtk.Orientation.HORIZONTAL, -1)[1] - box.get_margin_start()
+        return bounds.get_x(), bounds.get_y(), width, bounds.get_height()
+
+    def _get_filter_tip_position(self):
+        """On the right, where the row is empty and it covers nothing; under the chip if it doesn't fit."""
+
+        pos_x, _pos_y, width, _height = self._get_filter_box_area()
+        room = self.own_profile.toolbar_rows.get_width() - pos_x - width
+
+        return (Gtk.PositionType.RIGHT if room >= self.FILTER_TIP_WIDTH * get_ui_scale()
+                else Gtk.PositionType.BOTTOM)
 
     def _create_chip(self, kind, value):
 

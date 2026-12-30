@@ -24,6 +24,7 @@ SEARCHED = "searched-2.txt"  # searched for without you: no need to ask again un
 LEFT_OUT = "left-out.txt"  # of the genres you didn't choose: only searched for if you ask
 PLACED = "placed-3.txt"    # asked where it's from, known or not: no need to ask again until it's told better
 UNSEEN = "unseen.txt"      # it has a picture that you didn't choose, and you haven't said yet that it's fine
+MARKED = "to-change.txt"   # and of those, the ones you said that aren't
 
 
 class ArtistPicture:
@@ -106,7 +107,7 @@ class ArtistPicture:
         if self.is_automatic:
             add_to_list(UNSEEN, self.file_name)
         else:
-            remove_from_list(UNSEEN, self.file_name)
+            self.set_seen()
 
         if source_path == FOUND_PATH:
             self._save_credit()
@@ -119,9 +120,15 @@ class ArtistPicture:
 
         self._remove_copies()
         self._remove(self.get_saved_path(CREDIT_EXTENSION))
-        remove_from_list(UNSEEN, self.file_name)
+        self.set_seen()
         # The same one would come back
         add_to_list(SKIPPED, self.file_name)
+
+    def set_seen(self):
+        """The one it has, or none, is what you want."""
+
+        remove_from_list(UNSEEN, self.file_name)
+        remove_from_list(MARKED, self.file_name)
 
     def _save_credit(self):
 

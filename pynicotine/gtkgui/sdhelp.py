@@ -185,8 +185,12 @@ def get_topics():
             (_("What you listen to"),
              _("The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it "
                "off or clear it in Settings › Player.")),
+            (_("To use another username"),
+             _("Click your initial, at the top right, and choose “Sign out”. The password is deleted from this "
+               "computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next "
+               "will see them. If there are two of you, use two Windows accounts.")),
             (_("To move to another computer"),
-             _("Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah "
+             _("Take your latest backup there (Settings › Tools › Backup) and choose “Digsikah backup” when Digsikah "
                "opens for the first time. Your groups, locks, wishes, history and settings come back; your password "
                "and pending downloads don't. Copy your music yourself.")),
             (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
@@ -257,7 +261,7 @@ def get_topics():
                 "If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."))
          ])]),
         ("locks", _("Locks"),
-         _("With locks, you can share everything but keep your gems for whoever you choose."), [(None, [
+         _("With locks, you can share everything and choose who can download each folder."), [(None, [
              (_("What others see"),
               _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "
                 "“Request access” button.")),
@@ -268,8 +272,8 @@ def get_topics():
                 "Then, in “Who has access…”, add people or one of your groups: they download it without asking.")),
              # Locking everything is widely disliked in the community
              (_("How much you can lock"),
-              _("At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but "
-                "most of your music stays open to everyone, as Soulseek has always been.")
+              _("At most %(limit)s of what you share, by size, can have a lock. Most of what you share "
+                "stays open to everyone, as Soulseek has always been.")
               % {"limit": human_percent(round(LOCK_LIMIT * 100))}),
              (_("When someone asks you for access"),
               _("They can leave you a message. With one click, you give them access for the same time as last time "
@@ -277,7 +281,9 @@ def get_topics():
              (_("Following, giving access and banning"),
               _("They are three different things. Following keeps you up to date and opens nothing, except the "
                 "parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or "
-                "a group. Banning means someone sees nothing of yours. Nobody knows who you follow.")),
+                "a group. Banning means someone sees nothing of yours. If you both use Digsikah, whoever "
+                "you start following gets a notice, unless you click “Don't tell them” or turn it off in Settings › "
+                "Privacy. Nobody else knows who you follow.")),
              (_("Who has access"),
               _("In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you "
                 "for, everyone who has access and your groups. When someone is waiting for your answer, a number says "
@@ -286,8 +292,8 @@ def get_topics():
              (_("Your music as covers"),
               _("“Your collection” shows your albums, your artists and your other songs. Its search finds all of them "
                 "at once, and also the songs inside the albums. It's a place to look and listen: the files are managed "
-                "in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with "
-                "“Show collection”.")),
+                "in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, "
+                "with a click on its title.")),
              (_("Your favorite songs"),
               _("Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than "
                 "one album has them on their page too. Only you can see them.")),
@@ -736,7 +742,7 @@ class HelpDialog:
             if topic_id == "soulseek":
                 # The guided tour goes inside the page, not in a bar at the top
                 tour_box = self._support_box(
-                    _("New to Digsikah?"), _("A short tour shows you where everything is, in two minutes."),
+                    _("New to Digsikah?"), _("A short tour shows you what you can do, section by section."),
                     _("Take the guided tour"), self.on_tour)
                 tour_box.set_margin_top(0)  # right under the title
                 page.append(tour_box)
@@ -919,5 +925,4 @@ class HelpDialog:
         self.application.show_report_error()
 
     def on_tour(self, *_args):
-        self.close()
         self.application.start_tour()

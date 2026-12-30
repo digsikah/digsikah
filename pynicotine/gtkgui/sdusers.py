@@ -32,6 +32,7 @@ from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
 from pynicotine.gtkgui.widgets.sdnote import Note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
+from pynicotine.gtkgui.widgets.sdpersonpicture import keep_picture
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -178,10 +179,34 @@ def unfollow(username):
 
 # What you do about a person says the same wherever you click: their profile, a menu or the list of banned users
 
+def will_be_told(username):
+    """Whether they'll know if you follow them now: another Digsikah user, unless you don't want to."""
+
+    return core.follownotices is not None and not is_following(username) and core.follownotices.can_tell(username)
+
+
+def _show_told_note(text, username):
+    """With time to change your mind: nothing is sent while the note is on show."""
+
+    def dont_tell():
+        core.follownotices.cancel(username)
+        show_note(_("%s won't be told") % username)
+
+    core.follownotices.tell(username)
+
+    if Note.current is not None:
+        Note.current.show(text, show_time=ACTION_TIME, button_label=_("Don't tell them"), callback=dont_tell)
+
+
 def follow_and_tell(username):
 
+    is_told = will_be_told(username)
     follow(username)
-    show_note(_("You now follow %s") % username)
+
+    if is_told:
+        _show_told_note(_("You now follow %s, and they'll get a notice") % username, username)
+    else:
+        show_note(_("You now follow %s") % username)
 
 
 def unfollow_and_tell(username):
@@ -191,7 +216,13 @@ def unfollow_and_tell(username):
 def set_alert_and_tell(username, notify):
 
     is_new = notify and not is_following(username)
+    is_told = is_new and will_be_told(username)
     set_alert(username, notify)
+
+    if is_told:
+        _show_told_note(
+            _("You now follow %s, and they'll know. You'll get an alert when they come online") % username, username)
+        return
 
     if is_new:
         text = _("You now follow %s, and you'll get an alert when they come online")
@@ -256,7 +287,6 @@ class UsersView:
         self.discover_page = None
         self.selected_username = None
         self.descriptions = {}      # username: description from their profile
-        self.pictures = {}          # username: picture bytes
         self._saved_num_files = {}  # username: how many files the list of theirs saved on disk has
         self._news = {}             # username: [(folder path, files, first seen)] of the last 30 days
         self._refresh_timer_id = None
@@ -488,6 +518,10 @@ class UsersView:
 
         if self.own_profile.page_id == "stats" and self.own_profile.stats_page.on_escape():
             # First, the card being dragged or the filters of Statistics
+            return True
+
+        if self.own_profile.page_id == "map" and self.own_profile.map_page.on_escape():
+            # First, the chosen country
             return True
 
         if self.own_profile.clear_search():
@@ -841,8 +875,8 @@ class UsersView:
         self.descriptions[username] = (msg.description or "").strip()
         self.person_profile.on_user_info_response(msg)
 
-        if msg.picture:
-            self.pictures[username] = msg.picture
+        if username != (core.users.login_username or config.sections["server"]["login"]):
+            keep_picture(username, msg.picture)
 
         if username == self.selected_username:
             self.queue_refresh()

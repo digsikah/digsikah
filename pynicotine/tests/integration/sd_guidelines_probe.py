@@ -124,6 +124,19 @@ def main():
                 collection_page.kind_buttons["artists"].set_active(True)
                 return
 
+            if page_id == "pictures-review":
+                # A picture that isn't right, and more pages than one
+                from pynicotine.sdartistpicture import MARKED, UNSEEN, ArtistPicture, set_list
+
+                collection_page = window.sd_users.own_profile.collection_page
+                file_names = [ArtistPicture(item.name).file_name for item in collection_page.items["artists"]]
+                set_list(UNSEEN, file_names)
+                set_list(MARKED, file_names[:1])
+                collection_page.on_review_pictures()
+                set_list(UNSEEN, ())
+                set_list(MARKED, ())
+                return
+
             if page_id == "list":
                 collection_page = window.sd_users.own_profile.collection_page
                 lists = collection_page.lists.lists
@@ -145,6 +158,20 @@ def main():
                                           size=1000, finished_at=time.time())
 
             window.sd_users.show_own_profile(page_id)
+
+        def show_large_map(country=None, is_artists=False):
+
+            from pynicotine.core import core
+            from pynicotine.sdfind import fold_text
+
+            own_profile = window.sd_users.own_profile
+            core.users.countries["someone"] = "ES"
+            core.souldigger.db.set_artist_place(fold_text("Augustus Pablo"), "JM", None, ())
+            show_collection()
+            own_profile.show("stats", direction="up")
+            own_profile.show_map()
+            own_profile.map_page.return_to_view((is_artists, country))
+            own_profile.refresh()
 
         def show_collection():
 
@@ -230,6 +257,19 @@ def main():
             dialog.set_failed("someone", "@@a\\Music\\A very long name of a folder with the whole works\\CD1", True)
             return dialog
 
+        def create_switch_source():
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdswitchsource import SwitchSourceDialog  # pylint: disable=import-outside-toplevel
+
+            path = "@@a\\Music\\A very long name of a folder with the whole works\\1 - Song.flac"
+            core.downloads.enqueue_download("someone", path, size=10, paused=True)
+            dialog = SwitchSourceDialog(
+                window.downloads, [item for item in core.downloads.transfers.values() if item.virtual_path == path])
+            dialog.responses += [(f"someone else with a long name {number}", False, 1248, 5_000_000, [(path, 10, None)])
+                                 for number in range(3)]
+            dialog.refresh_rows()
+            return dialog
+
         def create_file_properties():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
@@ -287,6 +327,23 @@ def main():
 
             return dialog
 
+        def create_album_picker(is_read=True):
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdalbumpicker import AlbumPicker
+            from pynicotine.sdcollectionitems import CollectionItem
+
+            profile = window.sd_users.own_profile
+            title = "A very long name of an album with the whole works"
+            albums = [CollectionItem((f"/none/{number}/1.flac",), f"/none/{number}", f"{title} {number}", "Someone",
+                                     False, 2000, "Jazz", number, False, "someone", "") for number in range(30)]
+            get_collection = profile.get_collection
+            profile.get_collection = lambda _on_read: {"items": (albums, []), "artists": {}, "song_titles": {}} \
+                if is_read else None
+            dialog = AlbumPicker(application, profile, [f"/none/{number}" for number in range(5)], print)
+            profile.get_collection = get_collection
+            return dialog
+
         def create_clean_tags():
 
             # pylint: disable=import-outside-toplevel
@@ -337,6 +394,8 @@ def main():
             from pynicotine.gtkgui.sdlegaldialog import ThirdPartyDialog
             from pynicotine.gtkgui.sdrenameview import NameFormatDialog
             from pynicotine.gtkgui.sdnews import WhatsNewDialog
+            from pynicotine.gtkgui.sdsignin import SignInDialog
+            from pynicotine.gtkgui.sdsignin import create_sign_out_dialog
             from pynicotine.gtkgui.sdwishdialog import WishDialog
 
             return (("message", show_message), ("three-buttons", show_three_buttons), ("notice", show_notice),
@@ -344,13 +403,18 @@ def main():
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
-                    ("clean-tags", create_clean_tags),
+                    ("clean-tags", create_clean_tags), ("album-picker", create_album_picker),
+                    ("album-picker-reading", lambda: create_album_picker(is_read=False)),
+                    ("sign-out", lambda: create_sign_out_dialog(application)),
+                    ("sign-in", lambda: SignInDialog(application)),
+                    ("sign-in-error", lambda: SignInDialog(application, invalid_password=True)),
                     ("wish-edit", show_edit_wish),
                     ("picture", show_picture_editor), ("picture-empty", lambda: show_picture_editor(is_empty=True)),
                     ("entry", show_entry), ("entry-password", lambda: show_entry(visibility=False)),
                     ("entry-lines", lambda: show_entry(multiline=True)),
                     ("entry-list", lambda: show_entry(use_second_entry=True, droplist=["One", "Two"])),
                     ("download", create_download_dialog), ("properties", create_file_properties),
+                    ("switch-source", create_switch_source),
                     ("spectrogram", create_spectrogram),
                     ("color", lambda: ColorDialog(application, "Color", "#2a9d8f", print)),
                     ("folder-name", lambda: NameFormatDialog(
@@ -396,9 +460,12 @@ def main():
         def show_followed():
             """Someone you follow, with new folders: the time and the number stand beside the name."""
 
-            from pynicotine.gtkgui import sdusers  # pylint: disable=import-outside-toplevel
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.core import core
+            from pynicotine.gtkgui import sdusers
 
             sdusers.follow("someone")
+            core.users.souldigger_users.add("someone")  # with our logo beside the name
             database = sdusers.get_database()
 
             for day, folders in ((2, {"music\\Old": 5}), (0, {"music\\Old": 5, "music\\New": 9})):
@@ -431,9 +498,13 @@ def main():
             ("profile", lambda: show_own_profile("profile")),
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
+            ("statistics-map", show_large_map),
+            ("statistics-map-country", lambda: show_large_map(country="ES")),
+            ("statistics-map-artists", lambda: show_large_map("JM", is_artists=True)),
             ("collection-listened", show_played),
             ("collection", lambda: show_own_profile("collection")),
             ("artists", lambda: show_own_profile("artists")),
+            ("pictures-review", lambda: show_own_profile("pictures-review")),
             ("album", lambda: show_own_profile("album")),
             ("list", lambda: show_own_profile("list")),
             ("list-add-songs", lambda: get_album_page().add_button.emit("clicked")),
@@ -467,13 +538,19 @@ def main():
             yield f"help-{topic_id}", lambda topic_id=topic_id: application.show_help(topic_id)
 
         yield "tour", lambda: (window.change_main_page(window.downloads_page), application.start_tour())
-        yield "tour-2", lambda: application.sd_tour.on_next()
-        yield "tour-3", lambda: application.sd_tour.on_next()
+
+        for number in range(2, 7):
+            yield f"tour-{number}", lambda: application.sd_tour.on_next()
 
         for name, create in get_dialogs():
             yield f"dialog-{name}", lambda create=create: show_dialog(create)
 
-        yield "wizard", lambda: (close_dialogs(), application.on_fast_configure())
+        # The assistant is only for the first time, with no account yet
+        yield "wizard", lambda: (close_dialogs(), config.sections["server"].update(login=""),
+                                 application.on_fast_configure())
+
+        for step in range(1, 4):
+            yield f"wizard-{step + 1}", lambda step=step: application.fast_configure.set_step(step)
 
     original_init = mainwindow.MainWindow.__init__
 

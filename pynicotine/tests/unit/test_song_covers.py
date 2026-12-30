@@ -8,6 +8,7 @@ import tempfile
 
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 import gi
 
@@ -110,3 +111,60 @@ class SongCoversTest(TestCase):
 
             image = sdstatsdata._read_cover(album, asked_size)[0]  # pylint: disable=protected-access
             self.assertEqual((image.get_width(), image.get_height()), (expected_size, expected_size))
+
+
+class ForgetCoversTest(TestCase):
+    """After a minute without moving, the covers that are out of sight leave the memory."""
+
+    # pylint: disable=protected-access
+
+    def setUp(self):
+
+        self.loader = sdstatsdata.CoverLoader(max_covers=100)
+        self.addCleanup(self._stop_timer)
+        self.loader._last_time = 1000
+
+        for index in range(60):
+            pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 4, 4)
+            pixbuf.fill(index << 8)
+            self.loader._on_read(index, (pixbuf,), index // 2)
+
+        self.loader._on_read("without", None, None)
+
+    @staticmethod
+    def _stop_timer():
+
+        if sdstatsdata.CoverLoader._quiet_timer_id is not None:
+            sdstatsdata.GLib.source_remove(sdstatsdata.CoverLoader._quiet_timer_id)
+            sdstatsdata.CoverLoader._quiet_timer_id = None
+
+    def _wait(self, seconds):
+        """Whether it looks again later."""
+
+        with (patch.object(sdstatsdata.time, "monotonic", return_value=1000 + seconds),
+              patch.object(sdstatsdata.CoverLoader, "loaders", [self.loader])):
+            return sdstatsdata.CoverLoader._forget_quiet()
+
+    def test_the_newest_stay(self):
+
+        self.assertIsNotNone(sdstatsdata.CoverLoader._quiet_timer_id)
+
+        self.assertTrue(self._wait(30))
+        self.assertEqual(len(self.loader._covers), 61)
+
+        self._stop_timer()
+        self.assertFalse(self._wait(61))
+        self.assertIsNone(sdstatsdata.CoverLoader._quiet_timer_id)
+        self.assertEqual(list(self.loader._covers), [*range(20, 60), "without"])
+
+        # Two that are the same are still known to be, and two that aren't
+        self.assertTrue(self.loader.is_same_cover(0, 1))
+        self.assertFalse(self.loader.is_same_cover(0, 2))
+
+    def test_what_shows_keeps_its_image(self):
+
+        shown_texture = self.loader._covers[0][0]
+        self._stop_timer()
+        self._wait(61)
+        self.assertNotIn(0, self.loader._covers)
+        self.assertEqual(shown_texture.get_width(), 4)

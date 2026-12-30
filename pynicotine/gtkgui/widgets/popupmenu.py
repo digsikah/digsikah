@@ -27,6 +27,8 @@ from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import show_error_note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.i18n import elide_before_name
 from pynicotine.slskmessages import UserStatus
@@ -1088,8 +1090,42 @@ def popup_menu_at(widget, model, pos_x=None, pos_y=None):
         rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
         popover.set_pointing_to(rectangle)
 
-    popover.connect("closed", lambda popover: idle_add(popover.unparent))
+    marked = _get_marked_widget(widget)
+
+    def on_closed(popover):
+        remove_css_class(marked, "sd-menu-open")
+        idle_add(popover.unparent)
+
+    popover.connect("closed", on_closed)
     popover.popup()
+    # Under the menu, that covers part of it and takes the pointer, you still see what it's about
+    add_css_class(marked, "sd-menu-open")
+
+
+def _get_marked_widget(widget):
+    """The row a menu is about, or the widget itself if it's a button or isn't in a list."""
+
+    row = widget
+
+    while row is not None and not isinstance(row, Gtk.Button):
+        if row.get_css_name() == "row":
+            return row
+
+        row = row.get_parent()
+
+    return widget
+
+
+def join_sections(*sections):
+    """A Gio.Menu with a line between its parts; the empty ones are left out."""
+
+    menu = Gio.Menu()
+
+    for section in sections:
+        if section.get_n_items():
+            menu.append_section(None, section)
+
+    return menu
 
 
 def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab_name=None, first_section=None):

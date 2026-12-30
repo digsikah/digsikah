@@ -682,7 +682,7 @@ class Transfers:
 
     def _save_transfers_callback(self, file_handle) -> None:
 
-        # Dump every transfer to the file individually to avoid large memory usage
+        # Dump every transfer individually to avoid large memory usage
         json_encoder = json.JSONEncoder(
             check_circular=False, ensure_ascii=False, default=lambda attributes: attributes.serialize()
         )

@@ -286,6 +286,7 @@ class Board(Gtk.Widget):
         self._tick_id = None
         self._drag = None          # {"card_id", "x", "y", "start_x", "start_y", "width", "height", "order", "over"}
         self._pressed_id = None
+        self._pressed = None       # what was under the pointer. While it's held, GTK only looks at the cursor of this
         self._menu_popover = None  # the last menu opened
         self._menu_place = None    # (card id, its right edge and top when it began to move, offset of the menu)
 
@@ -802,6 +803,7 @@ class Board(Gtk.Widget):
             if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()) and not self._is_on_control(
                     self.cards[card_id], pos_x, pos_y):
                 self._pressed_id = card_id
+                self._pressed = self.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
                 return
 
         gesture.set_state(Gtk.EventSequenceState.DENIED)
@@ -827,6 +829,10 @@ class Board(Gtk.Widget):
             self._slot.set_visible(True)
             card.add_css_class("sd-lifted")
             card.header.set_cursor(get_grab_cursor(is_grabbing=True))
+
+            if self._pressed is not None:
+                self._pressed.set_cursor(get_grab_cursor(is_grabbing=True))
+
             self._start_ticking()
 
         self._drag["x"] = self._drag["start_x"] + offset_x
@@ -908,6 +914,11 @@ class Board(Gtk.Widget):
 
         card = self.cards[self._drag["card_id"]]
         card.remove_css_class("sd-lifted")
+
+        if self._pressed is not None:
+            self._pressed.set_cursor(None)
+            self._pressed = None
+
         card.header.set_cursor(get_grab_cursor())
         self._drag = None
         self._slot.set_visible(False)

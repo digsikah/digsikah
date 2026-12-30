@@ -4,11 +4,10 @@
 """Activity: the page behind the bell. What happened to you in the last 30 days, day by day, with what you can do about
 each thing. History is another thing: every file that went up or down."""
 
-import os
+import time
 
 from functools import partial
 from html import escape
-from html import unescape
 
 from gi.repository import Gio
 from gi.repository import GLib
@@ -17,27 +16,26 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.sdactivitytile import ActivityTiles
 from pynicotine.gtkgui.sdbell import get_refused_songs
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import GAP
-from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import selector_bar
 from pynicotine.gtkgui.sdopen import show_in_shares
 from pynicotine.gtkgui.sdopen import show_own_album
-from pynicotine.gtkgui.sdstatsdata import CoverLoader
-from pynicotine.gtkgui.sdstatspage import Cover
-from pynicotine.gtkgui.sdstatspage import LooseSong
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.widgets.sdclamp import StickyColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -45,17 +43,18 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_day_heading
+from pynicotine.sddates import format_long_day_month
 from pynicotine.sddates import format_time_ago
 from pynicotine.sddates import get_days_ago
-from pynicotine.sdquality import unpack_quality
+from pynicotine.sddates import get_weekday_name
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.utils import humanize
 
 CONTENT_WIDTH = 1000
-DENIED_WIDTH = 360           # as the side panels
-SIDE_BY_SIDE_WIDTH = 860     # with less, one column
-COVER_SIZE = 40
-MAX_DENIED = 5               # the last ones: they matter least, and History has them all
+DAY_WIDTH = 128
+SIDE_BY_SIDE_WIDTH = 760     # with less, each day goes above its box
+TILE_SIZE = 40
+MAX_NAMES = 4                # of the people of a day without uploads. History has them all
 NUM_FIRST_ROWS = 20          # more than fit in the window. The rest come a few at a time, without holding it up
 NUM_NEXT_ROWS = 4
 
@@ -63,8 +62,9 @@ FILTERS = {
     "all": None,
     "downloads": {"done", "wish_done", "check", "disk"},
     "wishes": {"wish", "wish_done", "music"},
-    "users": {"request", "locked_download", "access_granted", "pm"}
+    "users": {"request", "locked_download", "access_granted", "pm", "follow", "leech"}
 }
+PERSON_KINDS = {"request", "locked_download", "access_granted", "pm", "follow"}
 
 
 def sync_list(list_box, rows):
@@ -109,29 +109,26 @@ class ActivityPage:
         self.window = bell.window
         self.filter_id = "all"
         self.fill_id = None
-        self.albums = {}        # folder: (username, what its quality is read from, one of its songs)
-        self.covers = CoverLoader(size=COVER_SIZE * 2)
+        self.is_side_by_side = True
+        self.tiles = ActivityTiles(TILE_SIZE, bell.ICONS)
         self.is_filled = False
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, margin_start=EDGE, margin_end=EDGE,
                               hexpand=True, vexpand=True)
         self.widget.append(Clamp(self._create_toolbar(), CONTENT_WIDTH))
 
-        self.days_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, hexpand=True)
-        self.denied_card = self._create_denied_card()
-        self.columns = Gtk.Box(spacing=GAP, hexpand=True, valign=Gtk.Align.START, margin_bottom=GAP)
-        self.main_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, hexpand=True)
+        # One column: everything in the order it happened, as an agenda
         self.empty_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(self.empty_card, "sd-card")
         add_css_class(self.empty_card, "sd-activity-empty")
-        self.main_column.append(self.empty_card)
-        self.main_column.append(self.days_box)
-        self.columns.append(self.main_column)
-        self.columns.append(self.denied_card)
+        self.days_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, hexpand=True)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.START, margin_bottom=GAP)
+        content.append(self.empty_card)
+        content.append(self.days_box)
         self.filter_buttons["all"].set_active(True)
 
         self.scrolled = Gtk.ScrolledWindow(
-            child=Clamp(AdaptiveWidth(self.columns, 480, self.on_width), CONTENT_WIDTH),
+            child=Clamp(AdaptiveWidth(content, 480, self.on_width), CONTENT_WIDTH),
             hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
         self.widget.append(self.scrolled)
         self.widget.connect("map", self.on_map)
@@ -163,61 +160,67 @@ class ActivityPage:
         return toolbar
 
     @staticmethod
-    def _create_card(title):
-        """Returns (card, header, list): a box as those of the other pages, with rows that are clicked whole."""
+    def _create_day_title(timestamp):
 
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.START)
+        title = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        date = time.localtime(timestamp)
+        name = format_day_heading(timestamp) if get_days_ago(timestamp) < 2 else get_weekday_name(date.tm_wday)
+        title.append(new_label(name, css_classes=("sd-activity-day",)))
+        title.append(new_label(format_long_day_month(date.tm_mday, date.tm_mon - 1), css_classes=("sd-t2", "sd-small")))
+        return title
+
+    def _create_day(self, timestamp):
+        """The day on the left, in sight while its box goes by, and on the right the box with what happened."""
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(card, "sd-card")
-        add_css_class(card, "sd-headed")
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
         add_css_class(list_box, "sd-activity-list")
-        card.append(list_box)
-        header, label = card_header(card, title)
-        card.sd_title = label
-        return card, header, list_box
-
-    def _create_denied_card(self):
-
-        card, header, self.denied_list = self._create_card(_("Uploads denied"))
-        card.set_size_request(DENIED_WIDTH, -1)
-        card.set_hexpand(False)  # or its labels would make it take half of the space there is left
-        self.denied_note = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
-        header.append(self.denied_note)
-        self.denied_list.connect("row-activated", self.on_row_activated)
-
-        button = Gtk.Button(label=_("Show them all"), halign=Gtk.Align.END, margin_end=16, margin_top=4,
-                            margin_bottom=16)
-        button.connect("clicked", self.on_show_denied_history)
-        card.append(button)
-        return card
-
-    def _create_day(self, _data):
-
-        card, _header, list_box = self._create_card("")
-        card.sd_list = list_box
+        list_box.set_header_func(self._set_line)
         list_box.connect("row-activated", self.on_row_activated)
-        return card
+        set_name(list_box, format_day_heading(timestamp))
+        card.append(list_box)
 
-    def _create_row(self, data):
+        # Level with the first line of its box
+        title = self._create_day_title(timestamp)
+        title.set_margin_top(8)
+        title.set_size_request(DAY_WIDTH, -1)
+        side_title = StickyColumn(title, self.scrolled)
+        side_title.set_halign(Gtk.Align.START)
 
-        item, _text = data
+        # Not in a box side by side: it asks how wide each thing is for a height, and the texts in several lines were
+        # left without room
+        beside = Gtk.Overlay(child=card)
+        beside.add_overlay(side_title)
+
+        day = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        day.sd_top_title, day.sd_side_title, day.sd_card = self._create_day_title(timestamp), side_title, card
+        day.sd_list = list_box
+        day.append(day.sd_top_title)
+        day.append(beside)
+        self._arrange_day(day)
+        return day
+
+    def _arrange_day(self, day):
+
+        day.sd_top_title.set_visible(not self.is_side_by_side)
+        day.sd_side_title.set_visible(self.is_side_by_side)
+        day.sd_card.set_margin_start(DAY_WIDTH + 16 if self.is_side_by_side else 0)
+
+    def _set_line(self, row, previous_row):
+
+        if previous_row is None:
+            row.set_header(None)
+
+        elif row.get_header() is None:
+            row.set_header(self.tiles.create_line())
+
+    def _create_row(self, item):
+
         kind = item["kind"]
         content = Gtk.Box(spacing=12)
 
-        if kind == "done":
-            tile = Cover(COVER_SIZE)
-            tile.set_valign(Gtk.Align.CENTER)
-            self._show_cover(tile, item)
-        else:
-            tile = Gtk.CenterBox(valign=Gtk.Align.CENTER)
-            add_css_class(tile, "sd-activity-tile")
-            icon = Gtk.Image(icon_name=self.bell.ICONS.get(kind, "sd-info-symbolic"))
-            add_css_class(icon, "sd-t2")
-            tile.set_center_widget(icon)
-
-        dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
-        lead = Gtk.Overlay(child=tile, valign=Gtk.Align.CENTER)
-        lead.add_overlay(dot)
+        lead, dot = self.tiles.create(item)
         content.append(lead)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
@@ -231,54 +234,31 @@ class ActivityPage:
         texts.append(readable_text(detail) if is_sentence else full_text_when_cut(detail))
         content.append(texts)
 
-        when = Gtk.Label(xalign=1, width_chars=11)
+        # As wide as the longest one, so the buttons before it are in a column
+        when = Gtk.Label(xalign=1, width_chars=len(format_time_ago(time.time() - 59 * 60)))
         add_css_class(when, "sd-t3")
         add_css_class(when, "sd-small")
 
         row = Gtk.ListBoxRow(child=content)
         add_css_class(row, "sd-activity-page-row")
-        action_text = self._get_action_text(item)
 
-        if kind in FILTERS["users"]:
+        if kind in PERSON_KINDS:
             add_person_menu(row, self.window.application, lambda: self._get_username(item))
 
         elif kind in {"done", "wish_done"}:
             add_context_click(row, partial(self._popup_album_menu, row, item["data"].get("path")))
 
+        action_text = {"request": _("Reply"), "wish": _("Open"), "access_granted": _("Download"), "pm": _("Open"),
+                       "leech": _("Open")}.get(kind)
+        row.sd_button = None
+
         if action_text:
-            button = Gtk.Button(label=action_text, valign=Gtk.Align.CENTER)
-            button.connect("clicked", lambda *_args: self.open_row(row))
-            content.append(button)
+            row.sd_button = Gtk.Button(label=action_text, valign=Gtk.Align.CENTER)
+            row.sd_button.connect("clicked", lambda *_args: self.open_row(row))
+            content.append(row.sd_button)
 
         content.append(when)
         row.sd_title, row.sd_detail, row.sd_when, row.sd_dot = title, detail, when, dot
-        return row
-
-    def _create_person(self, _data):
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        line = Gtk.Box(spacing=8)
-        title = full_text_when_cut(new_label(css_classes=("sd-body",), hexpand=True))
-        when = new_label(css_classes=("sd-t3", "sd-small"), ellipsize=False)
-        title.set_valign(Gtk.Align.BASELINE_FILL)
-        when.set_valign(Gtk.Align.BASELINE_FILL)
-        line.append(title)
-        line.append(when)
-        content.append(line)
-
-        line = Gtk.Box(spacing=4)
-        detail = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        detail.set_max_width_chars(36)  # a long title doesn't make the box wider
-        more = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
-        line.append(detail)
-        line.append(more)
-        content.append(line)
-
-        row = Gtk.ListBoxRow(child=content, tooltip_text=_("Open their profile"))
-        add_css_class(row, "sd-activity-page-row")
-        row.sd_title, row.sd_detail, row.sd_when, row.sd_more, row.sd_dot = title, detail, when, more, None
-        row.sd_username = None
-        add_person_menu(row, self.window.application, lambda: row.sd_username)
         return row
 
     def _popup_album_menu(self, row, folder_path, pos_x, pos_y):
@@ -307,152 +287,137 @@ class ActivityPage:
         popup_menu_at(row, menu, pos_x, pos_y)
         return True
 
-    @staticmethod
-    def _get_username(item):
+    def _get_username(self, item):
         """Whose the notice is. One about a request only says which one."""
 
         if item["kind"] != "request":
             return item["data"].get("user")
 
-        if core.souldigger is None or core.souldigger.db is None:
-            return None
-
-        request = core.souldigger.db.get_access_request(item["data"].get("request_id", -1))
+        request = self.bell.get_request(item)
         return request["username"] if request is not None else None
 
     # What each row says #
 
-    def _get_action_text(self, item):
-        """The button of what waits for you to do something."""
-
-        if item["kind"] == "request":
-            return _("Reply") if self.bell.is_waiting(item) else None
-
-        return {"wish": _("Open"), "access_granted": _("Download")}.get(item["kind"])
-
-    def _get_row_text(self, item, text):
+    def _get_row_text(self, item):
         """(markup, detail). The bell's own words, with what fits here and not there."""
 
         kind = item["kind"]
         data = item["data"]
-        markup, line, _action = text
 
-        if kind == "done":
-            num_songs = data.get("num_songs", 0)
+        def bold(text):
+            return f"<span weight='600'>{escape(str(text))}</span>"
 
-            if data.get("is_album"):
-                parts = [_("Album finished")]
+        def quoted(text):
+            return escape(_("“%s”") % text)
 
-                if num_songs:
-                    parts.append(ngettext("%(num)s song", "%(num)s songs", num_songs) % {"num": humanize(num_songs)})
-
-            elif num_songs == 1:
-                parts = [_("Song downloaded")]
-
-            elif num_songs:
-                parts = [ngettext("%(num)s song downloaded", "%(num)s songs downloaded", num_songs) % {
-                    "num": humanize(num_songs)}]
-
-            else:
-                parts = [_("Download finished")]
-
-            username, files, _song = self._get_album(item)
-
-            if files:
-                quality = format_album_quality(get_album_quality(files))
-
-                if quality:
-                    parts.append(quality)
-
-            if username:
-                parts.append(username)
-
-            return f"<span weight='600'>{escape(data.get('title') or data.get('folder', ''))}</span>", " · ".join(parts)
-
-        if kind == "wish" and data.get("users"):
-            wish = f"<span weight='600'>{escape(data.get('label') or data.get('query', ''))}</span>"
-            num_users = data["users"]
-            return (_("Wish found: %s") % wish,
-                    ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users))
+        if (request := self.bell.get_request(item)) is not None:
+            text = (_("%(user)s asks you for access to %(item)s") if request["state"] == "pending"
+                    else _("%(user)s asked you for access to %(item)s"))
+            return text % {"user": bold(request["username"]),
+                           "item": quoted(self.bell.get_request_title(item, request))}, self._get_request_state(request)
 
         if kind == "access_granted":
-            return markup, _("You can download it now")
+            return _("%(user)s unlocked %(folder)s for you") % {
+                "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))
+            }, _("You can download it now")
 
-        if kind == "request" and core.souldigger is not None and core.souldigger.db is not None:
-            request = core.souldigger.db.get_access_request(data.get("request_id", -1))
+        name, detail = self.bell.get_short_text(item)
 
-            if request is not None and request["message"]:
-                return markup, " ".join(request["message"].split())
+        if kind == "wish" and (num_users := data.get("users")):
+            return (_("Wish found: %s") % bold(name),
+                    ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users))
 
-        if kind in {"disk", "backup", "data"}:
-            markup, _separator, sentence = markup.partition("\n")
-            return markup, unescape(sentence)
+        if kind == "done":
+            parts = [detail]
+            num_songs = data.get("num_songs", 0)
 
-        # "5 minutes ago · open the conversation": here the time has its own column
-        return markup, as_line_start(line.partition(" · ")[2])
+            if data.get("is_album") and num_songs:
+                parts.append(ngettext("%(num)s song", "%(num)s songs", num_songs) % {"num": humanize(num_songs)})
 
-    def _get_album(self, item):
-        return self.albums.get(item["data"].get("path", "").rstrip("\\/"), (None, (), ""))
+            username, files, _song = self.tiles.get_album(item)
 
-    def _show_cover(self, cover, item):
+            if files:
+                parts.append(format_album_quality(get_album_quality(files)))
 
-        folder_path = item["data"].get("path", "")
-        _username, _files, song_path = self._get_album(item)
+            parts.append(username)
+            detail = " · ".join(part for part in parts if part)
 
-        if not item["data"].get("is_album"):
-            cover.set_icon_name("sd-music-note-symbolic")
+        return bold(name), detail
 
-        if folder_path:
-            cover.show_album(("activity", folder_path), LooseSong("", "", (folder_path,), song_path), self.covers)
+    @staticmethod
+    def _get_request_state(request):
+        """What they told you, while it waits, or what you answered."""
 
-    def _read_albums(self):
-        """Who each folder came from and in what quality. Only the history knows it, not the notice."""
+        if request["state"] == "pending":
+            return " ".join((request["message"] or "").split()) or _("Waiting for your answer")
 
-        self.albums = {}
+        if request["state"] == "expired":
+            return _("You didn't answer in time")
 
-        if core.activity is None or core.activity.db is None:
-            return
+        results = {row["result"] for row in core.souldigger.db.get_access_request_items(request["id"])}
 
-        for row in core.activity.db.get_recent_download_paths():
-            folder_path = os.path.dirname(row["local_path"])
-            username, files, song_path = self.albums.get(folder_path, (row["username"], [], row["local_path"]))
-            files.append((os.path.basename(row["local_path"]), unpack_quality(row["quality"])))
-            # From several people: nobody in particular
-            self.albums[folder_path] = (username if username == row["username"] else None, files, song_path)
+        if results == {"granted"}:
+            return _("You gave them access")
+
+        return _("You gave them access to a part") if "granted" in results else _("You didn't give them access")
+
+    @staticmethod
+    def _get_denied_text(items):
+        """(markup, detail) of the uploads denied of a day: to whom, or to only one, what they wanted."""
+
+        def bold(text):
+            return f"<span weight='600'>{escape(text)}</span>"
+
+        names = list(dict.fromkeys(item["data"].get("user", "") for item in items))
+
+        if len(names) > 1:
+            who = ngettext("%(num)s user", "%(num)s users", len(names)) % {"num": humanize(len(names))}
+        else:
+            who = names[0]
+            num_files = items[0]["data"].get("files", 0)
+            names = get_refused_songs(who, items[0]["time"]) or [as_line_start(
+                ngettext("shares %(num)s file", "shares %(num)s files", num_files) % {"num": humanize(num_files)})]
+
+        detail = ", ".join(names[:MAX_NAMES])
+
+        if len(names) > MAX_NAMES:
+            detail += " " + _("and %s more") % humanize(len(names) - MAX_NAMES)
+
+        return escape(_("Uploads denied to %s")) % bold(who), detail
 
     @staticmethod
     def _get_when(timestamp):
         """Under the name of its day, the hour is enough."""
         return as_line_start(format_time_ago(timestamp)) if get_days_ago(timestamp) == 0 else format_clock(timestamp)
 
-    def _update_row(self, row, data):
+    def _update_row(self, row, item):
 
-        item, text = data
-        markup, detail = self._get_row_text(item, text)
-        row.sd_item_ids = {item["id"]}
+        self._set_row(row, item, *self._get_row_text(item))
+        row.sd_item_ids = self.bell.get_ids(item)
+
+        if row.sd_button is not None:
+            row.sd_button.set_visible(self.bell.is_waiting(item))
+
+        self._set_seen(row, item["seen"])
+
+    def _update_denied(self, row, items):
+
+        markup, detail = self._get_denied_text(items)
+        self._set_row(row, items[0], markup, detail)
+        row.sd_item_ids = {item["id"] for item in items}
+        num_people = len({item["data"].get("user") for item in items})
+        row.sd_button.set_label(ngettext("Show it", "Show them", num_people))
+        # Seeing them is all there is to do: without a dot
+        self._set_seen(row, True)
+
+    def _set_row(self, row, item, markup, detail):
+
         row.sd_kind = item["kind"]
+        row.sd_action = self.bell.get_action(item)
         row.set_visible(self._is_shown(row))
-        row.sd_action = text[2]
         row.sd_title.set_markup(markup)
         row.sd_detail.set_text(detail)
         row.sd_detail.set_visible(bool(detail))
-        row.sd_when.set_text(self._get_when(item["time"]))
-        self._set_seen(row, item["seen"])
-
-    def _update_person(self, row, data):
-
-        item, songs = data
-        username = row.sd_username = item["data"].get("user", "")
-        num_files = item["data"].get("files", 0)
-        num_more = len(songs) - 1
-        row.sd_item_ids = {item["id"], *item.get("also_ids", ())}
-        row.sd_action = lambda: self.bell.show_person(username)
-        row.sd_title.set_text(username)
-        row.sd_detail.set_text(songs[0] if songs else as_line_start(
-            ngettext("shares %(num)s file", "shares %(num)s files", num_files) % {"num": humanize(num_files)}))
-        row.sd_more.set_text(_("and %s more") % humanize(num_more) if num_more > 0 else "")
-        row.sd_more.set_visible(num_more > 0)
-        row.sd_detail.set_hexpand(num_more <= 0)
         row.sd_when.set_text(self._get_when(item["time"]))
 
     @staticmethod
@@ -511,21 +476,31 @@ class ActivityPage:
         if not self.widget.get_mapped() or core.activity is None:
             return
 
-        seen_ids = {item["id"] for item in core.activity.get_items() if item["seen"]}
+        items = self.bell.get_items()
+        seen_ids = {item["id"] for item in items if item["seen"]}
 
         for row in self._get_rows():
-            self._set_seen(row, seen_ids.issuperset(row.sd_item_ids))
+            if row.sd_kind == "leech":
+                continue
 
-        self._update_read_button(core.activity.get_items())
+            is_seen = seen_ids.issuperset(row.sd_item_ids)
+            self._set_seen(row, is_seen)
+
+            if is_seen and row.sd_kind in {"wish", "access_granted"}:
+                row.sd_button.set_visible(False)
+
+        self._update_read_button(items)
 
     def on_width(self, width):
 
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
-        is_wide = width >= SIDE_BY_SIDE_WIDTH * get_ui_scale()
-        orientation = Gtk.Orientation.HORIZONTAL if is_wide else Gtk.Orientation.VERTICAL
+        is_side_by_side = width >= SIDE_BY_SIDE_WIDTH * get_ui_scale()
 
-        if self.columns.get_orientation() != orientation:
-            self.columns.set_orientation(orientation)
+        if is_side_by_side != self.is_side_by_side:
+            self.is_side_by_side = is_side_by_side
+
+            for day in self.days_box:
+                self._arrange_day(day)
 
     def _get_rows(self):
 
@@ -537,7 +512,7 @@ class ActivityPage:
                 index += 1
 
     def _update_read_button(self, items):
-        self.read_button.set_sensitive(any(not item["seen"] for item in items))
+        self.read_button.set_sensitive(self.bell.has_unseen(items))
 
     def refresh(self):
 
@@ -545,18 +520,15 @@ class ActivityPage:
             GLib.source_remove(self.fill_id)
             self.fill_id = None
 
-        items = core.activity.get_items() if core.activity is not None else []
-        self._read_albums()
+        items = self.bell.get_items()
+        self.tiles.read_albums()
         self._update_read_button(items)
-        self._fill_denied([item for item in items if item["kind"] == "leech"])
-
         days = {}
 
         for item in items:
-            text = self.bell.get_item_text(item) if item["kind"] != "leech" else None
-
-            if text is not None:
-                days.setdefault(format_day_heading(item["time"]), []).append((item, text))
+            if self.bell.get_action(item) is not None:
+                rows, denied = days.setdefault(format_day_heading(item["time"]), ([], []))
+                (denied if item["kind"] == "leech" else rows).append(item)
 
         self._forget_days(days)
         filling = self._fill_days(days)
@@ -591,51 +563,25 @@ class ActivityPage:
         cards = {card.sd_key: card for card in self.days_box}
         previous = None
 
-        for day, group in days.items():
+        for day, (rows, denied) in days.items():
             card = cards.get(day)
 
             if card is None:
-                card = self._create_day(None)
+                card = self._create_day((rows or denied)[0]["time"])
                 card.sd_key = day
-                card.sd_title.set_text(day)
                 self.days_box.insert_child_after(card, previous)
 
             elif card.get_prev_sibling() is not previous:
                 self.days_box.reorder_child_after(card, previous)
 
             previous = card
-            # Another key once it's answered: its button goes away
-            yield from sync_list(card.sd_list, [
-                ((item["id"], self._get_action_text(item)), self._create_row, self._update_row, (item, text))
-                for item, text in group])
+            rows = [((item["id"],), self._create_row, self._update_row, item) for item in rows]
 
-    def _fill_denied(self, items):
+            if denied:
+                # At the end: they pile up and matter least
+                rows.append((("denied",), lambda items: self._create_row(items[0]), self._update_denied, denied))
 
-        self.denied_card.set_visible(bool(items))
-
-        if not items:
-            return
-
-        day = format_day_heading(items[0]["time"])
-        people = {}
-
-        for item in items:
-            if format_day_heading(item["time"]) != day:
-                break
-
-            if (username := item["data"].get("user")) in people:
-                people[username].setdefault("also_ids", []).append(item["id"])
-            else:
-                people[username] = item
-
-        num_people = ngettext("%(num)s user", "%(num)s users", len(people)) % {"num": humanize(len(people))}
-        self.denied_note.set_text(f"{day} · {num_people}")
-
-        for _new_row in sync_list(self.denied_list, [
-                (item["id"], self._create_person, self._update_person,
-                 (item, get_refused_songs(item["data"].get("user", ""), item["time"])))
-                for item in list(people.values())[:MAX_DENIED]]):
-            pass
+            yield from sync_list(card.sd_list, rows)
 
     def on_filter(self, _button, filter_id):
 
@@ -683,14 +629,10 @@ class ActivityPage:
     def on_row_activated(self, _list_box, row):
         self.open_row(row)
 
-    @staticmethod
-    def open_row(row):
+    def open_row(self, row):
 
-        if core.activity is not None and not getattr(row, "sd_is_seen", True):
-            core.activity.mark_seen(row.sd_item_ids)
+        if not getattr(row, "sd_is_seen", True):
+            self.bell.mark_seen(row.sd_item_ids)
 
         if row.sd_action is not None:
             row.sd_action()
-
-    def on_show_denied_history(self, *_args):
-        self.bell.show_denied()

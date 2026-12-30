@@ -114,6 +114,8 @@
 
     /* Shadows */
     --sd-e1: 0 8px 16px rgba(0, 0, 0, 0.14);
+    --sd-tip: color-mix(in srgb, var(--sd-wash) 22%, var(--sd-fly));
+    --sd-tip-shadow: 0 2px 6px rgba(0, 0, 0, 0.07), 0 10px 28px rgba(0, 0, 0, 0.13);
     --sd-e2: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
 
     /* Fonts (the code overrides them for the chosen size) */
@@ -206,6 +208,8 @@
         --sd-me-letter: color-mix(in srgb, var(--sd-accent) 35%, var(--sd-t00));
 
         --sd-e1: 0 8px 16px rgba(0, 0, 0, 0.26);
+        --sd-tip: color-mix(in srgb, var(--sd-accent) 20%, var(--sd-fly));
+        --sd-tip-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 10px 28px rgba(0, 0, 0, 0.28);
         --sd-e2: 0 32px 64px rgba(0, 0, 0, 0.37), 0 2px 21px rgba(0, 0, 0, 0.32);
     }
 }
@@ -1776,11 +1780,9 @@ label.sd-cell-tag {
 columnview > listview > row > cell.sd-group-row:first-child label.sd-cell-tag { font-weight: normal; }
 image.sd-cell-tag-icon { -gtk-icon-size: 12px; color: var(--sd-accent); margin-left: 4px; }
 
-/* Temporary notice with Undo, about 6 s, with a bar that empties */
+/* Temporary notice with Undo, about 6 s, with a line that empties (sdcountdown.py) */
 .sd-undo-bar { background-color: var(--sd-card); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sd-card-stroke); min-height: 40px; }
-.sd-undo-bar > box { min-height: 38px; }
-progressbar.sd-undo-progress > trough { min-height: 2px; background: transparent; }
-progressbar.sd-undo-progress > trough > progress { min-height: 2px; border-radius: 0 0 0 4px; background-color: var(--sd-accent); }
+.sd-undo-bar .sd-countdown-line { min-height: 1px; color: var(--sd-accent); }
 button.sd-undo-button { color: var(--sd-accent); font-weight: 600; }
 
 /* Stuck queue notice */
@@ -1814,25 +1816,30 @@ list.sd-wish-sources { background-color: transparent; }
 .sd-bell-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); margin-top: 1px; margin-right: 0; }
 /* The air at the end is in the list: a long one is cut at the edge of the flyout, not before it */
 popover.sd-activity-popover > contents { padding: 0; }
-button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
+button.sd-activity-item { padding: 8px 12px; border-radius: 4px; font-weight: 400; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
+.sd-activity-item .sd-activity-title { font-weight: 600; }
+.sd-activity-group { padding: 4px 12px; }
+.sd-activity-item + .sd-activity-group { margin-top: 8px; }
+/* The lines of the panel and of its page, all of them of the same tone. Between two notices, from their text on */
+separator.sd-activity-line { min-height: 1px; margin: 0; background-color: color-mix(in srgb, currentColor 14%, transparent); }
 .sd-unseen-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); }
-/* On the corner of the icon, as the bell's own dot, with a ring in the colour of the row so it doesn't touch the lines */
+/* On the corner of the tile, as the bell's own dot, with a ring in the colour of the row so it doesn't touch it */
 .sd-activity-item .sd-unseen-dot { margin: -2px -2px 0 0; box-shadow: 0 0 0 1.5px var(--sd-fly); }
 .sd-activity-item:hover .sd-unseen-dot { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sd-t00) 6%, var(--sd-fly)); }
-.sd-seen-dot { min-width: 6px; min-height: 6px; }
-/* The title is 12/16 (Fluent Caption), like the grey line under it, and the chevron is centred on its first line */
-.sd-activity-item .sd-activity-title { line-height: 16px; }
-.sd-activity-item .sd-activity-cell { min-height: 16px; }
-button.sd-activity-all { min-height: 32px; border-radius: 4px; font-weight: 400; }
 
 /* Activity, the page behind the bell */
 list.sd-activity-list { background: none; padding: 4px; }
-row.sd-activity-page-row { border-radius: 4px; padding: 8px 12px; }  /* 4 + 12: the text under the title of its box */
+row.sd-activity-page-row { border-radius: 4px; padding: 8px 12px; }
 row.sd-activity-page-row:hover { background-color: var(--sd-hover); }
-.sd-activity-tile { min-width: 40px; min-height: 40px; border-radius: 4px; background-color: var(--sd-inset); }
-.sd-activity-page-row .sd-stats-cover > image { -gtk-icon-size: 16px; color: var(--sd-t2); }  /* as in the tiles */
-.sd-activity-page-row .sd-unseen-dot { margin: -2px -2px 0 0; }
+.sd-activity-day { font-size: var(--sd-fs-large); font-weight: 600; }
+.sd-activity-tile { border-radius: 4px; background-color: var(--sd-inset); }
+/* What locks have on their right (the shield, the open shackle) took them off the centre */
+.sd-activity-lock { -gtk-icon-transform: translateX(-1px); }
+.sd-activity-item .sd-stats-cover, .sd-activity-page-row .sd-stats-cover { background-color: var(--sd-inset); }
+.sd-activity-item .sd-stats-cover > image, .sd-activity-page-row .sd-stats-cover > image { -gtk-icon-size: 16px; color: var(--sd-t2); }  /* as in the tiles */
+.sd-activity-page-row .sd-unseen-dot { margin: -2px -2px 0 0; box-shadow: 0 0 0 1.5px var(--sd-card); }
+.sd-activity-page-row:hover .sd-unseen-dot { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sd-t00) 6%, var(--sd-card)); }
 .sd-activity-empty { min-height: 320px; }
 
 /* Settings in 12 sections */
@@ -1850,13 +1857,14 @@ list.sd-settings-sidebar > row:selected .sd-pill { background-color: var(--sd-ac
 .sd-settings-card > separator { background-color: var(--sd-l1); min-height: 1px; }
 
 /* First-run assistant */
-.sd-wizard-sidebar { background-color: var(--sd-win); border-right: 1px solid var(--sd-page-l1); padding: 24px 16px 16px 16px; }
-.sd-wizard-step { padding: 8px 12px; border-radius: 4px; color: var(--sd-t2); }  /* The other steps in grey */
-button.sd-wizard-inline-link { padding-left: 0; padding-right: 0; }
-.sd-wizard-step.sd-wizard-step-current { background-color: var(--sd-sel); color: var(--sd-t00); font-weight: 600; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
-/* "Step 1 of 4" above the content, grey */
-label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: var(--sd-fs-small); }
-.sd-wizard-page { padding: 8px 32px 16px 32px; }
+.sd-wizard-brand { padding-left: 12px; }
+.sd-wizard-progress { padding: 16px 32px 0 32px; }
+.sd-wizard-progress .sd-tour-dot:not(.sd-tour-dot-done) { background-color: var(--sd-l3); }
+.sd-wizard-page .sd-segmented > button, .sd-wizard-page .sd-segmented > button:checked { font-size: var(--sd-fs-body); }  /* as the other controls of the cards */
+.sd-settings-card > box.sd-swatches { min-height: 0; }
+image.sd-settings-row-icon.sd-wizard-good { color: var(--sd-ok); }
+image.sd-settings-row-icon.sd-wizard-pending { color: var(--sd-warn); }
+.sd-wizard-page { padding: 16px 32px 16px 32px; }
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
 .sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 4px; padding: 12px 16px; }
@@ -1876,18 +1884,59 @@ button.sd-swatch-cirera { background-color: #b04a5a; background-image: none; }
 button.sd-swatch-pissarra { background-color: #7d8b99; background-image: none; }
 
 /* Guided tour */
-popover.sd-tour-popover > contents { padding: 16px 16px 12px 16px; }
+/* The bubble of the guided tour: the same tone as the teaching tips, larger, with a drawing on top */
+popover.sd-tour-popover > contents, popover.sd-tour-popover > arrow {
+    background-color: var(--sd-tip);
+    border-color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fly));
+}
+popover.sd-tour-popover > contents { padding: 0; box-shadow: var(--sd-tip-shadow); }
+popover.sd-tour-popover > arrow { min-width: 14px; min-height: 7px; }
+popover.sd-tour-popover.sd-on-art > arrow { background-color: var(--sd-fly); }
+.sd-tour { padding: 16px 16px 12px 16px; }
 .sd-tour-title { font-weight: 600; font-size: var(--sd-fs-subtitle); color: var(--sd-t00); }
+.sd-tour-text { margin-top: 4px; margin-bottom: 1px; }
+.sd-tour-footer { margin-top: 16px; }
+.sd-tour-counter { font-size: var(--sd-fs-small); color: color-mix(in srgb, var(--sd-t0) 78%, transparent); }
+popover.sd-tour-popover button.sd-tip-close {
+    min-width: 32px; min-height: 28px; padding: 4px 0 0 0; margin: -4px -12px -4px 0; border-radius: 4px;
+    -gtk-icon-size: 10px; color: color-mix(in srgb, var(--sd-t0) 80%, transparent);
+}
 .sd-tour-dot { min-height: 3px; border-radius: 2px; background-color: var(--sd-l1); }
 .sd-tour-dot.sd-tour-dot-done { background-color: var(--sd-accent); }
+.sd-tour-art {
+    background-color: var(--sd-fly); border-radius: 8px 8px 0 0;  /* opaque also with Mica */
+    color: var(--sd-t2);
+}
+.sd-art-line { border-radius: 3px; background-color: color-mix(in srgb, var(--sd-t00) 16%, transparent); }
+.sd-art-line.sd-art-strong { background-color: color-mix(in srgb, var(--sd-t00) 38%, transparent); }
+.sd-art-row { min-height: 28px; padding: 0 8px; border-radius: 4px; }
+.sd-art-row.sd-art-chosen { background-color: var(--sd-tint); }
+.sd-art-cover { border-radius: 4px; }
+.sd-art-tone-1 { background-color: var(--sd-accent); }
+.sd-art-tone-2 { background-color: #b0703c; }
+.sd-art-tone-3 { background-color: #5b78a6; }
+.sd-art-tone-4 { background-color: #8b5b86; }
+.sd-art-bar { border-radius: 2px; background-color: color-mix(in srgb, var(--sd-t00) 14%, transparent); }
+.sd-art-bar-done { border-radius: 2px; background-color: var(--sd-accent); }
+.sd-art-bar-done.sd-art-bar-full { background-color: var(--sd-ok); }
+.sd-art-done { color: var(--sd-ok); }
+.sd-art-pointer { color: var(--sd-t00); -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.sd-art-accent { color: var(--sd-accent); }
+.sd-art-play { border-radius: 14px; background-color: rgba(0, 0, 0, 0.6); color: #ffffff; }
+.sd-art-person { border-radius: 24px; background-color: color-mix(in srgb, var(--sd-t00) 10%, transparent); }
+.sd-art-person.sd-art-me { background-color: var(--sd-tint); color: var(--sd-accent); }
+.sd-art-bubble { border-radius: 4px; padding: 12px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); }
+.sd-art-bubble.sd-art-mine { background-color: var(--sd-tint); }
 /* The guided tour's spotlight (widgets/sdspotlight.py): how dark the dim is goes in "color". The title bar, which has
-   no stops, is dimmed as much with a filter */
+   no stops, is dimmed as much: its background with a veil, since it lets the window through, and the rest with a filter */
 .sd-spotlight { color: rgba(0, 0, 0, 0.4); }
-headerbar { transition: filter 167ms cubic-bezier(0.1, 0.9, 0.2, 1); }
-headerbar.sd-tour-dim { filter: brightness(0.6); }
+headerbar, headerbar > windowhandle { transition: 167ms cubic-bezier(0.1, 0.9, 0.2, 1); transition-property: box-shadow, filter; }
+headerbar.sd-titlebar.sd-tour-dim { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.4); }
+headerbar.sd-tour-dim > windowhandle { filter: brightness(0.6); }
 @media (prefers-color-scheme: dark) {
     .sd-spotlight { color: rgba(0, 0, 0, 0.55); }
-    headerbar.sd-tour-dim { filter: brightness(0.45); }
+    headerbar.sd-titlebar.sd-tour-dim { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.55); }
+    headerbar.sd-tour-dim > windowhandle { filter: brightness(0.45); }
 }
 
 /* Help and data dialogs */
@@ -2122,7 +2171,9 @@ image.sd-users-news-icon { color: var(--sd-accent); }
 label.sd-users-news-name { color: var(--sd-t00); }
 label.sd-users-news-count { color: var(--sd-accent); font-size: var(--sd-fs-small); }
 .sd-avatar.sd-avatar-small { min-width: 20px; min-height: 20px; font-size: var(--sd-fs-small); }
-image.sd-users-mark { color: var(--sd-accent); }
+/* Uses Digsikah: the same beside every name, also in the lists whose icons are grey */
+image.sd-users-mark, list.sd-chat-list > row image.sd-users-mark { color: var(--sd-accent); -gtk-icon-size: 12px; }
+.sd-same-line image.sd-users-mark { margin-top: 2px; }
 image.sd-users-bell { color: var(--sd-t2); -gtk-icon-size: 12px; }
 button.sd-users-follow { min-height: 32px; }
 .sd-avatar.sd-avatar-card {
@@ -2205,7 +2256,6 @@ button.sd-requested-card:active { background: var(--sd-tile-press); }
 button.sd-requested-card:disabled label { color: var(--sd-t00); }
 button.sd-requested-card:disabled label.sd-t2, button.sd-requested-card:disabled image { color: var(--sd-t2); }
 button.sd-requested-card .sd-stats-cover image { -gtk-icon-size: 20px; }
-image.sd-accent-icon { color: var(--sd-accent); }
 label.sd-star-on, image.sd-star-on { color: var(--sd-accent); font-size: 14px; }
 label.sd-star-off, image.sd-star-off { color: var(--sd-t2); font-size: 14px; }
 /* ← in the title bar while Settings is open (as in Windows 11 apps) */
@@ -2431,6 +2481,8 @@ list.sd-browse-home-list > row:hover button.sd-row-remove { opacity: 1; }
 
 /* You, at the top right: initial in a rounded square, like the avatars, and a status dot */
 menubutton.sd-me-button > button { padding: 0 4px; }
+image.sd-me-nobody { color: var(--sd-me-letter); }
+
 label.sd-me-initial {
     min-width: 22px;
     min-height: 22px;
@@ -3304,7 +3356,7 @@ list.sd-discover-people > row:selected {
 }
 list.sd-discover-people > row.sd-has-news label.sd-person-line { color: var(--sd-t0); }
 list.sd-inbox-list separator.sd-chat-group-line { margin: 4px 12px; }
-list.sd-inbox-list > row.sd-unread label { font-weight: normal; }
+list.sd-inbox-list > row.sd-unread label:not(.sd-badge) { font-weight: normal; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-name { font-weight: 600; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-preview { color: var(--sd-t0); }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-time { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); font-weight: 600; }
@@ -3401,8 +3453,20 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opac
 .sd-discover-call { padding: 4px 0 0 0; }
 /* "+ Add" among your tastes is a chip that opens a flyout: only the button inside looks like a chip */
 menubutton.sd-chip-menu { padding: 0; background: none; box-shadow: none; border: none; min-height: 0; }
-/* Teaching tip, like WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
-popover.sd-teaching-tip > contents { padding: 12px 8px 16px 16px; }
+/* Teaching tip: the size of WinUI's, in the tone of what it talks about, so it doesn't look like one more card */
+popover.sd-teaching-tip > contents, popover.sd-teaching-tip > arrow {
+    background-color: var(--sd-tip);
+    border-color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fly));
+}
+popover.sd-teaching-tip > contents { padding: 12px 16px; box-shadow: var(--sd-tip-shadow); }
+popover.sd-teaching-tip.sd-with-text > contents { min-width: 286px; }  /* 320 with padding and edge, the least in WinUI */
+popover.sd-teaching-tip > arrow { min-width: 14px; min-height: 7px; }
+popover.sd-teaching-tip label.sd-tip-text { font-size: var(--sd-fs-small); color: color-mix(in srgb, var(--sd-t0) 78%, transparent); }
+/* 32 px to click on, with ✕ level with the capitals and without making the title's row taller */
+popover.sd-teaching-tip button.sd-tip-close {
+    min-width: 32px; min-height: 28px; padding: 4px 0 0 0; margin: -8px -12px -8px 0; border-radius: 4px;
+    -gtk-icon-size: 10px; color: color-mix(in srgb, var(--sd-t0) 80%, transparent);
+}
 
 /* An artist of Discover whose turn to be searched hasn't come */
 box.sd-chip.sd-waiting > label { color: var(--sd-t2); opacity: 0.7; }
@@ -3434,15 +3498,15 @@ button.sd-inline-text:hover image.sd-inline-pencil, button.sd-inline-text:focus-
 button.sd-inline-add { padding: 0 8px; margin: 0 -8px; font-weight: normal; }
 button.sd-inline-add label, button.sd-inline-add image { color: var(--sd-t2); }
 .sd-inline-field { margin: 0 -8px; }
-/* The city, in the middle of its line: as wide as its name, and without a place for the pencil */
-.sd-inline-city .sd-inline-field { margin: 0; }
+/* The city: as wide as its name, that starts where the one over it does, and without a place for the pencil */
+.sd-inline-city .sd-inline-field { margin: 0 0 0 -8px; }
 /* The line stays as tall as it was: the 24 px to click go 2 px over it and under it */
-.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0; padding: 0 8px; }
+.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0 -2px -8px; padding: 0 8px; }
 entry.sd-inline-removable { padding-right: 32px; }  /* Its ✕ */
 button.sd-inline-remove { min-width: 24px; min-height: 24px; padding: 0; margin-right: 4px; }
 button.sd-inline-remove image { -gtk-icon-size: 12px; }
 /* Who sees each part, at the right of its title: the last thing of the line, at the same edge as the texts */
-menubutton.sd-visibility-tag { margin: -4px -8px -4px 0; }
+menubutton.sd-visibility-tag { margin: -2px -8px -6px 0; }  /* on the line of the title, which has bigger letters */
 .sd-inline-city menubutton.sd-visibility-tag { margin: 0; }
 .sd-main menubutton.sd-visibility-tag > button { min-height: 24px; padding: 0 8px; border-radius: 4px; background: none; border-color: transparent; box-shadow: none; font-weight: normal; }
 menubutton.sd-visibility-tag > button:hover, menubutton.sd-visibility-tag > button:checked { background-color: var(--sd-tile-hover); }
@@ -3559,6 +3623,42 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 
 /* ===== Your profile: sheet on the left, the cards of your activity on the right ===== */
 .sd-profile-left > separator { margin: 0; }
+.sd-own-sheet { --sd-sheet-line: var(--sd-l1); --sd-ring: var(--sd-card); }
+@media (prefers-color-scheme: dark) { .sd-own-sheet { --sd-sheet-line: rgba(255, 255, 255, .084); } }  /* As the box of Statistics beside it */
+window.sd-mica .sd-own-sheet { --sd-ring: var(--sd-fly); }  /* There a card is a veil, and what's behind would show through */
+.sd-own-sheet.sd-profile-card { padding: 0; }
+.sd-own-sheet > separator { background-color: var(--sd-sheet-line); }
+/* The band of your picture, with the picture over its edge and your name beside it, under the band. It ends where the
+   covers beside it start */
+.sd-profile-band { min-height: 85px; border-radius: 3px 3px 0 0; }
+.sd-profile-band-shade { background-image: linear-gradient(to bottom, rgba(0, 0, 0, .1), rgba(0, 0, 0, .3)); }
+.sd-profile-header { min-height: 181px; }
+.sd-profile-ring { margin: 53px 0 16px 16px; border-radius: 9999px; background-color: var(--sd-ring); box-shadow: 0 0 0 4px var(--sd-ring); }
+/* Over the picture's band, dark in both modes so the pencil is seen over any picture */
+button.sd-profile-edit { min-width: 32px; min-height: 32px; padding: 0; margin: 8px; border: none; border-radius: 4px; color: #fff; background-color: rgba(0, 0, 0, .45); box-shadow: none; }
+button.sd-profile-edit:hover { background-color: rgba(0, 0, 0, .6); }
+button.sd-profile-edit:active { background-color: rgba(0, 0, 0, .7); }
+/* In someone else's, as tall as the headers beside it, with ··· on it */
+.sd-person-sheet .sd-profile-band { min-height: 48px; }
+.sd-person-sheet .sd-profile-header { min-height: 144px; }
+.sd-person-sheet .sd-profile-ring { margin-top: 16px; }
+menubutton.sd-over-band > button { color: #fff; background-color: rgba(0, 0, 0, .45); }
+menubutton.sd-over-band > button:hover { background-color: rgba(0, 0, 0, .6); }
+menubutton.sd-over-band > button:active, menubutton.sd-over-band > button:checked { background-color: rgba(0, 0, 0, .7); }
+.sd-profile-names { padding: 8px 16px 16px 144px; }
+label.sd-user-card-name.sd-profile-name.sd-long-name { font-size: var(--sd-fs-body); min-height: 28px; }  /* The line of the short ones */
+.sd-profile-body { padding: 16px; }
+label.sd-profile-foot { padding: 12px 16px; }
+/* An artist you like with their picture, or a genre: as large as the picture asks for */
+/* The letter is said here too: they are measured before being in the window, to fill the lines */
+.sd-profile-like, label.sd-profile-name { font-family: "Segoe UI Variable Text", "Segoe UI", "Twemoji Country Flags", sans-serif; }
+.sd-profile-like { min-height: 24px; padding: 0 12px; border-radius: 12px; color: var(--sd-t0); background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent); }
+.sd-profile-like.sd-with-picture { min-height: 32px; padding: 0 10px 0 4px; border-radius: 16px; }
+.sd-profile-like.sd-removable, .sd-profile-like.sd-with-picture.sd-removable { padding-right: 4px; }
+button.sd-profile-like-button { min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 16px; box-shadow: none; background: none; font-weight: normal; }
+button.sd-profile-like-button:hover > .sd-profile-like { background-color: color-mix(in srgb, var(--sd-t00) 11%, transparent); }
+button.sd-profile-like-remove { min-width: 20px; min-height: 20px; padding: 0; border-radius: 9999px; }
+button.sd-profile-like-remove image { -gtk-icon-size: 12px; }
 /* In yours, the titles and what you write at 14, over the lines under your name at 12 */
 .sd-own-sheet .sd-profile-section { font-size: var(--sd-fs-body); }
 .sd-own-sheet label.sd-profile-tag { font-size: var(--sd-fs-small); }
@@ -3585,6 +3685,11 @@ box.sd-dash-header { min-height: 49px; border-radius: 4px 4px 0 0; background-co
 /* What it heads comes in boxes of its own, under it */
 .sd-dash-box.sd-only-header > box.sd-dash-header { border-radius: 4px; box-shadow: none; }
 box.sd-dash-header.sd-plain-header { background-color: transparent; }  /* One toned header per box */
+/* A title that opens its page. The text stays where it would be without the button */
+button.sd-title-button { min-height: 32px; min-width: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
+button.sd-title-button image { -gtk-icon-size: 12px; color: var(--sd-t2); }
+button.sd-title-button:hover image { color: var(--sd-t00); }
+button.sd-title-button + label.sd-dash-note { margin-top: 2px; }
 label.sd-dash-note { margin-top: 4px; margin-bottom: 0; }  /* Its letters stand on the line of those of the title, that are larger */
 button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
 button.sd-dash-link.sd-dash-link-start { margin-left: -4px; }  /* Under a text: its letters start where those do */
@@ -3624,6 +3729,13 @@ button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; ba
 button.sd-dash-album:hover, button.sd-dash-album:active { background: none; }
 button.sd-dash-album:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 button.sd-dash-album:active .sd-stats-cover { filter: brightness(.9); }
+/* While its menu is open, what it's about stays marked: the menu covers part of it and takes the pointer. The margin
+   gives back what the padding takes, so nothing moves */
+button.sd-dash-album.sd-menu-open, button.sd-artist-cell.sd-menu-open:not(.sd-artist-cell-small) {
+    margin: -8px; padding: 8px; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-t0) 14%, transparent); }
+button.sd-artist-cell.sd-artist-cell-small.sd-menu-open, button.sd-album-artist.sd-menu-open,
+button.sd-listened-first.sd-menu-open, button.sd-listened-artist.sd-menu-open,
+list > row.sd-menu-open:not(:selected), listview > row.sd-menu-open:not(:selected) { background-color: var(--sd-hover); }
 .sd-dash-formats { min-height: 40px; padding: 0 16px; }
 .sd-dash-formats-cell { border-top: 1px solid var(--sd-l1); }
 .sd-dash-opens { color: var(--sd-t2); -gtk-icon-size: 12px; }
@@ -3868,7 +3980,7 @@ image.sd-banned-mark { color: var(--sd-t2); }
     background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent);
     color: var(--sd-t3);
 }
-.sd-person-avatar-box.sd-banned > .sd-chat-profile-picture { filter: grayscale(1); opacity: .6; }
+.sd-person-avatar-box.sd-banned > .sd-chat-profile-picture, .sd-person-avatar-box.sd-banned > .sd-me-picture { filter: grayscale(1); opacity: .6; }
 /* Opaque also over Mica, so the picture doesn't show through the ⊘ */
 image.sd-person-avatar-ban, list.sd-chat-list > row image.sd-person-avatar-ban {
     -gtk-icon-size: 12px;
@@ -3924,8 +4036,7 @@ listview.sd-folder-tree > row:not(:selected),
 columnview.sd-browse-tree > listview > row:not(:selected),
 list.sd-chat-list > row:not(.sd-current),
 list.sd-users-list > row:not(.sd-current),
-button.sd-song-tile:not(.sd-current),
-.sd-wizard-step:not(.sd-wizard-step-current) { background-size: 3px 0; }
+button.sd-song-tile:not(.sd-current) { background-size: 3px 0; }
 
 list.sd-nav > row:selected,
 columnview > listview > row:selected,
@@ -3938,8 +4049,7 @@ listview.sd-folder-tree > row:selected,
 columnview.sd-browse-tree > listview > row:selected,
 list.sd-chat-list > row.sd-current,
 list.sd-users-list > row.sd-current,
-button.sd-song-tile.sd-current,
-.sd-wizard-step.sd-wizard-step-current { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
+button.sd-song-tile.sd-current { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
 
 /* While you press a row that is already chosen, the pill shrinks (ComboBoxItem: to 62.5 %, 167 ms) */
 list.sd-nav > row:selected:active,
@@ -4179,6 +4289,16 @@ listview.sd-stats-shelf > row:focus:focus-visible { outline: none; }
 listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-cover { outline: 2px solid var(--sd-t00); outline-offset: -2px; }
 listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-cover > picture { outline: 1px solid var(--sd-win); outline-offset: -3px; }
 listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-album.sd-dim { opacity: .7; }
+/* The albums to pick for your profile. The frame of the picked ones is that of what is playing, which isn't there */
+gridview.sd-pick-grid { padding: 0; background: none; }
+gridview.sd-pick-grid > child { padding: 0 12px 12px 0; margin: 0; border-radius: 4px; background: none; outline: none; }
+gridview.sd-pick-grid > child:hover .sd-stats-album:not(.sd-dim) .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
+gridview.sd-pick-grid > child:active .sd-stats-album:not(.sd-dim) .sd-stats-cover { filter: brightness(.9); }
+.sd-pick-cell.sd-picked .sd-stats-cover { outline: 3px solid var(--sd-accent); outline-offset: -3px; }
+.sd-pick-cell.sd-picked .sd-stats-cover > picture { outline: 2px solid var(--sd-win); outline-offset: -5px; }
+gridview.sd-pick-grid > child:focus:focus-visible .sd-stats-cover { outline: 2px solid var(--sd-t00); outline-offset: -2px; }
+gridview.sd-pick-grid > child:focus:focus-visible .sd-stats-cover > picture { outline: 1px solid var(--sd-win); outline-offset: -3px; }
+image.sd-pick-mark { min-width: 24px; min-height: 24px; margin: 4px; border-radius: 12px; color: var(--sd-onA); background-color: var(--sd-accent); }
 
 /* The strips of facts: a line between them, as the numbers of your profile */
 .sd-stats-fact { min-height: 64px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
@@ -4207,6 +4327,7 @@ button.sd-glimpse-number, box.sd-glimpse-number { padding: 12px 8px 12px 12px; b
 .sd-glimpse-number label.sd-large-strong { min-height: 28px; }
 .sd-glimpse-country { margin-top: 4px; }
 .sd-glimpse-country image { -gtk-icon-size: 16px; -gtk-icon-shadow: 1px 0 rgba(0, 0, 0, .2), -1px 0 rgba(0, 0, 0, .2), 0 1px rgba(0, 0, 0, .2), 0 -1px rgba(0, 0, 0, .2); }
+.sd-glimpse-numbers + .sd-glimpse-numbers { border-top: 1px solid var(--sd-glimpse-line); }
 .sd-glimpse-numbers:last-child > :first-child { border-bottom-left-radius: 4px; }
 .sd-glimpse-numbers:last-child > :last-child { border-bottom-right-radius: 4px; }
 .sd-glimpse-artists { border-top: 1px solid var(--sd-glimpse-line); }
@@ -4270,6 +4391,15 @@ window.sd-mica .sd-map-border { color: rgba(255, 255, 255, .92); }
 /* The name of the country under the pointer: the same look as a tooltip */
 label.sd-map-bubble { padding: 4px 8px; border-radius: 4px; background-color: var(--sd-fly); color: var(--sd-t0); border: 1px solid var(--sd-l2); font-size: var(--sd-fs-small); }
 
+/* The large map: what a country likes, under the pointer, and all that is known of the chosen one, beside the map */
+box.sd-map-card { padding: 16px; border-radius: 8px; background-color: var(--sd-fly); color: var(--sd-t0); border: 1px solid var(--sd-l3); box-shadow: 0 8px 16px rgba(0, 0, 0, .28); }
+box.sd-map-divider { min-height: 1px; background-color: var(--sd-l1); }
+box.sd-map-side { border-left: 1px solid var(--sd-l1); }
+label.sd-map-country { font-size: var(--sd-fs-large); font-weight: 600; color: var(--sd-t00); }
+button.sd-map-artist { min-height: 0; padding: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
+button.sd-map-artist:hover { background-color: var(--sd-hover); }
+button.sd-map-artist:active { background-color: var(--sd-press); }
+
 /* What the page is filtered by, as tall as the controls beside it */
 box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 4px; padding: 0 4px 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t00);
     background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
@@ -4326,6 +4456,12 @@ button.sd-dash-album.sd-playing .sd-cover-box { border-radius: 4px; outline: 3px
 button.sd-dash-album.sd-playing .sd-cover-box .sd-stats-cover { outline: 2px solid var(--sd-win); outline-offset: -5px; }
 button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2),
 button.sd-dash-album.sd-playing .sd-cell-title > label { color: var(--sd-accent); }
+/* One of your lists. Its name stays white when it's playing: the accent isn't clear enough over its box */
+button.sd-dash-album.sd-list-cell { border-radius: 4px; background-color: var(--sd-tile); }
+button.sd-dash-album.sd-list-cell:hover { background-color: var(--sd-tile-hover); }
+button.sd-dash-album.sd-list-cell:active { background-color: var(--sd-tile-press); }
+box.sd-list-texts { color: var(--sd-tile); }  /* Only for ListCell.paint_texts(): each text has its own */
+button.sd-dash-album.sd-list-cell .sd-cell-title > label { color: var(--sd-t00); }
 /* You asked for what is already in front of you: the cover, or the picture of the user, beats once. Without animations, a wide ring */
 .sd-here-beat { animation: sd-here-beat 500ms cubic-bezier(0.33, 0, 0.67, 1); }
 @keyframes sd-here-beat { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
@@ -4394,10 +4530,18 @@ button.sd-song-tile { min-height: 52px; padding: 0 16px; border: none; border-ra
     font-weight: normal; }
 button.sd-song-tile.sd-lined { box-shadow: inset 0 1px var(--sd-l1); }
 button.sd-song-tile.sd-song-track { min-height: 32px; }
+/* What is between two covers separates them enough: a line would end in the middle of the box */
+button.sd-song-tile.sd-song-large.sd-lined { box-shadow: none; }
+/* Next to others, what lights up ends in the middle of the box */
+button.sd-song-tile.sd-in-columns:hover, button.sd-song-tile.sd-in-columns.sd-current,
+button.sd-song-tile.sd-in-columns:focus-visible { border-radius: 4px; }
 button.sd-song-tile:focus-visible { outline-offset: -2px; }
 button.sd-song-tile.sd-current label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
+/* So large, the tint of a chosen row would be the only thing you see: the pill says it, over the grey of the pointer */
+button.sd-song-tile.sd-song-large.sd-current, button.sd-song-tile.sd-song-large.sd-current:hover,
+button.sd-song-tile.sd-song-large.sd-current:focus-visible { background-color: var(--sd-hover); }
 /* What a click on the row does, only when you're about to */
 .sd-row-hint { opacity: 0; transition: opacity 83ms linear; }
 button.sd-song-tile:hover .sd-row-hint, button.sd-song-tile:focus-visible .sd-row-hint { opacity: 1; }
@@ -4449,12 +4593,17 @@ image.sd-album-artist-arrow { -gtk-icon-size: 12px; color: var(--sd-t2); }
 .sd-stats-cover.sd-artist-circle { border-radius: 9999px; background: none; }
 .sd-artist-circle.sd-artist-circle-small label.sd-cover-initial { font-size: 13px; padding-bottom: 1px; }
 .sd-artist-circle.sd-artist-circle-large label.sd-cover-initial { font-size: 48px; padding-bottom: 3px; }
+/* As in the page of an artist */
+.sd-artist-circle.sd-artist-circle-chosen label.sd-cover-initial { font-size: 96px; padding-bottom: 6px; }
 separator.sd-collection-line { min-height: 1px; background-color: var(--sd-l3); }
 button.sd-artist-cell { padding: 0; margin: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
 button.sd-artist-cell:hover, button.sd-artist-cell:active { background: none; }
 button.sd-artist-cell .sd-artist-circle { transition: filter 83ms linear; }
 button.sd-artist-cell:hover .sd-artist-circle { filter: brightness(1.12); }
 button.sd-artist-cell:active .sd-artist-circle { filter: brightness(.9); }
+/* A picture that isn't right. White on its own dark, in both modes: what is under it is a photo */
+image.sd-picture-mark { border-radius: 9999px; background-color: rgba(15, 18, 20, .62); color: #fff; -gtk-icon-size: 32px; }
+button.sd-artist-cell.sd-marked label.sd-small { color: var(--sd-t0); }
 button.sd-artist-cell.sd-artist-cell-small { min-height: 48px; padding: 0 8px; margin: 0 -8px; }
 button.sd-artist-cell.sd-artist-cell-small:hover { background-color: var(--sd-hover); }
 button.sd-artist-cell.sd-artist-cell-small:active { background-color: var(--sd-press); }

@@ -100,6 +100,61 @@ def main():
         wizard.close()
         events.emit("server-connect-failed")
         see("closed")
+        yield
+
+        # From now on there's an account: a small dialog asks for it, and not the assistant again
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+        def get_sign_in_dialogs():
+            return [window for window in Gtk.Window.list_toplevels()
+                    if window.get_visible() and window.get_title() == _("Sign in to Soulseek")]
+
+        core.users.log_out()
+        results["signed out"] = [config.sections["server"]["login"], config.sections["server"]["passw"],
+                                 config.need_config()]
+
+        with open(config.config_file_path, encoding="utf-8") as file_handle:
+            results["saved without password"] = "\npassw = \n" in file_handle.read()
+
+        results["old configuration"] = os.path.exists(f"{config.config_file_path}.old")
+        window.application.on_fast_configure()
+        yield
+        results["sign in"] = [len(get_sign_in_dialogs()), wizard.is_visible()]
+        get_sign_in_dialogs()[0].close()
+        yield
+
+        window.application.on_fast_configure()
+        yield
+        window.application.on_fast_configure(invalid_password=True)  # instead of the first, not on top of it
+        yield
+        results["sign in again"] = [len(get_sign_in_dialogs()), wizard.is_visible()]
+
+        # Another download folder: the first one, still empty, isn't shared any more, and the last page doesn't wait
+        # for a count that nobody started
+        wizard.present()
+        wizard.set_step(1)
+        folder_path = os.path.dirname(os.path.realpath(output_path))
+        first_path, second_path = os.path.join(folder_path, "First"), os.path.join(folder_path, "Second")
+        config.sections["transfers"]["shared"].clear()
+        config.sections["transfers"]["downloaddir"] = first_path
+        os.makedirs(first_path, exist_ok=True)
+        os.makedirs(second_path, exist_ok=True)
+
+        with open(os.path.join(second_path, "song.mp3"), "w", encoding="utf-8"):
+            pass
+
+        core.shares.set_share_downloads(True)
+        wizard.on_download_folder_selected([second_path], None)
+        yield
+        shared_paths = [os.path.normpath(share[1]) for share in config.sections["transfers"]["shared"]]
+        results["download folder"] = [
+            first_path in shared_paths, second_path in shared_paths, len(wizard._get_own_shares()),
+            wizard._get_num_files()]
+
+        # After importing, the account isn't new: nothing to write down
+        results["note"] = [wizard.password_note.get_visible()]
+        wizard.on_imported()
+        results["note"].append(wizard.password_note.get_visible())
 
     def run(window):
 
