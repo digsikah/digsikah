@@ -28,10 +28,11 @@ class RequestedListsTest(TestCase):
 
         self.requested = []
         self.allowed = set()
+        self.pluginhandler = MagicMock()
         core = SimpleNamespace(
             users=SimpleNamespace(login_username="me", login_status=UserStatus.ONLINE, watch_user=MagicMock(),
                                   unwatch_user=MagicMock(), check_souldigger_marker=MagicMock()),
-            leechrules=None, pluginhandler=MagicMock(), send_message_to_network_thread=self.allow,
+            leechrules=None, pluginhandler=self.pluginhandler, send_message_to_network_thread=self.allow,
             send_message_to_server=MagicMock(),
             send_message_to_peer=lambda username, _message: self.requested.append(username))
 
@@ -118,7 +119,7 @@ class RequestedListsTest(TestCase):
 
         self.receive_count("anna")
         self.assertEqual(self.allowed, set())
-        stats = userbrowse.core.pluginhandler.method_calls[-1].kwargs["stats"]
+        stats = self.pluginhandler.user_stats_notification.call_args.kwargs["stats"]
         self.assertEqual((stats["files"], stats["dirs"], stats["shared_size"]), (7, 1, 70))
 
     def test_a_page_wants_the_list_that_was_being_counted(self):
