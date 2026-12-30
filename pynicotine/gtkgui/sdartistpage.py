@@ -44,6 +44,7 @@ from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdclamp import StickyColumn
 from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -54,6 +55,7 @@ from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistplaces import get_places
 from pynicotine.sdcollectionitems import ArtistSong
@@ -119,7 +121,7 @@ class ArtistPage:
         self.is_asked_for_songs = False
         self.is_newest_first = config.sections["souldigger"]["collection_artist_newest"]
         self.album_cells = []
-        self.albums_box = self.order_button = self.order_arrow = None
+        self.albums_box = self.albums_header = self.order_button = self.order_arrow = None
         self.album_blocks = []       # with their songs
         self.appearance_cells = []
         self.song_rows = {}
@@ -314,7 +316,8 @@ class ArtistPage:
             self.box.append(left)
         else:
             left.set_size_request(LEFT_WIDTH, -1)
-            self.box.append(FixedColumn(left))
+            # Whose they are, and its commands, stay beside the albums that go by
+            self.box.append(StickyColumn(left, self.widget))
 
         self.box.append(right)
 
@@ -694,37 +697,39 @@ class ArtistPage:
         controls = Gtk.Box(spacing=8)
         controls.append(self._build_order_button())
         controls.append(self._build_view_box())
-        self.albums_box = self.own_profile.create_dash_box(_("Albums"), (controls,))
+        self.albums_header = self.own_profile.create_dash_box(_("Albums"), (controls,))
+        self.albums_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
+        self.albums_box.append(self.albums_header)
         self._fill_albums()
         return self.albums_box
 
     def _fill_albums(self):
-        """Under their header, that stays: its buttons change this."""
+        """The covers, in the box of their header, or the albums with their songs, under it. It stays: its buttons
+        change this."""
 
-        while (content := self.albums_box.get_first_child().get_next_sibling()) is not None:
-            self.albums_box.remove(content)
-            release_children(content)
+        for box in (self.albums_header, self.albums_box):
+            while (content := box.get_first_child().get_next_sibling()) is not None:
+                box.remove(content)
+                release_children(content)
 
         self.album_cells = []
         self.album_blocks = []
 
         if not self.is_showing_songs:
-            self.albums_box.append(self._build_covers(self.albums, self.album_cells, self._show_album))
+            remove_css_class(self.albums_header, "sd-only-header")
+            self.albums_header.append(self._build_covers(self.albums, self.album_cells, self._show_album))
             return
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # A box for each one: the line between two albums was the same as the one between two songs
+        add_css_class(self.albums_header, "sd-only-header")
 
         for album in self.albums:
-            if self.album_blocks:
-                line = Gtk.Box()
-                add_css_class(line, "sd-artist-line")
-                content.append(line)
-
             block = AlbumBlock(self, album)
+            add_css_class(block, "sd-card")
+            add_css_class(block, "sd-album-block")
             self.album_blocks.append(block)
-            content.append(block)
+            self.albums_box.append(block)
 
-        self.albums_box.append(content)
         self._fill_blocks()
 
     def _fill_blocks(self):

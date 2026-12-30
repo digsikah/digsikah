@@ -372,6 +372,91 @@ class FixedColumn(Gtk.Widget):
             self.child = None
 
 
+class StickyColumn(Gtk.Widget):
+    """A column that is shorter than what it has beside it, and goes down with the page to stay in sight until its end,
+    as position: sticky on the web."""
+
+    __gtype_name__ = "DigsikahStickyColumn"
+
+    def __init__(self, child, scrolled):
+        """child: its size request is the width of the column. scrolled: the Gtk.ScrolledWindow of the page."""
+
+        super().__init__(hexpand=False)
+        self.child = child
+        self.adjustment = scrolled.get_vadjustment()
+        self.scrolled = scrolled
+        self.hidden_height = 0  # what has gone by over the window
+        self._handlers = ()
+        child.set_parent(self)
+        self.connect("map", self._on_map)
+        self.connect("unmap", self._on_unmap)
+
+    def _on_map(self, *_args):
+        self._handlers = [self.adjustment.connect(signal, self._on_scrolled) for signal in ("value-changed", "changed")]
+        self._on_scrolled()
+
+    def _on_unmap(self, *_args):
+
+        for handler in self._handlers:
+            self.adjustment.disconnect(handler)
+
+        self._handlers = ()
+
+    def _on_scrolled(self, *_args):
+
+        content = self.scrolled.get_child()
+        content = content.get_child() if isinstance(content, Gtk.Viewport) else content
+        is_known, point = self.compute_point(content, Graphene.Point())
+
+        if not is_known:
+            return
+
+        hidden_height = max(0, round(self.adjustment.get_value() - point.y))
+
+        if hidden_height != self.hidden_height:
+            old_top = self._get_top(self.get_height())
+            self.hidden_height = hidden_height
+
+            if self._get_top(self.get_height()) != old_top:
+                self.queue_allocate()
+
+    def _get_child_height(self):
+        width = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        return self.child.measure(Gtk.Orientation.VERTICAL, width)[1]
+
+    def _get_top(self, height):
+
+        child_height = self._get_child_height()
+
+        if child_height > self.adjustment.get_page_size():
+            # Its end would never be seen while the songs go by
+            return 0
+
+        return max(0, min(self.hidden_height, height - child_height))
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, orientation, _for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            width = self.child.measure(orientation, -1)[0]
+            return width, width, -1, -1
+
+        height = self._get_child_height()
+        return height, height, -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+        self.child.allocate(width, self._get_child_height(), -1, Gsk.Transform().translate(
+            Graphene.Point().init(0, self._get_top(height))))
+
+    def do_dispose(self):
+
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
+
+
 class AdaptiveWidth(Gtk.Widget):
     """Says how wide it is, on_width(width), so its content is arranged for that width. What it holds now never sets the
     minimum width of the window: a page opened in a narrow window would make it wider before it could adapt."""

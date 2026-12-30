@@ -11,6 +11,7 @@ from itertools import groupby
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
@@ -24,6 +25,7 @@ from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
+from pynicotine.gtkgui.widgets.sdclamp import StickyColumn
 from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
@@ -209,6 +211,7 @@ class AlbumSongs(Gtk.ListBox):
         add_css_class(header, "sd-album-disc")
         header.append(new_label(_("Disc %s") % number, css_classes=("sd-body-strong",), ellipsize=False))
         header.append(new_label(" · ".join(details), css_classes=("sd-t2", "sd-small")))
+        stand_on_line(header)
         return header
 
     def _build_song(self, song, artist, guests, has_artists):
@@ -300,6 +303,41 @@ class AlbumSongs(Gtk.ListBox):
             update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
 
 
+class AlbumPlayButton(Gtk.Button):
+    """The ▶ of an album among others, that pauses it when it's the one in the player."""
+
+    __gtype_name__ = "DigsikahAlbumPlayButton"
+
+    def __init__(self, collection_page, play, **properties):
+        """play(): called when it isn't the one in the player."""
+
+        super().__init__(icon_name="sd-play-filled-symbolic", **properties)
+        self.collection_page = collection_page
+        self.play = play
+        self.album = None
+        self.connect("clicked", self.on_play_clicked)
+
+    def show_album(self, album):
+        self.album = album
+        self.update_playing()
+
+    def on_play_clicked(self, *_args):
+
+        if self.collection_page.get_playing()[0] in self.album.file_paths:
+            self.collection_page.get_player().toggle()
+        else:
+            self.play()
+
+    def update_playing(self):
+
+        file_path, is_playing = self.collection_page.get_playing()
+        is_playing = is_playing and file_path in self.album.file_paths
+        self.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
+        text = (_("Pause “%s”") if is_playing else _("Play “%s”")) % self.album.title
+        self.set_tooltip_text(text)
+        set_name(self, text)
+
+
 class AlbumHeader(Gtk.Box):
     """What is over the songs of an album, among others: its cover and what it is, that open it, and a ▶ of its own."""
 
@@ -310,7 +348,6 @@ class AlbumHeader(Gtk.Box):
 
         super().__init__()
         self.collection_page = collection_page
-        self.play = play
         self.album = None
         self.cover = Cover(BLOCK_COVER_SIZE)
         self.title_label = full_text_when_cut(new_label(css_classes=("sd-large-strong",)))
@@ -330,10 +367,9 @@ class AlbumHeader(Gtk.Box):
             self.open_button, self.album, pos_x, pos_y))
 
         # Under its name: at the other end of the box, it was too far from what it plays
-        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", halign=Gtk.Align.START,
-                                      valign=Gtk.Align.END, margin_start=BLOCK_COVER_SIZE + 16)
+        self.play_button = AlbumPlayButton(collection_page, play, halign=Gtk.Align.START, valign=Gtk.Align.END,
+                                           margin_start=BLOCK_COVER_SIZE + 16)
         add_css_class(self.play_button, "sd-artist-command")
-        self.play_button.connect("clicked", self.on_play_clicked)
         add_css_class(self, "sd-album-header")
         overlay = Gtk.Overlay(child=self.open_button, hexpand=True)
         overlay.add_overlay(self.play_button)
@@ -347,40 +383,67 @@ class AlbumHeader(Gtk.Box):
         self.title_label.set_label(album.title)
         self.details_label.set_label(" · ".join(part for part in details if part))
         set_name(self.open_button, album.title)
-        self.update_playing()
-
-    def on_play_clicked(self, *_args):
-
-        if self.collection_page.get_playing()[0] in self.album.file_paths:
-            self.collection_page.get_player().toggle()
-        else:
-            self.play()
+        self.play_button.show_album(album)
 
     def update_playing(self):
-
-        file_path, is_playing = self.collection_page.get_playing()
-        is_playing = is_playing and file_path in self.album.file_paths
-        self.play_button.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
-        text = (_("Pause “%s”") if is_playing else _("Play “%s”")) % self.album.title
-        self.play_button.set_tooltip_text(text)
-        set_name(self.play_button, text)
+        self.play_button.update_playing()
 
 
 class AlbumBlock(Gtk.Box):
-    """An album with all its songs under it, as wide as the box, in the page of its artist."""
+    """An album with all its songs beside it, in the page of its artist: its cover, smaller than their picture, that
+    comes first, and under it a ▶ and what it is. They stay in sight while its songs go by."""
 
     __gtype_name__ = "DigsikahAlbumBlock"
+
+    COVER_SIZE = 232  # with less, how long the album is would be cut
 
     def __init__(self, page, album):
         """page: the ArtistPage. Its songs come with show_songs(); until then, there is their room."""
 
-        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        super().__init__()
         self.page = page
         self.album = album
         self.song_list = None
-        self.header = AlbumHeader(page.collection_page, lambda: page.play_from_album(album))
-        self.cover = self.header.cover
-        self.append(self.header)
+        collection_page = page.collection_page
+        self.cover = Cover(self.COVER_SIZE)
+        # Only for the pointer: with the keyboard, its name does the same
+        self.cover_button = Gtk.Button(child=self.cover, focusable=False)
+        add_css_class(self.cover_button, "flat")
+        add_css_class(self.cover_button, "sd-dash-album")
+
+        self.title_label = full_text_when_cut(new_label(album.title, css_classes=("sd-large-strong",)))
+        self.title_label.set_wrap(True)
+        self.title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.title_label.set_lines(2)
+        self.details_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        texts.append(self.title_label)
+        texts.append(self.details_label)
+        self.name_button = Gtk.Button(child=texts, hexpand=True, valign=Gtk.Align.CENTER)
+        add_css_class(self.name_button, "flat")
+        add_css_class(self.name_button, "sd-album-artist")
+
+        for button in (self.cover_button, self.name_button):
+            set_name(button, album.title)
+            button.connect("clicked", lambda *_args: collection_page.open_item(album))
+            add_context_click(button, lambda pos_x, pos_y, button=button: collection_page.popup_item_menu(
+                button, album, pos_x, pos_y))
+
+        self.play_button = AlbumPlayButton(collection_page, lambda: page.play_from_album(album),
+                                           valign=Gtk.Align.CENTER)
+        add_css_class(self.play_button, "sd-album-play")
+        self.play_button.show_album(album)
+        names = Gtk.Box(spacing=12)
+        add_css_class(names, "sd-album-names")
+        names.append(self.play_button)
+        names.append(self.name_button)
+
+        self.side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.side.set_size_request(self.COVER_SIZE, -1)
+        self.side.append(self.cover_button)
+        self.side.append(names)
+        self.append(StickyColumn(self.side, page.widget))
+        collection_page.show_large_cover(self.cover, album, self.COVER_SIZE)
         self.show_songs([])
 
     def show_songs(self, songs):
@@ -392,17 +455,19 @@ class AlbumBlock(Gtk.Box):
             self.remove(self.song_list)
 
         duration = sum(song.duration or 0 for song in songs)
-        self.header.show_album(self.album, (
+        self.details_label.set_label(" · ".join(filter(None, (
             str(self.album.year or ""), count_text(len(self.album.file_paths), "songs"),
-            format_duration(duration) if duration else ""))
+            format_duration(duration) if duration else ""))))
         self.song_list = AlbumSongs(
             self.page.collection_page, self.album, songs, is_narrow=True, play=self.page.play_all)
+        self.song_list.set_hexpand(True)
+        self.song_list.set_valign(Gtk.Align.START)
         self.song_list.connect("row-selected", self.page.on_album_song_selected)
         self.append(self.song_list)
         self.song_list.update_playing()
 
     def update_playing(self):
-        self.header.update_playing()
+        self.play_button.update_playing()
         self.song_list.update_playing()
 
 

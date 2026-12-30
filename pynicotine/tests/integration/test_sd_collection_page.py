@@ -158,6 +158,8 @@ class CollectionPageTest(TestCase):
         self.assertEqual(newest_first, years[::-1] + oldest_first[len(years):])
         self.assertEqual((len(oldest_first), is_filled, is_filled_again, num_covers), (300, True, True, 0))
         self.assertEqual(covers, [[], True, 300])
+        self.assertEqual(artist["blocks_in_boxes"], 12)  # one box each, as far apart as any others
+        self.assertEqual(artist["block_side"], [True, True, [0, 40, 100, 0]])  # its cover goes with its songs
         self.assertEqual(artist["blocks_chosen"], [False, True])
         self.assertEqual(artist["blocks_played"], [[True, True]])
         self.assertEqual(results["favorites"], [
