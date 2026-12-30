@@ -99,6 +99,65 @@ class SmoothBarsTest(WindowTest):
 
 
 @skipIf(not HAS_DISPLAY, "Needs GTK 4 and a display")
+class GlidePaceTest(WindowTest):
+    """What crosses a part of the screen goes at an even pace, and a late frame doesn't make it skip a part."""
+
+    def setUp(self):
+
+        from pynicotine.gtkgui.widgets.sdcharts import Glide
+
+        super().setUp()
+        self.window.present()
+        wait(300)
+        self.values = []
+        self.glide = Glide(self.box, self.values.append)
+
+    def _run_frames(self, frame_times):
+        """As GTK would call it, with frames for these moments."""
+
+        motion = self.glide._motion  # pylint: disable=protected-access
+        self.glide.go(1)
+
+        for frame_time in frame_times:
+            if not self.glide.is_moving:
+                break
+
+            clock = Mock()
+            clock.get_frame_time.return_value = round(frame_time * 1000000)
+            motion._on_tick(self.box, clock)  # pylint: disable=protected-access
+
+    def _get_steps(self):
+        return [end - start for start, end in zip([0, *self.values], self.values)]
+
+    def test_an_even_pace(self):
+
+        self._run_frames([10 + number / 60 for number in range(40)])
+        self.assertLess(max(self._get_steps()), 0.2)
+        self.assertGreater(min(self._get_steps()), 0)
+
+    def test_after_a_late_frame_it_goes_on(self):
+
+        self._run_frames([10, 10 + 1 / 60, 10 + 2 / 60, 10.3])
+        self.assertLess(self.values[-1], 0.75)
+        self.glide.finish()
+
+    def test_it_stays_where_it_is_stopped(self):
+
+        self._run_frames([10, 10 + 1 / 60, 10 + 2 / 60])
+        value = self.glide.value
+        self.glide.stop()
+        self.assertEqual(self.glide.value, value)
+        self.assertFalse(self.glide.is_moving)
+
+    def test_off_the_screen_it_ends(self):
+
+        self.glide.go(1)
+        self.window.set_visible(False)
+        self.assertEqual(self.glide.value, 1)
+        self.assertFalse(self.glide.is_moving)
+
+
+@skipIf(not HAS_DISPLAY, "Needs GTK 4 and a display")
 class FadeTest(WindowTest):
     """A picture appears little by little the first time, and at once from then on."""
 

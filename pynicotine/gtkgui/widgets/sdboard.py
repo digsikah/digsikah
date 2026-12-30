@@ -20,6 +20,7 @@ from gi.repository import Pango
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdmotion import LONGEST_FRAME
 from pynicotine.gtkgui.widgets.sdoverscroll import notice_wheel
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.theme import get_grab_cursor
@@ -736,9 +737,17 @@ class Board(Gtk.Widget):
         if self._tick_id is None:
             self._tick_id = self.add_tick_callback(self._on_tick)
 
-    def _on_tick(self, *_args):
+    def _on_tick(self, _widget, frame_clock):
 
-        now = self._frame_time = monotonic()
+        now = frame_clock.get_frame_time() / 1000000
+        lost_time = max(0, now - self._frame_time - LONGEST_FRAME) if self._frame_time is not None else 0
+        self._frame_time = now
+
+        if lost_time:
+            # After a long frame everything goes on from where it was, instead of skipping a part of the way
+            self._moved_at = min(now, self._moved_at + lost_time)
+            self._appeared_at = {
+                card_id: min(now, time + lost_time) for card_id, time in self._appeared_at.items()}
 
         for card_id, appeared_at in list(self._appeared_at.items()):
             progress = min(1.0, (now - appeared_at) / FADE_TIME) if animations_enabled() else 1.0

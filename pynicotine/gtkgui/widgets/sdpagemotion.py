@@ -20,9 +20,11 @@ EASE = bezier(0.55, 0.55, 0, 1)
 FADE = 0.45                       # the pages have changed at this part of the way, and the cover gets there alone
 
 
-def flatten(widget, page):
+def flatten(widget, page, scaling_filter=None):
     """A page over this widget, of its size, as a single image. Painting a hundred covers again in every frame, each one
-    to its size, is what would make it jerky."""
+    to its size, is what would make it jerky.
+
+    scaling_filter: a quicker one, for an image that changes its size on its way."""
 
     if page is None:
         return None
@@ -45,7 +47,13 @@ def flatten(widget, page):
         snapshot.to_node(),
         Graphene.Rect().init(left * scale, top * scale, (right - left) * scale, (bottom - top) * scale))
     snapshot = Gtk.Snapshot()
-    snapshot.append_texture(texture, Graphene.Rect().init(left, top, right - left, bottom - top))
+    bounds = Graphene.Rect().init(left, top, right - left, bottom - top)
+
+    if scaling_filter is None:
+        snapshot.append_texture(texture, bounds)
+    else:
+        snapshot.append_scaled_texture(texture, scaling_filter, bounds)
+
     return snapshot.to_node()
 
 

@@ -19,16 +19,14 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
 from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdslide import EASE_EVEN
 from pynicotine.gtkgui.widgets.sdslide import KNOCK_DURATION
-from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.sdslide import get_knock
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 DURATION = 0.25                   # seconds, the usual one of Windows' controls
-# Not their curve (0.55, 0.55, 0, 1): it covers more than half of the way in three frames, and in something this big it
-# looked like a leap. This one is halfway as soon, at an even pace
-EASE = bezier(0.25, 0.1, 0.25, 1)
+EASE = EASE_EVEN
 ARRIVED = 3                       # px: with this left, nobody sees it isn't there yet
 KNOCK = 2.5               # px that each side of the piece gives way
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another

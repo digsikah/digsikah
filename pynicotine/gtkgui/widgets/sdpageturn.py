@@ -18,16 +18,18 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.widgets.sdmotion import Motion
-from pynicotine.gtkgui.widgets.sdslide import bezier
+from pynicotine.gtkgui.widgets.sdslide import EASE_EVEN
 
 DURATION = 0.25                 # seconds, with the same curve as the piece of a selector: they move together
 DISTANCE = 28                   # pixels
 # At an even pace. One that starts fast did most of the way in the first four frames, that are also the longest
-EASE = bezier(0.25, 0.1, 0.25, 1)
+EASE = EASE_EVEN
 FIRST_OPACITY = 0.6             # with less, the window blinks
 FADE = 0.5                      # the page is whole at this part of the way
 LONGEST_GAP = 0.07              # seconds between two frames. A slower computer sees the page at once
-LONGEST_PAINT = 0.03            # seconds for the image. With more, the frames won't get there in time either
+# Seconds for the image. A page full of covers takes 30 or 40 ms, but only once: the frames that follow paint one flat
+# image, whatever is in it
+LONGEST_PAINT = 0.07
 STRIP = 64                      # pixels of the screen
 SETTLE_FRAMES = 1               # with the new page laid out and not shown yet
 MAX_FAILURES = 2                # in a row: then it rests for a while, or every page would come with a jerk

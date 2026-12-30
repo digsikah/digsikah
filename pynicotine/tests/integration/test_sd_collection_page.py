@@ -246,6 +246,7 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["after_leaving"], [1, False, False])
         self.assertEqual(results["jump"], [True, 1, True])
+        self.assertTrue(results["jump_new_part"])
         self.assertEqual(results["moves_without_animations"], [False, False])
 
         before, after = results["escape"]
