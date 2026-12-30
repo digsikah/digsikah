@@ -3783,8 +3783,8 @@ msgstr "¿Dejar de compartir esta carpeta?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
-msgstr "Los usuarios ya no verán «%s». No se borra nada del ordenador y, si la vuelves a compartir, los candados y los accesos seguirán ahí."
+msgid "People won't see “%s” anymore. Its files stay on your computer."
+msgstr "Los usuarios ya no verán «%s». Los archivos se quedan en tu ordenador."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -4981,14 +4981,10 @@ msgstr "¿Borrar el grupo?"
 
 #: pynicotine/gtkgui/sdgroups.py:233
 #, python-format
-msgid ""
-"“%(group)s” will be deleted, and its %(num)s member loses what the group "
-"opened to them. Nothing else changes."
-msgid_plural ""
-"“%(group)s” will be deleted, and its %(num)s members lose what the group "
-"opened to them. Nothing else changes."
-msgstr[0] "«%(group)s» desaparece, y su %(num)s usuario pierde lo que el grupo le abría. No cambia nada más."
-msgstr[1] "«%(group)s» desaparece, y sus %(num)s usuarios pierden lo que el grupo les abría. No cambia nada más."
+msgid "“%(group)s” will be deleted, and its %(num)s member loses what the group opened to them."
+msgid_plural "“%(group)s” will be deleted, and its %(num)s members lose what the group opened to them."
+msgstr[0] "«%(group)s» desaparece, y su %(num)s usuario pierde lo que el grupo le abría."
+msgstr[1] "«%(group)s» desaparece, y sus %(num)s usuarios pierden lo que el grupo les abría."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -19565,8 +19561,8 @@ msgid "This folder has documents"
 msgstr "Esta carpeta tiene documentos"
 
 #: pynicotine/gtkgui
-msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
-msgstr "Si hay alguno personal, como un DNI escaneado o facturas, cualquier persona de Soulseek podría verlo. Puedes cambiarlo después en Configuración › Carpetas compartidas."
+msgid "If any are personal, anyone on Soulseek could see them."
+msgstr "Si hay alguno personal, cualquier persona de Soulseek podría verlo."
 
 #: pynicotine/gtkgui
 msgid "Share them too"
@@ -24404,11 +24400,8 @@ msgstr "Si los dos usáis Digsikah, recibes un aviso. Para seguir sin avisar, ve
 msgid "Sign out of %s?"
 msgstr "¿Quieres cerrar la sesión de %s?"
 
-msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
-msgstr "Para volver a entrar necesitarás la contraseña, y Soulseek no puede recuperarla: apúntala antes."
-
-msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
-msgstr "Las transferencias se detienen. Las conversaciones y la gente a la que sigues se quedan aquí, y las verá quien entre después."
+msgid "Write down your password: Soulseek can't recover it. Whoever signs in next will see your chats."
+msgstr "Apunta la contraseña: Soulseek no puede recuperarla. Quien entre después verá tus conversaciones."
 
 msgid "If the username doesn't exist, it's created with this password."
 msgstr "Si el nombre de usuario no existe, se crea con esta contraseña."

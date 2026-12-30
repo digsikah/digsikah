@@ -32,8 +32,7 @@ def create_sign_out_dialog(application):
     return OptionDialog(
         application=application,
         title=_("Sign out of %s?") % config.sections["server"]["login"],
-        message=_("You'll need the password to come back, and Soulseek can't recover it: write it down first.") + "\n\n"
-        + _("Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."),
+        message=_("Write down your password: Soulseek can't recover it. Whoever signs in next will see your chats."),
         buttons=[("cancel", _("Cancel")), ("sign-out", _("Sign out"))],
         callback=on_response
     )
