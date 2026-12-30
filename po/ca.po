@@ -5396,12 +5396,8 @@ msgstr ""
 "Digsikah queda a la safata."
 
 #: pynicotine/gtkgui/sdhelp.py:171
-msgid ""
-"With locks, you can share everything but keep your gems for whoever you "
-"choose."
-msgstr ""
-"Amb els candaus, pots compartir-ho tot però guardar les teves joies per a qui"
-" triïs."
+msgid "With locks, you can share everything and choose who can download each folder."
+msgstr "Amb els candaus, pots compartir-ho tot i triar qui pot baixar cada carpeta."
 
 #: pynicotine/gtkgui/sdhelp.py:172 pynicotine/gtkgui/sdprofile.py:851
 msgid "What others see"
@@ -15205,9 +15201,6 @@ msgstr[1] "%(num)s de %(total)s acabades"
 #~ msgid "Show me"
 #~ msgstr "Mostra-ho"
 
-#~ msgid "Guided tour"
-#~ msgstr "Visita guiada"
-
 #~ msgid "Set as connected"
 #~ msgstr "Posa't com a connectat"
 
@@ -19332,8 +19325,8 @@ msgstr "No pots posar tants candaus"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
-msgstr "Com a molt el %(limit)s del que comparteixes pot tenir candau. Soulseek funciona perquè tothom comparteix: guarda les teves joies amb candau i deixa la resta oberta a tothom."
+msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares, so the rest stays open to everyone."
+msgstr "Com a molt el %(limit)s del que comparteixes pot tenir candau. Soulseek funciona perquè tothom comparteix, i per això la resta queda oberta a tothom."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -19347,8 +19340,8 @@ msgstr "Quant pots tancar amb candau"
 
 #: pynicotine/gtkgui/sdhelp.py
 #, python-format
-msgid "At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
-msgstr "Com a molt el %(limit)s del que comparteixes, per mida, pot tenir candau. Les teves joies queden protegides, però la major part de la teva música continua oberta a tothom, com sempre ha estat Soulseek."
+msgid "At most %(limit)s of what you share, by size, can have a lock. Most of what you share stays open to everyone, as Soulseek has always been."
+msgstr "Com a molt el %(limit)s del que comparteixes, per mida, pot tenir candau. La major part continua oberta a tothom, com sempre ha estat Soulseek."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Name your folders well"
@@ -23032,8 +23025,8 @@ msgstr "recuperar, seguretat, ordinador nou, desfer"
 msgid "To move to another computer"
 msgstr "Per passar a un altre ordinador"
 
-msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
-msgstr "Porta-hi l'última còpia (Configuració › Eines › Còpia de seguretat) i tria «Restaura una còpia» quan el programa s'obri per primera vegada. Tornen els grups, els candaus, els desitjos, l'historial i la configuració; la contrasenya i les baixades pendents, no. La música l'has de copiar tu."
+msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Digsikah backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
+msgstr "Porta-hi l'última còpia (Configuració › Eines › Còpia de seguretat) i tria «Còpia de Digsikah» quan el programa s'obri per primera vegada. Tornen els grups, els candaus, els desitjos, l'historial i la configuració; la contrasenya i les baixades pendents, no. La música l'has de copiar tu."
 
 #, python-format
 msgid "%s shared folder"
@@ -23895,3 +23888,110 @@ msgstr "Les llistes i les altres cançons, juntes"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "A «La teva col·lecció», la pestanya Cançons té totes dues coses. El que escoltes és un botó, a la dreta."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Sign in with your Soulseek account or choose a new one."
+msgstr "Entra amb el teu compte de Soulseek o tria'n un de nou."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Write it down: Soulseek can't recover it."
+msgstr "Apunta-te-la: Soulseek no la pot recuperar."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "And don't reuse one from another site: it's sent without encryption."
+msgstr "I no en facis servir cap d'un altre lloc: s'envia sense xifrar."
+
+#: pynicotine/gtkgui/sdwizard.py:1
+msgid "SoulseekQt or Nicotine+…"
+msgstr "SoulseekQt o Nicotine+…"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Digsikah backup…"
+msgstr "Còpia de Digsikah…"
+
+#: pynicotine/gtkgui/sdwizard.py:1
+msgid "We found Nicotine+ on this computer"
+msgstr "Hem trobat Nicotine+ en aquest ordinador"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "This way there's more music for everyone"
+msgstr "Així hi ha més música per a tothom"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "Suggested · %s"
+msgstr "Suggerida · %s"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You already share enough to download"
+msgstr "Ja comparteixes prou per baixar"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "You need %s more file to download"
+msgid_plural "You need %s more files to download"
+msgstr[0] "Et falta %s fitxer per poder baixar"
+msgstr[1] "Et falten %s fitxers per poder baixar"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "In %(days)s day you'll need %(num)s files to download"
+msgid_plural "In %(days)s days you'll need %(num)s files to download"
+msgstr[0] "D'aquí a %(days)s dia et caldran %(num)s fitxers per baixar"
+msgstr[1] "D'aquí a %(days)s dies et caldran %(num)s fitxers per baixar"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Each album is on the computer of someone who chose to share it."
+msgstr "Cada àlbum és a l'ordinador d'algú que l'ha volgut compartir."
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "That's why we ask everyone for at least %s file."
+msgid_plural "That's why we ask everyone for at least %s files."
+msgstr[0] "Per això demanem a tothom almenys %s fitxer."
+msgstr[1] "Per això demanem a tothom almenys %s fitxers."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "How do you want to see Digsikah?"
+msgstr "Com vols veure Digsikah?"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "A tab with your music by artists and albums"
+msgstr "Una pestanya amb la teva música per artistes i àlbums"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You can start now"
+msgstr "Ja pots començar"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "Guided tour"
+msgstr "Visita guiada"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "It takes 2 minutes, and it's also in Help (F1)"
+msgstr "Dura 2 minuts, i també és a l'Ajuda (F1)"
+
+#: pynicotine/gtkgui/sdwizard.py
+#, python-format
+msgid "You share %s"
+msgstr "Comparteixes %s"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "And also what you download"
+msgstr "I també el que baixis"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The connection works well"
+msgstr "La connexió funciona bé"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The port is open: other people can reach you"
+msgstr "El port és obert: els altres usuaris et poden trobar"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "The port is closed"
+msgstr "El port és tancat"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "You can download, but fewer people will be able to download from you"
+msgstr "Pots baixar, però menys gent podrà baixar de tu"

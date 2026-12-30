@@ -281,7 +281,7 @@ def lock_limit_reached(application, real_paths, permission_level):
         application=application,
         title=_("You can't lock that much"),
         message=(_("At most %(limit)s of what you share can have a lock. Soulseek works because everyone "
-                   "shares: keep your gems locked and leave the rest open to everyone.")
+                   "shares, so the rest stays open to everyone.")
                  % {"limit": human_percent(round(LOCK_LIMIT * 100))}
                  + "\n\n"
                  + _("Right now, %(percent)s of what you share is locked.")

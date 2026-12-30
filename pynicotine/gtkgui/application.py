@@ -650,7 +650,7 @@ class Application:
     def on_fast_configure(self, *_args, invalid_password=False, invalid_username=False):
 
         if self.fast_configure is None:
-            # The first-run assistant in 4 steps
+            # The first-run assistant
             from pynicotine.gtkgui.sdwizard import SouldiggerWizard
             self.fast_configure = SouldiggerWizard(self)
 

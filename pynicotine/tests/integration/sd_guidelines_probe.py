@@ -475,6 +475,9 @@ def main():
 
         yield "wizard", lambda: (close_dialogs(), application.on_fast_configure())
 
+        for step in range(1, 4):
+            yield f"wizard-{step + 1}", lambda step=step: application.fast_configure.set_step(step)
+
     original_init = mainwindow.MainWindow.__init__
 
     def init(self, *args, **kwargs):

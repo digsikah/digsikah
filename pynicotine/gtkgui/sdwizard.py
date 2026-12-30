@@ -4,8 +4,8 @@
 """The first-run assistant in 3 steps.
 
 Your account, what you share and how it looks, then a last page with the port check, what you share and the offer of
-the guided tour. Everything here can be changed later in Settings. Locks aren't here: they need folders first, and Shared
-Folders explains them the first time you can use one."""
+the guided tour. Everything here can be changed later in Settings. Locks aren't here: they need folders first, and
+Shared folders explains them the first time you can use one."""
 
 import os
 import threading
@@ -55,6 +55,18 @@ def _count_files(folder_path):
             break
 
     return num_files, num_folders
+
+
+def _is_empty(folder_path):
+
+    try:
+        return not os.listdir(folder_path)
+
+    except FileNotFoundError:
+        return True
+
+    except OSError:
+        return False
 
 
 def _label(text="", css_class=None, wrap=True, xalign=0, **kwargs):
@@ -197,7 +209,7 @@ class SouldiggerWizard(Dialog):
         footer = Gtk.Box(spacing=8)
         add_css_class(footer, "sd-wizard-footer")
 
-        # The language first, in the corner: who needs it finds it without reading, and the others start with their account
+        # In the corner: who needs another language finds it without reading, and the rest start with their account
         self.languages = list(OFFERED_LANGUAGES)
         self.language_dropdown = create_dropdown([name for _code, name in self.languages])
         self.language_dropdown.set_tooltip_text(_("Language"))
@@ -311,15 +323,11 @@ class SouldiggerWizard(Dialog):
         return page
 
     @staticmethod
-    def _field(title, widget, subtitle=None):
+    def _field(title, widget):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         box.append(_label(title, "sd-wizard-field-title", wrap=False))
         box.append(widget)
-
-        if subtitle:
-            box.append(_label(subtitle, "dim-label"))
-
         return box
 
     # Step 1: your account #
@@ -328,8 +336,7 @@ class SouldiggerWizard(Dialog):
 
         page = self._page()
         page.append(_label(_("Welcome to Digsikah"), "sd-wizard-title"))
-        page.append(card_text(_note_text(
-            _("Sign in with your Soulseek account or choose a new one."))))
+        page.append(card_text(_note_text(_("Sign in with your Soulseek account or choose a new one."))))
 
         self.account_error_label = _note_text(css_class="error")
         page.append(card_text(self.account_error_label))
@@ -352,27 +359,26 @@ class SouldiggerWizard(Dialog):
         page.append(password_field)
 
         # Who comes from another program or computer
-        import_button = self.import_button = Gtk.Button(label=_("SoulseekQt or Nicotine+…"))
-        import_button.connect("clicked", self.on_import)
-        restore_button = self.restore_button = Gtk.Button(label=_("Digsikah backup…"))
-        restore_button.connect("clicked", self.on_restore_backup)
+        self.import_button = Gtk.Button(label=_("SoulseekQt or Nicotine+…"))
+        self.import_button.connect("clicked", self.on_import)
+        self.restore_button = Gtk.Button(label=_("Digsikah backup…"))
+        self.restore_button.connect("clicked", self.on_restore_backup)
 
         buttons = Gtk.Box(spacing=8)
-        buttons.append(import_button)
-        buttons.append(restore_button)
+        buttons.append(self.import_button)
+        buttons.append(self.restore_button)
         self.earlier_label = _label("", "sd-wizard-field-title", wrap=False)
-        earlier_field = self.earlier_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12)
-        earlier_field.append(self.earlier_label)
-        earlier_field.append(buttons)
-        page.append(earlier_field)
+        self.earlier_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12)
+        self.earlier_field.append(self.earlier_label)
+        self.earlier_field.append(buttons)
+        page.append(self.earlier_field)
         return page
 
     def _show_import_offer(self, is_found):
         """With Nicotine+ on this computer, it says so. Its account isn't new either: nothing to write down."""
 
         self.earlier_label.set_label(
-            _("We found Nicotine+ on this computer") if is_found
-            else _("Bring your data"))
+            _("We found Nicotine+ on this computer") if is_found else _("Import your data"))
         self.password_note.set_visible(not is_found)
 
     def on_import(self, *_args):
@@ -386,6 +392,7 @@ class SouldiggerWizard(Dialog):
         self.username_entry.set_text(config.sections["server"]["login"])
         self.password_entry.set_text(config.sections["server"]["passw"])
         self._show_import_offer(False)
+        self.password_note.set_visible(False)  # The account isn't new
         self.update_shares()
         self.update_download_folder()
         self.update_buttons()
@@ -528,16 +535,17 @@ class SouldiggerWizard(Dialog):
 
         cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.shares_card = self._card()
-        add_button = self.add_share_button = Gtk.Button(label=_("Add folder…"))
-        add_button.connect("clicked", self.on_add_share)
+        self.add_share_button = Gtk.Button(label=_("Add folder"))
+        self.add_share_button.connect("clicked", self.on_add_share)
         row, _title, self.shares_note = self._card_row(
-            "sd-fl-folder-multiple-symbolic", _("Shared folders"), "", add_button)
+            "sd-fl-folder-multiple-symbolic", _("Shared folders"), "", self.add_share_button)
         self.shares_card.append(row)
         self.shares_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.shares_card.append(self.shares_box)
         cards.append(self.shares_card)
 
         control, self.share_downloads_switch = self._switch()
+        self.share_downloads_switch.connect("notify::active", self.on_share_downloads_switched)
         card = self._card()
         card.append(self._card_row("sd-fl-share-symbolic", _("Also share what you download"),
                                    _("This way there's more music for everyone"), control)[0])
@@ -557,10 +565,11 @@ class SouldiggerWizard(Dialog):
 
         from pynicotine.shares import Shares
         downloads_name = getattr(Shares, "DOWNLOADS_SHARE_NAME", None)
+        download_path = os.path.normpath(core.downloads.get_default_download_folder())
         shares = []
 
         for virtual_name, folder_path, *_unused in config.sections["transfers"]["shared"]:
-            if virtual_name != downloads_name:
+            if virtual_name != downloads_name and os.path.normpath(os.path.expandvars(folder_path)) != download_path:
                 shares.append((virtual_name, folder_path))
 
         for virtual_name, folder_path, *_unused in config.sections["transfers"]["buddyshared"]:
@@ -621,9 +630,19 @@ class SouldiggerWizard(Dialog):
         return ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
 
     def _get_num_files(self):
-        """How many files you share, or None while a folder is still being counted."""
+        """How many files you share, or None while a folder is still being counted. What you have already downloaded
+        counts too, if you share it."""
 
-        counts = [self.folder_counts.get(path) for _name, path in self._get_own_shares()]
+        paths = [path for _name, path in self._get_own_shares()]
+        download_path = core.downloads.get_default_download_folder()
+
+        if self.share_downloads_switch.get_active() and not is_already_shared(download_path, paths):
+            paths.append(download_path)
+
+            if download_path not in self.folder_counts:
+                self._start_counting(download_path)
+
+        counts = [self.folder_counts.get(path) for path in paths]
         return None if None in counts else sum(num_files for num_files, _num_folders in counts)
 
     def _get_shares_note(self):
@@ -694,7 +713,8 @@ class SouldiggerWizard(Dialog):
         text = _("Each album is on the computer of someone who chose to share it.")
 
         if minimum:
-            text += "\n" + _("That's why we ask everyone for at least %s files.") % humanize(minimum)
+            text += "\n" + ngettext("That's why we ask everyone for at least %s file.",
+                                    "That's why we ask everyone for at least %s files.", minimum) % humanize(minimum)
 
         self.sharing_label.set_label(text)
 
@@ -751,7 +771,7 @@ class SouldiggerWizard(Dialog):
 
         FolderChooser(
             application=self.application,
-            title=_("Music you share"),
+            title=_("Add folder"),
             callback=self.on_add_share_selected,
             select_multiple=True
         ).present()
@@ -760,19 +780,29 @@ class SouldiggerWizard(Dialog):
         core.shares.remove_share(virtual_name)
         self.update_shares()
 
+    def on_share_downloads_switched(self, *_args):
+        if self.step == 1:
+            self.update_shares()
+
     def on_download_folder_selected(self, selected, _data):
 
         for folder_path in selected:
+            if _is_empty(core.downloads.get_default_download_folder()):
+                # Nothing was downloaded there: it would stay shared, empty, next to the new one
+                core.shares.set_share_downloads(False)
+
             config.sections["transfers"]["downloaddir"] = folder_path
+            core.shares.set_share_downloads(self.share_downloads_switch.get_active())
             break
 
         self.update_download_folder()
+        self.update_shares()
 
     def on_choose_download_folder(self, *_args):
 
         FolderChooser(
             application=self.application,
-            title=_("Downloads"),
+            title=_("Download folder"),
             callback=self.on_download_folder_selected,
             initial_folder=core.downloads.get_default_download_folder()
         ).present()
@@ -939,7 +969,7 @@ class SouldiggerWizard(Dialog):
         card.append(self.port_row)
         cards.append(card)
 
-        self.done_add_button = Gtk.Button(label=_("Add folder…"))
+        self.done_add_button = Gtk.Button(label=_("Add folder"))
         self.done_add_button.connect("clicked", self.on_add_share)
         self.summary_row, self.summary_label, self.summary_note = self._card_row(
             "sd-fl-folder-multiple-symbolic", "", "", self.done_add_button)
@@ -1160,7 +1190,8 @@ class SouldiggerWizard(Dialog):
         self.back_button.set_visible(self.step > 0)
         self.language_field.set_visible(self.step == 0 and len(self.languages) > 1)
         # On the last page nothing is chosen; "There's no connection" does stay
-        self.footer_label.set_opacity(0 if self.step == self.STEPS and self.footer_label.has_css_class("dim-label") else 1)
+        is_offline_note = not self.footer_label.has_css_class("dim-label")
+        self.footer_label.set_opacity(1 if self.step < self.STEPS or is_offline_note else 0)
         self.footer_label.set_visible(self.step > 0)
         self.next_button.set_sensitive(complete and not is_checking)
 
@@ -1243,8 +1274,8 @@ class SouldiggerWizard(Dialog):
         self.share_downloads_switch.set_active(config.sections["transfers"]["sd_share_downloads"])
 
         from pynicotine.sdimport import find_nicotine
-        self._show_import_offer(not config.sections["souldigger"]["last_import"]
-                               and find_nicotine(config.defaults) is not None)
+        self._show_import_offer(
+            not config.sections["souldigger"]["last_import"] and find_nicotine(config.defaults) is not None)
         self.port_result = None
         self.music_suggestion = None
         self._start_music_suggestion()

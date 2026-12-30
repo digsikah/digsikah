@@ -71,3 +71,10 @@ class WizardAccountTest(TestCase):
 
         self.assertEqual(self.results["closed"]["step"], 0)
         self.assertFalse(self.results["closed"]["checking"])
+
+    def test_another_download_folder(self):
+        """The first one doesn't stay shared if it's empty, and the new one is shared and counted, out of the list."""
+        self.assertEqual(self.results["download folder"], [False, True, 0, 1])
+
+    def test_note_of_a_new_account(self):
+        self.assertEqual(self.results["note"], [True, False])
