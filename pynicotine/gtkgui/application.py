@@ -674,8 +674,7 @@ class Application:
         if users_view is not None:
             users_view.show_own_profile()
 
-    def start_tour(self):
-        """The guided tour of 9 stops."""
+    def start_tour(self, is_first_time=False):
 
         chrome = getattr(self.window, "sd_chrome", None)
 
@@ -686,7 +685,7 @@ class Application:
             from pynicotine.gtkgui.sdtour import GuidedTour
             self.sd_tour = GuidedTour(self.window, chrome)
 
-        self.sd_tour.start()
+        self.sd_tour.start(is_first_time)
 
     def show_help(self, topic_id=None):
         """The basic help, F1."""

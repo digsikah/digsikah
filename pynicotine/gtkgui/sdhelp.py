@@ -919,5 +919,4 @@ class HelpDialog:
         self.application.show_report_error()
 
     def on_tour(self, *_args):
-        self.close()
         self.application.start_tour()

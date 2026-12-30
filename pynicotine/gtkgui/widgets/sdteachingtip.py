@@ -28,6 +28,14 @@ def mark_as_seen(tip_id):
         config.write_configuration()
 
 
+_STATE = {"is_paused": False}
+
+
+def set_paused(is_paused):
+    """While the guided tour goes through the sections, their tips wait for the first time you use them."""
+    _STATE["is_paused"] = is_paused
+
+
 class TeachingTip:
 
     def __init__(self, tip_id, target, title, text=None, position=Gtk.PositionType.TOP, get_area=None):
@@ -67,7 +75,7 @@ class TeachingTip:
         self._pending = False
 
         if (not was_pending or was_seen(self.tip_id) or self.popover is not None
-                or not self.target.get_mapped()):
+                or not self.target.get_mapped() or _STATE["is_paused"]):
             return False
 
         position = self.position() if callable(self.position) else self.position

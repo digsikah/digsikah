@@ -1,24 +1,32 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The guided tour of 9 stops.
+"""The guided tour: what you can do with Digsikah, in the order you would do it. Search, download, listen, share, meet
+the others, and what is at the top right.
 
-A small bubble per area of the screen, with Skip the Tour, Back and Next. The rest of the window is dimmed and the
-area it talks about stays lit (sdspotlight); the bubble points at it with its tail, like WinUI's TeachingTip."""
+Each stop opens its section and lights two things: its tab, so you know where it is, and the part the bubble talks
+about (sdspotlight). A sentence or two on what isn't obvious; what each button does is in its tooltip and in Help."""
 
 from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdkeyboard import show_focus
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdspotlight import PADDING
 from pynicotine.gtkgui.widgets.sdspotlight import Spotlight
+from pynicotine.gtkgui.widgets.sdteachingtip import set_paused
+from pynicotine.gtkgui.widgets.sdtourart import TourArt
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 
-BUBBLE_MARGIN = 28     # px at each side of what is inside the bubble
+WIDTH = 334            # 336 with its edge, the widest of a TeachingTip
+TEXT_CHARS = 38
+TAB_PADDING = -1       # Not to the lines that separate the tabs
+PANEL_TOP = 110        # In a list, the bubble points at the middle of its first rows
 
 
 class GuidedTour:
@@ -30,41 +38,32 @@ class GuidedTour:
         self.index = 0
         self.targets = []
         self.previous_focus = None
+        self.visit = None            # What you had open before
+        self.is_first_time = False
         self._moving = False
 
-        # Discover and the profiles in Users, back and forward, the account menu, the add-on for fake FLACs, the status
-        # bar
-        self.stops = (
-            (self._main_tabs, None, _("The main tabs"),
-             _("Here are the sections of the program. Each tab remembers where you left off. To go back to where "
-               "you were, press Alt+← or the back button of your mouse.")),
-            (self._search_tab, "search", _("Search"),
-             _("Search for music on the whole network. If several users have the same album, it shows up in a "
-               "single row. Double-click a song or an album to download it. What you can't find, save it as a "
-               "wish: we keep searching for it, and “Wishes” shows them all.")),
-            (self._transfers_tab, "downloads", _("Your Downloads"),
-             _("Downloads are grouped by album. If one doesn't start, right-click it: “Why isn't it "
-               "downloading?” tells you the reason, and “Find another source” looks for other users who have the "
-               "same album.")),
-            (self._people_tabs, None, _("Social"),
-             _("At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you "
-               "follow, with what's new in their folders. “Users like you” finds others with your tastes.")),
-            (self._myshares_tab, None, _("My shares"),
-             _("The most important one: what you share, the locks for your gems and who has access to them. "
-               "Access requests arrive here too.")),
-            (self._account, None, _("Your profile"),
-             _("Your picture and your status. From here you open your profile, which is what others see of you, "
-               "and you switch between connected and away.")),
-            (self._bell, None, _("Activity"),
-             _("Access requests, wishes found and finished albums. Everything stays here for 30 days.")),
-            (self._settings, None, _("Settings"),
-             _("Everything can be changed. The most technical options are at the end of each section, under "
-               "“Advanced options”, so they don't get in your way.")),
-            (self._status_bar, None, _("The status bar"),
-             _("On the left, your status: click it to change it. Next to it, how many files you share and how "
-               "many are locked. On the right, the download and upload speeds. You can take this tour again from "
-               "Help (F1)."))
+        # (section, what the bubble points at, drawing, title, text)
+        self.all_stops = (
+            ("search", self._search_field, "search", _("Search for whatever you want"),
+             _("Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” "
+               "and Digsikah will keep searching for it.")),
+            ("transfers", self._transfers_selector, "transfers", _("Follow your downloads"),
+             _("If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what "
+               "others take from you.")),
+            ("collection", self._collection_selector, "collection", _("Listen to your music"),
+             _("All you have, by album, artist and song. This is where you listen to it: what you share is chosen "
+               "in Shared folders.")),
+            ("myshares", self._folders_box, "myshares", _("Choose what you share"),
+             _("These are the folders others can download from. Put a lock on one, and only the people you choose "
+               "will get in.")),
+            ("social", self._social_selector, "social", _("Meet the others"),
+             _("In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in "
+               "their folders.")),
+            (None, self._top_right, "you", _("And up here, what's yours"),
+             _("Your notices, Settings, and your profile in your picture. To take the tour again, open Help with "
+               "F1."))
         )
+        self.stops = self.all_stops
 
         self.spotlight = Spotlight(window.widget, titlebar=getattr(chrome, "header_bar", None))
         self._create_popover()
@@ -98,125 +97,145 @@ class GuidedTour:
         add_css_class(self.popover, "sd-tour-popover")
         self.popover.connect("closed", self.on_closed)
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, width_request=300)
-        add_css_class(box, "sd-tour")
+        # Edge to edge at the top, like the hero content of a TeachingTip
+        self.art = TourArt()
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(text_box, "sd-tour")
 
         header = Gtk.Box(spacing=8)
-        self.counter_label = Gtk.Label(xalign=0, hexpand=True)
-        add_css_class(self.counter_label, "dim-label")
-        close_button = self.close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Skip the tour"))
+        self.title_label = Gtk.Label(xalign=0, hexpand=True, wrap=True, max_width_chars=30)
+        add_css_class(self.title_label, "sd-tour-title")
+        close_button = self.close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", valign=Gtk.Align.START,
+                                                      tooltip_text=_("Skip the tour"))
         add_css_class(close_button, "flat")
+        add_css_class(close_button, "sd-tip-close")
         close_button.connect("clicked", self.on_skip)
-        header.append(self.counter_label)
+        header.append(self.title_label)
         header.append(close_button)
 
-        self.title_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=36)
-        add_css_class(self.title_label, "sd-tour-title")
-        self.text_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=36, width_chars=36)
+        self.text_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=TEXT_CHARS, width_chars=TEXT_CHARS)
+        add_css_class(self.text_label, "sd-tour-text")
         tie_label_words(self.text_label)
 
-        self.dots_box = Gtk.Box(spacing=4, homogeneous=True)
-        self.dots = []
-
-        for _stop in self.stops:
-            dot = Gtk.Box(hexpand=True)
-            add_css_class(dot, "sd-tour-dot")
-            self.dots_box.append(dot)
-            self.dots.append(dot)
-
         footer = Gtk.Box(spacing=8)
-        skip_button = self.skip_button = Gtk.Button(label=_("Skip the tour"))
-        add_css_class(skip_button, "flat")
-        skip_button.connect("clicked", self.on_skip)
+        add_css_class(footer, "sd-tour-footer")
+        self.counter_label = Gtk.Label(xalign=0, hexpand=True, valign=Gtk.Align.CENTER)
+        add_css_class(self.counter_label, "sd-tour-counter")
         self.back_button = Gtk.Button(label=_("Back"))
         self.back_button.connect("clicked", self.on_back)
         self.next_button = Gtk.Button(label=_("Next"))
         add_css_class(self.next_button, "suggested-action")
         self.next_button.connect("clicked", self.on_next)
-        footer.append(skip_button)
-        footer.append(Gtk.Box(hexpand=True))
+        footer.append(self.counter_label)
         footer.append(self.back_button)
         footer.append(self.next_button)
 
-        for widget in (header, self.title_label, self.text_label, self.dots_box, footer):
-            box.append(widget)
+        for widget in (header, self.text_label, footer):
+            text_box.append(widget)
 
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=WIDTH)
+        box.append(self.art)
+        box.append(text_box)
         self.popover.set_child(box)
 
     # Stops: which widgets each one points at #
 
-    def _main_tabs(self):
-        return list(self.chrome.group_buttons.values())
+    def _search_field(self):
+        return [self.window.search_entry]
 
-    def _search_tab(self):
-        return [self.chrome.group_buttons["search"]]
+    def _transfers_selector(self):
 
-    def _transfers_tab(self):
-        return [self.chrome.group_buttons["transfers"]]
+        button, _count_label = self.chrome.sub_buttons[self.window.current_page_id][self.window.current_page_id]
+        return [button.get_parent()]
 
-    def _people_tabs(self):
-        return [self.chrome.group_buttons["social"]]
+    def _collection_selector(self):
+        return [self.window.sd_users.own_profile.collection_page.kind_box]
 
-    def _myshares_tab(self):
-        return [self.chrome.group_buttons["myshares"]]
+    def _folders_box(self):
+        # Without its header: "Add" and "Next" would be two main buttons side by side
+        return [self.window.myshares.folder_scroll]
 
-    def _account(self):
-        return [self.chrome.me_button] if self.chrome.me_button is not None else []
+    def _social_selector(self):
+        return [self.chrome.chat_sidebar.view_selector]
 
-    def _bell(self):
-        return [self.chrome.bell.button]
+    def _top_right(self):
+        return [widget for widget in (self.chrome.bell.button, self.chrome.settings_button, self.chrome.me_button)
+                if widget is not None]
 
-    def _settings(self):
-        return [self.chrome.settings_button]
+    def _open_section(self, section):
 
-    def _status_bar(self):
-        return [self.chrome.status_bar]
+        self.chrome.visit_section(section)
+
+        if section == "search" and not self.window.search_title.get_mapped():
+            # The start of Search, not the results of a search
+            self.window.search.on_new_search_tab()
 
     # Moving #
 
-    def start(self):
+    def start(self, is_first_time=False):
+        """is_first_time: from the welcome. It ends in Search, ready for the first one, instead of where you were."""
+
         self.index = 0
+        self.is_first_time = is_first_time
+        self.visit = self.chrome.start_visit()
+        # The tab of your collection can be hidden in Settings
+        groups = [group[0] for group in self.chrome.get_ordered_groups()]
+        self.stops = tuple(stop for stop in self.all_stops if stop[0] in (None, *groups))
         self.previous_focus = self.window.widget.get_focus()
         self.key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        set_paused(True)
         self.spotlight.show()
         self.show_stop()
+        on_every_frame(self.spotlight.overlay, self._on_frame)
 
     def _clear_targets(self):
         self.targets = []
 
     def show_stop(self):
 
-        get_targets, page_id, title, text = self.stops[self.index]
+        section, get_targets, art_id, title, text = self.stops[self.index]
 
-        if page_id is not None:
-            page = getattr(self.window, f"{page_id}_page", None) or self.window.tabs[page_id].page
-            self.window.change_main_page(page)
-
-        self._clear_targets()
-        self.targets = [widget for widget in get_targets() if widget.get_visible()]
-        self.spotlight.light(self.targets)
+        if section is not None:
+            self._open_section(section)
 
         num_stops = len(self.stops)
-        self.counter_label.set_label(_("Guided tour · %(num)s of %(total)s") % {
-            "num": self.index + 1, "total": num_stops})
+        self.counter_label.set_label(_("%(num)s of %(total)s") % {"num": self.index + 1, "total": num_stops})
         self.title_label.set_label(title)
         self.text_label.set_label(text)
+        self.art.show_drawing(art_id)
         self.back_button.set_visible(self.index > 0)
         self.next_button.set_label(_("Done") if self.index == num_stops - 1 else _("Next"))
-
-        for index, dot in enumerate(self.dots):
-            if index <= self.index:
-                add_css_class(dot, "sd-tour-dot-done")
-            else:
-                remove_css_class(dot, "sd-tour-dot-done")
-
+        self._light()
         self._point_at(self.targets)
         # The page of a stop can take the focus when it shows (Search puts it in its field)
         idle_add(self._focus_next_button)
 
+    def _light(self):
+
+        section, get_targets = self.stops[self.index][:2]
+        tab = [self.chrome.group_buttons[section]] if section is not None else []
+        # In a narrow window some parts are hidden: the tab is enough
+        self.targets = [widget for widget in get_targets() if widget.get_mapped()] or tab
+        # What the text names somewhere else in the section
+        others = [self.window.search.sd_wishes_flyout.button] if section == "search" else []
+        return self.spotlight.light((tab, TAB_PADDING), (self.targets, PADDING), (others, PADDING))
+
+    def _on_frame(self, *_args):
+        """A section that has just been shown takes a few frames to have its parts in their place, and the window can
+        change its size."""
+
+        if self.visit is None:
+            return False
+
+        if self._light():
+            self._point_at(self.targets)
+
+        return True
+
     def _point_at(self, targets):
 
-        parent = self.window.content
+        # Not the content of a section, which hides under your collection and would take the bubble with it
+        parent = self.spotlight.overlay
         self._moving = True
 
         if self.popover.get_parent() is not parent:
@@ -230,7 +249,7 @@ class GuidedTour:
         for widget in targets:
             success, bounds = widget.compute_bounds(parent)
 
-            if not success:
+            if not success or not bounds.get_width():
                 continue
 
             x, y = bounds.get_x(), bounds.get_y()
@@ -241,7 +260,9 @@ class GuidedTour:
             bottom = y + height if bottom is None else max(bottom, y + height)
 
         if left is None:
-            left, top, right, bottom = 0, 0, parent.get_width(), 0
+            # Not in its place yet: _on_frame() comes back
+            self._moving = False
+            return
 
         # The tail touches the edge of the lit hole, not the control inside it
         if right > left:
@@ -251,24 +272,37 @@ class GuidedTour:
         rectangle.x, rectangle.y = int(left), int(top)
         rectangle.width, rectangle.height = max(1, int(right - left)), max(1, int(bottom - top))
 
-        is_bottom = (top > parent.get_height() / 2)
-        self.popover.set_position(Gtk.PositionType.TOP if is_bottom else Gtk.PositionType.BOTTOM)
+        if bottom - top > parent.get_height() / 2:
+            # A whole panel: beside it, at the height of its first rows
+            rectangle.height = int(PANEL_TOP * get_ui_scale())
+            remove_css_class(self.popover, "sd-on-art")
+            self.popover.set_position(Gtk.PositionType.RIGHT)
+            self.popover.set_halign(Gtk.Align.FILL)
+            self._show_popover(rectangle)
+            return
+
+        self.popover.set_position(Gtk.PositionType.BOTTOM)
+        add_css_class(self.popover, "sd-on-art")
 
         # On the right half of the window the bubble grows to the left, so it isn't cut by the window's edge
         # (the account button, the bell, Settings); the tail still points at the middle of what is lit
         middle = (left + right) / 2
-        # The bubble itself isn't measured until it shows: its content and its margin
-        half_bubble = self.popover.get_child().measure(Gtk.Orientation.HORIZONTAL, -1)[1] / 2 + BUBBLE_MARGIN
 
         if middle > parent.get_width() * 0.75:
             alignment = Gtk.Align.END
-        elif middle < half_bubble:
-            # Half a screen wide, the tabs are so close to the left edge that the bubble started out of the window
-            alignment = Gtk.Align.START
+            # Between two icons it would point at neither: at the one in the middle, up to the same edge
+            _success, bounds = self.targets[len(self.targets) // 2].compute_bounds(parent)
+            middle = bounds.get_x() + bounds.get_width() / 2
+            rectangle.x = int(2 * middle - right)
+            rectangle.width = max(1, int(2 * (right - middle)))
         else:
-            alignment = Gtk.Align.FILL
+            alignment = Gtk.Align.START
 
         self.popover.set_halign(alignment)
+        self._show_popover(rectangle)
+
+    def _show_popover(self, rectangle):
+
         self.popover.set_pointing_to(rectangle)
         self.popover.popup()
         self.next_button.grab_focus()
@@ -284,7 +318,7 @@ class GuidedTour:
     def _move_focus(self, step):
         """Round the buttons of the bubble: GTK went on from the last one to the program behind it"""
 
-        buttons = [button for button in (self.close_button, self.skip_button, self.back_button, self.next_button)
+        buttons = [button for button in (self.close_button, self.back_button, self.next_button)
                    if button.get_visible()]
         focus_widget = self.window.widget.get_focus()
         index = buttons.index(focus_widget) + step if focus_widget in buttons else -1
@@ -294,15 +328,27 @@ class GuidedTour:
     def _stop_keys(self):
         self.key_controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
 
-    def finish(self):
+    def finish(self, is_done=False):
 
+        if self.visit is None:
+            return
+
+        visit, self.visit = self.visit, None
         self._stop_keys()
         self._clear_targets()
         self.spotlight.hide()
         self._moving = True
         self.popover.popdown()
+        self.popover.unparent()  # Its parent goes away with the dim
         self._moving = False
+        set_paused(False)
 
+        if is_done and self.is_first_time:
+            self._open_section("search")
+            self.window.search_entry.grab_focus()
+            return
+
+        self.chrome.end_visit(visit)
         previous_focus, self.previous_focus = self.previous_focus, None
 
         if previous_focus is not None and previous_focus.get_mapped():
@@ -349,7 +395,7 @@ class GuidedTour:
     def on_next(self, *_args):
 
         if self.index >= len(self.stops) - 1:
-            self.finish()
+            self.finish(is_done=True)
             return
 
         self.index += 1
@@ -368,6 +414,4 @@ class GuidedTour:
 
         # Escape closes the bubble: that's skipping the tour
         if not self._moving:
-            self._stop_keys()
-            self._clear_targets()
-            self.spotlight.hide()
+            self.finish()
