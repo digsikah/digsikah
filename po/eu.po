@@ -16230,22 +16230,8 @@ msgstr "Zure %(total)s musika-karpetetatik %(num)s ez dira zure gustuetarako kon
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Zure musika-karpeta guztiak ezagutzen dira, baina batzuk argiagoak izan litezke arakatzen dituenarentzat."
 
-msgid "When it starts"
-msgstr "Noiz hasiko den"
-
 msgid "Switch source"
 msgstr "Aldatu iturria"
-
-msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
-msgstr "%(album)s. %(reason)sErabiltzaile hauek karpeta bera dute, %(num)s fitxategiekin eta kalitate berarekin edo hobearekin:"
-
-#: pynicotine/gtkgui/sdswitchsource.py
-#, python-format
-msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
-msgstr "%(album)s. %(reason)sErabiltzaile hauek fitxategi bera dute, kalitate berarekin edo hobearekin:"
-
-msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
-msgstr "Aldatzean, falta diren fitxategiak erabiltzaile berriari eskatzen zaizkio eta zerrendatik eta %s erabiltzailearen ilaratik kentzen dira. Ezer ez da berez aldatzen: zuk aukeratzen duzu."
 
 msgid "Do a full search"
 msgstr "Egin bilaketa osoa"
@@ -16253,17 +16239,11 @@ msgstr "Egin bilaketa osoa"
 msgid "Connect to look for other sources."
 msgstr "Konektatu beste iturri batzuk bilatzeko."
 
-msgid "Looking for the same album…"
-msgstr "Album bera bilatzen…"
-
 msgid "Nobody else has this folder right now"
 msgstr "Oraintxe bertan beste inork ez du karpeta hau"
 
 msgid "Try again later, or do a full search to look for other versions."
 msgstr "Saiatu berriro geroago, edo egin bilaketa osoa beste bertsio batzuk bilatzeko."
-
-msgid "Now (no queue)"
-msgstr "Orain (ilararik gabe)"
 
 msgid "Queue: %s ahead"
 msgstr "Ilara: %s aurretik"
@@ -22302,3 +22282,32 @@ msgstr "Zure zerrendak eta beste abestiak, elkarrekin"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat da, eskuinean."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Looking for who else has it…"
+msgstr "Beste nork duen bilatzen…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Still looking for more…"
+msgstr "Erabiltzaile gehiago bilatzen…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Only those who have it in the same quality or better are shown."
+msgstr "Kalitate berean edo hobean dutenak bakarrik agertzen dira."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Only those with the %s files in the same quality or better are shown."
+msgstr "%s fitxategiak kalitate berean edo hobean dituztenak bakarrik agertzen dira."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Ask them for what's missing and take it off %s's queue"
+msgstr "Eskatu falta dena eta kendu %s erabiltzailearen ilaratik"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%s file missing"
+msgid_plural "%s files missing"
+msgstr[0] "fitxategi %s falta da"
+msgstr[1] "%s fitxategi falta dira"

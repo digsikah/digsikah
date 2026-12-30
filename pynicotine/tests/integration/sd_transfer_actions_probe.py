@@ -9,6 +9,8 @@ import json
 import os
 import sys
 
+from unittest.mock import Mock
+
 FOLDER = "Music\\The Band\\Record (1999)"
 FILES = ("1 - One.mp3", "2 - Two.mp3")
 
@@ -66,24 +68,42 @@ def get_grey_texts(widget):
     return texts
 
 
-def get_switch_source_texts(page, transfer):
-    """What "Switch source" says at the top: before anyone has it, with someone for one file, and for several."""
+def get_switch_source_steps(page, transfer):
+    """What "Switch source" shows: without connection; with someone, and with someone better while the pointer is on the
+    list and once it leaves; and when the search ends."""
 
     from pynicotine.core import core  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.sdswitchsource import SwitchSourceDialog  # pylint: disable=import-outside-toplevel
     from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
 
+    def add_source(username, queue_length):
+        dialog.responses.append((username, False, queue_length, 1000, [
+            (item.virtual_path, item.size, item.file_attributes) for item in dialog.transfers]))
+        dialog.refresh_rows()
+        steps.append([username for username, _folder_path in dialog.source_rows])
+
+    def get_accents():
+        return [row.button.has_css_class("suggested-action") for row in dialog.source_rows.values()]
+
     dialog = SwitchSourceDialog(page, [transfer])
-    texts = [dialog.intro_label.get_text()]
+    steps = [dialog.about_label.get_text(), dialog.hint_box.get_visible()]
     core.users.login_status = UserStatus.ONLINE
-
-    for has_sources, num_files in ((False, 1), (True, 1), (True, 2)):
-        dialog.wanted = dialog.wanted[:1] * num_files
-        dialog.update_intro(has_sources)
-        texts.append(dialog.intro_label.get_text())
-
+    dialog = SwitchSourceDialog(page, [transfer])
+    steps.append(dialog.about_label.get_text())
+    dialog.token = dialog.token or 1
+    add_source("slow", 9)
+    dialog.pointer = Mock()
+    dialog.pointer.contains_pointer.return_value = True
+    add_source("fast", 1)
+    dialog.pointer.contains_pointer.return_value = False
+    dialog.on_pointer_left()
+    steps += [[username for username, _folder_path in dialog.source_rows], get_accents(),
+              dialog.waiting_row.get_visible(), dialog.hint_box.get_visible()]
+    dialog.token = None
+    dialog.on_give_up()
+    steps.append(dialog.waiting_row.get_visible())
     core.users.login_status = UserStatus.OFFLINE
-    return texts
+    return steps
 
 
 def show_what_changed_meanwhile(window, results):
@@ -279,7 +299,7 @@ def main():
             results[f"{page.type} user left"] = page.get_album_status([waiting_transfer], 0, 10, 0)
 
             if page.type == "download":
-                results["switch source"] = get_switch_source_texts(page, waiting_transfer)
+                results["switch source"] = get_switch_source_steps(page, waiting_transfer)
 
             page._on_sd_clear_failed()  # pylint: disable=protected-access
             results[f"{page.type} failed"] = sorted(str(transfer.status) for transfer in page.sd_pending_clear or ())

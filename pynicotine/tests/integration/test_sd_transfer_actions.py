@@ -119,13 +119,18 @@ class TransferActionsTest(TestCase):
             self.assertIn("away", texts)
             self.assertNotIn("alpha", texts)
 
-    def test_switch_source_only_says_who_has_it_when_someone_does(self):
+    def test_switch_source(self):
 
-        offline, waiting, one_file, two_files = self.results["switch source"]
-        self.assertEqual(offline, "The Band — Record (1999)")
-        self.assertTrue(waiting.startswith("The Band — Record (1999). ") and "These users" not in waiting, waiting)
-        self.assertIn("the same file, with", one_file)
-        self.assertIn("the same folder, with the 2 files", two_files)
+        (offline, has_offline_hint, waiting, first, under_pointer, sorted_users, accents, is_looking, has_hint,
+         is_looking_at_end) = self.results["switch source"]
+        self.assertEqual(offline, "1 file missing")
+        self.assertFalse(has_offline_hint)
+        self.assertTrue(waiting.endswith(" · 1 file missing"), waiting)
+        self.assertEqual(first, ["slow"])
+        self.assertEqual(under_pointer, ["slow", "fast"], "a row moved under the pointer")
+        self.assertEqual(sorted_users, ["fast", "slow"])
+        self.assertEqual(accents, [True, False])
+        self.assertEqual([is_looking, has_hint, is_looking_at_end], [True, True, False])
 
     def test_nothing_matches(self):
         self.assertEqual(self.results["no match"], [False, True, False])

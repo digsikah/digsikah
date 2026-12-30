@@ -18640,22 +18640,8 @@ msgstr "%(num)s delle tue %(total)s cartelle di musica non contano per i tuoi gu
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Tutte le tue cartelle di musica sono riconosciute, ma alcune potrebbero essere più chiare per chi le sfoglia."
 
-msgid "When it starts"
-msgstr "Quando parte"
-
 msgid "Switch source"
 msgstr "Cambia fonte"
-
-msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
-msgstr "%(album)s. %(reason)sQuesti utenti hanno la stessa cartella, con i %(num)s file e la stessa qualità o migliore:"
-
-#: pynicotine/gtkgui/sdswitchsource.py
-#, python-format
-msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
-msgstr "%(album)s. %(reason)sQuesti utenti hanno lo stesso file, con la stessa qualità o migliore:"
-
-msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
-msgstr "Quando cambi, i file che mancano vengono chiesti al nuovo utente e tolti dall'elenco e dalla coda di %s. Niente cambia automaticamente: scegli tu."
 
 msgid "Do a full search"
 msgstr "Fai una ricerca completa"
@@ -18663,17 +18649,11 @@ msgstr "Fai una ricerca completa"
 msgid "Connect to look for other sources."
 msgstr "Connettiti per cercare altre fonti."
 
-msgid "Looking for the same album…"
-msgstr "Ricerca dello stesso album…"
-
 msgid "Nobody else has this folder right now"
 msgstr "In questo momento nessun altro ha questa cartella"
 
 msgid "Try again later, or do a full search to look for other versions."
 msgstr "Riprova più tardi, o fai una ricerca completa per cercare altre versioni."
-
-msgid "Now (no queue)"
-msgstr "Adesso (senza coda)"
 
 msgid "Queue: %s ahead"
 msgstr "Coda: %s davanti"
@@ -24715,3 +24695,32 @@ msgstr "Le tue liste e gli altri brani, insieme"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "In «La tua collezione», la scheda Brani ha entrambi. Quello che ascolti è un pulsante, a destra."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Looking for who else has it…"
+msgstr "Ricerca di chi altro ce l'ha…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Still looking for more…"
+msgstr "Ricerca di altri utenti…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Only those who have it in the same quality or better are shown."
+msgstr "Compare solo chi ce l'ha nella stessa qualità o migliore."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Only those with the %s files in the same quality or better are shown."
+msgstr "Compare solo chi ha i %s file nella stessa qualità o migliore."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Ask them for what's missing and take it off %s's queue"
+msgstr "Chiedi quello che manca e toglilo dalla coda di %s"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%s file missing"
+msgid_plural "%s files missing"
+msgstr[0] "manca %s file"
+msgstr[1] "mancano %s file"

@@ -230,6 +230,19 @@ def main():
             dialog.set_failed("someone", "@@a\\Music\\A very long name of a folder with the whole works\\CD1", True)
             return dialog
 
+        def create_switch_source():
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdswitchsource import SwitchSourceDialog  # pylint: disable=import-outside-toplevel
+
+            path = "@@a\\Music\\A very long name of a folder with the whole works\\1 - Song.flac"
+            core.downloads.enqueue_download("someone", path, size=10, paused=True)
+            dialog = SwitchSourceDialog(
+                window.downloads, [item for item in core.downloads.transfers.values() if item.virtual_path == path])
+            dialog.responses += [(f"someone else with a long name {number}", False, 1248, 5_000_000, [(path, 10, None)])
+                                 for number in range(3)]
+            dialog.refresh_rows()
+            return dialog
+
         def create_file_properties():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
@@ -351,6 +364,7 @@ def main():
                     ("entry-lines", lambda: show_entry(multiline=True)),
                     ("entry-list", lambda: show_entry(use_second_entry=True, droplist=["One", "Two"])),
                     ("download", create_download_dialog), ("properties", create_file_properties),
+                    ("switch-source", create_switch_source),
                     ("spectrogram", create_spectrogram),
                     ("color", lambda: ColorDialog(application, "Color", "#2a9d8f", print)),
                     ("folder-name", lambda: NameFormatDialog(

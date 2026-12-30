@@ -19161,22 +19161,8 @@ msgstr "%(num)s deiner %(total)s Musikordner zählen nicht für deinen Geschmack
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Alle deine Musikordner werden erkannt, aber manche könnten für andere klarer sein."
 
-msgid "When it starts"
-msgstr "Wann es beginnt"
-
 msgid "Switch source"
 msgstr "Quelle wechseln"
-
-msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
-msgstr "%(album)s. %(reason)sDiese Benutzer haben denselben Ordner, mit den %(num)s Dateien in derselben oder besserer Qualität:"
-
-#: pynicotine/gtkgui/sdswitchsource.py
-#, python-format
-msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
-msgstr "%(album)s. %(reason)sDiese Benutzer haben dieselbe Datei in derselben oder besserer Qualität:"
-
-msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
-msgstr "Beim Wechseln werden die fehlenden Dateien beim neuen Benutzer angefragt und aus der Liste und der Warteschlange von %s entfernt. Nichts ändert sich automatisch: Du entscheidest."
 
 msgid "Do a full search"
 msgstr "Vollständige Suche"
@@ -19184,20 +19170,14 @@ msgstr "Vollständige Suche"
 msgid "Connect to look for other sources."
 msgstr "Verbinde dich, um andere Quellen zu suchen."
 
-msgid "Looking for the same album…"
-msgstr "Suche dasselbe Album…"
-
 msgid "Nobody else has this folder right now"
 msgstr "Gerade hat niemand sonst diesen Ordner"
 
 msgid "Try again later, or do a full search to look for other versions."
 msgstr "Versuch es später erneut oder starte eine vollständige Suche nach anderen Versionen."
 
-msgid "Now (no queue)"
-msgstr "Jetzt (ohne Warteschlange)"
-
 msgid "Queue: %s ahead"
-msgstr "Warteschlange: %s davor"
+msgstr "Warteschlange: %s"
 
 msgid "Switch"
 msgstr "Wechseln"
@@ -25230,3 +25210,32 @@ msgstr "Deine Listen und die weiteren Songs, zusammen"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "In „Deine Sammlung“ hat der Tab Songs beides. Was du hörst, ist eine Schaltfläche rechts."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Looking for who else has it…"
+msgstr "Suche, wer es noch hat…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Still looking for more…"
+msgstr "Suche weitere Benutzer…"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+msgid "Only those who have it in the same quality or better are shown."
+msgstr "Es wird nur angezeigt, wer es in gleicher oder besserer Qualität hat."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Only those with the %s files in the same quality or better are shown."
+msgstr "Es wird nur angezeigt, wer die %s Dateien in gleicher oder besserer Qualität hat."
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "Ask them for what's missing and take it off %s's queue"
+msgstr "Das Fehlende hier anfragen und aus der Warteschlange von %s entfernen"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%s file missing"
+msgid_plural "%s files missing"
+msgstr[0] "%s Datei fehlt"
+msgstr[1] "%s Dateien fehlen"

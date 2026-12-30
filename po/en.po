@@ -15758,11 +15758,6 @@ msgstr ""
 msgid "%(finished)s of %(total)s · offline"
 msgstr ""
 
-#: pynicotine/gtkgui/sdswitchsource.py
-#, python-format
-msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
-msgstr ""
-
 #: pynicotine/gtkgui
 msgid "If nobody has it, or only locked"
 msgstr ""
