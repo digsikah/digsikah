@@ -144,7 +144,7 @@ class RoomList(Dialog):
             # Large internal value to sort private rooms first
             user_count += self.PRIVATE_USERS_OFFSET
 
-        text_weight = Pango.Weight.BOLD if is_private else Pango.Weight.NORMAL
+        text_weight = Pango.Weight.SEMIBOLD if is_private else Pango.Weight.NORMAL
         text_underline = Pango.Underline.SINGLE if is_owner else Pango.Underline.NONE
 
         self.list_view.add_row([

@@ -597,6 +597,7 @@ class FollowingPage(PeopleRecords):
         row.sd_time_label = Gtk.Label()
         add_css_class(row.sd_time_label, "sd-t2")
         top.append(row.sd_time_label)
+        sdlayout.stand_on_line(top)
         row.sd_line_label = sdlayout.full_text_when_cut(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
         add_css_class(row.sd_line_label, "sd-t2")
         add_css_class(row.sd_line_label, "sd-person-line")

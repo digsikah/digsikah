@@ -10,6 +10,7 @@ from gi.repository import Pango
 
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -30,6 +31,7 @@ def group_header(title, count=None):
         add_css_class(number, "sd-t2")
         header.append(number)
 
+    stand_on_line(header)
     return header
 
 

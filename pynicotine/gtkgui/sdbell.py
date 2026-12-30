@@ -42,7 +42,7 @@ from pynicotine.utils import encode_path
 
 
 def _bold(text):
-    return f"<b>{escape(str(text))}</b>"
+    return f"<span weight='600'>{escape(str(text))}</span>"
 
 
 def get_refused_songs(username, timestamp):
@@ -543,7 +543,7 @@ class ActivityBell:
         window = self.window
 
         def bold(text):
-            return f"<b>{escape(str(text))}</b>"
+            return f"<span weight='600'>{escape(str(text))}</span>"
 
         def quoted(text):
             return escape(_("“%s”") % text)

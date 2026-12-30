@@ -28,6 +28,7 @@ from pynicotine.gtkgui.sdlayout import nav_list
 from pynicotine.gtkgui.sdlayout import selector_bar
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import TitleViews
 from pynicotine.gtkgui.sdlistdetail import PICTURE_GAP
@@ -1959,6 +1960,7 @@ class ChatSidebar:
             add_css_class(row.sd_time_label, css_class)
 
         top.append(row.sd_time_label)
+        stand_on_line(top)
 
         row.sd_preview_label = full_text_when_cut(Gtk.Label(xalign=0, hexpand=True, ellipsize=3, visible=False))
 
