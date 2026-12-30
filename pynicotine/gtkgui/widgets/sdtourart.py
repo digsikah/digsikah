@@ -114,12 +114,15 @@ def _collection():
 
 
 def _myshares():
-    """Three folders: one of them only for the people you choose"""
+    """The rows of the folder tree, with how many files each has: one has a lock"""
 
-    rows = [_row(_icon("sd-folder-symbolic"), _line(width, True), _filler(),
-                 _icon("sd-lock-symbolic" if is_locked else "sd-users-symbolic",
-                       css=("sd-art-accent",) if is_locked else ()), is_chosen=is_locked)
-            for width, is_locked in ((112, False), (80, True), (96, False))]
+    rows = []
+
+    for width, is_locked in ((112, False), (80, True), (96, False)):
+        lock = [_icon("sd-lock-symbolic", css=("sd-art-accent",))] if is_locked else []
+        rows.append(_row(_icon("sd-folder-symbolic"), _line(width, True), _filler(), *lock, _line(28),
+                         is_chosen=is_locked))
+
     return _box(*rows, vertical=True, spacing=4, width_request=272)
 
 

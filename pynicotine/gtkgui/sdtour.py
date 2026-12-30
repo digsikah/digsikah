@@ -29,7 +29,8 @@ WIDTH = 334            # 336 with its edge, the widest of a TeachingTip
 TEXT_CHARS = 38
 TAB_PADDING = -1       # Not to the lines that separate the tabs
 QUOTE_START = re.compile(r"([«„“]\u202f?[^\s»“”]+) ")   # No line ends with the first word of a name in quotes
-PANEL_TOP = 110        # In a list, the bubble points at the middle of its first rows
+ROWS_TOP = 55          # The bubble beside the folders points at the first ones
+ROW_MIDDLE = 16        # or at the last one, if there are fewer
 
 
 class GuidedTour:
@@ -155,8 +156,24 @@ class GuidedTour:
         return [self.window.sd_users.own_profile.collection_page.kind_box]
 
     def _folders_box(self):
-        # Without its header: "Add" and "Next" would be two main buttons side by side
-        return [self.window.myshares.folder_scroll]
+        """The panel from "Add" to the last folder in sight, not the empty space under it."""
+
+        scroll = self.window.myshares.folder_scroll
+        widgets = []
+
+        for widget in self.window.myshares.tree_card:
+            if widget is scroll:
+                break
+
+            widgets.append(widget)
+
+        for row in self.window.myshares.folder_list:
+            success, bounds = row.compute_bounds(scroll)
+
+            if success and 0 <= bounds.get_y() <= scroll.get_height() - bounds.get_height():
+                widgets.append(row)
+
+        return widgets
 
     def _social_selector(self):
         return [self.chrome.chat_sidebar.view_selector]
@@ -287,9 +304,14 @@ class GuidedTour:
         rectangle.x, rectangle.y = int(left), int(top)
         rectangle.width, rectangle.height = max(1, int(right - left)), max(1, int(bottom - top))
 
-        if bottom - top > parent.get_height() / 2:
-            # A whole panel: beside it, at the height of its first rows
-            rectangle.height = int(PANEL_TOP * get_ui_scale())
+        scroll = self.window.myshares.folder_scroll
+
+        if self.stops[self.index][0] == "myshares" and scroll.get_mapped():
+            # A whole panel: beside it, at the height of its first folders
+            scale = get_ui_scale()
+            _success, bounds = scroll.compute_bounds(parent)
+            rectangle.y = int(min(bounds.get_y() + ROWS_TOP * scale, bottom - PADDING - ROW_MIDDLE * scale))
+            rectangle.height = 1
             remove_css_class(self.popover, "sd-on-art")
             self.popover.set_position(Gtk.PositionType.RIGHT)
             self.popover.set_halign(Gtk.Align.FILL)
