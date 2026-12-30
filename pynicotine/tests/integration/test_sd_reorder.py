@@ -17,6 +17,7 @@ from gi.repository import GLib  # noqa: E402  # pylint: disable=wrong-import-pos
 from gi.repository import Gtk   # noqa: E402  # pylint: disable=wrong-import-position
 
 from pynicotine.gtkgui.widgets.sdreorder import RowReorder   # noqa: E402  # pylint: disable=wrong-import-position
+from pynicotine.gtkgui.widgets.theme import get_grab_cursor   # noqa: E402  # pylint: disable=wrong-import-position
 
 ROW_HEIGHT = 50
 
@@ -154,6 +155,26 @@ class ReorderTest(TestCase):
         self.reorder._on_key_pressed(None, Gdk.KEY_Escape)
         self.wait_for(lambda: not self.reorder.is_dragging)
         self.assertEqual(self.rows.moves, [])
+
+    def test_the_hand_closes_only_while_it_is_dragged(self):
+
+        # GTK only looks at the cursor of what was pressed: the label of the row, not the list
+        height = self.get_height()
+        label = self.rows.get_row_at_index(1).get_child()
+        self.assertIsNone(label.get_cursor())
+
+        for end in (lambda: self.reorder._on_drag_end(),
+                    lambda: self.reorder._on_key_pressed(None, Gdk.KEY_Escape), self.reorder.cancel):
+            self.drag(height * 1.5, 3)
+            self.assertIsNone(label.get_cursor())
+            self.reorder._on_drag_end()
+            self.drag(height * 1.5, height)
+            self.assertIsNotNone(label.get_cursor())
+            self.assertEqual(label.get_cursor(), get_grab_cursor(is_grabbing=True))
+            end()
+            self.assertIsNone(label.get_cursor())
+            self.assertIsNone(self.rows.get_cursor())
+            self.wait_for(lambda: not self.reorder.is_dragging)
 
     def test_a_click_is_not_a_drag(self):
 
