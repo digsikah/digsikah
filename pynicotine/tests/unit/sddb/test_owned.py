@@ -49,6 +49,29 @@ class OwnedFilesTest(TestCase):
         self.assertEqual(self.owned.check("02 Miss Modular.flac", 29_000_000, None), OWNED)
         self.assertIsNone(self.owned.check("02 Miss Modular.flac", 31_000_000, None))
 
+    def test_name_with_or_without_the_artist(self):
+
+        titles = self.owned._titles = {}  # pylint: disable=protected-access
+        path = "/music/Parov Stelar/[2008] Daylight/01. Parov Stelar - Kiss Kiss.flac"
+        self.owned._add("01. Parov Stelar - Kiss Kiss.flac", 1, 325, 116044, path)  # pylint: disable=protected-access
+        self.owned._add("05 - Así me gusta.mp3", 1, 365, 320, "/a.mp3")  # pylint: disable=protected-access
+        length = FileAttributes(bitrate=320, length=326)
+
+        for basename in ("01-01 - Kiss Kiss.mp3", "01 -  Kiss Kiss.mp3", "01. Parov Stelar - Kiss Kiss.mp3"):
+            self.assertEqual(self.owned.check(basename, 9, length), OWNED)
+            self.assertEqual(self.owned.find_copy(basename, 9, length), path)
+
+        # The other way round, and without accents
+        other = FileAttributes(bitrate=128, length=365)
+        self.assertEqual(self.owned.check("1-01 Chimo Bayo - Asi Me Gusta.mp3", 9, other), OWNED)
+        self.assertEqual(self.owned.check("Asi Me Gusta.mp3", 9, other), OWNED)
+
+        # Of another artist, of another length, or without a length to be sure
+        self.assertIsNone(self.owned.check("01 - Holly Valance - Kiss Kiss.mp3", 9, length))
+        self.assertIsNone(self.owned.check("Kiss Kiss.mp3", 9, FileAttributes(length=200)))
+        self.assertIsNone(self.owned.check("Kiss Kiss.flac", 1, None))
+        self.assertIn(("kiss kiss",), titles)
+
     def test_unknown_title(self):
         self.assertIsNone(self.owned.check("Percolator.flac", 1, None))
 

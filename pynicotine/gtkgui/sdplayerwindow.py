@@ -501,6 +501,8 @@ class PlayerWindow(Window):
         if self.sleep_button.get_parent() != box:
             self.sleep_button.get_parent().remove(self.sleep_button)
             box.prepend(self.sleep_button)
+            # One button less in the corner: its place is for how many songs come
+            self.next_header.set_margin_end(84 if box is self.sleep_title_box else 120)
 
     def _get_sleep_text(self):
 
@@ -575,7 +577,7 @@ class PlayerWindow(Window):
 
         # Until the buttons of the window, that are over it
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN, margin_end=120)
+        self.next_header = header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN, margin_end=120)
         header.append(texts)
         texts.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
         self.count_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))

@@ -5,10 +5,12 @@
 
 What you have = your shares (all of them, also locked and invisible) and the downloads that finished. A result is
 yours when a file with the same title has the same length (2 seconds either way) or, without lengths, the same
-size. If yours is worse (e.g. MP3 and the result is FLAC), it's "better quality"."""
+size. "01. Artist - Title" and "01 - Title" are the same title, if both lengths are known. If yours is worse (e.g.
+MP3 and the result is FLAC), it's "better quality"."""
 
 import os
 import re
+import unicodedata
 
 from pynicotine.core import core
 from pynicotine.events import events
@@ -27,8 +29,24 @@ def normalize_title(basename):
     """"03 - The Flower Called Nowhere.flac" → "the flower called nowhere"."""
 
     title, _dot, _extension = basename.rpartition(".")
-    title = TRACK_NUMBER_PATTERN.sub("", title or basename)
-    return NOT_WORD_PATTERN.sub(" ", title.lower()).strip()
+    return _normalize(TRACK_NUMBER_PATTERN.sub("", title or basename))
+
+
+def _normalize(text):
+    """Without case, signs or accents: each person writes "Así me gusta" their own way."""
+
+    if not text.isascii():
+        text = "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
+
+    return NOT_WORD_PATTERN.sub(" ", text.lower()).strip()
+
+
+def get_title_after_artist(basename):
+    """"01. Parov Stelar - Kiss Kiss.flac" → "kiss kiss"; "" when there's nothing before the title."""
+
+    title, _dot, _extension = basename.rpartition(".")
+    _artist, _separator, title = TRACK_NUMBER_PATTERN.sub("", title or basename).partition(" - ")
+    return _normalize(title)
 
 
 # ALAC lives in .m4a, like AAC: only its bitrate tells them apart. AAC never goes past 512 kbps
@@ -76,6 +94,10 @@ class OwnedFiles:
 
         if title:
             self._titles.setdefault(title, []).append((size, length, rank, path))
+
+        if length and (title := get_title_after_artist(basename)):
+            # In a tuple: only for the names without an artist (_find_mine)
+            self._titles.setdefault((title,), []).append((size, length, rank, path))
 
     def _rebuild(self):
 
@@ -126,6 +148,21 @@ class OwnedFiles:
 
         return size == my_size
 
+    @classmethod
+    def _find_mine(cls, titles, basename, size, length):
+        """Your copies of a song: [(size, length, rank, path)]. When only one of the two names says the artist, its
+        length has to be known: a size that matches by chance isn't enough."""
+
+        title = normalize_title(basename)
+        found = [mine for mine in titles.get(title, ()) if cls._is_same_song(size, length, mine[0], mine[1])]
+
+        if length and not found:
+            short_title = get_title_after_artist(basename)
+            found = [mine for mine in titles.get(short_title or (title,), ())
+                     if mine[1] and cls._is_same_song(size, length, mine[0], mine[1])]
+
+        return found
+
     def find_folder_file(self, files):
         """One of your shared files from the folder of yours that has more of these, or None: to go to your copy.
         files: [(basename, size, attributes)]."""
@@ -136,8 +173,7 @@ class OwnedFiles:
         for basename, size, attributes in files:
             length = getattr(attributes, "length", None)
             paths = {os.path.dirname(path): path
-                     for my_size, my_length, _rank, path in titles.get(normalize_title(basename), ())
-                     if path and self._is_same_song(size, length, my_size, my_length)}
+                     for _size, _length, _rank, path in self._find_mine(titles, basename, size, length) if path}
 
             for folder_path, path in paths.items():
                 folders.setdefault(folder_path, []).append(path)
@@ -148,9 +184,8 @@ class OwnedFiles:
         """Your best copy of a song, in your shared folders. None if you don't share it: a download has no path here."""
 
         length = getattr(attributes, "length", None)
-        mine = self.get_titles().get(normalize_title(basename), ())
-        copies = [(rank, path) for my_size, my_length, rank, path in mine
-                  if path and self._is_same_song(size, length, my_size, my_length)]
+        copies = [(rank, path) for _size, _length, rank, path in self._find_mine(
+            self.get_titles(), basename, size, length) if path]
 
         return max(copies, key=lambda copy: copy[0])[1] if copies else None
 
@@ -197,27 +232,13 @@ class OwnedFiles:
         if titles is None:
             titles = self.get_titles()
 
-        mine = titles.get(normalize_title(basename))
+        length = getattr(attributes, "length", None)
+        mine = self._find_mine(titles, basename, size, length)
 
         if not mine:
             return None
 
-        length = bitrate = sample_rate = bit_depth = None
-
-        if attributes is not None:
-            length = attributes.length
-            bitrate = attributes.bitrate
-            sample_rate = attributes.sample_rate
-            bit_depth = attributes.bit_depth
-
-        rank = get_quality_rank(basename, bitrate, bit_depth, sample_rate)
-        best_rank = None
-
-        for my_size, my_length, my_rank, _path in mine:
-            if self._is_same_song(size, length, my_size, my_length) and (best_rank is None or my_rank > best_rank):
-                best_rank = my_rank
-
-        if best_rank is None:
-            return None
-
+        rank = get_quality_rank(basename, *(getattr(attributes, name, None)
+                                            for name in ("bitrate", "bit_depth", "sample_rate")))
+        best_rank = max(my_rank for _size, _length, my_rank, _path in mine)
         return BETTER if rank > best_rank else OWNED

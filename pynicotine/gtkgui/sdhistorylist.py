@@ -31,6 +31,7 @@ from pynicotine.sdhistory import group_history
 from pynicotine.sdstats import DONE_RESULTS
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
+from pynicotine.utils import natural_sort_key
 
 
 class HistoryItem(GObject.Object):
@@ -141,8 +142,10 @@ class HistoryList(Gtk.Box):
         if not item.is_group:
             return None
 
+        # In the order of the record, not in the one they arrived
+        rows = sorted(item.rows, key=lambda row: natural_sort_key(row["virtual_path"]))
         children = Gio.ListStore(item_type=HistoryItem)
-        children.splice(0, 0, [HistoryItem([row], is_child=True) for row in item.rows])
+        children.splice(0, 0, [HistoryItem([row], is_child=True) for row in rows])
         return children
 
     @staticmethod

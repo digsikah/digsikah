@@ -129,6 +129,7 @@ from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_piles
 from pynicotine.sdcollectionitems import find_items
+from pynicotine.sdcollectionitems import find_same_album
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdcollectionitems import get_song_artists
@@ -1560,6 +1561,11 @@ class CollectionPage:
             return f"{artist} · {item.album_title}" if item.is_song and item.album_title else artist
 
         duration = self.get_duration(item.songs)
+
+        if duration and duration >= 10 * 60 * 60:
+            # Without the minutes, that don't fit under a small cover. The page of the pile says them
+            duration = round(duration / 3600) * 3600
+
         return " · ".join(filter(None, (
             count_text(len(item.songs), SONGS), format_duration(duration) if duration else "")))
 
@@ -1921,6 +1927,10 @@ class CollectionPage:
                 self.items[ALBUMS], self.song_artists, self.song_titles))
 
         return self._album_songs[1]
+
+    def find_same_album(self, album):
+        """Your album with the title and the artist of this one of the statistics, or None."""
+        return find_same_album(self.items[ALBUMS], album) if self.load_items() else None
 
     def get_album_of(self, song):
         """The album that a song is inside of, or None."""

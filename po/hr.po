@@ -7631,11 +7631,11 @@ msgid "Save chat rooms"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:716
-msgid "Save the transfer history"
+msgid "Save a transfer log"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:716
-msgid "All downloads and uploads, with date and user"
+msgid "All downloads and uploads in text files, with date and user"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:718

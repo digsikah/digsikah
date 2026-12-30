@@ -196,6 +196,7 @@ def _skeleton_value(width=56, halign=Gtk.Align.END):
 
 
 MAX_ARTIST_CHIPS = 12
+MAX_OTHER_ARTISTS = 20  # by their name, over how many more there are
 
 
 class PersonProfileView:
@@ -621,13 +622,14 @@ class PersonProfileView:
         else:
             common_title = _("In common")
 
-        return [self._build_chips(common_title, common[:MAX_ARTIST_CHIPS])]
+        return [self._build_chips(common_title, common[:MAX_ARTIST_CHIPS], common[MAX_ARTIST_CHIPS:])]
 
     def _on_artists_counted(self, username):
         if username == self.username:
             self.refresh()
 
-    def _build_chips(self, title, artists):
+    def _build_chips(self, title, artists, others=()):
+        """others: the ones that don't fit, counted at the end, since the title says how many there are."""
 
         from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
 
@@ -646,6 +648,12 @@ class PersonProfileView:
             add_css_class(button, "sd-chat-tag")
             button.connect("clicked", self.on_artist_clicked, artist)
             wrap.append(button)
+
+        if others:
+            names = [*others[:MAX_OTHER_ARTISTS], *(["…"] if len(others) > MAX_OTHER_ARTISTS else [])]
+            label = new_label(f"+{humanize(len(others))}", css_classes=("sd-t2", "sd-small"))
+            label.set_tooltip_text("\n".join(names))
+            wrap.append(label)
 
         section.append(wrap)
         return section

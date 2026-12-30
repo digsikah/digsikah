@@ -23,6 +23,7 @@ from pynicotine.sdstats import get_album_artist
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_spellings
 from pynicotine.sdtitles import format_artist
+from pynicotine.sdtitles import is_same_artist
 
 _WORD_PATTERN = re.compile(r"[^\W_]+(?:[·'’][^\W_]+)*")
 
@@ -626,6 +627,15 @@ def _split_various(text):
 
     is_start = len(text) >= MIN_VARIOUS_LETTERS and any(name.startswith(text) for name in names)
     return ([] if is_start else None), False
+
+
+def find_same_album(albums, album):
+    """The one of these with the title and the artist of an sdstats.Album, or None. In doubt, none."""
+
+    title = fold(album.title)[0]
+    found = [item for item in albums if fold(item.title)[0] == title and (
+        item.is_compilation if album.is_compilation else is_same_artist(item.artist, album.artist))]
+    return found[0] if len(found) == 1 else None
 
 
 def find_items(items, text):
