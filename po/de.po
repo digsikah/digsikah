@@ -957,9 +957,7 @@ msgstr "Im Raum"
 msgid ""
 "While you're in this room you'll get all its messages, even if you're looking"
 " at something else. When you leave it, you'll stop getting them."
-msgstr ""
-"Solange du in diesem Raum bist, bekommst du alle seine Nachrichten, auch wenn"
-" du etwas anderes ansiehst. Wenn du ihn verlässt, bekommst du keine mehr."
+msgstr "Solange du in diesem Raum bist, bekommst du alle seine Nachrichten, auch wenn du etwas anderes ansiehst. Nach dem Verlassen nicht mehr."
 
 #: pynicotine/gtkgui/chatrooms.py:1237 pynicotine/gtkgui/sdnews.py:120
 msgid "Got it"
@@ -5358,13 +5356,7 @@ msgid ""
 "right-click the room in the list on the left, or use the ✕ that appears when "
 "you hover over it. If a room is too busy, you can mute it: you stay in it, "
 "but it only notifies you when someone mentions your name."
-msgstr ""
-"Solange du in einem Raum bist, bekommst du alle seine Nachrichten, auch wenn "
-"du etwas anderes ansiehst. Wenn du ihn verlässt, bekommst du keine mehr. Zum "
-"Verlassen klicke mit der rechten Maustaste auf den Raum in der linken Liste "
-"oder nutze das ✕, das beim Darüberfahren erscheint. Ist ein Raum zu lebhaft, "
-"kannst du ihn stummschalten: Du bleibst drin, wirst aber nur benachrichtigt, "
-"wenn jemand deinen Namen schreibt."
+msgstr "Solange du in einem Raum bist, bekommst du alle seine Nachrichten, auch wenn du etwas anderes ansiehst. Nach dem Verlassen nicht mehr. Zum Verlassen klicke mit der rechten Maustaste auf den Raum in der linken Liste oder nutze das ✕, das beim Darüberfahren erscheint. Ist ein Raum zu lebhaft, kannst du ihn stummschalten: Du bleibst drin, wirst aber nur benachrichtigt, wenn jemand deinen Namen schreibt."
 
 #: pynicotine/gtkgui/sdhelp.py:153
 msgid "Soulseek etiquette"
@@ -6474,7 +6466,7 @@ msgstr "Sicherung wählen…"
 
 #: pynicotine/gtkgui/sdimportdialog.py:155
 msgid "Another folder or a backup"
-msgstr "Ein anderer Ordner oder eine Kopie"
+msgstr "Ein anderer Ordner oder eine Sicherung"
 
 #: pynicotine/gtkgui/sdimportdialog.py:156
 msgid ""
@@ -23930,8 +23922,8 @@ msgstr "„%s“ übersprungen: nicht abspielbar"
 #, python-format
 msgid "%s song skipped: it can't be played"
 msgid_plural "%s songs skipped: they can't be played"
-msgstr[0] "%s Titel übersprungen: nicht abspielbar"
-msgstr[1] "%s Titel übersprungen: nicht abspielbar"
+msgstr[0] "%s Song übersprungen: nicht abspielbar"
+msgstr[1] "%s Songs übersprungen: nicht abspielbar"
 
 #: pynicotine/gtkgui/sdfollowing.py
 #, python-format
@@ -24107,8 +24099,8 @@ msgstr[1] "Seit %(year)s von %(num)s Benutzern geladen"
 #, python-format
 msgid "%(num)s user has downloaded songs of theirs from you"
 msgid_plural "%(num)s users have downloaded songs of theirs from you"
-msgstr[0] "%(num)s Benutzer hat Titel davon bei dir geladen"
-msgstr[1] "%(num)s Benutzer haben Titel davon bei dir geladen"
+msgstr[0] "%(num)s Benutzer hat Songs davon bei dir geladen"
+msgstr[1] "%(num)s Benutzer haben Songs davon bei dir geladen"
 
 #: pynicotine/gtkgui/sdartistpage.py
 #, python-format
@@ -24569,7 +24561,7 @@ msgstr "Anfragen, gefundene Wünsche, fertige Alben und Nachrichten aus deiner A
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Connect to find users with tastes like yours."
-msgstr "Verbinde dich, um Nutzer mit ähnlichem Geschmack zu finden."
+msgstr "Verbinde dich, um Benutzer mit ähnlichem Geschmack zu finden."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Turn on something to give access"
@@ -25194,7 +25186,7 @@ msgstr "Region suchen"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Uncheck all"
-msgstr "Alle abwählen"
+msgstr "Alles abwählen"
 
 #: pynicotine/gtkgui/widgets/sdterritorypicker.py
 msgid "Sets of regions"

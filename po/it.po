@@ -151,7 +151,7 @@ msgstr "ascolta sulla porta assegnata"
 
 #: pynicotine/__init__.py:67
 msgid "rescan shared files"
-msgstr "indicizza i file condivisi"
+msgstr "riscansiona i file condivisi"
 
 #: pynicotine/__init__.py:71
 msgid "start the program in headless mode (no GUI)"
@@ -1587,7 +1587,7 @@ msgstr "Apri il profilo"
 
 #: pynicotine/gtkgui
 msgid "Upload files to a user"
-msgstr "Carica file a un utente"
+msgstr "Invia file a un utente"
 
 #: pynicotine/gtkgui
 msgid "You'll lose their results, but you can search again."
@@ -6413,7 +6413,7 @@ msgstr "Scegli un backup…"
 
 #: pynicotine/gtkgui/sdimportdialog.py:155
 msgid "Another folder or a backup"
-msgstr "Un'altra cartella o una copia"
+msgstr "Un'altra cartella o un backup"
 
 #: pynicotine/gtkgui/sdimportdialog.py:156
 msgid ""
@@ -7186,7 +7186,7 @@ msgstr "Interrotto dall'utente"
 
 #: pynicotine/gtkgui/sdprofile.py:279 pynicotine/gtkgui/uploads.py:64
 msgid "Failed"
-msgstr "Falliti"
+msgstr "Fallito"
 
 #: pynicotine/gtkgui/sdprofile.py:507
 #: pynicotine/gtkgui/ui/settings/nowplaying.ui:73
@@ -10117,7 +10117,7 @@ msgstr "Cerca il nome del file"
 
 #: pynicotine/gtkgui/transfers.py:347
 msgid "Open folder"
-msgstr "Apri cartella"
+msgstr "Apri la cartella"
 
 #: pynicotine/gtkgui/transfers.py:363
 msgid "All finished"
@@ -10497,11 +10497,11 @@ msgstr "Carica le _cartelle…"
 
 #: pynicotine/gtkgui/userbrowse.py:2077
 msgid "Upload Folder & _Subfolders…"
-msgstr "Carica la cartella e le _sottocartelle…"
+msgstr "Invia la cartella e le _sottocartelle…"
 
 #: pynicotine/gtkgui/userbrowse.py:2077
 msgid "Upload Folders & _Subfolders…"
-msgstr "Carica le cartelle e le _sottocartelle…"
+msgstr "Invia le cartelle e le _sottocartelle…"
 
 #: pynicotine/gtkgui/userbrowse.py:2083
 msgid "Download _Folder"
@@ -10521,35 +10521,35 @@ msgstr "Scarica le cartelle e le _sottocartelle…"
 
 #: pynicotine/gtkgui/userbrowse.py:2170
 msgid "Upload Folder (with Subfolders) To User"
-msgstr "Carica la cartella (con sottocartelle) all'utente"
+msgstr "Invia la cartella (con sottocartelle) all'utente"
 
 #: pynicotine/gtkgui/userbrowse.py:2171
 msgid "Upload Folders (with Subfolders) To User"
-msgstr "Carica le cartelle (con sottocartelle) all'utente"
+msgstr "Invia le cartelle (con sottocartelle) all'utente"
 
 #: pynicotine/gtkgui/userbrowse.py:2173
 msgid "Upload Folder To User"
-msgstr "Carica la cartella all'utente"
+msgstr "Invia la cartella all'utente"
 
 #: pynicotine/gtkgui/userbrowse.py:2173
 msgid "Upload Folders To User"
-msgstr "Carica le cartelle all'utente"
+msgstr "Invia le cartelle all'utente"
 
 #: pynicotine/gtkgui/userbrowse.py:2178 pynicotine/gtkgui/userbrowse.py:2477
 msgid "Enter the name of the user you want to upload to:"
-msgstr "Scrivi il nome dell'utente a cui vuoi caricare i file:"
+msgstr "Scrivi il nome dell'utente a cui vuoi inviare i file:"
 
 #: pynicotine/gtkgui/userbrowse.py:2179 pynicotine/gtkgui/userbrowse.py:2478
 msgid "_Upload"
-msgstr "_Carica"
+msgstr "_Invia"
 
 #: pynicotine/gtkgui/userbrowse.py:2387
 msgid "Up_load File…"
-msgstr "_Carica il file…"
+msgstr "_Invia il file…"
 
 #: pynicotine/gtkgui/userbrowse.py:2387
 msgid "Up_load Files…"
-msgstr "_Carica i file…"
+msgstr "_Invia i file…"
 
 #: pynicotine/gtkgui/userbrowse.py:2393
 msgid "_Download File"
@@ -13108,7 +13108,7 @@ msgstr "Impossibile aprire il database di Digsikah %(path)s: %(error)s"
 #: pynicotine/sddb.py:1656
 #, python-format
 msgid "Cannot make a backup in %(path)s: %(error)s"
-msgstr "Impossibile fare una copia di sicurezza in %(path)s: %(error)s"
+msgstr "Impossibile fare un backup in %(path)s: %(error)s"
 
 #: pynicotine/sdimport.py:52
 msgid "Friends"
@@ -14020,17 +14020,17 @@ msgstr "Invio (velocità / utenti attivi)"
 #: pynicotine/gtkgui/ui/popovers/downloadspeeds.ui:34
 #: pynicotine/gtkgui/ui/settings/downloads.ui:178
 msgid "Download Speed Limits"
-msgstr "Limiti velocità download"
+msgstr "Limiti di velocità di download"
 
 #: pynicotine/gtkgui/ui/popovers/downloadspeeds.ui:47
 #: pynicotine/gtkgui/ui/settings/downloads.ui:192
 msgid "Unlimited download speed"
-msgstr "Velocità download illimitata"
+msgstr "Velocità di download illimitata"
 
 #: pynicotine/gtkgui/ui/popovers/downloadspeeds.ui:60
 #: pynicotine/gtkgui/ui/settings/downloads.ui:204
 msgid "Use download speed limit (KiB/s):"
-msgstr "Usa limite velocità di download (KiB/s):"
+msgstr "Usa limite di velocità di download (KiB/s):"
 
 #: pynicotine/gtkgui/ui/popovers/downloadspeeds.ui:84
 #: pynicotine/gtkgui/ui/settings/downloads.ui:226
@@ -14296,12 +14296,12 @@ msgstr ""
 #: pynicotine/gtkgui/ui/popovers/uploadspeeds.ui:34
 #: pynicotine/gtkgui/ui/settings/uploads.ui:111
 msgid "Upload Speed Limits"
-msgstr "Limiti velocità upload"
+msgstr "Limiti di velocità di upload"
 
 #: pynicotine/gtkgui/ui/popovers/uploadspeeds.ui:47
 #: pynicotine/gtkgui/ui/settings/uploads.ui:163
 msgid "Unlimited upload speed"
-msgstr "Velocità upload illimitata"
+msgstr "Velocità di upload illimitata"
 
 #: pynicotine/gtkgui/ui/popovers/uploadspeeds.ui:60
 #: pynicotine/gtkgui/ui/settings/uploads.ui:175
@@ -14311,7 +14311,7 @@ msgstr "Usa limite alla velocità di upload (KiB/s):"
 #: pynicotine/gtkgui/ui/popovers/uploadspeeds.ui:84
 #: pynicotine/gtkgui/ui/settings/uploads.ui:198
 msgid "Use alternative upload speed limit (KiB/s):"
-msgstr "Usa limite alternativo velocità di upload (KiB/s):"
+msgstr "Usa limite alternativo di velocità di upload (KiB/s):"
 
 #: pynicotine/gtkgui/ui/privatechat.ui:53
 msgid "Private Chat Command Help"
@@ -15157,7 +15157,7 @@ msgstr "File condivisi"
 
 #: pynicotine/gtkgui/ui/userinfo.ui:235
 msgid "Upload Speed"
-msgstr "Velocità upload"
+msgstr "Velocità di upload"
 
 #: pynicotine/gtkgui/ui/userinfo.ui:395
 msgid "Add Interests"
@@ -18524,7 +18524,7 @@ msgid "%s doesn't share this file any more"
 msgstr "%s non condivide più questo file"
 
 msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
-msgstr "Forse l'ha spostato o cancellato, o ha il lucchetto. Cerca un'altra fonte o chiediglielo in un messaggio."
+msgstr "Forse l'ha spostato o eliminato, o ha il lucchetto. Cerca un'altra fonte o chiediglielo in un messaggio."
 
 #: pynicotine/gtkgui/sdstatus.py
 #, python-format
@@ -19568,7 +19568,7 @@ msgstr "I tuoi file musicali per formato"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Only denied"
-msgstr "Solo negate"
+msgstr "Solo negati"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Add a picture"
@@ -20295,7 +20295,7 @@ msgstr "Nessuno può mettere niente sul tuo computer"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Others can only download what you share; they can't change or delete your files. The danger is what you open: don't run programs you've downloaded, and don't click links from strangers in chats."
-msgstr "Gli altri possono solo scaricare ciò che condividi; non possono modificare né cancellare i tuoi file. Il pericolo è ciò che apri tu: non eseguire programmi scaricati e non fare clic su link di sconosciuti nelle chat."
+msgstr "Gli altri possono solo scaricare ciò che condividi; non possono modificare né eliminare i tuoi file. Il pericolo è ciò che apri tu: non eseguire programmi scaricati e non fare clic su link di sconosciuti nelle chat."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Share only your music"
@@ -23245,7 +23245,7 @@ msgstr "Salta"
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "Stop"
-msgstr "Ferma"
+msgstr "Interrompi"
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "Use this one"
@@ -23708,7 +23708,7 @@ msgstr "%s non è più bannato"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "Recent names forgotten"
-msgstr "Nomi recenti cancellati"
+msgstr "Nomi recenti eliminati"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Wish removed"
@@ -24007,7 +24007,7 @@ msgstr "Solo se le foto degli artisti sono attivate (Impostazioni › Download).
 #: pynicotine/gtkgui/sdgroups.py
 #, python-format
 msgid "%(user)s is no longer in “%(group)s”"
-msgstr "%(user)s non è più in “%(group)s”"
+msgstr "%(user)s non è più in «%(group)s»"
 
 #: pynicotine/gtkgui/sdgroups.py
 msgid "Access removed"
@@ -24030,7 +24030,7 @@ msgstr[1] "%s filtri tolti"
 
 #: pynicotine/gtkgui/search.py
 msgid "Recent searches deleted"
-msgstr "Ricerche recenti cancellate"
+msgstr "Ricerche recenti eliminate"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Conversation archived"
@@ -24042,7 +24042,7 @@ msgstr "Su richiesta: tutti lo vedono e ti chiedono l'accesso. Nascosto: lo vede
 
 #: pynicotine/gtkgui/sdbell.py
 msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
-msgstr "Le richieste, i desideri trovati, gli album finiti e i messaggi di quando non c'eri restano qui 30 giorni."
+msgstr "Richieste, desideri trovati, album finiti e messaggi in tua assenza restano qui 30 giorni."
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Connect to find users with tastes like yours."
@@ -24281,7 +24281,7 @@ msgid "This list is empty"
 msgstr "Questa lista è vuota"
 
 msgid "Right-click a song or an album of your collection and choose “Add to a list”."
-msgstr "Fai clic destro su un brano o un album della tua collezione e scegli “Aggiungi a una lista”."
+msgstr "Fai clic destro su un brano o un album della tua collezione e scegli «Aggiungi a una lista»."
 
 msgid "Add to a list"
 msgstr "Aggiungi a una lista"
@@ -24296,19 +24296,19 @@ msgid "The list couldn't be saved. Is there room on your disk?"
 msgstr "Impossibile salvare la lista. C'è spazio sul disco?"
 
 msgid "You already have a list called “%s”"
-msgstr "Hai già una lista chiamata “%s”"
+msgstr "Hai già una lista chiamata «%s»"
 
 msgid "Already in “%s”"
-msgstr "Già in “%s”"
+msgstr "Già in «%s»"
 
 msgid "Added to “%(list)s”: %(song)s"
-msgstr "Aggiunto a “%(list)s”: %(song)s"
+msgstr "Aggiunto a «%(list)s»: %(song)s"
 
 msgid "Rename the list"
 msgstr "Rinomina la lista"
 
 msgid "“%s” deleted. Its songs are still in your collection"
-msgstr "“%s” eliminata. I suoi brani restano nella tua collezione"
+msgstr "«%s» eliminata. I suoi brani restano nella tua collezione"
 
 #. Translators: a song that you take out of the ones that come next
 msgid "Removed: %s"
@@ -24327,7 +24327,7 @@ msgid "Your lists of songs"
 msgstr "Le tue liste di brani"
 
 msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Nella tua collezione, fai clic destro su un brano o un album e scegli “Aggiungi a una lista”. Oppure apri la lista e fai clic su “Aggiungi brani”. Le tue liste sono in Brani, sopra gli altri brani, e si possono salvare come file M3U per altri lettori. Nessun file viene spostato, copiato o condiviso per questo."
+msgstr "Nella tua collezione, fai clic destro su un brano o un album e scegli «Aggiungi a una lista». Oppure apri la lista e fai clic su «Aggiungi brani». Le tue liste sono in Brani, sopra gli altri brani, e si possono salvare come file M3U per altri lettori. Nessun file viene spostato, copiato o condiviso per questo."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -24358,7 +24358,7 @@ msgid "Done: there's nothing written down"
 msgstr "Fatto: non c'è più nulla di annotato"
 
 msgid "What you've listened to, deleted"
-msgstr "Ciò che hai ascoltato è stato cancellato"
+msgstr "Ciò che hai ascoltato è stato eliminato"
 
 msgid "history, plays, play count, most played, Last.fm, privacy"
 msgstr "cronologia, riproduzioni, conteggio, più ascoltati, Last.fm, privacy"
@@ -24631,7 +24631,7 @@ msgid "Fill your lists without leaving them"
 msgstr "Riempi le liste senza uscirne"
 
 msgid "Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."
-msgstr "Apri una lista e fai clic su “Aggiungi brani”. Con “Ordina per” la vedi per artista, titolo o anno."
+msgstr "Apri una lista e fai clic su «Aggiungi brani». Con «Ordina per» la vedi per artista, titolo o anno."
 
 #: pynicotine/sdlegal.py
 msgid "Names of the regions of each country"
