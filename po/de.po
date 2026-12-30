@@ -25230,3 +25230,11 @@ msgstr "Deine Listen und die weiteren Songs, zusammen"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "In „Deine Sammlung“ hat der Tab Songs beides. Was du hörst, ist eine Schaltfläche rechts."
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "You've filtered the whole page"
+msgstr "Du hast die ganze Seite gefiltert"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Add more filters, or remove them with their cross."
+msgstr "Füge weitere Filter hinzu oder entferne sie mit ihrem Kreuz."

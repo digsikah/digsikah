@@ -680,6 +680,23 @@ def main():
             page.clear_filters()
             results["activity"].append(len(page.activity.grid.tiles))
 
+            # The first one is explained in a tip, that goes away with the filter and never comes back
+            seen_tips = config.sections["souldigger"]["seen_tips"]
+            seen_tips.clear()
+            tip = results["filter_tip"] = []
+
+            for value in ("Portishead", "Congo Natty"):
+                page.toggle("artist", value)
+                tip.append(page.filter_tip is not None)
+
+            page.filter_tip._show()  # pylint: disable=protected-access
+            tip.append(page.filter_tip.popover is not None)
+            page.clear_filters()
+            tip += [page.filter_tip is not None, list(seen_tips)]
+            page.toggle("artist", "Portishead")
+            tip.append(page.filter_tip is not None)
+            page.clear_filters()
+
             # Each filter is a chip beside the period, and from two on there's a button for them all
             chips = results["chips"] = []
 

@@ -60,6 +60,8 @@ from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
+from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
+from pynicotine.gtkgui.widgets.sdteachingtip import was_seen
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
 from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -1295,12 +1297,15 @@ class StatisticsPage:
     DOWN_LISTS = {"artists": "artist", "genres": "genre", "decades": "decade", "formats": "format"}
     MIN_LIST_HEIGHT = 192  # two or three rows
     MIN_DOWN_FILES = 10  # with less, there's nothing to compare yet
+    FILTER_TIP = "stats-filters"
+    FILTER_TIP_WIDTH = 340  # with its tail
 
     def __init__(self, own_profile):
 
         self.own_profile = own_profile
         self.source = own_profile.source
         self.filters = {}
+        self.filter_tip = None
         self.covers = CoverLoader()
         self._moved_paths = {}  # card: where the download is now
         self.period = None
@@ -1627,11 +1632,62 @@ class StatisticsPage:
             box.append(clear_button)
 
         self.own_profile.fit_filters()
+        self._update_filter_tip()
 
         if had_focus and not (self.filters and box.child_focus(Gtk.DirectionType.TAB_FORWARD)):
             # The button that was pressed is gone, and GTK would give the focus to the title bar, to its back button
             if not self.own_profile.stats_menu_button.grab_focus():
                 window.set_focus(None)
+
+    # Teaching tip #
+
+    def _update_filter_tip(self):
+        """What you click is far from the chip that appears at the top: the first time, a tip beside it says what has
+        happened. It goes away once you remove the filter or add another one, which is what it explains."""
+
+        if self.filter_tip is not None:
+            if len(self.filters) == 1:
+                # Another country instead of the first one: the chip is as wide as its name
+                idle_add(self.filter_tip.update_area)
+            else:
+                self.close_filter_tip()
+            return
+
+        if len(self.filters) != 1 or was_seen(self.FILTER_TIP):
+            return
+
+        self.filter_tip = TeachingTip(
+            self.FILTER_TIP, self.own_profile.toolbar_rows, _("You've filtered the whole page"),
+            _("Add more filters, or remove them with their cross."),
+            position=self._get_filter_tip_position, get_area=self._get_filter_box_area)
+        self.filter_tip.show_when_mapped()
+
+    def close_filter_tip(self):
+
+        if self.filter_tip is not None:
+            self.filter_tip.close()
+            self.filter_tip = None
+
+    def _get_filter_box_area(self):
+
+        box = self.own_profile.filter_box
+        found, bounds = box.compute_bounds(self.own_profile.toolbar_rows)
+
+        if not found:
+            return 0, 0, 1, 1
+
+        # As wide as the chips: in a row of its own, the box fills the row. What it measures includes its margin
+        width = box.measure(Gtk.Orientation.HORIZONTAL, -1)[1] - box.get_margin_start()
+        return bounds.get_x(), bounds.get_y(), width, bounds.get_height()
+
+    def _get_filter_tip_position(self):
+        """On the right, where the row is empty and it covers nothing; under the chip if it doesn't fit."""
+
+        pos_x, _pos_y, width, _height = self._get_filter_box_area()
+        room = self.own_profile.toolbar_rows.get_width() - pos_x - width
+
+        return (Gtk.PositionType.RIGHT if room >= self.FILTER_TIP_WIDTH * get_ui_scale()
+                else Gtk.PositionType.BOTTOM)
 
     def _create_chip(self, kind, value):
 
