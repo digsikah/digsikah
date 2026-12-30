@@ -223,7 +223,17 @@ def drive(folder):
     for name in ("_give_title_bar", "_take_title_bar"):
         follow(sdminimizeanimation.MinimizeAnimation, name)
 
-    from pynicotine.gtkgui.widgets import sdmica
+    from pynicotine.gtkgui.widgets import sdmica, sdminimized
+    keep = sdminimized.keep_styles
+
+    def keep_styles(widget):
+        print("PROBE did", now(), "keep", widget.is_suspended(), widget.get_css_classes(), int(widget.get_state_flags()),
+              "took", 0, flush=True)
+        result = keep(widget)
+        print("PROBE did", now(), "kept", widget.get_css_classes(), int(widget.get_state_flags()), "took", 0, flush=True)
+        return result
+
+    sdminimized.keep_styles = keep_styles
     for name in ("_update_flyouts", "_update_clip", "apply", "_turn_on_if_ready"):
         follow(sdmica, name)
     for name in ("on_window_active_changed", "save_window_state", "set_urgency_hint", "on_cancel_auto_away"):
@@ -276,7 +286,8 @@ def drive(folder):
             clock = self.widget.get_frame_clock()
             self.widget.connect("notify::is-active", lambda *_a: print("PROBE did", now(), "notified-active", "took", 0, flush=True))
             self.widget.connect("state-flags-changed", lambda *_a: print("PROBE did", now(), "flags", str(_a[1]).replace(" ", ""), "->", str(self.widget.get_state_flags()).replace(" ", ""), "took", 0, flush=True))
-            self.widget.connect("notify::suspended", lambda *_a: print("PROBE did", now(), "suspended", self.widget.is_suspended(), "took", 0, flush=True))
+            self.widget.connect("notify::css-classes", lambda *_a: print("PROBE did", now(), "classes", self.widget.get_css_classes(), int(self.widget.get_state_flags()), "took", 0, flush=True))
+            self.widget.connect("notify::suspended", lambda *_a: print("PROBE did", now(), "suspended", self.widget.is_suspended(), self.widget.is_maximized(), self.widget.get_css_classes(), "took", 0, flush=True))
             self.widget.connect("notify::focus-widget", lambda *_a: print("PROBE did", now(), "focus", "took", 0, flush=True))
             begun = [0]
             clock.connect("before-paint", lambda *_a: begun.__setitem__(0, now()))
