@@ -24,6 +24,10 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (19, [
+            ("sd-person-add-symbolic", _("Know who follows you"),
+             _("If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy."))
+        ]),
         (18, [
             ("sd-fl-text-bullet-list-symbolic", _("Your lists and your other songs, together"),
              _("In “Your collection”, the Songs tab has both. What you listen to is a button on the right."))

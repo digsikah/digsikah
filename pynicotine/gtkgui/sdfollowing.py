@@ -591,7 +591,7 @@ class FollowingPage(PeopleRecords):
             Gtk.Label(label=username, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END))
         add_css_class(name, "sd-person-name")
         top.append(name)
-        row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False)
+        row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False, margin_top=2)
         top.append(row.sd_logo)
         # When their last new folder came
         row.sd_time_label = Gtk.Label()

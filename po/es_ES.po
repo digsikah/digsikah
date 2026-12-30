@@ -5391,8 +5391,8 @@ msgid "Following, giving access and banning"
 msgstr "Seguir, dar acceso y vetar"
 
 #: pynicotine/gtkgui/sdhelp.py:182
-msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
-msgstr "Son tres cosas distintas. Seguir es para estar al día y no abre nada, salvo las partes de tu perfil que enseñas a «Los que sigues». Dar acceso abre los candados a un usuario o a un grupo. Vetar hace que alguien no vea nada tuyo. Nadie sabe a quién sigues."
+msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. If you both use Digsikah, whoever you start following gets a notice, unless you click “Don't tell them” or turn it off in Settings › Privacy. Nobody else knows who you follow."
+msgstr "Son tres cosas distintas. Seguir es para estar al día y no abre nada, salvo las partes de tu perfil que enseñas a «Los que sigues». Dar acceso abre los candados a un usuario o a un grupo. Vetar hace que alguien no vea nada tuyo. Si los dos usáis Digsikah, quien empiezas a seguir recibe un aviso, salvo que hagas clic en «No avisar» o lo desactives en Configuración › Privacidad. Nadie más sabe a quién sigues."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""
@@ -21129,8 +21129,8 @@ msgstr "No se ha podido guardar el archivo. Prueba otra carpeta."
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah no puede escribir en «%s». Comprueba que el disco esté conectado. Lo volverá a intentar automáticamente."
 
-msgid "Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
-msgstr "Descargas, solicitudes, deseos, música nueva y errores también van a la campana, durante 30 días. Las descargas con candado solo salen ahí."
+msgid "Downloads, requests, wishes, new music, followers and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Descargas, solicitudes, deseos, música nueva, seguidores y errores también van a la campana, durante 30 días. Las descargas con candado solo salen ahí."
 
 msgid "Gift sent to %s"
 msgstr "Regalo enviado a %s"
@@ -24163,3 +24163,75 @@ msgid "%(num)s unread message"
 msgid_plural "%(num)s unread messages"
 msgstr[0] "%(num)s mensaje sin leer"
 msgstr[1] "%(num)s mensajes sin leer"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You now follow %s, and they'll get a notice"
+msgstr "Ahora sigues a %s, y recibirá un aviso"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You now follow %s, and they'll know. You'll get an alert when they come online"
+msgstr "Ahora sigues a %s, y lo sabrá. Recibirás un aviso cuando se conecte"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Don't tell them"
+msgstr "No avisar"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s won't be told"
+msgstr "%s no recibirá ningún aviso"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Follow. They'll get a notice."
+msgstr "Seguir. Recibirá un aviso."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They'll get a notice"
+msgstr "Recibirá un aviso"
+
+#: pynicotine/sdactivity.py
+msgid "%s now follows you"
+msgstr "%s te sigue"
+
+#: pynicotine/sdactivity.py
+msgid "New follower"
+msgstr "Te empiezan a seguir"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Tell people when I start following them"
+msgstr "Avisar a quien empiezo a seguir"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Only if they use Digsikah too. When you follow someone, you can choose that they don't know"
+msgstr "Solo si también usa Digsikah. Al seguir a alguien, puedes elegir que no lo sepa"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone starts following you"
+msgstr "Alguien te empieza a seguir"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Only if they use Digsikah and want you to know"
+msgstr "Solo si usa Digsikah y quiere que lo sepas"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "follower, notice, private, secret"
+msgstr "seguidor, aviso, privado, secreto"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "follower, notice"
+msgstr "seguidor, aviso"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Started following you"
+msgstr "Te ha empezado a seguir"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "They started following you"
+msgstr "Te han empezado a seguir"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Know who follows you"
+msgstr "Descubre quién te sigue"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "If you both use Digsikah, you get a notice. To follow without telling, go to Settings › Privacy."
+msgstr "Si los dos usáis Digsikah, recibes un aviso. Para seguir sin avisar, ve a Configuración › Privacidad."

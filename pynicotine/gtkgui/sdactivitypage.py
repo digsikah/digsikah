@@ -62,9 +62,9 @@ FILTERS = {
     "all": None,
     "downloads": {"done", "wish_done", "check", "disk"},
     "wishes": {"wish", "wish_done", "music"},
-    "users": {"request", "locked_download", "access_granted", "pm", "leech"}
+    "users": {"request", "locked_download", "access_granted", "pm", "follow", "leech"}
 }
-PERSON_KINDS = {"request", "locked_download", "access_granted", "pm"}
+PERSON_KINDS = {"request", "locked_download", "access_granted", "pm", "follow"}
 
 
 def sync_list(list_box, rows):

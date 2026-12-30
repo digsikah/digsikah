@@ -184,6 +184,7 @@ class BellRowsTest(TestCase):
             ("locked_download", {"user": "anna", "folder": "Dub"}, ("anna", "Downloaded “Dub” · locked")),
             ("music", {"artist": "Tubby", "title": "Roots"}, ("Tubby", "New music: “Roots”")),
             ("check", {"file": "1.flac", "folder": "Dub", "result": "suspect"}, ("1.flac", "Suspicious FLAC · Dub")),
+            ("follow", {"user": "anna"}, ("anna", "Started following you")),
             ("version", {"version": "2.0"}, ("Digsikah 2.0", "New version")),
             ("done", {"title": "Roots", "is_album": True}, ("Roots", "Album finished"))
         ):
@@ -205,6 +206,28 @@ class BellRowsTest(TestCase):
         self.assertEqual((first.sd_key[:2], second.sd_key), (("albums", "Tubby"), ("item", 2)))
         self.assertEqual(first.sd_item_ids, {3, 1})
         self.assertIn("Roots, Dub", first.sd_detail.get_text())
+
+    def test_new_followers_of_a_day_in_one_line(self):
+
+        self.items = [self.create_item(i, user, kind="follow")
+                      for i, user in ((4, "anna"), (3, "bob"), (2, "carl"), (1, "dora"))]
+        self.items[-1]["time"] -= 86400
+        self.bell.populate()
+        first, _line, second = self.bell.list_box
+        self.assertEqual((first.sd_key[0], second.sd_key), ("followers", ("item", 1)))
+        self.assertEqual(first.sd_item_ids, {4, 3, 2})
+        self.assertEqual((first.sd_title.get_text(), first.sd_detail.get_text()),
+                         ("anna, bob and 1 more", "They started following you"))
+
+        self.items.pop(0)
+        self.bell.populate()
+        self.assertEqual(self.bell.list_box.get_first_child().sd_title.get_text(), "bob, carl")
+
+    def test_a_new_follower_opens_their_page(self):
+
+        self.bell.show_person = Mock()
+        self.bell.get_action(self.create_item(1, "anna", kind="follow"))()
+        self.bell.show_person.assert_called_once_with("anna")
 
     def test_uploads_denied_of_long_ago_stay_in_the_page(self):
 

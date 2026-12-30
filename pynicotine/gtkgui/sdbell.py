@@ -126,6 +126,7 @@ class ActivityBell:
         "music": "sd-music-note-symbolic",
         "check": "sd-fl-document-error-symbolic",
         "pm": "sd-fl-mail-symbolic",
+        "follow": "sd-person-add-symbolic",
         "version": "sd-fl-arrow-circle-up-symbolic",
         "leech": "sd-fl-person-prohibited-symbolic",
         "backup": "sd-error-circle-symbolic",
@@ -438,7 +439,8 @@ class ActivityBell:
 
     def get_summary(self, items):
         """The lines of the panel, the newest first: (what waits for you to do something, the rest). The albums of an
-        artist are one line, and the uploads denied of the last day another one, as they pile up."""
+        artist are one line, and so are who started following you on a day and the uploads denied of the last one, as
+        they pile up."""
 
         groups = {}
         last_denied = next((item["time"] for item in items if item["kind"] == "leech"), 0)
@@ -456,6 +458,9 @@ class ActivityBell:
 
             elif artist := self._get_album_artist(item):
                 key = ("albums", artist, format_day_heading(item["time"]))
+
+            elif item["kind"] == "follow":
+                key = ("followers", format_day_heading(item["time"]))
 
             else:
                 key = ("item", item["id"])
@@ -509,6 +514,16 @@ class ActivityBell:
             name, detail = self.get_short_text(item)
             return {**line, "key": ("item", item["id"]), "name": name, "detail": detail,
                     "action": self.get_action(item)}
+
+        if key[0] == "followers":
+            names = list(dict.fromkeys(item["data"].get("user", "") for item in group))
+            name = ", ".join(names[:2])
+
+            if len(names) > 2:
+                name = _("%(item)s and %(num)s more") % {"item": name, "num": humanize(len(names) - 2)}
+
+            return {**line, "key": key, "name": name, "detail": _("They started following you"),
+                    "action": self.show_page}
 
         names = [item["data"]["title"].partition(ALBUM_SEPARATOR)[2] for item in group]
         finished = ngettext("%(num)s album finished", "%(num)s albums finished", len(group)) % {
@@ -680,6 +695,9 @@ class ActivityBell:
                 "%(num)s private message while you were away", "%(num)s private messages while you were away",
                 count) % {"num": humanize(count)}
 
+        if kind == "follow":
+            return data.get("user", ""), _("Started following you")
+
         if kind == "version":
             return "Digsikah " + data.get("version", ""), _("New version")
 
@@ -766,6 +784,9 @@ class ActivityBell:
 
         if kind == "pm":
             return partial(core.privatechat.show_user, data.get("user", ""))
+
+        if kind == "follow":
+            return partial(self.show_person, data.get("user", ""))
 
         if kind == "version":
             url = data.get("url", "")
