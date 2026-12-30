@@ -1,0 +1,231 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Temporary: films the screen while the player window opens and closes."""
+
+import base64
+import math
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import wave
+
+
+def record(folder):
+    """Every different picture of the screen, half as large, with its time."""
+
+    import ctypes
+    from ctypes import wintypes
+    user32, gdi32, dwmapi = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32"), ctypes.WinDLL("dwmapi")
+    p, n = ctypes.c_void_p, ctypes.c_int
+    user32.SetProcessDPIAware()
+    user32.GetDC.restype = gdi32.CreateCompatibleDC.restype = gdi32.CreateDIBSection.restype = p
+    user32.GetDC.argtypes = gdi32.CreateCompatibleDC.argtypes = (p,)
+    gdi32.SelectObject.argtypes = (p, p)
+    gdi32.CreateDIBSection.argtypes = (p, p, wintypes.UINT, p, p, wintypes.DWORD)
+    gdi32.StretchBlt.argtypes = (p, n, n, n, n, p, n, n, n, n, wintypes.DWORD)
+    width, height = 512, 384
+    header = (wintypes.DWORD * 13)(40, width, -height & 0xffffffff, 1 | 32 << 16)
+    address, screen = p(), user32.GetDC(None)
+    context = gdi32.CreateCompatibleDC(screen)
+    gdi32.SelectObject(context, gdi32.CreateDIBSection(context, header, 0, ctypes.byref(address), None, 0))
+    gdi32.SetStretchBltMode(p(context), 3)
+    frames, all_times = [], []
+
+    while not os.path.exists(os.path.join(folder, "end")):
+        dwmapi.DwmFlush()
+        moment = time.perf_counter()
+        gdi32.StretchBlt(context, 0, 0, width, height, screen, 0, 0, 1024, 768, 0x40CC0020)
+        pixels = ctypes.string_at(address, width * height * 4)
+        all_times.append(moment)
+
+        if not frames or frames[-1][1] != pixels:
+            frames.append((moment, pixels))
+
+    from gi.repository import GdkPixbuf, GLib
+    events = [line.split(" ", 1) for line in open(os.path.join(folder, "events"), encoding="utf-8")]
+    events = [(float(moment), name.strip()) for moment, name in events]
+
+    for moment, name in events:
+        print("PROBE event", round(moment * 1000), name)
+
+    for click, name in events:
+        if not name.startswith("click"):
+            continue
+
+        taken = [round((moment - click) * 1000) for moment in all_times if -0.05 < moment - click < 0.9]
+        print("PROBE taken", name[6:], taken)
+
+        for moment, pixels in frames:
+            if -0.05 < moment - click < 0.9:
+                data = bytearray(pixels)
+                data[0::4], data[2::4], data[3::4] = pixels[2::4], pixels[0::4], b"\xff" * (len(data) // 4)
+                picture = GdkPixbuf.Pixbuf.new_from_bytes(
+                    GLib.Bytes.new(bytes(data)), GdkPixbuf.Colorspace.RGB, True, 8, width, height, width * 4)
+                picture = picture.composite_color_simple(width, height, 0, 255, 8, 0, 0)
+                _ok, jpeg = picture.save_to_bufferv("jpeg", ["quality"], ["70"])
+                print("PROBE frame", name[6:], round((moment - click) * 1000), base64.b64encode(jpeg).decode())
+
+
+def steps(window, folder, log_event):
+
+    import ctypes
+    from ctypes import wintypes
+    from pynicotine.gtkgui.widgets import sdminimizeanimation as trial
+
+    user32, dwmapi = ctypes.WinDLL("user32"), ctypes.WinDLL("dwmapi")
+    for name in ("ShowWindow", "IsIconic", "GetWindowRect", "PostMessageW", "GetWindowLongW", "SetForegroundWindow"):
+        getattr(user32, name).argtypes = {
+            "ShowWindow": (ctypes.c_void_p, ctypes.c_int), "IsIconic": (ctypes.c_void_p,),
+            "GetWindowRect": (ctypes.c_void_p, ctypes.c_void_p), "SetForegroundWindow": (ctypes.c_void_p,),
+            "PostMessageW": (ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t),
+            "GetWindowLongW": (ctypes.c_void_p, ctypes.c_int)}[name]
+    dwmapi.DwmSetWindowAttribute.argtypes = (ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint)
+    user32.FindWindowW.argtypes = (ctypes.c_wchar_p, ctypes.c_wchar_p)
+    user32.FindWindowW.restype = ctypes.c_void_p
+    hwnd = window.get_surface().get_handle()
+
+    def look():
+        rect = wintypes.RECT()
+        user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        return ([rect.left, rect.top, rect.right, rect.bottom], hex(user32.GetWindowLongW(hwnd, -16) & 0xffffffff),
+                window.widget.get_width(), window.widget.get_height(), window.widget.is_maximized(),
+                window.widget.is_suspended())
+
+    # The reference: a window with a title bar of Windows
+    subprocess.Popen(["cmd", "/c", "start", "charmap"])
+    yield 2500
+    other = user32.FindWindowW(None, "Character Map")
+    print("PROBE reference", other, flush=True)
+    if other:
+        log_event("click ref-min")
+        user32.ShowWindow(other, 6)
+        yield 1200
+        log_event("click ref-res")
+        user32.ShowWindow(other, 9)
+        yield 1200
+        user32.PostMessageW(other, 0x10, 0, 0)
+        yield 500
+
+    trial.install(hwnd)
+
+    for name, variant, is_iconic, is_large in (
+            ("v0", 0, 0, 0), ("v1", 1, 0, 0), ("v2", 2, 0, 0), ("v3", 3, 0, 0), ("v2i", 2, 1, 0),
+            ("v1m", 1, 0, 1), ("v2m", 2, 0, 1)):
+        for attribute in (7, 10, 11):
+            dwmapi.DwmSetWindowAttribute(hwnd, attribute, ctypes.byref(ctypes.c_int(is_iconic)), 4)
+        trial.VARIANT[0] = variant
+        if is_large and not window.widget.is_maximized():
+            window.widget.maximize()
+            yield 1000
+        user32.SetForegroundWindow(hwnd)
+        yield 300
+        trial.LOG.clear()
+        print("PROBE look", name, "before", look(), flush=True)
+        log_event("click " + name + "-min")
+        window.widget.minimize()
+        yield 1200
+        log_event("click " + name + "-res")
+        user32.PostMessageW(hwnd, 0x112, 0xF120, 0)
+        yield 1500
+        print("PROBE look", name, "after", look(), flush=True)
+        start = trial.LOG[0][0] if trial.LOG else 0
+        for moment, *what in trial.LOG:
+            print("PROBE log", name, round((moment - start) * 1000), *what, flush=True)
+
+
+def drive(folder):
+
+    import gi
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import GLib
+    from pynicotine.gtkgui import mainwindow
+    original = mainwindow.MainWindow.__init__
+
+    def log_event(name):
+        with open(os.path.join(folder, "events"), "a", encoding="utf-8") as handle:
+            handle.write(f"{time.perf_counter()} {name}\n")
+
+    def init(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        generator = steps(self, folder, log_event)
+
+        def go():
+            try:
+                GLib.timeout_add(next(generator), go)
+            except StopIteration:
+                os._exit(0)
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                sys.stderr.flush()
+                os._exit(1)
+
+            return False
+
+        GLib.timeout_add(3000, go)
+
+    mainwindow.MainWindow.__init__ = init
+    from pynicotine import run
+    sys.argv = [sys.argv[0], "--config=" + os.path.join(folder, "config"), "--user-data=" + folder]
+    run()
+
+
+def prepare(folder):
+
+    from gi.repository import GdkPixbuf, GLib
+    os.mkdir(os.path.join(folder, "album"))
+
+    with open(os.path.join(folder, "config"), "w", encoding="utf-8") as handle:
+        handle.write("[server]\nlogin = 'provaw'\npassw = 'x'\nauto_connect_startup = False\n[ui]\nwidth = 1000\n"
+                     "height = 690\ndark_mode = False\nsd_mica = True\n[souldigger]\nwhats_new_enabled = False\n"
+                     "window_size_set = True\n")
+
+    for name in ("a.wav", "b.wav"):
+        with wave.open(os.path.join(folder, "album", name), "wb") as song:
+            song.setnchannels(1)
+            song.setsampwidth(2)
+            song.setframerate(8000)
+            song.writeframes(b"".join(struct.pack("<h", int(20000 * abs(math.sin(i / 3000)) * math.sin(i / 3))) for i in range(80000)))
+
+    size = 600
+    data = b"".join(bytes((x * 255 // size, y * 255 // size, 255 if (x // 40 + y // 40) % 2 else 60))
+                    for y in range(size) for x in range(size))
+    GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, False, 8, size, size,
+                                    size * 3).savev(os.path.join(folder, "album", "cover.jpg"), "jpeg", [], [])
+
+
+@unittest.skipUnless(sys.platform == "win32", "Only on Windows")
+class ProbeTest(unittest.TestCase):
+
+    def test_film(self):
+
+        import ctypes
+        user32 = ctypes.WinDLL("user32")
+        user32.SystemParametersInfoW.argtypes = (ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint)
+        print("PROBE animations", user32.SystemParametersInfoW(0x103F, 0, 1, 3),  # UI effects
+              user32.SystemParametersInfoW(0x1043, 0, 1, 3),  # those of the controls
+              user32.SystemParametersInfoW(0x49, 8, (ctypes.c_uint * 2)(8, 1), 3))  # those of the windows
+        folder = tempfile.mkdtemp()
+        prepare(folder)
+        environment = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONPATH": os.getcwd()}
+        recorder = subprocess.Popen([sys.executable, __file__, "record", folder], env=environment)
+        time.sleep(1)
+
+        try:
+            subprocess.run([sys.executable, __file__, "drive", folder], env=environment, timeout=90, check=False)
+        except subprocess.TimeoutExpired:
+            print("PROBE timeout")
+
+        with open(os.path.join(folder, "end"), "w", encoding="utf-8"):
+            pass
+
+        recorder.wait(60)
+
+
+if __name__ == "__main__":
+    {"record": record, "drive": drive}[sys.argv[1]](sys.argv[2])
