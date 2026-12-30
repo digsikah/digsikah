@@ -1361,6 +1361,23 @@ msgstr "%s no ha enviado la lista completa. Aquí solo están los archivos que y
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
+msgid "Download “%s”"
+msgstr "Descargar «%s»"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s song"
+msgid_plural "%(selected)s of %(num)s songs"
+msgstr[0] "%(selected)s de %(num)s canción"
+msgstr[1] "%(selected)s de %(num)s canciones"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(songs)s and %(files)s"
+msgstr "%(songs)s y %(files)s"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
 msgid "%(selected)s of %(num)s file"
 msgid_plural "%(selected)s of %(num)s files"
 msgstr[0] "%(selected)s de %(num)s archivo"

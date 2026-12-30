@@ -333,7 +333,7 @@ def main():
                              for basename, size in FILES], partial_files=False)
         dialog.present()
         yield
-        yield from add_orders("dialog", dialog.tree_view, "name")
+        results["dialog"] = [(file.number, file.title) for file in dialog.list_store]
 
     def init(self, *args, **kwargs):
 
