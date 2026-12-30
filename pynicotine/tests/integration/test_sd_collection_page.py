@@ -224,6 +224,7 @@ class CollectionPageTest(TestCase):
             "cleared": ["up", "years", False]})
 
         self.assertEqual(results["here"], {
+            "fade": [[False, True], [True, False], [False, True], [False, False]], "has_steps": True,
             "light": ["sd-found"], "still_light": ["sd-here-light"], "on_arrival": False,
             "row_still_light": ["sd-here-light", 0, False], "row_light": ["sd-found", 0, False],
             "num_new_places": [1, 0],

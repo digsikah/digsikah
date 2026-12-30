@@ -799,6 +799,40 @@ def main():
         (album_path,), chrome = page.items["albums"][200].file_paths, window.sd_chrome
         num_places = len(chrome.back_stack)
 
+        # The light goes out little by little, and its letters with it. Asked for again halfway, it comes back
+        Gtk.Settings.get_default().props.gtk_enable_animations = True
+        get_playing, page.get_playing = page.get_playing, lambda: (album_path, True)
+        page.album_page._update_playing()  # pylint: disable=protected-access
+        row = page.album_page.song_list.song_rows[album_path]
+        title_label = row.get_child().get_first_child().get_next_sibling().get_first_child()
+        window.sd_users.show_in_collection(album_path)
+        yield 200
+        here["fade"], colors = [], set()
+
+        for is_again in (True, False):
+            for _try in range(200):
+                if row.has_css_class("sd-found-out"):
+                    break
+                yield 20
+
+            here["fade"].append([row.has_css_class("sd-found"), row.has_css_class("sd-found-out")])
+
+            if is_again:
+                window.sd_users.show_in_collection(album_path)
+                yield 200
+                here["fade"].append([row.has_css_class("sd-found"), row.has_css_class("sd-found-out")])
+
+        for _try in range(200):
+            if not row.has_css_class("sd-found-out"):
+                break
+            colors.add(title_label.get_color().to_string())
+            yield 20
+
+        here["has_steps"] = len(colors) > 5
+        here["fade"].append([row.has_css_class("sd-found"), row.has_css_class("sd-found-out")])
+        page.get_playing = get_playing
+        page.album_page._update_playing()  # pylint: disable=protected-access
+
         for name, is_animated in (("light", True), ("still_light", False)):
             Gtk.Settings.get_default().props.gtk_enable_animations = is_animated
             window.sd_users.show_in_collection(album_path)
@@ -824,8 +858,8 @@ def main():
             here[name] = [css_class for css_class in ("sd-found", "sd-here-light")
                           if cell.has_css_class(css_class)]
             here[name].append(page.scrolled.get_vadjustment().get_value() - value)
-            yield 2200
-            here[name].append(cell.has_css_class(here[name][0]))
+            yield 2400
+            here[name].append(cell.has_css_class(here[name][0]) or cell.has_css_class("sd-found-out"))
 
         here["num_new_places"] = [num_places_after - num_places, len(chrome.back_stack) - num_places_after]
         songs = page.items["songs"]

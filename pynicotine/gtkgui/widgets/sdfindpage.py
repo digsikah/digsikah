@@ -10,11 +10,11 @@ from gi.repository import Gtk
 from pynicotine import sdfind
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import GAP
+from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.gtkgui.widgets.theme import remove_css_class
 
 SETTLE_FRAMES = 4
 
@@ -239,12 +239,7 @@ def show_found(scrolled, widget, scroll_to=None):
         num_frames += 1
 
         if num_frames == 1:
-            if getattr(widget, "sd_found_timer_id", 0):
-                # Lit up a moment ago for another result: its end would put this light out too
-                GLib.source_remove(widget.sd_found_timer_id)
-
-            add_css_class(widget, "sd-found")
-            widget.sd_found_timer_id = GLib.timeout_add(2000, remove)
+            sdhere.light_up(widget)
 
         # Once more in the next frames: the focus that leaves the results goes to the first control of the page, and
         # takes the page up with it
@@ -258,11 +253,6 @@ def show_found(scrolled, widget, scroll_to=None):
         # You left before it was there: the next time, the page isn't moved
         scrolled.remove_tick_callback(tick_id)
         scrolled.disconnect(unmap_id)
-
-    def remove():
-        widget.sd_found_timer_id = 0
-        remove_css_class(widget, "sd-found")
-        return GLib.SOURCE_REMOVE
 
     tick_id = scrolled.add_tick_callback(on_frame)
     unmap_id = scrolled.connect("unmap", on_unmap)
