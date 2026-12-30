@@ -15,7 +15,7 @@ import unittest
 import wave
 
 
-ICON = 664
+ICON = 709
 
 
 def record(folder):
@@ -31,7 +31,7 @@ def record(folder):
     gdi32.SelectObject.argtypes = (p, p)
     gdi32.CreateDIBSection.argtypes = (p, p, wintypes.UINT, p, p, wintypes.DWORD)
     gdi32.StretchBlt.argtypes = (p, n, n, n, n, p, n, n, n, n, wintypes.DWORD)
-    width, height = 512, 384
+    width, height = 1024, 768
     header = (wintypes.DWORD * 13)(40, width, -height & 0xffffffff, 1 | 32 << 16)
     address, screen = p(), user32.GetDC(None)
     context = gdi32.CreateCompatibleDC(screen)
@@ -70,7 +70,7 @@ def record(folder):
                 picture = GdkPixbuf.Pixbuf.new_from_bytes(
                     GLib.Bytes.new(bytes(data)), GdkPixbuf.Colorspace.RGB, True, 8, width, height, width * 4)
                 picture = picture.composite_color_simple(width, height, 0, 255, 8, 0, 0)
-                _ok, jpeg = picture.save_to_bufferv("jpeg", ["quality"], ["70"])
+                _ok, jpeg = picture.save_to_bufferv("jpeg", ["quality"], ["85"])
                 print("PROBE frame", name[6:], round((moment - click) * 1000), base64.b64encode(jpeg).decode())
 
 
@@ -114,6 +114,20 @@ def steps(window, folder, log_event):
         user32.SetCursorPos(x, y)
         user32.mouse_event(2, 0, 0, 0, 0)
         user32.mouse_event(4, 0, 0, 0, 0)
+
+    click(664, 746)  # The console goes
+    yield 1200
+    before = window.sd_minimize_animation
+    before.is_paused = True
+    user32.SetForegroundWindow(hwnd)
+    yield 500
+    log_event("click before-min")
+    window.widget.minimize()
+    yield 1200
+    log_event("click before-res")
+    click(ICON, 746)
+    yield 1200
+    before.is_paused = False
 
     for name in ("float", "large"):
         if name == "large":
