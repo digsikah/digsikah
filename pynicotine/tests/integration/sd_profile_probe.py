@@ -313,7 +313,7 @@ def main():
             steps["not_an_album"] = page.show_folder("/m")
             # With the same menu as there
             with patch.object(sdcollectionpage, "popup_menu_at") as popup:
-                button = own.latest_covers[0]
+                button = own.recommended_covers[0]
                 steps["profile_menu"] = [own._popup_album_menu(button, folder, 0, 0)  # pylint: disable=protected-access
                                          for folder in ("/m/7", "/m")] + [popup.call_count]
             own.show("collection")
@@ -359,8 +359,7 @@ def main():
             core.users.login_status = login_status
 
         def check_band(own, wait):
-            """How far the end of the picture's band is from the covers beside it, with and without albums you recommend,
-            that have no line over their covers."""
+            """How far the end of the picture's band is from the covers beside it, with and without albums you recommend."""
 
             from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
 

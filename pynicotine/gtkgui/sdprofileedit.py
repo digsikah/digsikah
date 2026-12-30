@@ -21,6 +21,7 @@ from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
+from pynicotine.sdprofiletext import MAX_RECOMMENDED
 from pynicotine.sdprofiletext import get_city
 from pynicotine.sdprofiletext import get_profile_wishes
 from pynicotine.sdprofiletext import get_recommended
@@ -670,15 +671,21 @@ class ProfileEditor:
         section.append(link)
 
     def _build_recommended(self):
-        """The albums you recommend, until there are some: then they're on the right, by their cover."""
-
         self.recommended_tag = VisibilityTag(self.own_profile, "profile_recommended_visible")
-        self.recommended_section = self._add_section(_("Albums I recommend"))
+        self.recommended_section = self._add_section(_("Albums I recommend"), spacing=8)
+        self.recommended_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.recommended_section.get_first_child().append(self.recommended_tag.widget)
-        self.recommended_section.append(self.own_profile.create_add_recommended())
+        self.recommended_section.append(self.recommended_box)
+        self.add_recommended_button = self.own_profile.create_add_recommended()
+        self.recommended_section.append(self.add_recommended_button)
 
     def update_recommended(self):
-        self.recommended_section.set_visible(not get_recommended())
+
+        recommended = get_recommended()
+        clear_box(self.recommended_box)
+        self.recommended_box.append(self.own_profile.build_recommended())
+        self.recommended_box.set_visible(bool(recommended))
+        self.add_recommended_button.set_visible(len(recommended) < MAX_RECOMMENDED)
         self.recommended_tag.update()
 
 

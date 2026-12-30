@@ -101,7 +101,6 @@ from pynicotine.gtkgui.sdstatsdata import StatisticsSource
 from pynicotine.gtkgui.sdstatsdata import format_period
 from pynicotine.gtkgui.sdprofileedit import ProfileEditor
 from pynicotine.gtkgui.sdprofileedit import SeenByOthersFlyout
-from pynicotine.gtkgui.sdprofileedit import VisibilityTag
 from pynicotine.gtkgui.sdprofileedit import create_flyout_button
 from pynicotine.gtkgui.sdprofileedit import is_in_open_field
 from pynicotine.gtkgui.sdprofileedit import remove_cover_button
@@ -111,6 +110,7 @@ from pynicotine.gtkgui.sdprofileheader import create_likes
 from pynicotine.gtkgui.sdprofileheader import create_profile_header
 from pynicotine.gtkgui.sdstatspage import AlbumCell
 from pynicotine.gtkgui.sdstatspage import AlbumItem
+from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import Row
 from pynicotine.gtkgui.sdstatspage import RowCell
 from pynicotine.gtkgui.sdstatspage import StatisticsPage
@@ -1010,6 +1010,7 @@ class OwnProfileView:
     CONTENT_WIDTH = 1000  # as Windows 11 Settings
     WIDE_CONTENT_WIDTH = 1320  # History and Statistics, with a table and several columns of cards
     PROFILE_CARD_WIDTH = 320
+    RECOMMENDED_SIZE = 50  # five in a line of the card, 8 px apart
     STACKED_WIDTH = 900  # with less, who you are goes over your music, not beside it
     STORIES_PERIOD = "30"
     MIN_CRUMB_CHARS = 12  # of an artist in the path
@@ -1025,6 +1026,7 @@ class OwnProfileView:
         self.source = StatisticsSource(self._on_statistics_changed)
         self.covers = CoverLoader()
         self.latest_covers = []
+        self.recommended_covers = []
         self.history_filter = ""
         self.history_entry = None
         self.history_user = None  # who History was opened for: only them, until the text of its search is changed
@@ -1479,7 +1481,8 @@ class OwnProfileView:
         if self.page_id == "artist":
             return self.collection_page.artist_page.find_cover(album)
 
-        return next((cover for cover in self.latest_covers if cover.key in album.folder_paths), None)
+        return next((cover for cover in (*self.latest_covers, *self.recommended_covers)
+                     if cover.key in album.folder_paths), None)
 
     def _open_statistics(self, direction="up", filters=None, card_id=None, period=None):
         """From a number or a name of your profile: at the top of the page, or at the card that says more of it."""
@@ -1949,16 +1952,9 @@ class OwnProfileView:
 
     def _fill_music(self, box):
 
-        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
-
         self.latest_covers.clear()
-        recommended = get_recommended()
         summary = get_collection_summary(self._on_collection_read)
-
-        if recommended:
-            box.append(self._build_recommended_box(recommended, summary))
-
-        box.append(self._build_collection_box(summary, 1 if recommended else MAX_LATEST_ROWS))
+        box.append(self._build_collection_box(summary, MAX_LATEST_ROWS))
         box.append(self._build_glimpse())
         after_first_frame(self.widget, self._prepare_collection, self._prepare_collection)
 
@@ -1974,8 +1970,6 @@ class OwnProfileView:
 
     def _build_profile_card(self, username):
         """Who you are and what others read."""
-
-        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
 
         merge_sections()
         left = _card(spacing=0)
@@ -2050,9 +2044,6 @@ class OwnProfileView:
         lines.append(self._build_following_link())
         header = create_profile_header(frame, picture_path, username, identity)
 
-        if get_recommended():
-            add_css_class(header, "sd-low-band")  # the covers beside it start higher: they have no line above
-
         if not is_editing:
             header.add_overlay(self._create_edit_button())
 
@@ -2115,8 +2106,7 @@ class OwnProfileView:
 
     def _build_text_blocks(self, box):
         """What others read, as sections: About me, More about me, My rules (one ✓ per rule), Likes and Looking for. An
-        empty section says what goes there and links to its card in "Edit profile". The albums you recommend, only
-        until there are some: then they're on the right, by their cover."""
+        empty section says what goes there and links to its card in "Edit profile"."""
 
         from pynicotine.sdprofiletext import get_profile_wishes  # pylint: disable=import-outside-toplevel
         from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
@@ -2178,11 +2168,16 @@ class OwnProfileView:
             section.append(chips(wishes))
             sections_box.append(section)
 
-        if not get_recommended():
-            section = _section(spacing=4)
-            section.append(section_header(_("Albums I recommend")))
+        recommended = get_recommended()
+        section = _section(spacing=8 if recommended else 4)
+        section.append(section_header(_("Albums I recommend")))
+
+        if recommended:
+            section.append(self.build_recommended())
+        else:
             section.append(self.text_with_link(_("Choose up to five."), _("Add some"), self.on_add_recommended))
-            sections_box.append(section)
+
+        sections_box.append(section)
 
         box.append(sections_box)
 
@@ -2472,31 +2467,51 @@ class OwnProfileView:
 
         return box
 
-    def _build_recommended_box(self, recommended, summary):
-        """The albums you recommend, by their cover, as many as you can choose side by side."""
+    def build_recommended(self):
+        """The albums you recommend, small and in one line: they're for the others, that see them large. Their name is
+        in the tooltip. While you edit, each has its ✕."""
 
-        from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
 
-        is_editing = self.page_id == "edit"
-        count = _("%(num)s of %(total)s") % {"num": len(recommended), "total": MAX_RECOMMENDED}
-        control = VisibilityTag(self, "profile_recommended_visible").widget if is_editing else None
-        box = self._create_summary_box(_("Albums I recommend"), count, control)
-        albums = []
+        summary = get_collection_summary(self._on_collection_read)
+        line = Gtk.Box(spacing=8)
+        self.collection_page.add_actions(line)
+        self.recommended_covers.clear()
 
-        for folder_path, title in recommended:
-            found = get_collection_album(folder_path, summary) if summary else None
-            # While your files are being counted, or without music in it, its name and an empty cover
-            albums.append((folder_path, *(found or (None, title, None))))
+        for folder_path, folder_title in get_recommended():
+            # While your files are being counted, or without music in it, the initial of its name
+            album, title, artist = (
+                summary and get_collection_album(folder_path, summary)) or (None, folder_title, None)
+            artist = _("Various artists") if artist == "" else artist
+            cover = Cover(self.RECOMMENDED_SIZE)
+            self.recommended_covers.append(cover)
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_css_class(content, "sd-dash-latest")
-        content.append(self._build_covers(albums, 1, self.on_remove_recommended if is_editing else None))
+            if album is not None:
+                item = AlbumItem(album.folder_path, album, title, artist or "—", "", None)
+                cover.set_initial(item.initial)
+                cover.show_album(item.key, album, self.covers)
+            else:
+                cover.set_initial(title)
 
-        if is_editing and len(recommended) < MAX_RECOMMENDED:
-            content.append(self.create_add_recommended())
+            button = Gtk.Button(child=cover, valign=Gtk.Align.START,
+                                tooltip_text="\n".join(part for part in (title, artist) if part))
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-dash-album")
 
-        box.append(content)
-        return box
+            if self.page_id != "edit":
+                button.connect("clicked", lambda _button, path=folder_path: self._open_album(path))
+                add_context_click(button, partial(self._popup_album_menu, button, folder_path))
+                line.append(button)
+                continue
+
+            # Nothing here leads away while you edit
+            button.set_focusable(False)
+            overlay = Gtk.Overlay(child=button)
+            overlay.add_overlay(remove_cover_button(
+                lambda _button, path=folder_path: self.on_remove_recommended(path)))
+            line.append(overlay)
+
+        return line
 
     def create_add_recommended(self):
 
@@ -2604,9 +2619,9 @@ class OwnProfileView:
         numbers.append(human_size(summary["bytes"]))
         return " · ".join(numbers)
 
-    def _build_covers(self, albums, num_rows, on_remove=None):
+    def _build_covers(self, albums, num_rows):
         """Albums by their cover: [(folder, album, title, artist)]. A click opens them in "Your collection", and their
-        menu is the same as there. on_remove(folder) puts a ✕ on each."""
+        menu is the same as there."""
 
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12, valign=Gtk.Align.START)
         self.collection_page.add_actions(grid)
@@ -2646,11 +2661,6 @@ class OwnProfileView:
             else:
                 button.connect("clicked", lambda _button, path=folder_path: self._open_album(path))
                 add_context_click(button, partial(self._popup_album_menu, button, folder_path))
-
-            if on_remove is not None:
-                overlay = Gtk.Overlay(child=button)
-                overlay.add_overlay(remove_cover_button(lambda _button, path=folder_path: on_remove(path)))
-                button = overlay
 
             grid.attach(button, column, row, 1, 1)
 
