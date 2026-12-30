@@ -509,8 +509,24 @@ def main():
 
         results["artist"]["blocks"].append(get_blocks())
         artist_page.on_order_clicked()
-        artist_page.on_view_toggled(SimpleNamespace(get_active=lambda: True), None, False)
+
+        # The covers in both views go from one to the other
         yield 300
+        motion = artist_page.view_motion
+        artist_page.on_view_toggled(SimpleNamespace(get_active=lambda: True), None, False)
+        is_held, num_moved = motion.is_held, 0
+
+        for _try in range(200):
+            yield 10
+            num_moved = max(num_moved, len(motion._new_pieces))  # pylint: disable=protected-access
+
+            if not motion.is_held:
+                break
+
+        results["artist"]["view_motion"] = [
+            is_held, num_moved > 0, motion.is_held, motion.get_visible(),
+            all(widget.get_opacity() == 1 for widget in artist_page.albums_box.get_parent()),
+            all(cell.cover_box.get_opacity() == 1 for cell in artist_page.album_cells)]
         results["artist"]["blocks"].append(get_blocks())
 
         # The hearts: a loose song and six of the albums. With more than five, the rest are one click away

@@ -35,6 +35,9 @@ class GridMotion(Gtk.Widget):
 
     __gtype_name__ = "DigsikahGridMotion"
 
+    ease = staticmethod(EASE)
+    texts_out = TEXTS_OUT
+
     def __init__(self, view):
 
         super().__init__(can_target=False, overflow=Gtk.Overflow.HIDDEN, visible=False,
@@ -67,14 +70,15 @@ class GridMotion(Gtk.Widget):
         self._old_texts = texts
         self._new_texts = None
         self.is_held = True
-        self.view.set_opacity(0)
+        self._set_view_opacity(0)
         self.set_visible(True)
         self.queue_draw()
 
     def is_moving(self):
         return self._motion.is_running()
 
-    def go(self, pieces, texts):
+    def go(self, pieces, texts, is_ready=False):
+        """is_ready: as in Motion.start()."""
 
         # An image of each one, already of its size. Painted from the whole picture, each cover was made small again in
         # every frame, and only 25 of them came in a second
@@ -82,7 +86,7 @@ class GridMotion(Gtk.Widget):
                             for key, piece in self._old_pieces.items()}
         self._new_pieces = {key: self._flatten(piece) for key, piece in pieces.items()}
         self._new_texts = texts
-        self._motion.start()
+        self._motion.start(is_ready)
         self.queue_draw()
 
     def _flatten(self, piece):
@@ -116,13 +120,16 @@ class GridMotion(Gtk.Widget):
         self._old_pieces = {}
         self._new_pieces = {}
         self._old_texts = self._new_texts = None
-        self.view.set_opacity(1)
+        self._set_view_opacity(1)
         self.set_visible(False)
+
+    def _set_view_opacity(self, opacity):
+        self.view.set_opacity(opacity)
 
     def _get_rect(self, key):
         """Where one of the new ones is now."""
 
-        amount = EASE(self._motion.progress)
+        amount = self.ease(self._motion.progress)
         left, top, width = self._new_pieces[key].rect
         old_piece = self._old_pieces.get(key)
 
@@ -136,10 +143,10 @@ class GridMotion(Gtk.Widget):
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
         progress = self._motion.progress if self._new_pieces else 0
-        amount = EASE(progress)
+        amount = self.ease(progress)
 
         # Under the covers, which go over them
-        for texts, opacity in ((self._old_texts, 1 - progress / TEXTS_OUT),
+        for texts, opacity in ((self._old_texts, 1 - progress / self.texts_out),
                                (self._new_texts, (progress - TEXTS_IN) / (1 - TEXTS_IN))):
             if texts is not None and opacity > 0:
                 snapshot.push_opacity(min(1, opacity))
@@ -148,16 +155,16 @@ class GridMotion(Gtk.Widget):
 
         for key, piece in self._old_pieces.items():
             if key not in self._new_pieces:
-                _paint(snapshot, piece, piece.rect, 1 - 2 * amount)
+                paint_piece(snapshot, piece, piece.rect, 1 - 2 * amount)
 
         # What goes away and what comes don't mix: one in the first half of the way, the other in the second
         for key, piece in self._new_pieces.items():
             if key not in self._old_pieces:
-                _paint(snapshot, piece, self._get_rect(key), 2 * amount - 1)
+                paint_piece(snapshot, piece, self._get_rect(key), 2 * amount - 1)
 
         for key, piece in self._new_pieces.items():
             if key in self._old_pieces:
-                _paint(snapshot, piece, self._get_rect(key), 1)
+                paint_piece(snapshot, piece, self._get_rect(key), 1)
 
 
 def _keep(piece):
@@ -169,7 +176,7 @@ def _keep(piece):
     return lambda snapshot: node is not None and snapshot.append_node(node)
 
 
-def _paint(snapshot, piece, rect, opacity):
+def paint_piece(snapshot, piece, rect, opacity):
 
     if opacity <= 0:
         return

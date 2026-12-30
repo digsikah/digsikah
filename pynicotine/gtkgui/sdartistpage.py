@@ -51,6 +51,7 @@ from pynicotine.gtkgui.widgets.sdlinebreaks import LAST_WORD
 from pynicotine.gtkgui.widgets.sdlinebreaks import NO_BREAK_SPACE
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
+from pynicotine.gtkgui.widgets.sdviewmotion import ViewMotion
 from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -84,7 +85,7 @@ MAX_TITLE_LINES = 2      # two volumes with the same name are told apart by its 
 MAX_ONLY_TITLE_LINES = 3  # of the only album: there is room under it
 MAX_SONGS = 8  # the rest, with a click
 MAX_FAVORITES = 5
-MAX_FIRST_BLOCKS = 3  # albums with their songs: at least what fits in the window
+MAX_FIRST_BLOCKS = 4  # albums with their songs: at least what fits in the window
 
 
 class ArtistPoster(PictureFrame):
@@ -121,6 +122,7 @@ class ArtistPage:
         self.is_newest_first = config.sections["souldigger"]["collection_artist_newest"]
         self.album_cells = []
         self.albums_box = self.albums_header = self.order_button = self.order_arrow = None
+        self.view_motion = None      # from the covers to the albums with their songs, and back
         self.album_blocks = []       # with their songs
         self.appearance_cells = []
         self.song_rows = {}
@@ -292,6 +294,10 @@ class ArtistPage:
         left.append(self._build_card())
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, hexpand=True, valign=Gtk.Align.START)
 
+        self.view_motion = ViewMotion(self.widget)
+        column = Gtk.Overlay(child=right, hexpand=True, valign=Gtk.Align.START)
+        column.add_overlay(self.view_motion)
+
         if len(self.albums) == 1:
             right.append(self._build_only_album())
 
@@ -318,7 +324,7 @@ class ArtistPage:
             # Whose they are, and its commands, stay beside the albums that go by
             self.box.append(StickyColumn(left, self.widget))
 
-        self.box.append(right)
+        self.box.append(column)
 
         if (parent := self.more_albums.widget.get_parent()) is not None:
             parent.remove(self.more_albums.widget)
@@ -749,7 +755,7 @@ class ArtistPage:
             block.show_songs(self._get_read_songs(block.album))
             return GLib.SOURCE_CONTINUE
 
-        idle_add(fill_next)
+        self.view_motion.call_when_still(lambda: idle_add(fill_next))
 
     def _build_order_button(self):
         """What they are sorted by and which way, as the columns of a table: the arrow up is from less to more."""
@@ -799,6 +805,7 @@ class ArtistPage:
             self.artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles)[0]
         self._sort_albums()
         self._update_order_button()
+        self.view_motion.finish()
         self._fill_albums()
         self._update_playing()
 
@@ -809,8 +816,20 @@ class ArtistPage:
             config.sections["souldigger"]["collection_artist_view"] = "songs" if is_showing_songs else "covers"
             config.write_configuration()
             self._remember_shown()
+            self.view_motion.hold_view(self._get_view())
             self._fill_albums()
             self._update_playing()
+            self.view_motion.go_to(self._get_view)
+
+    def _get_view(self):
+        """For the motion: the header of the albums, all the boxes of the column, and [(album, its cover)]."""
+
+        if self.album_blocks:
+            covers = [(block.album.key, block.cover) for block in self.album_blocks]
+        else:
+            covers = [(cell.item.key, cell.cover_box) for cell in self.album_cells]
+
+        return self.albums_header.get_first_child(), list(self.albums_box.get_parent()), covers
 
     def _get_read_songs(self, album):
         return self._songs_by_album.get(album.key, [])
@@ -1192,6 +1211,9 @@ class ArtistPage:
         after_layout(self.widget, adjustment.set_value, value)
 
     def _on_scrolled(self, adjustment):
+
+        if self.view_motion is not None and self.view_motion.is_moving():
+            self.view_motion.finish()
 
         margin = self.box.get_margin_bottom()
 

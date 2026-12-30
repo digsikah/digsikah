@@ -22,10 +22,16 @@ EASE = EASE_EVEN
 FADE = 0.45                       # the pages have changed at this part of the way, and the cover gets there alone
 
 
-def _get_area(widget, page):
-    """The part of the page that is over this widget: (left, top, width, height)."""
+def _get_area(widget, page, is_cut=True):
+    """The part of the page that is over this widget: (left, top, width, height). is_cut=False: all of it."""
 
     bounds = page.get_bounds()
+
+    if not is_cut:
+        left, top = floor(bounds.get_x()), floor(bounds.get_y())
+        return (left, top, ceil(bounds.get_x() + bounds.get_width()) - left,
+                ceil(bounds.get_y() + bounds.get_height()) - top)
+
     left, top = max(0, floor(bounds.get_x())), max(0, floor(bounds.get_y()))
     right = min(widget.get_width(), ceil(bounds.get_x() + bounds.get_width()))
     bottom = min(widget.get_height(), ceil(bounds.get_y() + bounds.get_height()))
@@ -45,16 +51,17 @@ def _paint_area(widget, page, area):
     return texture, scale
 
 
-def flatten(widget, page, scaling_filter=None):
+def flatten(widget, page, scaling_filter=None, is_cut=True):
     """A page over this widget, of its size, as a single image. Painting a hundred covers again in every frame, each one
     to its size, is what would make it jerky.
 
-    scaling_filter: a quicker one, for an image that changes its size on its way."""
+    scaling_filter: a quicker one, for an image that changes its size on its way. is_cut=False: also what is outside of
+    the widget."""
 
     if page is None:
         return None
 
-    area = _get_area(widget, page)
+    area = _get_area(widget, page, is_cut)
 
     if area[2] <= 0 or area[3] <= 0:
         return None
@@ -71,7 +78,7 @@ def flatten(widget, page, scaling_filter=None):
     return snapshot.to_node()
 
 
-def _get_strips(widget, page):
+def get_strips(widget, page):
     """[(place, image)] of a page over this widget, a few lines each (see cut)."""
 
     if page is None:
@@ -169,7 +176,7 @@ class PageMotion(Gtk.Widget):
             node, (left, top, size) = self._old_cover
             self._old_cover = node, (left, top + self._old_top - self._get_top(), size)
 
-        self._strips = _get_strips(self.stack, new_page)
+        self._strips = get_strips(self.stack, new_page)
         self._old_page = None
         self.header.set_opacity(1)
         self._motion.start(is_ready=True)
