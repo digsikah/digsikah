@@ -1649,8 +1649,18 @@ class PlayerWindow(Window):
             user32.WindowFromPoint.argtypes = (wintypes.POINT,)
             user32.GetAncestor.argtypes = (wintypes.HWND, wintypes.UINT)
 
-            # The menus and the boxes of this window aren't another one
-            own_root = user32.GetAncestor(handle, 3)  # GA_ROOTOWNER
+            user32.GetWindow.restype = wintypes.HWND
+            user32.GetWindow.argtypes = (wintypes.HWND, wintypes.UINT)
+
+            def is_own(found):
+                """This window, or one of its menus or boxes: Windows has this one as their owner."""
+
+                found = user32.GetAncestor(found, 2)  # GA_ROOT
+
+                while found and found != handle.value:
+                    found = user32.GetWindow(found, 4)  # GW_OWNER
+
+                return bool(found)
 
             for part_x in (0.15, 0.5, 0.85):
                 for part_y in (0.1, 0.5, 0.9):
@@ -1659,7 +1669,7 @@ class PlayerWindow(Window):
                     found = user32.WindowFromPoint(point)
 
                     # Nothing is found out of the screen
-                    if found and user32.GetAncestor(found, 3) != own_root:
+                    if found and not is_own(found):
                         return True
 
             return False

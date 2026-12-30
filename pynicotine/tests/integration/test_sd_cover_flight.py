@@ -369,7 +369,11 @@ class CoverInSightTest(TestCase):
         # Its own menus don't count
         player_widget.get_child().popup()
         wait(500)
-        self.assertFalse(PlayerWindow.is_covered(window))
+        popover_handle = player_widget.get_child().get_popover().get_surface().get_handle()
+        owner_handle = windll.user32.GetWindow(wintypes.HWND(popover_handle), 4)
+        style = windll.user32.GetWindowLongW(wintypes.HWND(popover_handle), -16) & 0xffffffff
+        self.assertFalse(PlayerWindow.is_covered(window),
+                         f"{player_handle.value=} {main_handle.value=} {popover_handle=} {owner_handle=} {style=:x}")
 
         player_widget.destroy()
         main_widget.destroy()
