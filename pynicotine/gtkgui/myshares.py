@@ -31,8 +31,6 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
 from pynicotine.gtkgui.sdcollectionpage import format_duration
 from pynicotine.gtkgui.sdcollectionpage import get_artist_text
-from pynicotine.gtkgui.sdartistcell import ArtistCircle
-from pynicotine.gtkgui.sddetails import COVER_SIZE
 from pynicotine.gtkgui.sddetails import DetailsCover
 from pynicotine.gtkgui.sddetails import FolderAlbums
 from pynicotine.gtkgui.sddetails import FolderContents
@@ -4466,24 +4464,15 @@ class MyShares:
         section.set_spacing(16)
         top = Gtk.Box(spacing=16)
         section.append(top)
+        # Its albums are listed below, with their covers
         artist = (get_pictured_artist(paths[0], song_paths)
                   if album is None and len(paths) == 1 and folder_paths else None)
 
-        if artist is not None:
-            # Its albums are listed below, with their covers
-            self.details_cover = None
-            circle = ArtistCircle(COVER_SIZE)
-            circle.set_valign(Gtk.Align.START)
-            circle.show_artist(artist, self.requested_items.covers)
-            top.append(circle)
-        else:
-            self.details_cover = DetailsCover(
-                song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths, seed=self.cover_seed)
-            top.append(self.details_cover)
-
-        # Beside the top of a circle, the name would be far from it
-        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True,
-                        valign=Gtk.Align.FILL if artist is None else Gtk.Align.CENTER)
+        self.details_cover = DetailsCover(
+            song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths, seed=self.cover_seed,
+            artist=artist)
+        top.append(self.details_cover)
+        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         top.append(lines)
 
         def add_line(text, *css_classes, max_lines=2):
