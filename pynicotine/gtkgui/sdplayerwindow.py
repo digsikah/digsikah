@@ -60,12 +60,15 @@ from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdglide import GlidingThumb
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdmica import CSS_CLASS as MICA_CLASS
 from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
 from pynicotine.gtkgui.widgets.sdreorder import RowReorder
+from pynicotine.gtkgui.widgets.sdsolidbox import SolidBox
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.sdwaveform import WaveformScale
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.window import Window
 from pynicotine.logfacility import log
@@ -84,6 +87,7 @@ FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
 FRAME_TIME = 16
 LONGEST_HIDE_TIME = 1000     # whatever happens, the window you've opened is seen
+MICA_SETTLE_TIME = 300       # Windows makes it come little by little too
 NUM_LANDING_FRAMES = 3       # with the cover in its place under the one that travels
 COVER_RADIUS = 8             # that of the window, over it
 SEEK_STEP = 5                 # seconds, with the arrows
@@ -321,6 +325,8 @@ class PlayerWindow(Window):
         self._flight_id = None
         self._reveal_id = None    # while the window is open but not seen yet
         self._is_cloaked = False
+        self._mica_id = None      # until Mica is as it will be, or its colour can be read
+        self._mica_colours = {}   # the one it had here, with dark mode and without it
         self.reader = SongReader()
         self.covers = None        # for the large one, with the pixels this screen needs
         self._note_id = None      # of the note under the list, while it's in sight
@@ -335,7 +341,7 @@ class PlayerWindow(Window):
         add_css_class(widget, "sd-main")
         add_css_class(widget, "sd-player-window")
 
-        self.body = body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.body = body = SolidBox(on_gone=self._on_mica_shown)
         add_css_class(body, "sd-player")
         body.append(self._create_stage())
         # The waveform is between two lines. The usual bar is thin, and needs none
@@ -349,10 +355,6 @@ class PlayerWindow(Window):
                     self._create_controls()):
             body.append(row)
 
-        self.background = Gtk.Box()  # nothing is seen of it: it has the colour of the window
-        add_css_class(self.background, "sd-player-background")
-        body.append(self.background)
-
         widget.set_child(FixedColumn(body))  # as wide as the cover, whatever the title
 
         # It isn't given to the application, that closes with the last of its windows
@@ -365,6 +367,7 @@ class PlayerWindow(Window):
         widget.connect("close-request", self.on_close_request)
         widget.connect_after("map", self._on_map)
         widget.connect("notify::visible", self._on_visible)
+        widget.connect("notify::css-classes", self._on_mica_changed)
 
         player.file_callbacks.append(self.update)
         self.update_waveform()
@@ -1149,6 +1152,7 @@ class PlayerWindow(Window):
             self.play_button.grab_focus()  # Space pauses
 
             self._hide_until_landing()
+            self._show_mica_colour()
             start = self.player.get_cover_place()
             texture = self.player.get_cover_texture()
 
@@ -1180,6 +1184,7 @@ class PlayerWindow(Window):
     def on_close_request(self, *_args):
 
         self._remember_position()
+        self._read_mica_colour()
         self._stop_flight(is_closing=True)
         self.waveforms.stop()
 
@@ -1225,8 +1230,64 @@ class PlayerWindow(Window):
 
         if self._is_cloaked:
             self._set_cloaked(False)
+            self._on_mica_changed()
 
         return GLib.SOURCE_REMOVE
+
+    # Mica #
+
+    def _show_mica_colour(self):
+        """Windows takes Mica only when the window has been open for a while: it was plain grey until then, and changed
+        at once. Meanwhile it has the colour that Mica will have, which then goes little by little."""
+
+        button = self.player.cover_button
+        root = button.get_root()
+        colour = None
+
+        if root is not None and root.has_css_class(MICA_CLASS):
+            colour = self._mica_colours.get(is_dark_mode()) or button.window_background.get_color()
+
+        self.body.show_colour(colour)
+        self._stop_waiting_for_mica()
+
+    def _on_mica_changed(self, *_args):
+
+        if (self.body.colour is not None and self._mica_id is None and not self._is_cloaked
+                and self.widget.has_css_class(MICA_CLASS)):
+            self._mica_id = GLib.timeout_add(MICA_SETTLE_TIME, self._on_mica_settled)
+
+    def _on_mica_settled(self):
+        self._mica_id = None
+        self.body.fade_colour()
+        return GLib.SOURCE_REMOVE
+
+    def _on_mica_shown(self):
+
+        def read():
+            self._mica_id = None
+            self._read_mica_colour()
+            return GLib.SOURCE_REMOVE
+
+        # Once that frame is on the screen
+        self._mica_id = GLib.timeout_add(MICA_SETTLE_TIME, read)
+
+    def _read_mica_colour(self):
+        """For the next time it opens. In a window that isn't the active one, Mica is plain grey."""
+
+        if (self.is_visible() and self.body.colour is None and self.widget.is_active()
+                and self.widget.has_css_class(MICA_CLASS)
+                and not self._is_cloaked and not self.is_covered()):
+            place = self._get_place()
+            colour = self._get_shown_colour(place) if place is not None else None
+
+            if colour is not None:
+                self._mica_colours[is_dark_mode()] = colour
+
+    def _stop_waiting_for_mica(self):
+
+        if self._mica_id is not None:
+            GLib.source_remove(self._mica_id)
+            self._mica_id = None
 
     def _get_shown_colour(self, place):
         """That of the background on the screen, with Mica or without it, where there's never anything else: under the
@@ -1267,7 +1328,8 @@ class PlayerWindow(Window):
         snapshot = Gtk.Snapshot()
         snapshot.scale(scale, scale)
         snapshot.append_color(
-            colour or self.background.get_color(), Graphene.Rect().init(0, 0, width, self.body.get_height()))
+            colour or self.body.colour or self.player.cover_button.window_background.get_color(),
+            Graphene.Rect().init(0, 0, width, self.body.get_height()))
         Gtk.WidgetPaintable(widget=self.body).snapshot(snapshot, width, self.body.get_height())
         return self.widget.get_renderer().render_texture(
             snapshot.to_node(), Graphene.Rect().init(0, top * scale, width * scale, height * scale))
@@ -1383,6 +1445,9 @@ class PlayerWindow(Window):
     def _on_visible(self, *_args):
         """While the cover goes back, the arrows of its place don't change."""
 
+        if not self.is_visible():
+            self._stop_waiting_for_mica()
+
         if self.flight is None:
             self.on_visible(self.is_visible())
 
@@ -1432,6 +1497,7 @@ class PlayerWindow(Window):
     def destroy(self):
 
         self._stop_flight()
+        self._stop_waiting_for_mica()
         self._hide_note()
         self.waveforms.stop()
         self.position_thumb.destroy()

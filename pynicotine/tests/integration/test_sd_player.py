@@ -525,6 +525,47 @@ class PlayerTest(TestCase):
         self.assertNotIn(0, {alpha for row in rows for alpha in row[3::4]})
         self.assertGreater(len({row[index:index + 4] for row in rows for index in range(0, len(row), 4)}), 10)
 
+    def test_it_opens_with_the_colour_of_mica(self):
+        """Windows takes a while to put Mica behind: until then it has its colour, that goes little by little."""
+
+        player = self._play(self._create_songs(1), broken=())
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from gi.repository import GLib
+        from pynicotine.gtkgui import sdplayerwindow
+
+        def wait(is_done):
+
+            timeout = []
+            GLib.timeout_add(4000, timeout.append, True)
+
+            while not is_done() and not timeout:
+                GLib.MainContext.default().iteration(True)
+
+            self.assertTrue(is_done())
+
+        sdplayerwindow.config.sections["souldigger"]["player_waveform"] = False
+
+        for has_mica in (False, True):
+            with self.subTest(has_mica=has_mica):
+                window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())
+                self.addCleanup(window.destroy)
+                root = Mock()
+                root.has_css_class.return_value = has_mica
+
+                with patch.object(player.cover_button, "get_root", return_value=root, create=True):
+                    window.present()
+
+                self.assertEqual(window.body.colour is not None, has_mica)
+
+                if has_mica:
+                    wait(lambda window=window: not window._is_cloaked)
+                    self.assertIsNotNone(window.body.colour)
+                    self.assertFalse(window.body.is_going())
+                    window.widget.add_css_class(sdplayerwindow.MICA_CLASS)
+                    wait(window.body.is_going)
+                    wait(lambda window=window: window.body.colour is None)
+
     def test_the_waveform_is_read_before_the_window_opens(self):
         """From when the pointer is over the button, so that it comes with the cover too."""
 
