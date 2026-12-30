@@ -116,6 +116,30 @@ class WheelAndFocusTest(TestCase):
                     "key-pressed", keyval, 0, Gdk.ModifierType(0))
                 self.assertEqual(self.window.get_focus_visible(), is_visible)
 
+    def test_a_click_hides_the_focus(self):
+        """After an arrow, each button that was clicked with the mouse was left with the outline of the keyboard."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.window import Window  # pylint: disable=import-outside-toplevel
+
+        widget = Gtk.Window(child=Gtk.Button(label="Yes"))
+        self.addCleanup(Window(widget).destroy)
+        widget.present()
+        self._wait()
+        widget.sd_last_key_moves_focus = True
+        widget.set_focus_visible(True)
+        clicks = [controller for controller in widget.observe_controllers()
+                  if isinstance(controller, Gtk.GestureClick)
+                  and controller.get_propagation_phase() == Gtk.PropagationPhase.CAPTURE]
+
+        for click in clicks:
+            click.emit("pressed", 1, 5, 5)
+
+        self.assertFalse(widget.get_focus_visible())
+        # And the button that it was on doesn't bring it back
+        widget.set_focus_visible(True)
+        self.assertFalse(widget.get_focus_visible())
+
     def test_a_window_closed_after_moving_with_the_keyboard(self):
         """GTK hides the focus of a window three seconds after its last key, even when it was closed meanwhile: Tab and
         Enter in a dialog closed the whole program."""

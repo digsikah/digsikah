@@ -46,7 +46,7 @@ class Bounce:
 
         self.scrolled = scrolled
         self.overflow = scrolled.get_overflow()
-        self.places = _get_places(scrolled)
+        self.places = []
         self.force = self.position = self.speed = 0.0
         self.offset = 0
         self._last_time = None
@@ -98,6 +98,11 @@ class Bounce:
         return GLib.SOURCE_CONTINUE
 
     def _place(self, *_args):
+
+        if not self.places and self.offset:
+            # Not before: when a fast wheel gets to the end, the rows are still where they were until the next frame,
+            # and they were left there
+            self.places = _get_places(self.scrolled)
 
         for widget, left, top, width, height in self.places:
             place = Graphene.Point().init(left, top - self.offset)

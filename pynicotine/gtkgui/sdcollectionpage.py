@@ -3238,7 +3238,8 @@ class CollectionPage:
                 found = (row.index, (line - bounds.get_y()) / max(1, bounds.get_height()))
 
         if found is None:
-            return None
+            # At the top, the bounce of the list takes the first row away from there for a moment
+            return self.places[0] if self.places and not self.scrolled.get_vadjustment().get_value() else None
 
         index, part = found
 

@@ -99,6 +99,11 @@ class Window:
         key_controller.connect("key-pressed", self._on_sd_key_pressed)
         self.widget.add_controller(key_controller)
 
+        # With the mouse again, it goes away: after one arrow, each button that you clicked was left with it
+        clicks = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        clicks.connect("pressed", self._on_sd_hide_focus_visuals)
+        self.widget.add_controller(clicks)
+
         self._sd_focus_visible_handler = self.widget.connect("notify::focus-visible", self._on_sd_focus_visible_changed)
         self.widget.connect("map", self._on_sd_hide_focus_visuals)
 
