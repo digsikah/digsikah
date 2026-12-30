@@ -22473,3 +22473,33 @@ msgid "%s file missing"
 msgid_plural "%s files missing"
 msgstr[0] "fitxategi %s falta da"
 msgstr[1] "%s fitxategi falta dira"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've downloaded"
+msgstr "Deskargatu duzu"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has given you files"
+msgid_plural "Have given you files"
+msgstr[0] "Bidali dizu"
+msgstr[1] "Bidali dizute"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They come from"
+msgstr "Jatorria"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where you download most from"
+msgstr "Herrialde nagusiak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No download has finished yet"
+msgstr "Oraindik ez da deskargarik amaitu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no uploads or downloads yet"
+msgstr "Oraindik ez dago igoerarik ez deskargarik"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've sent you"
+msgstr "Jaso dituzu"

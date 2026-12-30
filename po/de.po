@@ -25401,3 +25401,33 @@ msgid "%s file missing"
 msgid_plural "%s files missing"
 msgstr[0] "%s Datei fehlt"
 msgstr[1] "%s Dateien fehlen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've downloaded"
+msgstr "Heruntergeladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has given you files"
+msgid_plural "Have given you files"
+msgstr[0] "Hat dir geschickt"
+msgstr[1] "Haben dir geschickt"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They come from"
+msgstr "Sie kommen aus"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where you download most from"
+msgstr "Woher am meisten kommt"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No download has finished yet"
+msgstr "Noch kein Download ist fertig"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no uploads or downloads yet"
+msgstr "Noch keine Uploads oder Downloads"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've sent you"
+msgstr "Du hast geladen"

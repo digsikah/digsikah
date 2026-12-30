@@ -24066,3 +24066,33 @@ msgid "%s file missing"
 msgid_plural "%s files missing"
 msgstr[0] "falta %s fitxer"
 msgstr[1] "falten %s fitxers"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've downloaded"
+msgstr "Has baixat"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has given you files"
+msgid_plural "Have given you files"
+msgstr[0] "Has baixat de"
+msgstr[1] "Has baixat de"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They come from"
+msgstr "Venen de"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where you download most from"
+msgstr "D'on més baixes"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No download has finished yet"
+msgstr "Encara no s'ha acabat cap baixada"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no uploads or downloads yet"
+msgstr "Encara no hi ha pujades ni baixades"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've sent you"
+msgstr "T'han passat"
