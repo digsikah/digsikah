@@ -12,7 +12,9 @@ change by itself. The list, a Gtk.ListBox or a Gtk.ListView, has to be painted b
             Gtk.ListBox.do_snapshot(self, snapshot)
 """
 
+from math import copysign
 from math import exp
+from math import trunc
 
 from gi.repository import Gdk
 from gi.repository import GLib
@@ -21,6 +23,7 @@ from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import animations_enabled
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_grab_cursor
@@ -29,11 +32,25 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 
 DRAG_THRESHOLD = 6
 SLIDE_TIME = 0.05       # seconds in which a row does two thirds of its way: it's there in about 200 ms
-EDGE_HEIGHT = 48        # from the edge of the page, where a dragged row makes it scroll
-EDGE_SPEED = 900        # pixels per second, at the very edge
+EDGE_HEIGHT = 48        # how near the edge of the page the pointer makes it scroll
+EDGE_START = 12         # how near the edge of the page a dragged row makes it scroll
+EDGE_END = 36           # how far beyond the edge it goes at full speed
+EDGE_SPEED = 900        # pixels per second
+EDGE_GIVE = 8           # a row that is pulled out of the list only gives this much: what is written in it isn't cut
 LIFT_INSET = 4          # a lifted row is a card, a bit narrower than the list
 LIFT_RADIUS = 4
 SHADOWS = ((8, 16, 0.28), (2, 4, 0.28))  # those of a card of the statistics: how far below, how wide, how dark
+
+
+def keep_scroll(view, change, *args):
+    """change(*args) moves, takes out or puts rows, and the others stay where you see them. By itself, a list view holds
+    on to one of its rows, that may be the one that goes away, and the list jumps."""
+
+    adjustment = view.get_vadjustment()
+    value = adjustment.get_value()
+    result = change(*args)
+    after_layout(view, adjustment.set_value, value)
+    return result
 
 
 class RowReorder:
@@ -51,6 +68,9 @@ class RowReorder:
         self._card = None            # (what is painted of the row, its rectangle)
         self._grab_y = 0             # of the pointer, inside the row
         self._pointer_y = 0          # in the page
+        self._start_y = 0            # where the pointer took it
+        self._is_far = False         # has it been far from the edges?
+        self._scroll_rest = 0        # what is left of a pixel: lists only scroll whole ones
         self._card_y = 0             # in the list
         self._lift = 0
         self._offsets = {}           # {index: how far from its place the row is painted}
@@ -153,6 +173,12 @@ class RowReorder:
 
         self._pointer_y = self._to_page(start_y + offset_y)
 
+    def _get_scroll_y(self, card_y, height):
+        """What to scroll for a row to be whole in sight."""
+
+        top = self._to_page(card_y)
+        return min(0, top) or max(0, min(top, top + height - self._get_page().get_height()))
+
     def _start(self, start_y):
 
         index = self._get_index(self._row)
@@ -168,6 +194,9 @@ class RowReorder:
         self._index = self._goal_index = index
         self._grab_y = start_y - top
         self._card_y = top
+        self._start_y = self._to_page(start_y)
+        self._is_far = False
+        self._scroll_rest = 0
         self._lift = 0
         self._offsets = {place[0]: 0 for place in rows}
         self._last_time = 0
@@ -236,7 +265,12 @@ class RowReorder:
         self._offsets = {}
         self.view.queue_draw()
 
-        if goal_index != index:
+        if goal_index == index:
+            return
+
+        if isinstance(self.view, Gtk.ListView):
+            keep_scroll(self.view, self.on_move, index, goal_index)
+        else:
             self.on_move(index, goal_index)
 
     def _lift_row(self, row):
@@ -262,7 +296,7 @@ class RowReorder:
         self._last_time = frame_time
         part = 1 - exp(-elapsed / SLIDE_TIME) if animations_enabled() else 1
 
-        if not self._is_falling:
+        if not self._is_falling and self._card is not None:
             self._scroll(elapsed)
 
         rows = self._get_rows()
@@ -281,6 +315,12 @@ class RowReorder:
             self._card_y += (goal_y - self._card_y) * part
             self._lift -= self._lift * part
             is_there = abs(goal_y - self._card_y) < 0.5 and self._lift < 0.05
+
+            # You see where it falls: at an edge, its place may be cut
+            scroll_y = self._get_scroll_y(goal_y, height)
+
+            if abs(scroll_y) >= 1 and self._scroll_by(scroll_y * part):
+                is_there = False
 
         else:
             self._follow_pointer(rows, height)
@@ -317,9 +357,12 @@ class RowReorder:
         card_y = self._pointer_y - list_y - self._grab_y
 
         # Always inside the list, and in sight
+        pulled_y = card_y
         card_y = max(first_top, -list_y, min(card_y, last_top + last_height - height,
                                              page.get_height() - list_y - height))
-        self._card_y = card_y
+        pulled_y -= card_y
+        give = EDGE_GIVE * get_ui_scale()
+        self._card_y = card_y + copysign(give * (1 - exp(-abs(pulled_y) / (4 * give))), pulled_y)
         goal_index = self._index
 
         # A row leaves its place when half of it is covered
@@ -342,16 +385,37 @@ class RowReorder:
         return goal_top + goal_height - height if self._goal_index > self._index else goal_top
 
     def _scroll(self, elapsed):
+        """Either the row or the pointer reaches the edge first, depending on where you took it."""
 
-        page = self._get_page()
-        distance = EDGE_HEIGHT * get_ui_scale()
-        from_bottom = page.get_height() - self._pointer_y
-        speed = EDGE_SPEED * get_ui_scale() * (
-            min(1, max(0, 1 - from_bottom / distance)) - min(1, max(0, 1 - self._pointer_y / distance)))
+        scale = get_ui_scale()
+        start, end, near = EDGE_START * scale, EDGE_END * scale, EDGE_HEIGHT * scale
+        page_height = self._get_page().get_height()
+        top = self._pointer_y - self._grab_y
+        bottom = top + self._card[1].get_height()
+        up = max((start - top) / (start + end), 1 - self._pointer_y / near)
+        down = max((bottom - page_height + start) / (start + end), 1 - (page_height - self._pointer_y) / near)
+        part = max(up, down)
 
-        if speed:
-            adjustment = page.get_vadjustment()
-            adjustment.set_value(adjustment.get_value() + speed * elapsed)
+        if part <= 0:
+            self._is_far = True
+            return
+
+        direction = -1 if up > down else 1
+
+        # One that was already at the edge when you took it only scrolls if you pull that way
+        if self._is_far or (self._pointer_y - self._start_y) * direction >= DRAG_THRESHOLD:
+            self._scroll_by(direction * EDGE_SPEED * scale * min(1, part) * elapsed)
+
+    def _scroll_by(self, distance):
+        """False if the list is at its end."""
+
+        adjustment = self._get_page().get_vadjustment()
+        distance += self._scroll_rest
+        pixels = trunc(distance)
+        self._scroll_rest = distance - pixels
+        value = adjustment.get_value()
+        adjustment.set_value(value + pixels)
+        return not pixels or adjustment.get_value() != value
 
     # Painting #
 
@@ -400,7 +464,7 @@ class RowReorder:
         outline = Gsk.RoundedRect()
         outline.init_from_rect(
             Graphene.Rect().init(bounds.get_x() + inset, top, bounds.get_width() - 2 * inset, bounds.get_height()),
-            LIFT_RADIUS * scale * self._lift)
+            round(LIFT_RADIUS * scale * self._lift))  # GTK keeps the shadow of each radius until you close the program
 
         for offset_y, blur, opacity in SHADOWS:
             color = Gdk.RGBA(0, 0, 0, opacity * self._lift)

@@ -47,7 +47,7 @@ ROUND = {
     "scale.sd-color-value > trough", "button.sd-new-results", ".sd-wish-state", ".sd-bell-dot", ".sd-unseen-dot",
     "button.sd-swatch", ".sd-group-chip", ".sd-group-chip button.sd-group-chip-remove", "label.sd-me-initial",
     ".sd-me-dot", ".sd-player button.sd-player-play", ".sd-player button.sd-player-skip",
-    ".sd-player-window .sd-player button.sd-player-play",
+    ".sd-player-window .sd-player button.sd-player-play", "button.sd-album-play",
     "button.sd-chat-arrow", ".sd-chat-arrow-count",
     ".sd-skeleton-bar.sd-skeleton-circle", "label.sd-subtab-count", "label.sd-me-header-initial",
     "box.sd-me-picture", "button.sd-me-item .sd-me-status-dot",

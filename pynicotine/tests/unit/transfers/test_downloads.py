@@ -21,6 +21,7 @@ from pynicotine.slskmessages import TransferDirection
 from pynicotine.slskmessages import TransferRequest
 from pynicotine.slskmessages import UploadDenied
 from pynicotine.slskmessages import UserStatus
+from pynicotine.slskproto import NetworkThread
 from pynicotine.transfers import TransferStatus
 from pynicotine.userbrowse import BrowsedUser
 
@@ -58,6 +59,27 @@ class DownloadsTest(TestCase):
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(DATA_FOLDER_PATH)
+
+    def test_folder_list_is_waited_for_longer_than_connecting(self):
+        """Someone slow to connect to isn't taken for someone who hasn't sent the list of a folder."""
+
+        core.users.login_status = UserStatus.ONLINE
+
+        with patch("pynicotine.downloads.events") as fake_events:
+            schedule = fake_events.schedule
+            schedule.return_value = 7
+            core.downloads.request_folder("slowuser", "Music\\Record")
+
+            for num_requests in (1, 2):
+                self.assertEqual(schedule.call_count, num_requests)
+                fake_events.emit.assert_not_called()
+                callback_args = schedule.call_args.kwargs["callback_args"]
+                core.downloads._requested_folder_timeout(*callback_args)
+
+        delays = [call.kwargs["delay"] for call in schedule.call_args_list]
+        self.assertEqual(len(delays), 2)
+        self.assertGreater(sum(delays), NetworkThread.INDIRECT_REQUEST_TIMEOUT)
+        fake_events.emit.assert_called_once_with("folder-contents-failed", "slowuser", "Music\\Record", False)
 
     def test_new_downloads_are_saved_soon(self):
         """What you add is written a few seconds later, once, so a power cut doesn't lose it."""

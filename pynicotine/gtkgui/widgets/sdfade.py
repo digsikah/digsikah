@@ -12,6 +12,9 @@ Call it for every picture each time it's put on the page; the key says which pic
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdmotion import when_still
+from pynicotine.gtkgui.widgets.sdpageturn import is_page_coming
+from pynicotine.gtkgui.widgets.sdpageturn import is_page_moving
 
 DURATION = 0.2
 
@@ -29,7 +32,8 @@ def fade_in(widget, key, on_end=None):
 
     settings = Gtk.Settings.get_default()
 
-    if key in _shown or (settings is not None and not settings.props.gtk_enable_animations):
+    if (key in _shown or (settings is not None and not settings.props.gtk_enable_animations)
+            or is_page_coming()):
         _shown.add(key)
         _halfway.pop(key, None)
         widget.set_opacity(1)
@@ -57,5 +61,10 @@ def fade_in(widget, key, on_end=None):
 
     widget.set_opacity(start)
     motion = Motion(widget, DURATION * (1 - start), on_step, on_finished)
-    motion.start()
+
+    if is_page_moving():
+        when_still(motion.start)
+    else:
+        motion.start()
+
     return True

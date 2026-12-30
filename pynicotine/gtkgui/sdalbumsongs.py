@@ -11,6 +11,7 @@ from itertools import groupby
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
@@ -24,22 +25,24 @@ from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
+from pynicotine.gtkgui.widgets.sdclamp import StickyColumn
 from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.sdreorder import RowReorder
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import split_guests
 from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import OWN_ORDER
+from pynicotine.sdlists import YEAR
 
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
 SONG_COVER_SIZE = 32
 BLOCK_COVER_SIZE = 96
-YEAR_WIDTH = 48
 DURATION_WIDTH = 24  # of most songs; those of a list grow together
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
 PLAY_KEYS = {Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter}
@@ -208,6 +211,7 @@ class AlbumSongs(Gtk.ListBox):
         add_css_class(header, "sd-album-disc")
         header.append(new_label(_("Disc %s") % number, css_classes=("sd-body-strong",), ellipsize=False))
         header.append(new_label(" · ".join(details), css_classes=("sd-t2", "sd-small")))
+        stand_on_line(header)
         return header
 
     def _build_song(self, song, artist, guests, has_artists):
@@ -299,6 +303,41 @@ class AlbumSongs(Gtk.ListBox):
             update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
 
 
+class AlbumPlayButton(Gtk.Button):
+    """The ▶ of an album among others, that pauses it when it's the one in the player."""
+
+    __gtype_name__ = "DigsikahAlbumPlayButton"
+
+    def __init__(self, collection_page, play, **properties):
+        """play(): called when it isn't the one in the player."""
+
+        super().__init__(icon_name="sd-play-filled-symbolic", **properties)
+        self.collection_page = collection_page
+        self.play = play
+        self.album = None
+        self.connect("clicked", self.on_play_clicked)
+
+    def show_album(self, album):
+        self.album = album
+        self.update_playing()
+
+    def on_play_clicked(self, *_args):
+
+        if self.collection_page.get_playing()[0] in self.album.file_paths:
+            self.collection_page.get_player().toggle()
+        else:
+            self.play()
+
+    def update_playing(self):
+
+        file_path, is_playing = self.collection_page.get_playing()
+        is_playing = is_playing and file_path in self.album.file_paths
+        self.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
+        text = (_("Pause “%s”") if is_playing else _("Play “%s”")) % self.album.title
+        self.set_tooltip_text(text)
+        set_name(self, text)
+
+
 class AlbumHeader(Gtk.Box):
     """What is over the songs of an album, among others: its cover and what it is, that open it, and a ▶ of its own."""
 
@@ -309,7 +348,6 @@ class AlbumHeader(Gtk.Box):
 
         super().__init__()
         self.collection_page = collection_page
-        self.play = play
         self.album = None
         self.cover = Cover(BLOCK_COVER_SIZE)
         self.title_label = full_text_when_cut(new_label(css_classes=("sd-large-strong",)))
@@ -329,10 +367,9 @@ class AlbumHeader(Gtk.Box):
             self.open_button, self.album, pos_x, pos_y))
 
         # Under its name: at the other end of the box, it was too far from what it plays
-        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", halign=Gtk.Align.START,
-                                      valign=Gtk.Align.END, margin_start=BLOCK_COVER_SIZE + 16)
+        self.play_button = AlbumPlayButton(collection_page, play, halign=Gtk.Align.START, valign=Gtk.Align.END,
+                                           margin_start=BLOCK_COVER_SIZE + 16)
         add_css_class(self.play_button, "sd-artist-command")
-        self.play_button.connect("clicked", self.on_play_clicked)
         add_css_class(self, "sd-album-header")
         overlay = Gtk.Overlay(child=self.open_button, hexpand=True)
         overlay.add_overlay(self.play_button)
@@ -346,40 +383,67 @@ class AlbumHeader(Gtk.Box):
         self.title_label.set_label(album.title)
         self.details_label.set_label(" · ".join(part for part in details if part))
         set_name(self.open_button, album.title)
-        self.update_playing()
-
-    def on_play_clicked(self, *_args):
-
-        if self.collection_page.get_playing()[0] in self.album.file_paths:
-            self.collection_page.get_player().toggle()
-        else:
-            self.play()
+        self.play_button.show_album(album)
 
     def update_playing(self):
-
-        file_path, is_playing = self.collection_page.get_playing()
-        is_playing = is_playing and file_path in self.album.file_paths
-        self.play_button.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
-        text = (_("Pause “%s”") if is_playing else _("Play “%s”")) % self.album.title
-        self.play_button.set_tooltip_text(text)
-        set_name(self.play_button, text)
+        self.play_button.update_playing()
 
 
 class AlbumBlock(Gtk.Box):
-    """An album with all its songs under it, as wide as the box, in the page of its artist."""
+    """An album with all its songs beside it, in the page of its artist: its cover, smaller than their picture, that
+    comes first, and under it a ▶ and what it is. They stay in sight while its songs go by."""
 
     __gtype_name__ = "DigsikahAlbumBlock"
+
+    COVER_SIZE = 232  # with less, how long the album is would be cut
 
     def __init__(self, page, album):
         """page: the ArtistPage. Its songs come with show_songs(); until then, there is their room."""
 
-        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        super().__init__()
         self.page = page
         self.album = album
         self.song_list = None
-        self.header = AlbumHeader(page.collection_page, lambda: page.play_from_album(album))
-        self.cover = self.header.cover
-        self.append(self.header)
+        collection_page = page.collection_page
+        self.cover = Cover(self.COVER_SIZE)
+        # Only for the pointer: with the keyboard, its name does the same
+        self.cover_button = Gtk.Button(child=self.cover, focusable=False)
+        add_css_class(self.cover_button, "flat")
+        add_css_class(self.cover_button, "sd-dash-album")
+
+        self.title_label = full_text_when_cut(new_label(album.title, css_classes=("sd-large-strong",)))
+        self.title_label.set_wrap(True)
+        self.title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.title_label.set_lines(2)
+        self.details_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        texts.append(self.title_label)
+        texts.append(self.details_label)
+        self.name_button = Gtk.Button(child=texts, hexpand=True, valign=Gtk.Align.CENTER)
+        add_css_class(self.name_button, "flat")
+        add_css_class(self.name_button, "sd-album-artist")
+
+        for button in (self.cover_button, self.name_button):
+            set_name(button, album.title)
+            button.connect("clicked", lambda *_args: collection_page.open_item(album))
+            add_context_click(button, lambda pos_x, pos_y, button=button: collection_page.popup_item_menu(
+                button, album, pos_x, pos_y))
+
+        self.play_button = AlbumPlayButton(collection_page, lambda: page.play_from_album(album),
+                                           valign=Gtk.Align.CENTER)
+        add_css_class(self.play_button, "sd-album-play")
+        self.play_button.show_album(album)
+        names = Gtk.Box(spacing=12)
+        add_css_class(names, "sd-album-names")
+        names.append(self.play_button)
+        names.append(self.name_button)
+
+        self.side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.side.set_size_request(self.COVER_SIZE, -1)
+        self.side.append(self.cover_button)
+        self.side.append(names)
+        self.append(StickyColumn(self.side, page.widget))
+        collection_page.show_large_cover(self.cover, album, self.COVER_SIZE)
         self.show_songs([])
 
     def show_songs(self, songs):
@@ -391,32 +455,33 @@ class AlbumBlock(Gtk.Box):
             self.remove(self.song_list)
 
         duration = sum(song.duration or 0 for song in songs)
-        self.header.show_album(self.album, (
+        self.details_label.set_label(" · ".join(filter(None, (
             str(self.album.year or ""), count_text(len(self.album.file_paths), "songs"),
-            format_duration(duration) if duration else ""))
+            format_duration(duration) if duration else ""))))
         self.song_list = AlbumSongs(
             self.page.collection_page, self.album, songs, is_narrow=True, play=self.page.play_all)
+        self.song_list.set_hexpand(True)
+        self.song_list.set_valign(Gtk.Align.START)
         self.song_list.connect("row-selected", self.page.on_album_song_selected)
         self.append(self.song_list)
         self.song_list.update_playing()
 
     def update_playing(self):
-        self.header.update_playing()
+        self.play_button.update_playing()
         self.song_list.update_playing()
 
 
 class SongLine(Gtk.Box):
-    """A loose song in a list: its cover, what it is and whose, its year and how long it is."""
+    """A loose song in a list: its cover, what it is and whose, and how long it is."""
 
     __gtype_name__ = "DigsikahSongLine"
 
-    def __init__(self, lists, is_narrow=False):
-        """lists: the ListActions. is_narrow: the year after the artist, without a column of its own."""
+    def __init__(self, lists):
+        """lists: the ListActions."""
 
         super().__init__(spacing=12)
         self.lists = lists
         self.file_path = None
-        self.is_narrow = is_narrow
         self.cover = Cover(SONG_COVER_SIZE)
         self.cover.set_icon_name("sd-music-note-symbolic")
         self.cover_box = Gtk.Box(valign=Gtk.Align.CENTER)
@@ -439,21 +504,16 @@ class SongLine(Gtk.Box):
         self.failed_mark = FailedMark()
         self.append(self.failed_mark)
         self.append(Gtk.Box(hexpand=True))
-        self.year_label, self.duration_label = (
-            new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False) for _index in range(2))
-
-        for label, width, is_shown in ((self.year_label, YEAR_WIDTH, not is_narrow),
-                                       (self.duration_label, DURATION_WIDTH, True)):
-            label.set_size_request(width, -1)
-            label.set_visible(is_shown)
-            self.append(label)
-
         self.heart = HeartButton(lambda: self.lists.toggle_favorite(self.file_path))
-        self.insert_child_after(self.heart, self.year_label)
-        self.labels = (self.title_label, self.artist_label, self.year_label)
+        self.append(self.heart)
+        self.duration_label = new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
+        self.duration_label.set_size_request(DURATION_WIDTH, -1)
+        self.append(self.duration_label)
+        self.labels = (self.title_label, self.artist_label)
 
     def show_song(self, item, artist, duration, loader):
-        """With is_narrow, artist is all that the second line says."""
+        """artist: all that the second line says. The year goes in it, if it matters there: in a column of its own it
+        would be far from everything."""
 
         self.file_path = item.file_path
         self.heart.set_on(self.lists.lists.is_favorite(item.file_path))
@@ -461,7 +521,6 @@ class SongLine(Gtk.Box):
         self.title_label.set_label(item.title)
         self.artist_label.set_label(artist)
         self.artist_label.set_visible(bool(artist))  # without it, the title alone in the middle
-        self.year_label.set_label(str(item.year or ""))
         self.show_duration(duration)
 
     def show_duration(self, duration):
@@ -486,7 +545,7 @@ class PileSongs(Gtk.ListBox):
 
     __gtype_name__ = "DigsikahPileSongs"
 
-    def __init__(self, collection_page, pile, songs, is_narrow=False, is_showing_all=False):
+    def __init__(self, collection_page, pile, songs, is_showing_all=False):
         """songs: [AlbumSong], or none while their durations are read."""
 
         super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
@@ -505,23 +564,26 @@ class PileSongs(Gtk.ListBox):
         # In any other order, the place where a song is dropped would mean nothing
         can_move = self.row_keys is not None and collection_page.lists.lists.get_order(pile.name) == OWN_ORDER
         self.reorder = RowReorder(self, self._on_song_dragged) if can_move else None
+        # Only where the order is by it: anywhere else, nothing says what it's there for
+        self.has_years = (collection_page.lists.lists.get_order(pile.name) == YEAR if self.row_keys is not None
+                          else pile.grouping == YEARS)
 
         if self.row_keys is not None and pile.name == FAVORITES:
             # All of them have it
             add_css_class(self, "sd-favorites")
 
         for item in pile.songs[:self.num_songs]:
-            self.append(self._build_row(item, durations.get(item.file_path), is_narrow))
+            self.append(self._build_row(item, durations.get(item.file_path)))
 
         self.connect("row-activated", self.on_song_activated)
         only_choose_with_space(self)
 
-    def _build_row(self, item, duration, is_narrow):
+    def _build_row(self, item, duration):
 
         artist = self.collection_page.get_item_text(item)
-        line = SongLine(self.collection_page.lists, is_narrow)
+        line = SongLine(self.collection_page.lists)
         self.duration_sizes.add_widget(line.duration_label)
-        year = str(item.year or "") if is_narrow else ""
+        year = str(item.year or "") if self.has_years else ""
         line.show_song(item, " · ".join(filter(None, (artist, year))), duration,
                        self.collection_page.get_song_covers())
         row = create_song_row(line, item, artist)
@@ -585,7 +647,7 @@ class ArtistSongs(Gtk.ListBox):
         # Whose page it is, it's already known
         guests = split_guests(song.artist, self.page.artist)
         others = song.artist or "" if guests is None else guests
-        line = SongLine(self.page.collection_page.lists, is_narrow=True)
+        line = SongLine(self.page.collection_page.lists)
         self.duration_sizes.add_widget(line.duration_label)
         line.show_song(song.item, " · ".join(filter(None, (
             song.item.album_title, str(song.item.year or ""), others))), duration,

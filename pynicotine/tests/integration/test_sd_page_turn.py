@@ -51,7 +51,7 @@ class PageTurnTest(WindowTest):
         wait(400)
 
     def _go(self, name, direction=(1, 0), region=REGION):
-        self.turn.hold(lambda: region, lambda: direction, self.pages.get_visible_child)
+        self.turn.hold(lambda: region, lambda: direction)
         self.pages.set_visible_child_name(name)
 
     def test_it_gets_there(self):
@@ -63,6 +63,69 @@ class PageTurnTest(WindowTest):
         self.assertEqual(self.distances, sorted(self.distances))
         self.assertEqual(self.turn.region, REGION)
         self.assertFalse(self.turn.is_turning())
+
+    def test_the_old_page_stays_while_the_new_one_settles(self):
+
+        settled = []
+        begin = self.turn._begin  # pylint: disable=protected-access
+
+        def note_begin(node):
+            settled.append(self.turn._num_settled)  # pylint: disable=protected-access
+            begin(node)
+
+        self.turn._begin = note_begin  # pylint: disable=protected-access
+        self._go("two")
+        self.assertTrue(self.module.is_page_coming())
+        self.assertFalse(self.module.is_page_moving())
+        wait(700)
+        self.assertEqual(settled, [self.module.SETTLE_FRAMES])
+        self.assertFalse(self.module.is_page_coming())
+        self.assertFalse(self.module.is_page_moving())
+
+    def test_an_even_pace(self):
+        """With frames that come on time, no step does a big part of the way."""
+
+        frame = 1 / 60 / self.module.DURATION
+        places = [self.module.EASE(number * frame) for number in range(int(1 / frame) + 1)]
+        self.assertLess(max(after - before for before, after in zip(places, places[1:])), 0.16)
+
+    def test_the_strips_are_the_whole_image(self):
+
+        from gi.repository import Gdk
+        from gi.repository import GLib
+
+        height = self.module.STRIP * 2 + 5
+        pixels = bytes(number % 251 for number in range(3 * 4 * height))
+        texture = Gdk.MemoryTexture.new(3, height, Gdk.MemoryFormat.R8G8B8A8, GLib.Bytes.new(pixels), 12)
+        strips = self.turn._cut(texture, 1)  # pylint: disable=protected-access
+        found = b""
+
+        for top, strip_height, strip in strips:
+            self.assertEqual(len(found), top * 12)
+            downloader = Gdk.TextureDownloader.new(strip)
+            downloader.set_format(Gdk.MemoryFormat.R8G8B8A8)
+            strip_pixels, _stride = downloader.download_bytes()
+            found += strip_pixels.get_data()
+            self.assertEqual(strip.get_height(), strip_height)
+
+        self.assertEqual(found, pixels)
+
+    def test_a_picture_that_gets_there_meanwhile(self):
+        """Before the movement it comes with the page. Halfway, it waits for its end."""
+
+        from pynicotine.gtkgui.widgets.sdfade import fade_in
+
+        first, second = self.pages.get_child_by_name("two"), self.pages.get_child_by_name("one")
+        self._go("two")
+        self.assertFalse(fade_in(first, ("test", "page turn", 1)))
+        self.assertEqual(first.get_opacity(), 1)
+        wait(120)
+        self.assertTrue(self.module.is_page_moving())
+        self.assertTrue(fade_in(first, ("test", "page turn", 2)))
+        self.assertEqual(first.get_opacity(), 0)
+        wait(1000)
+        self.assertEqual(first.get_opacity(), 1)
+        self.assertEqual(second.get_opacity(), 1)
 
     def test_the_first_call_knows_where_you_were(self):
 

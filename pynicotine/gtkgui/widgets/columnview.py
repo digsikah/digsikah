@@ -619,6 +619,7 @@ class ColumnTreeView:
         # For a list that fills up downwards, as a chat: it opens at its end, and stays there while rows arrive if you
         # were there. Only in its own order; sorted by a column the new ones can go anywhere
         self.follows_end = False
+        self._end_frames = []
         self._wants_end = True
         self._scroll_end_idle_id = None
 
@@ -655,11 +656,7 @@ class ColumnTreeView:
 
     def destroy(self):
 
-        if self._removal_idle_id is not None:
-            GLib.source_remove(self._removal_idle_id)
-            self._removal_idle_id = None
-
-        self._pending_removals.clear()
+        self._drop_pending_removals()
         self._drop_waiting_rows()
         self._row_to_show = None
         self._apart = None
@@ -2566,6 +2563,9 @@ class ColumnTreeView:
         if is_apart:
             self._put_back()
 
+        for _parent, rows in pending_removals.values():
+            self._let_go_rows(rows)
+
         return False
 
     @staticmethod
@@ -2587,6 +2587,10 @@ class ColumnTreeView:
 
     def _drop_pending_removals(self):
 
+        for _parent, rows in self._pending_removals.values():
+            # The list may still show them for a moment
+            self._replaced_rows += rows
+
         self._pending_removals.clear()
 
         if self._removal_idle_id is not None:
@@ -2601,10 +2605,15 @@ class ColumnTreeView:
             row.load_children = None
 
             if row.children is not None and row.children.get_n_items():
+                if rows is not None:
+                    self._let_go_rows(list(row.children))
+
                 row.children.remove_all()
 
         if rows is None:
             self.iterators.clear()
+            self._let_go_rows(self._replaced_rows)
+            self._replaced_rows.clear()
 
     def clear(self):
 
@@ -2980,13 +2989,18 @@ class ColumnTreeView:
             self._wants_end = True
             self.widget.scroll_to(num_items - 1, None, Gtk.ListScrollFlags.NONE, None)
             self.widget.queue_resize()
-            self.widget.add_tick_callback(self._on_end_laid_out, [])
+            self._end_frames = []
+            self.widget.add_tick_callback(self._on_end_laid_out, self._end_frames)
 
         self._scroll_end_idle_id = None
         return False
 
     def _on_end_laid_out(self, _widget, _frame_clock, frames):
         """The rows that have just come have no height until they're laid out, so the end was one row further down."""
+
+        if frames is not self._end_frames:
+            # More rows came meanwhile, and whoever waits for them ends it
+            return GLib.SOURCE_REMOVE
 
         frames.append(True)
 

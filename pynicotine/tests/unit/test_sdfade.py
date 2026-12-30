@@ -8,7 +8,6 @@ from pynicotine.sdfade import get_silence
 from pynicotine.sdfade import goes_on
 from pynicotine.sdfade import plan_fade
 from pynicotine.sdfade import PowerMeter
-from pynicotine.sdfade import SHORT_ENTRY
 
 
 def make(*parts):
@@ -25,43 +24,47 @@ def make(*parts):
 
 class FadeTest(TestCase):
 
-    def assert_fade(self, powers, start, leaving, entering):
+    def assert_fade(self, powers, start, duration=5):
 
-        for value, expected in zip(plan_fade(powers, 5), (start, leaving, entering)):
+        for value, expected in zip(plan_fade(powers, 5), (start, duration)):
             self.assertAlmostEqual(value, expected, delta=0.3)
 
     def test_a_song_that_ends_at_once(self):
-        self.assert_fade(make((20, -15, -15)), 15, 5, 5)
+
+        self.assert_fade(make((20, -15, -15)), 15)
+
+        # Its last chord, longer or shorter, doesn't make it sudden
+        for seconds in (0.5, 1, 1.5, 2, 3):
+            with self.subTest(seconds=seconds):
+                heard = seconds * 35 / 45
+                self.assert_fade(make((17, -15, -15), (seconds, -15, -60)), 12 + heard)
 
     def test_the_silence_at_the_end_does_not_count(self):
 
-        self.assert_fade(make((12, -15, -15), (8, -90, -90)), 7, 5, 5)
-        self.assert_fade(make((12, -15, -15), (8, -62, -62)), 7, 5, 5)  # the noise of a record
+        self.assert_fade(make((12, -15, -15), (8, -90, -90)), 7)
+        self.assert_fade(make((12, -15, -15), (8, -62, -62)), 7)  # the noise of a record
 
     def test_a_song_that_goes_away_by_itself(self):
-        """The next one comes in when it's already low, and not over what is no longer heard."""
+        """The two are even when it's a bit low, and not when it's no longer heard."""
 
-        self.assert_fade(make((10, -15, -15), (10, -15, -75)), 11.4, 4.4, SHORT_ENTRY)
+        self.assert_fade(make((10, -15, -15), (10, -15, -75)), 8.9)
 
         # Little by little
-        self.assert_fade(make((5, -15, -15), (20, -15, -65)), 8.5, 8, SHORT_ENTRY)
-
-        # The last chord
-        self.assert_fade(make((17, -15, -15), (3, -15, -60)), 16.3, 3, SHORT_ENTRY)
+        self.assert_fade(make((5, -15, -15), (20, -15, -65)), 6)
 
     def test_a_quiet_end_is_not_cut(self):
 
-        self.assert_fade(make((5, -10, -10), (15, -30, -30)), 15, 5, 5)
-        self.assert_fade(make((5, -10, -10), (12, -30, -30), (3, -30, -70)), 13.5, 5, 5)
+        self.assert_fade(make((5, -10, -10), (15, -30, -30)), 15)
+        self.assert_fade(make((5, -10, -10), (12, -30, -30), (3, -30, -70)), 13.5)
 
     def test_the_beats_are_not_an_end(self):
-        self.assert_fade(make(*((0.05, -10, -10), (0.3, -35, -35)) * 50), 12.5, 5, 5)
+        self.assert_fade(make(*((0.05, -10, -10), (0.3, -35, -35)) * 50), 12.5)
 
     def test_little_or_nothing_is_left(self):
 
         self.assertIsNone(plan_fade(make((5, -90, -90)), 5))
         self.assertIsNone(plan_fade([], 5))
-        self.assert_fade(make((2, -15, -15)), 0, 2, 2)
+        self.assert_fade(make((2, -15, -15)), 0, 2)
 
     def test_music_that_does_not_stop(self):
 

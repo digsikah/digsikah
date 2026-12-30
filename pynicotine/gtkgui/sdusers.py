@@ -408,11 +408,11 @@ class UsersView:
             if is_here and page_id == "profile":
                 self.own_profile.point_at_picture()
 
-    def show_transfer_history(self, direction):
-        """History, from Downloads ("down") or Uploads ("up"): Back returns there, not to your profile."""
+    def show_transfer_history(self, direction, only_refused=False):
+        """History, from Downloads ("down"), Uploads ("up") or Activity: Back returns there, not to your profile."""
 
         if self.show_own_widget():
-            self.own_profile.open_page("history", direction)
+            self.own_profile.open_page("history", direction, only_refused)
             self.own_profile.set_entry()
             self.window.sd_chrome.update_back_button()
 

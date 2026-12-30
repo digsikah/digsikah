@@ -1356,18 +1356,18 @@ msgid "No file selected"
 msgstr "Keine Datei ausgewählt"
 
 #: pynicotine/gtkgui/dialogs/download.py
-msgid "You're not connected. These are only the files you had already found."
-msgstr "Du bist nicht verbunden. Hier sind nur die Dateien, die du schon gefunden hattest."
+msgid "You're not connected. Search found these files, but some may be missing."
+msgstr "Du bist nicht verbunden. Die Suche hat diese Dateien gefunden, aber es können welche fehlen."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s ist nicht verbunden. Hier sind nur die Dateien, die du schon gefunden hattest."
+msgid "%s isn't connected. Search found these files, but some may be missing."
+msgstr "%s ist nicht verbunden. Die Suche hat diese Dateien gefunden, aber es können welche fehlen."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s hasn't sent the whole list. These are only the files you had already found."
-msgstr "%s hat nicht die ganze Liste geschickt. Hier sind nur die Dateien, die du schon gefunden hattest."
+msgid "%s hasn't sent the list. Search found these files, but some may be missing."
+msgstr "%s hat die Liste nicht geschickt. Die Suche hat diese Dateien gefunden, aber es können welche fehlen."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
@@ -4307,13 +4307,6 @@ msgstr "%s · Uploads öffnen"
 #, python-format
 msgid "Wish found: %s"
 msgstr "Wunsch gefunden: %s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Wunsch gefunden: %(wish)s, %(num)s Benutzer hat es"
-msgstr[1] "Wunsch gefunden: %(wish)s, %(num)s Benutzer haben es"
 
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
@@ -19544,9 +19537,35 @@ msgstr "Im Download-Ordner"
 msgid "In a folder per user"
 msgstr "In einem Ordner pro Benutzer"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Alle Aktivitäten anzeigen"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: %(num)s Album fertig"
+msgstr[1] "%(artist)s: %(num)s Alben fertig"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s Song heruntergeladen"
+msgstr[1] "%(num)s Songs heruntergeladen"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Du kannst es jetzt herunterladen"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Nichts in den letzten 30 Tagen"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Uploads abgelehnt · sieh, was sie wollten"
+msgid "Uploads denied"
+msgstr "Uploads abgelehnt"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -19555,16 +19574,6 @@ msgstr "Leecher blockiert"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Personen anzeigen, denen du folgst"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s und %(num)s weitere"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Wollte: %s"
 
 #: souldigger D-773
 #, python-format
@@ -24579,20 +24588,12 @@ msgid "No artists"
 msgstr "Keine Künstler"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No songs outside the albums"
-msgstr "Keine Songs außerhalb der Alben"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
 msgstr "Alben anzeigen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the artists"
 msgstr "Künstler anzeigen"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the other songs"
-msgstr "Weitere Songs anzeigen"
 
 #: pynicotine/sdnewmusic.py
 #, python-format
@@ -24793,17 +24794,11 @@ msgstr "Neue Liste"
 msgid "New list…"
 msgstr "Neue Liste…"
 
-msgid "No list with “%s”"
-msgstr "Keine Liste mit „%s“"
-
 msgid "You don't have any lists"
 msgstr "Du hast keine Listen"
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
 msgstr "Stelle Songs zusammen, die du nacheinander hören willst, egal wo sie liegen. Keine Datei wird verschoben."
-
-msgid "Show the lists"
-msgstr "Listen anzeigen"
 
 msgid "This list is empty"
 msgstr "Diese Liste ist leer"
@@ -24854,8 +24849,8 @@ msgstr "Gespeichert: %s"
 msgid "Your lists of songs"
 msgstr "Deine Songlisten"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Klicke in deiner Sammlung mit der rechten Maustaste auf einen Song oder ein Album und wähle „Zu einer Liste hinzufügen“. Oder öffne die Liste und klicke auf „Songs hinzufügen“. Deine Listen haben dort einen eigenen Tab und lassen sich als M3U-Dateien für andere Player speichern. Dabei wird keine Datei verschoben, kopiert oder freigegeben."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Klicke in deiner Sammlung mit der rechten Maustaste auf einen Song oder ein Album und wähle „Zu einer Liste hinzufügen“. Oder öffne die Liste und klicke auf „Songs hinzufügen“. Deine Listen findest du unter Songs, über den weiteren Songs, und sie lassen sich als M3U-Dateien für andere Player speichern. Dabei wird keine Datei verschoben, kopiert oder freigegeben."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -24927,8 +24922,8 @@ msgid "What you listen to, in “Your collection”"
 msgstr "Was du hörst, unter „Deine Sammlung“"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
-msgstr "Deine meistgespielten Künstler, Alben und Songs und die letzten, im Tab „Gehört“."
+msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
+msgstr "Deine meistgespielten Künstler, Alben und Songs und die letzten, mit der Schaltfläche „Gehört“."
 
 #: pynicotine/gtkgui/sdlistenedpage.py
 msgid "Songs you repeat"
@@ -25231,3 +25226,15 @@ msgid "%s region"
 msgid_plural "%s regions"
 msgstr[0] "%s Region"
 msgstr[1] "%s Regionen"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the songs"
+msgstr "Songs anzeigen"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your lists and your other songs, together"
+msgstr "Deine Listen und die weiteren Songs, zusammen"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
+msgstr "In „Deine Sammlung“ hat der Tab Songs beides. Was du hörst, ist eine Schaltfläche rechts."

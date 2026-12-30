@@ -312,6 +312,10 @@ class CoverButton(Gtk.Button):
         add_css_class(self.veil, "sd-player-cover-veil")
         overlay = Gtk.Overlay(child=self.cover)
         overlay.add_overlay(self.veil)
+        # Nothing is seen of it: it has the colour of the player's window, with Mica since before that one has it
+        self.window_background = Gtk.Box(can_target=False)
+        add_css_class(self.window_background, "sd-player-background")
+        overlay.add_overlay(self.window_background)
         self.set_child(overlay)
         add_css_class(self, "sd-player-cover")
 
@@ -742,7 +746,7 @@ class MiniPlayer:
         from pynicotine.gtkgui.sdtaskbar import create_taskbar_player
 
         self.taskbar = create_taskbar_player(
-            self.window, lambda button: GLib.idle_add(self.on_taskbar_button, button))
+            self.window.widget, lambda button: GLib.idle_add(self.on_taskbar_button, button))
 
         if self.taskbar is not None:
             add_colors_listener(self._update_taskbar)

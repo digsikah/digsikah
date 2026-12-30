@@ -21,6 +21,7 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import set_css_class
@@ -99,6 +100,7 @@ class HistoryList(Gtk.Box):
             factory = Gtk.SignalListItemFactory()
             factory.connect("setup", self._setup_cell, key)
             factory.connect("bind", self._bind_cell, key)
+            factory.connect("teardown", self._teardown_cell)
             column = Gtk.ColumnViewColumn(title=title, factory=factory, expand=(key == "file"), resizable=True)
 
             if key != "file":
@@ -228,6 +230,16 @@ class HistoryList(Gtk.Box):
         # The same menu on any cell of the row, as in every list with names
         cell = label.sd_cell_child = list_item.get_child()
         add_context_click(cell, lambda pos_x, pos_y: self._popup_menu(cell, label, pos_x, pos_y))
+
+    def _teardown_cell(self, _factory, list_item):
+        """The menu of a cell knows its cell: left whole, no row of a History you close would ever be freed."""
+
+        label = list_item.sd_label
+        list_item.sd_label = list_item.sd_num_files = None
+        self._labels.remove(label)
+        cell = label.sd_cell_child
+        label.sd_cell_child = label.sd_tree_row = label.sd_ban_mark = None
+        release_page(cell)
 
     def _bind_cell(self, _factory, list_item, key):
 

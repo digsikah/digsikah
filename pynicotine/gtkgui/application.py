@@ -832,9 +832,9 @@ class Application:
                 open_uri(argument)
 
         elif place == "activity":
-            # A summary of several notices: the bell's list, where they are one by one
+            # A summary of several notices: the page where they are one by one
             if window.sd_chrome is not None:
-                window.sd_chrome.bell.popover.popup()
+                window.sd_chrome.bell.show_page()
 
         return place
 

@@ -1348,18 +1348,18 @@ msgid "No file selected"
 msgstr "Ez dago fitxategirik hautatuta"
 
 #: pynicotine/gtkgui/dialogs/download.py
-msgid "You're not connected. These are only the files you had already found."
-msgstr "Ez zaude konektatuta. Hemen lehendik aurkitutako fitxategiak baino ez daude."
+msgid "You're not connected. Search found these files, but some may be missing."
+msgstr "Ez zaude konektatuta. Bilaketak fitxategi hauek aurkitu ditu, baina batzuk falta daitezke."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s ez dago konektatuta. Hemen lehendik aurkitutako fitxategiak baino ez daude."
+msgid "%s isn't connected. Search found these files, but some may be missing."
+msgstr "%s ez dago konektatuta. Bilaketak fitxategi hauek aurkitu ditu, baina batzuk falta daitezke."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s hasn't sent the whole list. These are only the files you had already found."
-msgstr "%s erabiltzaileak ez du zerrenda osoa bidali. Hemen lehendik aurkitutako fitxategiak baino ez daude."
+msgid "%s hasn't sent the list. Search found these files, but some may be missing."
+msgstr "%s erabiltzaileak ez du zerrenda bidali. Bilaketak fitxategi hauek aurkitu ditu, baina batzuk falta daitezke."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
@@ -4287,13 +4287,6 @@ msgstr "%s · ireki Igoerak"
 #, python-format
 msgid "Wish found: %s"
 msgstr "Nahia aurkitu da: %s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Nahia aurkitu da: %(wish)s, %(num)s erabiltzailek dauka"
-msgstr[1] "Nahia aurkitu da: %(wish)s, %(num)s erabiltzailek daukate"
 
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
@@ -16606,9 +16599,35 @@ msgstr "Deskargen karpetan"
 msgid "In a folder per user"
 msgstr "Erabiltzaileko karpeta batean"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Erakutsi jarduera guztia"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: album %(num)s amaituta"
+msgstr[1] "%(artist)s: %(num)s album amaituta"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "Abesti %(num)s deskargatuta"
+msgstr[1] "%(num)s abesti deskargatuta"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Orain deskarga dezakezu"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Ezer ez azken 30 egunetan"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Igoerak ukatuta · ikusi zer nahi zuten"
+msgid "Uploads denied"
+msgstr "Igoerak ukatuta"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -16617,16 +16636,6 @@ msgstr "Leecher-ak blokeatuta"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Erakutsi jarraitzen duzun jendea"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s eta beste %(num)s"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Nahi zuen: %s"
 
 #: souldigger D-773
 #, python-format
@@ -21643,20 +21652,12 @@ msgid "No artists"
 msgstr "Artistarik ez"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No songs outside the albums"
-msgstr "Ez dago albumetatik kanpoko abestirik"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
 msgstr "Erakutsi albumak"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the artists"
 msgstr "Erakutsi artistak"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the other songs"
-msgstr "Erakutsi beste abestiak"
 
 #: pynicotine/sdnewmusic.py
 #, python-format
@@ -21857,17 +21858,11 @@ msgstr "Zerrenda berria"
 msgid "New list…"
 msgstr "Zerrenda berria…"
 
-msgid "No list with “%s”"
-msgstr "Ez dago «%s» duen zerrendarik"
-
 msgid "You don't have any lists"
 msgstr "Ez duzu zerrendarik"
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
 msgstr "Bildu bata bestearen atzetik entzun nahi dituzun abestiak, dauden lekuan daudela. Ez da fitxategirik mugitzen."
-
-msgid "Show the lists"
-msgstr "Erakutsi zerrendak"
 
 msgid "This list is empty"
 msgstr "Zerrenda hau hutsik dago"
@@ -21918,8 +21913,8 @@ msgstr "Gordeta: %s"
 msgid "Your lists of songs"
 msgstr "Zure abesti-zerrendak"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Edo ireki zerrenda eta egin klik «Gehitu abestiak» botoian. Zerrendek beren fitxa dute hor, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Edo ireki zerrenda eta egin klik «Gehitu abestiak» botoian. Zerrendak Abestiak fitxan daude, beste abestien gainean, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -21991,8 +21986,8 @@ msgid "What you listen to, in “Your collection”"
 msgstr "Entzuten duzuna, «Zure bilduma» atalean"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
-msgstr "Gehien jartzen dituzun artistak, albumak eta abestiak, eta azkenak, «Entzunda» fitxan."
+msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
+msgstr "Gehien jartzen dituzun artistak, albumak eta abestiak, eta azkenak, «Entzunda» botoiarekin."
 
 #: pynicotine/gtkgui/sdlistenedpage.py
 msgid "Songs you repeat"
@@ -22295,3 +22290,15 @@ msgid "%s region"
 msgid_plural "%s regions"
 msgstr[0] "lurralde %s"
 msgstr[1] "%s lurralde"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the songs"
+msgstr "Erakutsi abestiak"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your lists and your other songs, together"
+msgstr "Zure zerrendak eta beste abestiak, elkarrekin"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
+msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat da, eskuinean."

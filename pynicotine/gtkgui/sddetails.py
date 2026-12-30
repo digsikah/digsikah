@@ -334,9 +334,10 @@ class DetailsCover(Gtk.Grid):
 
     __gtype_name__ = "SdDetailsCover"
 
-    def __init__(self, song_paths, icon_name, loader, is_of_songs=False, seed=0, artist=None):
+    def __init__(self, song_paths, icon_name, loader, is_of_songs=False, seed=0, artist=None, is_own_icon=False):
         """is_of_songs: the songs you selected, each with a cover of its own. Without it, one for each folder; with more
-        of them than fit, the seed says which ones. artist: from get_pictured_artist."""
+        of them than fit, the seed says which ones. artist: from get_pictured_artist.
+        is_own_icon: the icon is its picture, not what shows where a cover is missing, so it's seen better."""
 
         super().__init__(overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.START, valign=Gtk.Align.START)
         add_css_class(self, "sd-details-cover")
@@ -353,6 +354,10 @@ class DetailsCover(Gtk.Grid):
         self.tile = Cover(COVER_SIZE)
         self.tile.set_icon_name(icon_name)
         self.tile.icon.set_visible(not self.albums)  # it would flash before each cover
+
+        if is_own_icon:
+            add_css_class(self.tile, "sd-own-icon")
+
         self.attach(self.tile, 0, 0, 1, 1)
         self.artist = artist
 

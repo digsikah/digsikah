@@ -1284,6 +1284,15 @@ window.sd-content-dialog .sd-dialog-footer .dialog-action-area { margin: 0; padd
 }
 
 window.sd-dialog-reading .sd-dialog-footer { padding: 24px; }
+/* A box inside a dialog: --sd-card is already the body of the dialog, and it couldn't be told from it. The tone of the
+   band of the buttons, in both modes, so that the fields and the buttons in it stand out */
+window.sd-content-dialog .sd-card,
+window.sd-content-dialog .sd-wizard-note {
+    --sd-l1: color-mix(in srgb, var(--sd-t0) 14%, transparent);
+    background-color: var(--sd-win);
+    border-color: color-mix(in srgb, var(--sd-t0) 18%, transparent);
+    box-shadow: none;
+}
 
 /* Temporary notice with Undo (AdwToast): at the bottom, about 6 s */
 toast {
@@ -1815,9 +1824,16 @@ button.sd-activity-item:hover { background-color: var(--sd-hover); }
 /* The title is 12/16 (Fluent Caption), like the grey line under it, and the chevron is centred on its first line */
 .sd-activity-item .sd-activity-title { line-height: 16px; }
 .sd-activity-item .sd-activity-cell { min-height: 16px; }
-/* The people of a group, from its title (12 + 16 + 16) to its chevron */
-.sd-activity-people { margin: 0 12px 8px 44px; padding: 4px; border-radius: 4px; background-color: var(--sd-inset); }
-.sd-activity-people button.sd-activity-item { padding: 8px; }
+button.sd-activity-all { min-height: 32px; border-radius: 4px; font-weight: 400; }
+
+/* Activity, the page behind the bell */
+list.sd-activity-list { background: none; padding: 4px; }
+row.sd-activity-page-row { border-radius: 4px; padding: 8px 12px; }  /* 4 + 12: the text under the title of its box */
+row.sd-activity-page-row:hover { background-color: var(--sd-hover); }
+.sd-activity-tile { min-width: 40px; min-height: 40px; border-radius: 4px; background-color: var(--sd-inset); }
+.sd-activity-page-row .sd-stats-cover > image { -gtk-icon-size: 16px; color: var(--sd-t2); }  /* as in the tiles */
+.sd-activity-page-row .sd-unseen-dot { margin: -2px -2px 0 0; }
+.sd-activity-empty { min-height: 320px; }
 
 /* Settings in 12 sections */
 list.sd-settings-sidebar { background-color: transparent; }
@@ -3563,6 +3579,8 @@ grid.sd-profile-facts label.sd-profile-value { font-weight: 600; }
 .sd-dash-box { padding: 0; }
 /* The same 48 px and line under it as the chat and the rooms */
 box.sd-dash-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+/* What it heads comes in boxes of its own, under it */
+.sd-dash-box.sd-only-header > box.sd-dash-header { border-radius: 4px; box-shadow: none; }
 box.sd-dash-header.sd-plain-header { background-color: transparent; }  /* One toned header per box */
 label.sd-dash-note { margin-top: 4px; margin-bottom: 0; }  /* Its letters stand on the line of those of the title, that are larger */
 button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
@@ -3654,6 +3672,7 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
    line between its parts */
 .sd-details-cover { border-radius: 4px; }
 .sd-details-cover .sd-stats-cover { border-radius: 0; }
+.sd-details-cover .sd-own-icon image { -gtk-icon-size: 48px; color: var(--sd-t2); }
 /* What goes under the cover: light rows from side to side, with a line over each group. The hover goes 8 px beyond the text */
 .sd-details-card { border-top: 1px solid var(--sd-l1); }
 .sd-details-card .sd-details-part { border-top: 1px solid var(--sd-l1); }
@@ -4077,8 +4096,8 @@ listview.sd-download-list > row { padding: 0; margin: 0; border-radius: 0; backg
 listview.sd-download-list > row:hover { background-color: var(--sd-hover); }
 listview.sd-download-list > row:active { background-color: var(--sd-press); }
 .sd-download-row { min-height: 28px; padding: 0 16px; }
-.sd-download-row.sd-download-folder { min-height: 36px; padding-top: 4px; box-shadow: inset 0 1px var(--sd-l1); }
-.sd-download-row.sd-download-folder.sd-first { padding-top: 0; box-shadow: none; }
+.sd-download-row.sd-download-folder { min-height: 36px; margin-top: 4px; padding-top: 4px; box-shadow: inset 0 1px var(--sd-l1); }
+.sd-download-row.sd-download-folder.sd-first { margin-top: 0; padding-top: 0; box-shadow: none; }
 .sd-download-row.sd-off label { color: var(--sd-t2); }
 .sd-download-files infobar { margin: 12px 16px 4px 16px; }
 .sd-download-files infobar.warning {
@@ -4391,6 +4410,20 @@ label.sd-artist-summary { color: var(--sd-t2); }
 .sd-artist-shade label.sd-artist-summary { color: #ffffff; }
 /* An album with its songs under it: 16 px around its cover, and 12 to them, with the 4 of the list */
 box.sd-album-header { padding: 16px 16px 8px 16px; }
+/* The cover, up to the edges of the box, and its songs with the same room over the first one and under the last one */
+.sd-album-block .sd-stats-cover { border-radius: 4px 0 0 0; }
+.sd-album-block > list.sd-album-songs { padding: 8px 0; }
+.sd-album-block > list.sd-album-songs > row:last-child { border-radius: 0; }
+/* Its letters on the line of a first song */
+.sd-album-block > list.sd-album-songs > row:first-child > box.sd-album-disc { margin-top: 8px; }
+box.sd-album-names { padding: 12px 4px 12px 16px; }  /* Nothing is drawn where the cover ends: the letters may get there */
+box.sd-album-names > button.sd-album-artist { margin-bottom: 4px; }  /* The middle of its letters, on that of the ring */
+/* The ring of the player, larger: it has a cover over it */
+button.sd-album-play { min-width: 40px; min-height: 40px; padding: 0; border: none; border-radius: 20px; background: none; color: var(--sd-t0);
+    box-shadow: inset 0 0 0 2px var(--sd-accent); }
+button.sd-album-play:hover { background-color: var(--sd-hover); }
+button.sd-album-play:active { background-color: var(--sd-press); color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
+button.sd-album-play image { -gtk-icon-size: 20px; }
 button.sd-artist-command { min-width: 32px; padding: 0; }
 button.sd-artist-command:checked { background-color: color-mix(in srgb, var(--sd-accent) 38%, transparent); color: var(--sd-t00); }
 button.sd-artist-command:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 46%, transparent); }

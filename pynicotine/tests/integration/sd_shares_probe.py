@@ -718,6 +718,18 @@ def main():
                                          lambda _self, has_picture=has_picture: "x.jpg" if has_picture else None):
                         results["folder-artist"].append(
                             sddetails.get_pictured_artist(os.path.join(music_path, name), song_paths))
+                from pynicotine.gtkgui import myshares as myshares_module  # pylint: disable=import-outside-toplevel
+
+                # That of the compilations, an icon, even with only one inside; the album in it, its cover
+                results["folder-compilations"] = []
+                for name in ("V.A", "Rock"):
+                    with patch.object(myshares_module, "_real_name", lambda _path, name=name: name), \
+                            patch.object(shares.folder_albums, "get_album", lambda *_args: None):
+                        shares.refresh_details()
+                        cover = shares.details_cover
+                        results["folder-compilations"].append(
+                            (bool(cover.albums), cover.tile._icon_name))  # pylint: disable=protected-access
+                shares.refresh_details()
 
     def run_list_steps(window):
         """The ways out of a list, and what the pane says of who has access."""

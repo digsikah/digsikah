@@ -1342,18 +1342,18 @@ msgid "No file selected"
 msgstr "Cap fitxer marcat"
 
 #: pynicotine/gtkgui/dialogs/download.py
-msgid "You're not connected. These are only the files you had already found."
-msgstr "No tens connexió. Aquí només hi ha els fitxers que ja havies trobat."
+msgid "You're not connected. Search found these files, but some may be missing."
+msgstr "No tens connexió. La cerca ha trobat aquests fitxers, però en poden faltar."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s no té connexió ara. Aquí només hi ha els fitxers que ja havies trobat."
+msgid "%s isn't connected. Search found these files, but some may be missing."
+msgstr "%s no té connexió ara. La cerca ha trobat aquests fitxers, però en poden faltar."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
-msgid "%s hasn't sent the whole list. These are only the files you had already found."
-msgstr "%s no ha enviat la llista sencera. Aquí només hi ha els fitxers que ja havies trobat."
+msgid "%s hasn't sent the list. Search found these files, but some may be missing."
+msgstr "%s no ha enviat la llista. La cerca ha trobat aquests fitxers, però en poden faltar."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
@@ -4275,13 +4275,6 @@ msgstr "%s · obre Pujades"
 #, python-format
 msgid "Wish found: %s"
 msgstr "Desig trobat: %s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] "Desig trobat: %(wish)s, el té %(num)s usuari"
-msgstr[1] "Desig trobat: %(wish)s, el tenen %(num)s usuaris"
 
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
@@ -18200,9 +18193,35 @@ msgstr "A la carpeta de baixades"
 msgid "In a folder per user"
 msgstr "En una carpeta per usuari"
 
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Mostra tota l'activitat"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: %(num)s àlbum acabat"
+msgstr[1] "%(artist)s: %(num)s àlbums acabats"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s cançó baixada"
+msgstr[1] "%(num)s cançons baixades"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "Ja ho pots baixar"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Res en els últims 30 dies"
+
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr "Pujades denegades · mira què volien"
+msgid "Uploads denied"
+msgstr "Pujades denegades"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -18211,16 +18230,6 @@ msgstr "Leechers bloquejats"
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
 msgstr "Mostra la gent que segueixes"
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr "%(names)s i %(num)s més"
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
-msgstr "Volia: %s"
 
 #: souldigger D-773
 #, python-format
@@ -23252,20 +23261,12 @@ msgid "No artists"
 msgstr "Cap artista"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No songs outside the albums"
-msgstr "Cap cançó fora dels àlbums"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
 msgstr "Mostra els àlbums"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the artists"
 msgstr "Mostra els artistes"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the other songs"
-msgstr "Mostra les altres cançons"
 
 #: pynicotine/sdnewmusic.py
 #, python-format
@@ -23466,17 +23467,11 @@ msgstr "Llista nova"
 msgid "New list…"
 msgstr "Llista nova…"
 
-msgid "No list with “%s”"
-msgstr "Cap llista amb «%s»"
-
 msgid "You don't have any lists"
 msgstr "No tens cap llista"
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
 msgstr "Ajunta les cançons que vols escoltar una darrere l'altra, siguin on siguin. No es mou cap fitxer."
-
-msgid "Show the lists"
-msgstr "Mostra les llistes"
 
 msgid "This list is empty"
 msgstr "Aquesta llista és buida"
@@ -23527,8 +23522,8 @@ msgstr "Desat: %s"
 msgid "Your lists of songs"
 msgstr "Les teves llistes de cançons"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». O obre la llista i fes clic a «Afegeix cançons». Les llistes hi tenen una pestanya pròpia i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». O obre la llista i fes clic a «Afegeix cançons». Les llistes són a Cançons, damunt de les altres cançons, i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -23600,8 +23595,8 @@ msgid "What you listen to, in “Your collection”"
 msgstr "Què escoltes, a «La teva col·lecció»"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."
-msgstr "Els artistes, àlbums i cançons que més poses, i les últimes, a la pestanya «Escoltat»."
+msgid "The artists, albums and songs you play most, and the last ones, with the “Listened to” button."
+msgstr "Els artistes, àlbums i cançons que més poses, i les últimes, amb el botó «Escoltat»."
 
 #: pynicotine/gtkgui/sdlistenedpage.py
 msgid "Songs you repeat"
@@ -23904,3 +23899,15 @@ msgid "%s region"
 msgid_plural "%s regions"
 msgstr[0] "%s territori"
 msgstr[1] "%s territoris"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the songs"
+msgstr "Mostra les cançons"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your lists and your other songs, together"
+msgstr "Les llistes i les altres cançons, juntes"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
+msgstr "A «La teva col·lecció», la pestanya Cançons té totes dues coses. El que escoltes és un botó, a la dreta."
