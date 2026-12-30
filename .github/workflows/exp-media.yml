@@ -50,4 +50,4 @@ jobs:
         run: python3 build-aux/windows/dependencies.py
 
       - name: Real preview
-        run: python3 exp/player.py dark dark
+        run: python3 exp/player.py dark
