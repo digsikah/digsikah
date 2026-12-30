@@ -227,7 +227,7 @@ class WorldMapLightTest(TestCase):
 
         outline = get_outline(Gsk.Path.parse(self.COUNTRY))
         traced, islands = get_traced(outline, 0.375)  # a side and a half
-        (points, lengths), = get_outline(traced)[0]
+        points, lengths = get_outline(traced)[0][0]
 
         self.assertEqual(points[:3], [(0, 0), (10, 0), (10, 5)])
         self.assertEqual(lengths[2], 15)

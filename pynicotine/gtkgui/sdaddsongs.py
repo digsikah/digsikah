@@ -74,7 +74,7 @@ class SongRow(Gtk.ListBoxRow):
 
 
 class AddSongsFlyout:
-    """Until you type, it proposes songs. A click adds one, or takes it out again, and it stays open for the next one."""
+    """Until you type, it proposes songs. A click adds one, or takes it out again, and it stays open for more."""
 
     def __init__(self, album_page):
 
