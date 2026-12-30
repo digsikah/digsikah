@@ -15302,6 +15302,11 @@ msgstr "_Actualiser le profil"
 
 #: pynicotine/gtkgui/sdchrome.py:251
 #, python-format
+msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
+msgstr "Un autre ordinateur de votre réseau utilise le port %(port)s, Digsikah utilise donc maintenant le port %(new_port)s. Vous n'avez rien à faire."
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
 msgid "Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Digsikah connected through port %(new_port)s."
 msgstr "Un autre programme (comme SoulseekQt ou Nicotine+) utilise le port %(port)s, Digsikah s'est donc connecté par le port %(new_port)s."
 
