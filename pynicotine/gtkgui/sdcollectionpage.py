@@ -67,7 +67,6 @@ from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.sdstatspage import show_from_start
 from pynicotine.gtkgui.sdsonglists import ALBUM
 from pynicotine.gtkgui.sdsonglists import SONG
-from pynicotine.gtkgui.sdsonglists import EdgeScroll
 from pynicotine.gtkgui.sdsonglists import ListActions
 from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.sdstatsdata import format_duration
@@ -4223,7 +4222,6 @@ class AlbumPage:
         self.is_stacked = False
         self.scrolled = Gtk.ScrolledWindow(child=Clamp(self.adaptive, self.own_profile.CONTENT_WIDTH),
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
-        self.edge_scroll = EdgeScroll(self.scrolled)
         self.widget = self.scrolled
         add_unselect_on_empty_click(self.scrolled, self)
         self.is_listening = False

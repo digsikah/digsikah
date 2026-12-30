@@ -1319,7 +1319,7 @@ def main():
         song_list = page.album_page.song_list
         paths = list(song_list.song_rows)
         num_songs = len(paths)
-        song_list.row_drag._on_drop(None, 0, 0, 0, song_list.song_rows[paths[1]])  # pylint: disable=protected-access
+        song_list.reorder.on_move(0, 1)
         yield 300
         in_lists["dragged"] = list(page.album_page.song_list.song_rows) == [paths[1], paths[0], *paths[2:]]
         page.album_page.widget.activate_action("sdcollection.remove-from-list", GLib.Variant(
