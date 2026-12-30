@@ -823,16 +823,56 @@ def steps(window, folder, log_event):
         if view.is_visible():
             print("PROBE still open", number, flush=True)
 
-    # Between the window and the picture of it that leaves
-    sdcoverflight.START_TIME = 0.4
-    user32.SetCursorPos(500, 300)
+    # Which is over which: with the pointer there, when it leaves, and with another program
+    from ctypes import wintypes
+    user32.GetWindow.restype = user32.FindWindowW.restype = wintypes.HWND
+    user32.GetWindow.argtypes = (wintypes.HWND, wintypes.UINT)
+    user32.FindWindowW.argtypes = (wintypes.LPCWSTR, wintypes.LPCWSTR)
+    own, main = (wintypes.HWND(widget.get_surface().get_handle()) for widget in (view.widget, window.widget))
 
-    for number in range(8):
+    def tell(name):
+
+        over, found = [], user32.GetWindow(own, 3)  # GW_HWNDPREV
+
+        while found:
+            over.append(found)
+            found = user32.GetWindow(wintypes.HWND(found), 3)
+
+        print("PROBE order", name, "topmost", bool(user32.GetWindowLongW(own, -20) & 8), "main over", main.value in over,
+              "other over", (user32.FindWindowW(None, "ProbeOther") or 1) in over, "held", view._is_held_over,
+              "covered", view.is_covered(), "cover away", player.cover_button.has_css_class("sd-away"), flush=True)
+
+    for number in range(2):
+        user32.SetCursorPos(500, 300)
+        yield 300
         view.present()
         yield 1500
-        log_event(f"click gap{number}{version}")
-        view.close()
-        yield 1100
+        tell("open")
+        point(place)
+        yield 400
+        tell("pointer on the button")
+
+        if number == 0:
+            user32.SetCursorPos(500, 300)
+            yield 400
+            tell("pointer away")
+            button(True)
+            yield 60
+            button(False)
+            yield 600
+            tell("main window clicked")
+            view.close()
+            yield 1000
+            continue
+
+        other = subprocess.Popen([sys.executable, "-c", "import ctypes; ctypes.windll.user32.MessageBoxW("
+                                  "None, 'Another program ' * 90, 'ProbeOther', 0x10000)"])
+        yield 1500
+        tell("another program, pointer still there")
+        user32.SetCursorPos(500, 20)
+        yield 400
+        tell("another program, pointer away")
+        other.kill()
 
 
 def walk(widget):
@@ -927,7 +967,7 @@ class ProbeTest(unittest.TestCase):
         user32.SendMessageTimeoutW.argtypes = (ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_wchar_p,
                                                ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p)
         user32.SendMessageTimeoutW(0xFFFF, 0x1A, None, "ImmersiveColorSet", 2, 2000, None)
-        for version in ("old", "new"):
+        for version in ("new",):
             folder = tempfile.mkdtemp()
             prepare(folder)
             environment = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONPATH": os.getcwd(),

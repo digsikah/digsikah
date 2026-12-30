@@ -18,7 +18,7 @@ from pynicotine.logfacility import log
 
 LONGEST_WAIT = 3    # seconds, for the cover of the other window to be painted under this one
 FRAME_TIME = 0.02
-START_TIME = 0.03   # still, over the cover it leaves from, that goes meanwhile
+START_TIME = 0.05   # still, over the cover it leaves from, that goes meanwhile
 FADE_TIME = 0.08    # of the picture of the window, over the window itself
 IDLE_TIME = 30      # seconds until the graphics card is left
 FADE_PART = 0.6     # of the way: what isn't in the bar comes into sight while it's far from its place
