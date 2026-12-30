@@ -13,16 +13,18 @@ import time
 from typing import NamedTuple
 
 from pynicotine.gtkgui.sdcommon import call_from_thread
+from pynicotine.gtkgui.widgets.sdslide import EASE_EVEN
 from pynicotine.logfacility import log
 
 LONGEST_WAIT = 3    # seconds, for the cover of the other window to be painted under this one
 FRAME_TIME = 0.02
-START_TIME = 0.05   # still, over the cover it leaves from, that goes meanwhile
+START_TIME = 0.03   # still, over the cover it leaves from, that goes meanwhile
 FADE_TIME = 0.08    # of the picture of the window, over the window itself
 IDLE_TIME = 30      # seconds until the graphics card is left
-PANEL_FADE_PART = 0.4  # of the way: the panel comes into sight while it's far from its place
+FADE_PART = 0.6     # of the way: what isn't in the bar comes into sight while it's far from its place
 FADE_IN, FADE_OUT = 1, 2  # what travels isn't in the other place, and comes into sight or goes on the way
-NUM_PIECES = 24     # straight ones, that make the curve
+NUM_PIECES = 48     # straight ones, that make the curve
+EASE = EASE_EVEN    # as all that crosses a part of the screen: a faster one did a quarter of the way in a frame
 
 
 class Place(NamedTuple):
@@ -33,28 +35,6 @@ class Place(NamedTuple):
     size: float
     top_radius: float = 0
     bottom_radius: float = 0
-
-
-def ease(progress):
-    """How much of the way is done: cubic-bezier(0.55, 0.55, 0, 1), WinUI's for what goes from one point to another."""
-
-    if progress <= 0:
-        return 0.0
-
-    if progress >= 1:
-        return 1.0
-
-    lowest, highest = 0.0, 1.0
-
-    for _ in range(20):
-        middle = (lowest + highest) / 2
-
-        if 1.65 * (1 - middle) ** 2 * middle + middle ** 3 < progress:
-            lowest = middle
-        else:
-            highest = middle
-
-    return 1.65 * (1 - lowest) ** 2 * lowest + 3 * (1 - lowest) * lowest ** 2 + lowest ** 3
 
 
 def get_picture(texture):
@@ -105,6 +85,7 @@ class CoverFlight:
         self.end = end
         self.panel = panel
         self.fade = fade
+        self.is_opening = end.size > start.size
         self.duration = duration / 1000
         self.on_start = on_start
         self.on_land = on_land
@@ -150,7 +131,7 @@ class CoverFlight:
                         self._call(self.on_land)
                         self._can_go.wait(LONGEST_WAIT)
 
-                        if self.panel is not None and self.fade != FADE_OUT and not self._is_cancelled:
+                        if self.panel is not None and self.is_opening and not self._is_cancelled:
                             # The same is under it, but for the exact colour of the background
                             _compositor.fade_out(window)
                             time.sleep(FADE_TIME + FRAME_TIME)
@@ -238,9 +219,31 @@ def get_curve(value_at, duration):
 
 
 def get_opacity(progress, fade):
-    """Whole when it's near the place it has in the window."""
+    """Whole when it's near the place it has in the window. The same in both directions, for each point of the way."""
 
-    return min(1, (progress if fade == FADE_IN else 1 - progress) / PANEL_FADE_PART)
+    way = EASE(progress)
+    return min(1, (way if fade == FADE_IN else 1 - way) / FADE_PART)
+
+
+def get_smaller_pictures(picture, smallest_width):
+    """Each one half as large as the one before. Made ten times smaller at once, only some of its pixels were seen, and
+    the letters and the cover sparkled on the way."""
+
+    from gi.repository import GdkPixbuf  # pylint: disable=import-outside-toplevel
+
+    pictures = []
+
+    while picture.get_width() / 2 >= max(smallest_width, 4) and picture.get_height() >= 8:
+        picture = picture.scale_simple(
+            round(picture.get_width() / 2), round(picture.get_height() / 2), GdkPixbuf.InterpType.BILINEAR)
+        pictures.append(picture)
+
+    return pictures
+
+
+def get_level_opacity(size, level_width):
+    """Of a smaller picture, over the larger ones, when it's seen with this width: whole while it has pixels enough."""
+    return max(0, min(1, (level_width - size) / (level_width * 0.3)))
 
 
 class Compositor:
@@ -367,9 +370,28 @@ class Compositor:
             self._animate(window, owner, index, *get_curve(value_at, duration))
 
         visual = self._create(window, self.composition, 7)                                # CreateVisual
-        surface = self._create(window, self.composition, 8, c_uint(width), c_uint(height), c_uint(87), c_uint(1))
-        self._paint(surface, picture)
-        _call(visual, 15, surface)                                                        # SetContent
+        last = None
+
+        for level in (picture, *get_smaller_pictures(picture, width * min(get_scale(0), get_scale(1)))):
+            level_width, level_height = level.get_width(), level.get_height()
+            child = self._create(window, self.composition, 7)
+            surface = self._create(
+                window, self.composition, 8, c_uint(level_width), c_uint(level_height), c_uint(87), c_uint(1))
+            self._paint(surface, level)
+            _call(child, 15, surface)                                                     # SetContent
+
+            if last is not None:
+                transform = self._create(window, self.composition, 13)                    # CreateScaleTransform
+                _call(transform, 4, c_float(width / level_width))                         # SetScaleX
+                _call(transform, 6, c_float(height / level_height))                       # SetScaleY
+                _call(child, 7, transform)                                                # SetTransform
+                self._animate(window, self._create_effect(window, child), 3, *get_curve(
+                    lambda progress, level_width=level_width: get_level_opacity(
+                        width * get_scale(progress), level_width), duration))
+
+            _call(visual, 16, child, c_uint(1), last)                                     # AddVisual, over the last
+            last = child
+
         animate(visual, 3, lambda progress: get_left(progress) - window.left)             # SetOffsetX
         animate(visual, 5, lambda progress: get_top(progress) - window.top)               # SetOffsetY
 
@@ -404,7 +426,7 @@ class Compositor:
 
         def get_way(name):
             first, last = getattr(start, name), getattr(end, name)
-            return lambda progress: first + (last - first) * ease(progress)
+            return lambda progress: first + (last - first) * EASE(progress)
 
         get_left, get_top, get_size = get_way("left"), get_way("top"), get_way("size")
         get_top_radius, get_bottom_radius = get_way("top_radius"), get_way("bottom_radius")
@@ -431,7 +453,8 @@ class Compositor:
 
                 if fade is None:
                     self._animate(window, self._create_effect(window, under), 3,          # SetOpacity
-                                  *get_curve(lambda progress: get_opacity(progress, FADE_IN), duration))
+                                  *get_curve(lambda progress: get_opacity(
+                                      progress, FADE_IN if end.size > start.size else FADE_OUT), duration))
 
             if fade is not None:
                 self._animate(window, self._create_effect(window, window.root), 3,
