@@ -1268,11 +1268,10 @@ class SouldiggerSettings:
 
         connection = [
             group(_("Your account")),
-            Row("label", _("Username"), _("Your name on Soulseek. It can't be changed: for another one, you need a new "
-                                          "account"),
+            Row("label", _("Username"), _("Your name on Soulseek. It can't be changed"),
                 get=lambda: config.sections["server"]["login"] or "—"),
             Row("button", _("Password"), "", button=_("Change…"), callback=self.on_change_password),
-            Row("button", _("Session"), _("Disconnects from Soulseek. You'll need your password to sign in again"),
+            Row("button", _("Session"), _("To leave this account or sign in with another one"),
                 button=_("Sign out"), callback=self.on_log_out),
             group(_("Network")),
             self.port_row,
@@ -2987,7 +2986,7 @@ class SouldiggerSettings:
         ).present()
 
     def on_log_out(self):
-        core.disconnect()
+        self.application.on_sign_out()
 
     def _keep_row_text(self, row):
         """What puts back the text it has now."""

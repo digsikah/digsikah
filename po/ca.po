@@ -23895,3 +23895,33 @@ msgstr "Les llistes i les altres cançons, juntes"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "A «La teva col·lecció», la pestanya Cançons té totes dues coses. El que escoltes és un botó, a la dreta."
+
+msgid "Sign out of %s?"
+msgstr "Vols tancar la sessió de %s?"
+
+msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
+msgstr "Per tornar a entrar et caldrà la contrasenya, i Soulseek no la pot recuperar: apunta-te-la abans."
+
+msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
+msgstr "Les transferències s'aturen. Les converses i la gent que segueixes es queden aquí, i les veurà qui hi entri després."
+
+msgid "If the username doesn't exist, it's created with this password."
+msgstr "Si el nom d'usuari no existeix, es crea amb aquesta contrasenya."
+
+msgid "Sign in to Soulseek"
+msgstr "Inicia la sessió a Soulseek"
+
+msgid "Your name on Soulseek. It can't be changed"
+msgstr "El teu nom a Soulseek. No es pot canviar"
+
+msgid "To leave this account or sign in with another one"
+msgstr "Per sortir d'aquest compte o entrar amb un altre"
+
+msgid "You're signed out. To search and download, sign in."
+msgstr "Has tancat la sessió. Per cercar i baixar, inicia-la."
+
+msgid "This username already exists and the password is wrong."
+msgstr "Aquest usuari ja existeix i la contrasenya no és correcta."
+
+msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
+msgstr "Aquest nom d'usuari no és vàlid: només lletres (A-Z), números i espais."
