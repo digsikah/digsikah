@@ -31,8 +31,7 @@ from pynicotine.utils import humanize
 COVER_SIZE = 48
 MAX_QUALITY_SONGS = 500
 MAX_COVERS = 100
-COMPILATIONS_ICON = "sd-fl-stack-symbolic"  # of a folder of them: with no artist, it has no picture to show
-LARGE_COMPILATIONS_ICON = "sd-cover-compilations-symbolic"
+COMPILATIONS_ICON = "sd-cover-compilations-symbolic"  # of a folder of them: with no artist, it has no picture
 
 
 class BackgroundReader:

@@ -41,7 +41,7 @@ from pynicotine.gtkgui.sddetails import get_pictured_artist
 from pynicotine.gtkgui.sddetails import read_full_title
 from pynicotine.gtkgui.sddetails import read_song
 from pynicotine.gtkgui.sdrequestcard import BackgroundReader
-from pynicotine.gtkgui.sdrequestcard import LARGE_COMPILATIONS_ICON
+from pynicotine.gtkgui.sdrequestcard import COMPILATIONS_ICON
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
@@ -4530,7 +4530,7 @@ class MyShares:
         is_of_compilations = is_folder_of_albums and is_compilations_name(_real_name(paths[0]))
 
         if is_of_compilations:
-            icon_name = LARGE_COMPILATIONS_ICON
+            icon_name = COMPILATIONS_ICON
 
         # Its albums are listed below, with their covers
         artist = (get_pictured_artist(paths[0], song_paths)
