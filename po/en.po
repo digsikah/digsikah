@@ -19730,3 +19730,16 @@ msgstr "The FLACs you download won't be checked anymore. You can install it agai
 #, python-format
 msgid "%s doesn't share this file any more"
 msgstr "%s doesn't share this file anymore"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommend a folder…"
+msgstr "Recommend a folder…"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+#, python-format
+msgid "%(num)s of %(total)s · take one out to add another"
+msgstr "%(num)s of %(total)s · take one out to add another"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommended"
+msgstr "Recommended"

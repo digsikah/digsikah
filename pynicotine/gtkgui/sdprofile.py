@@ -95,6 +95,7 @@ from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdcollectionpage import ALBUMS
 from pynicotine.gtkgui.sdcollectionpage import CollectionPage
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import StatisticsSource
@@ -2877,17 +2878,36 @@ class OwnProfileView:
         config.write_configuration()
 
     def on_add_recommended(self, *_args):
+        """By their cover, among the albums of your collection. Without any, the folder chooser."""
 
+        from pynicotine.gtkgui.sdalbumpicker import AlbumPicker  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.filechooser import FolderChooser  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
         from pynicotine.sdprofiletext import get_shared_folder_roots  # pylint: disable=import-outside-toplevel
+
+        application = self.users_view.window.application
+
+        if self.collection_page.items[ALBUMS] if self.collection_page.load_items() else self.is_reading_collection():
+            AlbumPicker(application, self, [path for path, _title in get_recommended()],
+                        self.on_recommended_picked).present()
+            return
 
         roots = get_shared_folder_roots()
         FolderChooser(
-            application=self.users_view.window.application,
+            application=application,
             title=_("Albums I recommend"),
             initial_folder=roots[0] if roots else None,
             callback=self.on_recommended_folder_selected
         ).present()
+
+    def on_recommended_picked(self, folder_paths):
+
+        if self.page_id == "edit":
+            # The button that opened it goes away when the page is made again
+            self.done_button.grab_focus()
+
+        save_settings(self, {"profile_recommended": folder_paths})
+        self.refresh()
 
     def on_remove_recommended(self, folder_path):
 

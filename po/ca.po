@@ -23895,3 +23895,16 @@ msgstr "Les llistes i les altres cançons, juntes"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "A «La teva col·lecció», la pestanya Cançons té totes dues coses. El que escoltes és un botó, a la dreta."
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommend a folder…"
+msgstr "Recomana una carpeta…"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+#, python-format
+msgid "%(num)s of %(total)s · take one out to add another"
+msgstr "%(num)s de %(total)s · treu-ne un per posar-n'hi un altre"
+
+#: pynicotine/gtkgui/sdalbumpicker.py
+msgid "Recommended"
+msgstr "Recomanat"

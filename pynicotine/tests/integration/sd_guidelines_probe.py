@@ -287,6 +287,23 @@ def main():
 
             return dialog
 
+        def create_album_picker(is_read=True):
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdalbumpicker import AlbumPicker
+            from pynicotine.sdcollectionitems import CollectionItem
+
+            profile = window.sd_users.own_profile
+            title = "A very long name of an album with the whole works"
+            albums = [CollectionItem((f"/none/{number}/1.flac",), f"/none/{number}", f"{title} {number}", "Someone",
+                                     False, 2000, "Jazz", number, False, "someone", "") for number in range(30)]
+            get_collection = profile.get_collection
+            profile.get_collection = lambda _on_read: {"items": (albums, []), "artists": {}, "song_titles": {}} \
+                if is_read else None
+            dialog = AlbumPicker(application, profile, [f"/none/{number}" for number in range(5)], print)
+            profile.get_collection = get_collection
+            return dialog
+
         def create_clean_tags():
 
             # pylint: disable=import-outside-toplevel
@@ -344,7 +361,8 @@ def main():
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
-                    ("clean-tags", create_clean_tags),
+                    ("clean-tags", create_clean_tags), ("album-picker", create_album_picker),
+                    ("album-picker-reading", lambda: create_album_picker(is_read=False)),
                     ("wish-edit", show_edit_wish),
                     ("picture", show_picture_editor), ("picture-empty", lambda: show_picture_editor(is_empty=True)),
                     ("entry", show_entry), ("entry-password", lambda: show_entry(visibility=False)),
