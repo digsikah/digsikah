@@ -460,6 +460,7 @@ class AlbumBlock(Gtk.Box):
             format_duration(duration) if duration else ""))))
         self.song_list = AlbumSongs(
             self.page.collection_page, self.album, songs, is_narrow=True, play=self.page.play_all)
+        add_css_class(self.song_list, "sd-beside-cover")
         self.song_list.set_hexpand(True)
         self.song_list.set_valign(Gtk.Align.START)
         self.song_list.connect("row-selected", self.page.on_album_song_selected)
