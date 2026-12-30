@@ -59,9 +59,11 @@ from pynicotine.gtkgui.widgets.sdcoverflight import Panel
 from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdglide import GlidingThumb
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
 from pynicotine.gtkgui.widgets.sdreorder import RowReorder
+from pynicotine.gtkgui.widgets.sdreorder import keep_scroll
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.sdwaveform import WaveformScale
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -963,7 +965,8 @@ class PlayerWindow(Window):
         file_path = self.next_files.get_string(old_position)
 
         if file_path and self.player.move_next(file_path, position):
-            self._select_song(file_path)
+            # It's already in sight
+            self.next_view.get_model().set_selected(position)
 
     def _select_song(self, file_path, has_focus=False):
 
@@ -971,7 +974,8 @@ class PlayerWindow(Window):
 
         if file_path in files:
             flags = Gtk.ListScrollFlags.SELECT | (Gtk.ListScrollFlags.FOCUS if has_focus else 0)
-            self.next_view.scroll_to(files.index(file_path), flags, None)
+            # A row that has just come has no place yet
+            after_layout(self.next_view, self.next_view.scroll_to, files.index(file_path), flags, None)
 
     def _on_list_key_pressed(self, _controller, keyval, _keycode, state):
         """Delete takes a song out, and Alt+↑ and Alt+↓ move it, as in a list of yours."""
@@ -986,7 +990,7 @@ class PlayerWindow(Window):
         step = {Gdk.KEY_Up: -1, Gdk.KEY_KP_Up: -1, Gdk.KEY_Down: 1, Gdk.KEY_KP_Down: 1}.get(keyval)
 
         if step is not None and modifiers == Gdk.ModifierType.ALT_MASK:
-            if self.player.move_next(file_path, position + step):
+            if keep_scroll(self.next_view, self.player.move_next, file_path, position + step):
                 self._select_song(file_path, has_focus=True)
 
             return True
@@ -1006,7 +1010,7 @@ class PlayerWindow(Window):
 
     def remove_song(self, file_path):
 
-        undo = self.player.take_out(file_path)
+        undo = keep_scroll(self.next_view, self.player.take_out, file_path)
 
         if undo is None:
             return
@@ -1069,7 +1073,7 @@ class PlayerWindow(Window):
         self._hide_note()
 
         if undo is not None:
-            undo()
+            keep_scroll(self.next_view, undo)
 
     @property
     def is_list(self):

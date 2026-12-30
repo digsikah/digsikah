@@ -43,6 +43,42 @@ class RowList(Gtk.ListBox):
             Gtk.ListBox.do_snapshot(self, snapshot)
 
 
+class RowView(Gtk.ListView):
+    """The same, in a list that only makes the rows in sight."""
+
+    __gtype_name__ = "DigsikahTestRowView"
+
+    def __init__(self, num_rows):
+
+        self.names = Gtk.StringList.new([str(number) for number in range(num_rows)])
+        factory = Gtk.SignalListItemFactory()
+        factory.connect("setup", self.on_setup)
+        factory.connect("bind", lambda _factory, item: item.get_child().set_label(item.get_item().get_string()))
+        super().__init__(model=Gtk.SingleSelection(model=self.names), factory=factory)
+        self.reorder = RowReorder(self, self.on_move)
+        self.painted_values = []
+
+    @staticmethod
+    def on_setup(_factory, item):
+        item.set_child(Gtk.Label(height_request=ROW_HEIGHT))
+        item.get_child().list_item = item
+
+    def on_move(self, index, goal_index):
+
+        names = [item.get_string() for item in self.names]
+        names.insert(goal_index, names.pop(index))
+        start, end = sorted((index, goal_index))
+        self.names.splice(start, end - start + 1, names[start:end + 1])
+        self.get_model().set_selected(goal_index)
+
+    def do_snapshot(self, snapshot):
+
+        self.painted_values.append(self.get_vadjustment().get_value())
+
+        if not self.reorder.paint(snapshot):
+            Gtk.ListView.do_snapshot(self, snapshot)
+
+
 class ReorderTest(TestCase):
     # pylint: disable=protected-access
 
@@ -132,3 +168,59 @@ class ReorderTest(TestCase):
         self.assertFalse(self.reorder.is_dragging)
         self.assertEqual(self.rows.moves, [])
         self.assertIsNone(self.reorder._keys)
+
+    def test_the_row_scrolls_the_list_and_not_the_pointer(self):
+
+        # Taken by its top, it reaches the bottom of the page while the pointer is still far from it
+        height = self.get_height()
+        adjustment = self.scrolled.get_vadjustment()
+        self.drag(height * 0.1, self.scrolled.get_height() - height)
+        self.wait_for(lambda: adjustment.get_value() > height)
+
+    def test_one_that_was_at_the_edge_only_scrolls_if_you_pull(self):
+
+        height = self.get_height()
+        adjustment = self.scrolled.get_vadjustment()
+        adjustment.set_value(height * 3.5)
+        self.wait_for(lambda: self.rows.reorder._to_page(0) < -height * 3)
+        start_y = height * 3.8
+        self.drag(start_y, 10)
+        self.wait_for(lambda: self.reorder._lift > 0.9)
+        self.assertEqual(adjustment.get_value(), height * 3.5)
+        gesture = Mock()
+        gesture.get_start_point.return_value = (True, 20, start_y)
+        self.reorder._on_drag_update(gesture, 0, -10)
+        self.wait_for(lambda: adjustment.get_value() < height * 2)
+
+    def test_the_view_stays_where_it_falls(self):
+
+        self.rows = RowView(60)
+        self.scrolled.set_child(self.rows)
+        self.reorder = self.rows.reorder
+        self.wait_for(lambda: len(self.reorder._get_rows()) > 3)
+        adjustment = self.scrolled.get_vadjustment()
+
+        for direction in (1, -1):
+            with self.subTest(direction=direction):
+                rows = []
+
+                def has_rows():
+                    adjustment.set_value(1010)
+                    rows[:] = [row for row in self.reorder._get_rows() if row[2] >= 0]
+                    return len(rows) > 4 and rows[0][0] > 15 and rows[0][2] < rows[0][3]
+
+                self.wait_for(has_rows)
+                index, _row, top, height = rows[1 if direction > 0 else 3]
+                name = self.rows.names.get_string(index)
+                self.drag(top + height / 2, height * 2 * direction)
+                self.wait_for(lambda index=index: self.reorder._goal_index == index + 2 * direction)
+                value = adjustment.get_value()
+                self.reorder._on_drag_end()
+                self.wait_for(lambda: not self.reorder.is_dragging)
+                self.rows.painted_values.clear()
+                self.rows.queue_draw()
+                self.wait_for(lambda: len(self.rows.painted_values) >= 1)
+                self.rows.queue_draw()
+                self.wait_for(lambda: len(self.rows.painted_values) >= 2)
+                self.assertEqual(self.rows.names.get_string(index + 2 * direction), name)
+                self.assertEqual(set(self.rows.painted_values), {value})
