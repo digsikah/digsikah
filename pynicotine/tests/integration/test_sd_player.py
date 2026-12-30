@@ -363,6 +363,25 @@ class PlayerTest(TestCase):
         player.on_next.assert_called_once()
         player.on_previous.assert_called_once()
 
+    def test_the_bar_of_windows(self):
+        """It goes where the bar of the player would, and never out of the song."""
+
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.on_seek, player._set_position = Mock(return_value=False), Mock()
+        player._duration, player.is_failed = 200, False
+
+        player.file_path = None
+        player.on_media_seek(90)
+        player.on_seek.assert_not_called()
+
+        player.file_path = "1.flac"
+
+        for asked, wanted in ((90, 90), (500, 200), (-3, 0)):
+            player.on_media_seek(asked)
+            player.on_seek.assert_called_with(None, None, wanted)
+
     def test_the_line_under_the_title_repeats_no_name(self):
         """Artist and album, without the format. The album only when it says something new, also in the window."""
 

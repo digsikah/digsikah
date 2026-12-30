@@ -420,6 +420,7 @@ class Config:
                 "player_on_top": False,  # Its window, over the ones of other programs
                 "player_window_position": [],  # Where you left it: x and y, in pixels of the screen
                 "player_time_left": False,  # The number on the right: the whole length or, clicked, the time left
+                "start_menu_added": False,  # The portable version, by itself (sdstartmenu.py)
                 # What Open file does with a song: "ask" the first time, "player" or "system"
                 "player_open": "ask",
                 "whats_new_enabled": True,

@@ -36,25 +36,25 @@ def is_available():
     return sys.platform == "win32" and bool(getattr(sys, "frozen", False))
 
 
-def get_icon_path():
-    """Windows doesn't recolour these icons: white on the dark taskbar, black on the light one."""
+def is_taskbar_light():
 
     import winreg  # pylint: disable=import-outside-toplevel,import-error
-
-    is_light = False
 
     try:
         with winreg.OpenKey(
                 winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
-            is_light = bool(winreg.QueryValueEx(key, "SystemUsesLightTheme")[0])
+            return bool(winreg.QueryValueEx(key, "SystemUsesLightTheme")[0])
 
     except OSError:
-        pass
-
-    return os.path.join(ICONS_PATH, "quit-black.ico" if is_light else "quit-white.ico")
+        return False
 
 
-class _Com:
+def get_icon_path():
+    """Windows doesn't recolour these icons: white on the dark taskbar, black on the light one."""
+    return os.path.join(ICONS_PATH, "quit-black.ico" if is_taskbar_light() else "quit-white.ico")
+
+
+class Com:
     """The few calls to Windows' COM objects needed here. Everything opened is released at the end."""
 
     def __init__(self):
@@ -130,7 +130,7 @@ class _Com:
         self._objects.clear()
 
 
-def _create_link(com, title, program, arguments, icon_path):
+def create_link(com, title, program, arguments, icon_path):
 
     ctypes = com.ctypes
     link = com.create(CLSID_SHELL_LINK, IID_SHELL_LINK)
@@ -152,7 +152,7 @@ def _create_link(com, title, program, arguments, icon_path):
 def set_tasks(tasks):
     """tasks: (title, program, arguments, icon path) of each entry. Raises OSError if Windows says no."""
 
-    com = _Com()
+    com = Com()
     ctypes = com.ctypes
 
     try:
@@ -163,7 +163,7 @@ def set_tasks(tasks):
         collection = com.create(CLSID_OBJECT_COLLECTION, IID_OBJECT_COLLECTION)
 
         for task in tasks:
-            com.call(collection, COLLECTION_ADD, _create_link(com, *task), argtypes=(ctypes.c_void_p,))
+            com.call(collection, COLLECTION_ADD, create_link(com, *task), argtypes=(ctypes.c_void_p,))
 
         com.call(
             destinations, LIST_ADD_TASKS, com.get_object(collection, QUERY_INTERFACE, IID_OBJECT_ARRAY),
@@ -176,7 +176,7 @@ def set_tasks(tasks):
 
 def delete_tasks():
 
-    com = _Com()
+    com = Com()
 
     try:
         com.call(com.create(CLSID_DESTINATION_LIST, IID_DESTINATION_LIST), LIST_DELETE, None,

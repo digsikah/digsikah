@@ -26,6 +26,7 @@ from gi.repository import Gtk
 from pynicotine import sdaudio
 from pynicotine import sdequalizer
 from pynicotine import sdmediakeys
+from pynicotine import sdstartmenu
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import get_database
@@ -46,6 +47,7 @@ from pynicotine.sdsleep import OFF
 from pynicotine.sdsleep import SleepTimer
 from pynicotine.sdsleep import SONG
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
+from pynicotine.gtkgui.widgets.theme import add_colors_listener
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -336,6 +338,7 @@ class MiniPlayer:
     taken_out = ()  # those you took out of the queue: similar music doesn't bring them back
     added = ()  # the ones you put next that haven't come yet
     media_keys = None
+    taskbar = None
 
     def __init__(self, window, status_bar):
 
@@ -352,6 +355,7 @@ class MiniPlayer:
         self._num_skipped = 0     # in a row
         self.covers = None
         self._cover_data = None   # of the song, as PNG, for the controls of Windows
+        self._cover_texture = None  # the same one, for the taskbar
         self._are_keys_tried = False
         self.window_view = None   # the player in its window, made the first time
         self.listening = Listening(get_database)
@@ -592,8 +596,11 @@ class MiniPlayer:
 
         self._start_media_keys()
 
+        if self.media_keys is not None:
+            self.media_keys.forget_position()
+
         if file_path != self.file_path:
-            self._cover_data = None
+            self._cover_data = self._cover_texture = None
 
         self.file_path = file_path
         self._step = step
@@ -672,9 +679,12 @@ class MiniPlayer:
             else:
                 cover.clear()
 
+            self._cover_texture = textures[0] if textures else None
+
             if self.media_keys is not None:
                 self._cover_data = textures[0].save_to_png_bytes().get_data() if textures else None
-                self._update_media_keys()
+
+            self._update_media_keys()
 
         self.covers.get(file_path, song, on_read)
 
@@ -700,6 +710,7 @@ class MiniPlayer:
     def update_heart(self):
         if self.file_path is not None and self.heart.get_visible():
             self.heart.set_on(self._get_lists().lists.is_favorite(self.file_path))
+            self._update_taskbar()
 
     def on_heart_clicked(self):
         self._get_lists().toggle_favorite(self.file_path, self.info)
@@ -717,14 +728,62 @@ class MiniPlayer:
         if sys.platform != "win32":
             return
 
+        # Windows takes the name and the icon of the program from there
+        sdstartmenu.update()
         surface = self.window.get_surface()
 
         # The key is told from a thread of Windows
         self.media_keys = sdmediakeys.create_media_keys(
             surface.get_handle() if surface is not None else None,
-            lambda button: GLib.idle_add(self.on_media_key, button))
+            lambda button: GLib.idle_add(self.on_media_key, button),
+            lambda position: GLib.idle_add(self.on_media_seek, position))
+
+        # pylint: disable-next=import-outside-toplevel
+        from pynicotine.gtkgui.sdtaskbar import create_taskbar_player
+
+        self.taskbar = create_taskbar_player(
+            self.window, lambda button: GLib.idle_add(self.on_taskbar_button, button))
+
+        if self.taskbar is not None:
+            add_colors_listener(self._update_taskbar)
+
+    def _update_taskbar(self):
+
+        if self.taskbar is None:
+            return
+
+        try:
+            if self.file_path is None:
+                self.taskbar.hide()
+                return
+
+            self.taskbar.show(
+                self.info.title, self.info.artist, self._cover_texture, is_playing=self.is_playing,
+                has_next=self._get_file(1) is not None, is_failed=self.is_failed,
+                is_favorite=self._get_lists().lists.is_favorite(self.file_path) if self.is_in_collection() else None)
+
+        except Exception as error:  # pylint: disable=broad-except
+            log.add_debug("Player in the taskbar: %s", error)
+
+    def on_taskbar_button(self, button):
+
+        from pynicotine.gtkgui import sdtaskbar  # pylint: disable=import-outside-toplevel
+
+        if button == sdtaskbar.HEART:
+            if self.is_in_collection():
+                self.on_heart_clicked()
+
+            return GLib.SOURCE_REMOVE
+
+        return self.on_media_key({
+            sdtaskbar.PREVIOUS: "previous",
+            sdtaskbar.TOGGLE: "pause" if self.is_playing else "play",
+            sdtaskbar.NEXT: "next"
+        }[button])
 
     def _update_media_keys(self):
+
+        self._update_taskbar()
 
         if self.media_keys is None:
             return
@@ -739,6 +798,23 @@ class MiniPlayer:
 
         except OSError as error:
             log.add_debug("Player: media keys: %s", error)
+
+    def _show_media_position(self, position, duration, is_playing):
+
+        if self.media_keys is None:
+            return
+
+        try:
+            self.media_keys.show_position(position, duration, is_playing)
+
+        except OSError as error:
+            log.add_debug("Player: media keys: %s", error)
+
+    def on_media_seek(self, position):
+        """The bar of Windows was moved."""
+
+        self._seek_to(position)
+        return GLib.SOURCE_REMOVE
 
     def on_media_key(self, button):
 
@@ -1359,6 +1435,10 @@ class MiniPlayer:
             self.media_keys.close()
             self.media_keys = None
 
+        if self.taskbar is not None:
+            self.taskbar.destroy()
+            self.taskbar = None
+
         if self.window_view is not None:
             self.window_view.destroy()
             self.window_view = None
@@ -1464,6 +1544,8 @@ class MiniPlayer:
             self._set_position(position or 0, duration,
                                is_running=state == sdaudio.PLAYING and bool(position) and not is_held)
 
+        self._show_media_position(position or 0, duration or 0, state == sdaudio.PLAYING)
+
         # The tags can be wrong by a little: never past the end
         self.position_label.set_text(format_time(min(position, duration) if position and duration else position))
         return True
@@ -1547,8 +1629,12 @@ class MiniPlayer:
     def skip(self, seconds):
         """Forward or back from where the song is."""
 
-        if self._duration and not self.is_failed:
-            value = max(0, min(self.position_scale.get_value() + seconds, self._duration))
+        self._seek_to(self.position_scale.get_value() + seconds)
+
+    def _seek_to(self, position):
+
+        if self.file_path is not None and self._duration and not self.is_failed:
+            value = max(0, min(position, self._duration))
 
             if not self.on_seek(None, None, value):
                 self._set_position(value, self._duration)
