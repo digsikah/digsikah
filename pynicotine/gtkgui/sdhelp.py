@@ -286,8 +286,8 @@ def get_topics():
              (_("Your music as covers"),
               _("“Your collection” shows your albums, your artists and your other songs. Its search finds all of them "
                 "at once, and also the songs inside the albums. It's a place to look and listen: the files are managed "
-                "in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with "
-                "“Show collection”.")),
+                "in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, "
+                "with a click on its title.")),
              (_("Your favorite songs"),
               _("Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than "
                 "one album has them on their page too. Only you can see them.")),

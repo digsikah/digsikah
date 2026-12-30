@@ -107,6 +107,7 @@ from pynicotine.gtkgui.sdprofileedit import remove_cover_button
 from pynicotine.gtkgui.sdprofileedit import save_settings
 from pynicotine.gtkgui.sdprofileheader import PICTURE_SIZE
 from pynicotine.gtkgui.sdprofileheader import create_likes
+from pynicotine.gtkgui.sdprofileheader import create_name_label
 from pynicotine.gtkgui.sdprofileheader import create_profile_header
 from pynicotine.gtkgui.sdstatspage import AlbumCell
 from pynicotine.gtkgui.sdstatspage import AlbumItem
@@ -2011,8 +2012,7 @@ class OwnProfileView:
         lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(lines, "sd-profile-lines")
         name_row = Gtk.Box(spacing=8)
-        name_label = full_text_when_cut(new_label(username, css_classes=("sd-user-card-name",)))
-        name_row.append(name_label)
+        name_row.append(create_name_label(username))
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
         status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
         dot = Gtk.Box(valign=Gtk.Align.CENTER, tooltip_text=status_text)
@@ -2404,15 +2404,10 @@ class OwnProfileView:
         statistics = self.source.get_statistics("up")
         uploads = statistics.transfers
 
-        if self.page_id == "edit":
-            # As your collection: nothing to edit and nowhere to go
-            control = None
-        else:
-            control = Gtk.Button(label=_("Show statistics"))
-            # The page says the same as the box: everything
-            control.connect("clicked", lambda *_args: self._open_statistics(period="all"))
-
-        box = self._create_summary_box(_("Your statistics"), _("Since the first day") if uploads else "", control)
+        # The page says the same as the box: everything. In "Edit profile", as your collection: nowhere to go
+        box = self._create_summary_box(
+            _("Your statistics"), _("Since the first day") if uploads else "", _("Show statistics"),
+            None if self.page_id == "edit" else lambda: self._open_statistics(period="all"))
         add_css_class(box, "sd-glimpse-box")
 
         if uploads:
@@ -2454,18 +2449,38 @@ class OwnProfileView:
 
     # Your music #
 
-    def _create_summary_box(self, title, numbers, control):
-        """The boxes on the right, with the same header: the title, how much there is and, at the right, the button of
-        the whole page or, in "Edit profile", who sees it."""
+    def _create_summary_box(self, title, numbers, tooltip, on_click):
+        """The boxes on the right, with the same header: the title and how much there is. The title, with its "›", opens
+        the whole page (on_click, None if it can't be opened now)."""
 
-        box = self.create_dash_box(title, () if control is None else (control,))
+        box = self.create_dash_box(title)
         header = box.get_first_child()
-        header.get_first_child().set_ellipsize(Pango.EllipsizeMode.NONE)
+        title_label = header.get_first_child()
+        title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
 
         if numbers:
             self.add_header_note(header, numbers)
 
+        if on_click is not None:
+            title_label.set_hexpand(False)
+            header.remove(title_label)
+            header.prepend(self._create_title_button(title_label, tooltip, on_click))
+
         return box
+
+    @staticmethod
+    def _create_title_button(title_label, tooltip, on_click):
+        """"Your collection ›": a title that opens its page. The "›" is always there: with the pointer elsewhere, it's
+        what says that it can be clicked."""
+
+        content = Gtk.Box(spacing=8)
+        content.append(title_label)
+        content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER))
+        button = Gtk.Button(child=content, tooltip_text=tooltip, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-title-button")
+        button.connect("clicked", lambda *_args: on_click())
+        return button
 
     def build_recommended(self):
         """The albums you recommend, small and in one line: they're for the others, that see them large. Their name is
@@ -2527,17 +2542,15 @@ class OwnProfileView:
         """Your collection: how large it is, the last albums you added and the formats."""
 
         has_music = summary is not None and summary["files"]
-        control = None
+        on_click = None
 
-        if self.page_id == "edit":
-            # Nothing here is edited, and nothing leads away while you edit
-            control = None
-        elif has_music or collection_pending():
-            control = Gtk.Button(label=_("Show collection"))
-            control.connect("clicked", lambda *_args: self.show("collection"))
+        # In "Edit profile", nothing here is edited, and nothing leads away
+        if self.page_id != "edit" and (has_music or collection_pending()):
+            on_click = partial(self.show, "collection")
 
         box = self._create_summary_box(
-            _("Your collection"), self._get_collection_numbers(summary) if has_music else "", control)
+            _("Your collection"), self._get_collection_numbers(summary) if has_music else "", _("Show collection"),
+            on_click)
         box.set_vexpand(True)
 
         if not has_music:
@@ -2883,6 +2896,7 @@ class OwnProfileView:
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.COVER)
             picture.sd_key = (picture_path, os.path.getmtime(picture_path))
+            picture.sd_source = picture_path
             add_css_class(picture, "sd-profile-picture")
 
         return self.users_view.person_profile.build_preview(

@@ -207,6 +207,9 @@ class ProfileTest(TestCase):
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])
 
+    def test_titles_open_their_page(self):
+        self.assertEqual(self.results["titles"], ["collection", "stats", 0])
+
     def test_band_ends_where_the_covers_start(self):
         """The two of them on one line, with and without albums that you recommend."""
 

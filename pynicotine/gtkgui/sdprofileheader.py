@@ -1,12 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The top of your profile: a band made of your picture, very blurred, the picture over its edge and your name beside."""
+"""The top of a profile, yours or someone else's: a band made of the picture, very blurred, the picture over its edge
+and the name beside. And the artists, as chips with their picture."""
 
 import os
 
 from gi.repository import Gdk
 from gi.repository import GdkPixbuf
+from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 
@@ -16,13 +18,16 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdfilllines import fill_lines
 
 PICTURE_SIZE = 112
+NAME_WIDTH = 144         # with the dot after it, up to the margin of the card
 BAND_COLUMNS = 40        # the band is kept this small: blurred, the screen makes it larger without a difference
 BAND_ROWS = 11           # 320 × 85
 BLUR_RADIUS = 3
 BLUR_PASSES = 3          # three averages in a row look as a Gaussian blur
 CHIP_GAP = 8             # of create_wrap_box(), in px of the screen
 
-_band = {"key": None, "texture": None}
+MAX_BANDS = 12           # yours and those of the last people you looked at, of 1 kB each
+
+_bands = {}
 
 
 def _blur_line(values):
@@ -44,9 +49,13 @@ def _blur(rows):
     return rows
 
 
-def _create_band_texture(path):
+def _create_band_texture(source):
 
-    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, BAND_COLUMNS, -1, True)
+    if isinstance(source, bytes):
+        stream = Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(source))
+        pixbuf = GdkPixbuf.Pixbuf.new_from_stream_at_scale(stream, BAND_COLUMNS, -1, True, None)
+    else:
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(source, BAND_COLUMNS, -1, True)
 
     if pixbuf.get_height() < BAND_ROWS:
         # Very wide: stretched, which isn't noticed once it's blurred
@@ -64,27 +73,34 @@ def _create_band_texture(path):
         BAND_COLUMNS, BAND_ROWS, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(data), BAND_COLUMNS * 3)
 
 
-def get_band_texture(path):
-    """The blurred band of a picture, made once and again only when the picture changes. None if it can't be read."""
+def get_band_texture(source):
+    """The blurred band of a picture (its path or its bytes), made once and again only when the picture changes. None if
+    it can't be read."""
 
     try:
-        status = os.stat(path)
-        key = (path, status.st_mtime, status.st_size)
+        if isinstance(source, bytes):
+            key = (len(source), hash(source))
+        else:
+            status = os.stat(source)
+            key = (source, status.st_mtime, status.st_size)
 
-        if key != _band["key"]:
-            _band["texture"] = _create_band_texture(path)
-            _band["key"] = key
+        texture = _bands.pop(key, None) or _create_band_texture(source)
 
     except (OSError, GLib.Error):
         return None
 
-    return _band["texture"]
+    _bands[key] = texture
+
+    while len(_bands) > MAX_BANDS:
+        del _bands[next(iter(_bands))]
+
+    return texture
 
 
-def _create_band(picture_path, username):
+def _create_band(picture_source, username):
     """Without a picture, in the colour of your initial."""
 
-    texture = get_band_texture(picture_path) if picture_path else None
+    texture = get_band_texture(picture_source) if picture_source else None
     # The picture goes over a box: as the child, the band would be as tall as its proportions
     band = Gtk.Overlay(child=Gtk.Box(), overflow=Gtk.Overflow.HIDDEN)
     add_css_class(band, "sd-profile-band")
@@ -100,11 +116,26 @@ def _create_band(picture_path, username):
     return band
 
 
-def create_profile_header(picture, picture_path, username, texts):
-    """picture: the circle, of PICTURE_SIZE. texts: the box with the name and what goes under it."""
+def create_name_label(username):
+    """A long name goes a step down in size before being cut: beside the picture there's room for a dozen letters."""
+
+    from pynicotine.gtkgui.sdcommon import new_label  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+    label = full_text_when_cut(new_label(username, css_classes=("sd-user-card-name", "sd-profile-name")))
+
+    if label.measure(Gtk.Orientation.HORIZONTAL, -1)[1] > NAME_WIDTH * get_ui_scale():
+        add_css_class(label, "sd-long-name")
+
+    return label
+
+
+def create_profile_header(picture, picture_source, username, texts):
+    """picture: the circle, of PICTURE_SIZE. picture_source: its path or its bytes, or nothing. texts: the box with
+    the name and what goes under it."""
 
     column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    column.append(_create_band(picture_path, username))
+    column.append(_create_band(picture_source, username))
     add_css_class(texts, "sd-profile-names")
     column.append(texts)
 
@@ -118,8 +149,9 @@ def create_profile_header(picture, picture_path, username, texts):
     return header
 
 
-def _create_like(name, covers):
-    """An artist with their picture, when they have one, or a genre."""
+def _create_chip(name, covers, has_initial=False):
+    """An artist with their picture, when they have one, or a genre. has_initial: it's an artist for sure, and without a
+    picture there's their initial."""
 
     from pynicotine.gtkgui.sdartistcell import ArtistCircle  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.sdcommon import new_label  # pylint: disable=import-outside-toplevel
@@ -128,7 +160,7 @@ def _create_like(name, covers):
     chip = Gtk.Box(spacing=6, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
     add_css_class(chip, "sd-profile-like")
 
-    if ArtistPicture(name).get_source_path() is not None:
+    if has_initial or ArtistPicture(name).get_source_path() is not None:
         circle = ArtistCircle(24)
         circle.show_artist(name, covers)
         chip.append(circle)
@@ -138,12 +170,9 @@ def _create_like(name, covers):
     return chip
 
 
-def create_likes(keys, covers, width, sorted_keys=(), on_remove=None):
-    """Your Likes one after the other, in the order that fills the lines (width: of a line, in px of the screen), and
-    that order. While you edit they don't change places: those in sorted_keys go first, and each has its ✕."""
+def _create_chip_box():
 
     from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
-    from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
 
     box = create_wrap_box()
 
@@ -151,15 +180,50 @@ def create_likes(keys, covers, width, sorted_keys=(), on_remove=None):
         # They wrap at the width of the card, instead of widening it
         box.set_natural_line_length(200)
 
-    likes = {key: _create_like(get_like_name(key), covers) for key in keys}
+    return box
+
+
+def _get_filling_order(chips, width):
+    widths = [min(chip.measure(Gtk.Orientation.HORIZONTAL, -1)[1], width) for chip in chips]
+    return fill_lines(widths, width, CHIP_GAP)
+
+
+def create_artist_chips(names, covers, width, has_initials=False, on_click=None, tooltip=None):
+    """The artists of someone else, in the order that fills the lines (width: of a line, in px of the screen). A click
+    runs on_click(button, name)."""
+
+    box = _create_chip_box()
+    chips = [_create_chip(name, covers, has_initials) for name in names]
+
+    for index in _get_filling_order(chips, width):
+        chip = chips[index]
+
+        if on_click is not None:
+            button = Gtk.Button(child=chip, tooltip_text=tooltip, valign=Gtk.Align.CENTER)
+            add_css_class(button, "sd-profile-like-button")
+            button.connect("clicked", on_click, names[index])
+            chip = button
+
+        box.append(chip)
+
+    return box
+
+
+def create_likes(keys, covers, width, sorted_keys=(), on_remove=None):
+    """Your Likes one after the other, in the order that fills the lines (width: of a line, in px of the screen), and
+    that order. While you edit they don't change places: those in sorted_keys go first, and each has its ✕."""
+
+    from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
+
+    box = _create_chip_box()
+    likes = {key: _create_chip(get_like_name(key), covers) for key in keys}
 
     if sorted_keys:
         order = [key for key in sorted_keys if key in likes]
         order += [key for key in likes if key not in order]
     else:
         keys = list(likes)
-        widths = [min(like.measure(Gtk.Orientation.HORIZONTAL, -1)[1], width) for like in likes.values()]
-        order = [keys[index] for index in fill_lines(widths, width, CHIP_GAP)]
+        order = [keys[index] for index in _get_filling_order(list(likes.values()), width)]
 
     for key in order:
         if on_remove is not None:

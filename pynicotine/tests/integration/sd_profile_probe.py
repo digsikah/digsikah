@@ -230,7 +230,7 @@ def main():
             # The box of the profile that leads to Statistics, and back
             own.show("profile")
             box = own.profile_box.get_last_child().get_last_child()
-            box.get_first_child().get_last_child().emit("clicked")
+            box.get_first_child().get_first_child().emit("clicked")
             results["statistics_link"] = [own.page_id]
             own.go_back()
             results["statistics_link"].append(own.page_id)
@@ -249,6 +249,7 @@ def main():
             check_recommended()
             check_editing(own, wait)
             check_band(own, wait)
+            check_titles(own, wait)
             finish()
 
         def check_collection_page(own, wait):
@@ -387,6 +388,28 @@ def main():
                         band_bounds.get_y() + band_bounds.get_height() - cover_bounds.get_y())])
 
             options["profile_recommended"] = recommended
+
+        def check_titles(own, wait):
+            """The titles of the boxes on the right open their page, but not while you edit."""
+
+            def get_titles():
+                return [widget for widget in walk(own.profile_box) if widget.has_css_class("sd-title-button")]
+
+            results["titles"] = []
+
+            with patch("pynicotine.gtkgui.sdprofile.collection_pending", return_value=True):
+                for index in range(2):
+                    own.show("profile")
+                    own.refresh()
+                    wait(200)
+                    get_titles()[index].emit("clicked")
+                    results["titles"].append(own.page_id)
+
+                own.show("edit")
+                wait(200)
+                results["titles"].append(len(get_titles()))
+
+            own.show("profile")
 
         def check_likes(own):
             """Likes shows them all, and says what goes there when there are none."""

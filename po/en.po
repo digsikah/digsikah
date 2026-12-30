@@ -6701,7 +6701,7 @@ msgid "Connect to see their profile."
 msgstr ""
 
 #: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They're offline. You'll see their profile when they connect."
+msgid "You'll see their profile when they connect."
 msgstr ""
 
 #: pynicotine/gtkgui/sdpersonprofile.py:286
@@ -17282,7 +17282,7 @@ msgid "Your music as covers"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py

@@ -6923,8 +6923,8 @@ msgid "Connect to see their profile."
 msgstr "Connecta't per veure el seu perfil."
 
 #: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They're offline. You'll see their profile when they connect."
-msgstr "Està desconnectat. Veuràs el seu perfil quan es connecti."
+msgid "You'll see their profile when they connect."
+msgstr "Veuràs el seu perfil quan es connecti."
 
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
@@ -21402,8 +21402,8 @@ msgid "Your music as covers"
 msgstr "La teva música en caràtules"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "«La teva col·lecció» ensenya els teus àlbums, els teus artistes i les altres cançons. La cerca ho troba tot alhora, també les cançons de dins dels àlbums. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides. Pots amagar-ne la pestanya a Configuració › Aspecte i obrir-la des del teu perfil, amb «Mostra la col·lecció»."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
+msgstr "«La teva col·lecció» ensenya els teus àlbums, els teus artistes i les altres cançons. La cerca ho troba tot alhora, també les cançons de dins dels àlbums. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides. Pots amagar-ne la pestanya a Configuració › Aspecte i obrir-la des del teu perfil, amb un clic al seu títol."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"

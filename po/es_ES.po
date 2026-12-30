@@ -6941,8 +6941,8 @@ msgid "Connect to see their profile."
 msgstr "Conéctate para ver su perfil."
 
 #: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They're offline. You'll see their profile when they connect."
-msgstr "Está desconectado. Verás su perfil cuando se conecte."
+msgid "You'll see their profile when they connect."
+msgstr "Verás su perfil cuando se conecte."
 
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
@@ -21732,8 +21732,8 @@ msgid "Your music as covers"
 msgstr "Tu música en carátulas"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "«Tu colección» muestra tus álbumes, tus artistas y tus otras canciones. La búsqueda lo encuentra todo a la vez, también las canciones de dentro de los álbumes. Es un espacio para mirar y escuchar: los archivos se gestionan en Carpetas compartidas. Puedes ocultar su pestaña en Configuración › Aspecto y abrirla desde tu perfil, con «Mostrar la colección»."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with a click on its title."
+msgstr "«Tu colección» muestra tus álbumes, tus artistas y tus otras canciones. La búsqueda lo encuentra todo a la vez, también las canciones de dentro de los álbumes. Es un espacio para mirar y escuchar: los archivos se gestionan en Carpetas compartidas. Puedes ocultar su pestaña en Configuración › Aspecto y abrirla desde tu perfil, con un clic en su título."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
