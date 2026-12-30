@@ -7,6 +7,7 @@ python3 sd_search_tabs_probe.py out.json [args]."""
 
 import json
 import os
+import random
 import sys
 import time
 import traceback
@@ -373,6 +374,53 @@ def main():
             yield
 
         results["in time"]["late"] = [page.num_results_visible, len(page.sd_held_rows) > 0]
+        page.on_close()
+
+        # Many people answer in a couple of seconds, with better results each time: where the rows on screen begin, in
+        # every frame
+        core.search.do_search("many people", "global")
+        page = get_page()
+        page.HOLD_AFTER_SECONDS = 60
+        tops = []
+
+        def note_top(*_args):
+
+            view = page.tree_view
+            places = []
+
+            for row in view.iterators.values():
+                cell = next((cell for cell in row.cells if cell.widget is not None and cell.widget.get_mapped()), None)
+
+                if cell is not None:
+                    place = cell.widget.compute_bounds(view.widget)[1].get_y()
+
+                    if -5 < place < view.widget.get_height():
+                        places.append(place)
+
+            if page.num_results_visible:
+                tops.append(min(places, default=None))
+
+        handler_id = clock.connect("after-paint", note_top)
+        chance = random.Random(7)
+
+        for number in range(300):
+            album = chance.randrange(12)
+            events.emit("file-search-response", types.SimpleNamespace(
+                username=f"person{number}", token=page.token, slot_available=number % 3 != 2,
+                upload_speed=chance.randrange(100000, 900000), num_queued_uploads=number % 50, private_files=[],
+                addr=types.SimpleNamespace(ip="1.2.3.4"), unknown=None, public_files=[
+                    SharedFile(1, f"@@m\\many people\\Album {album}\\{track:02d} many people.flac", 9000000 + track, None,
+                               FileAttributes(length=200, sample_rate=44100, bit_depth=16))
+                    for track in range(chance.choice([1, 1, 2, 3, 8 + album % 7]))]))
+
+            if number % 15 == 14:
+                yield
+
+        while searches.sd_responses_source_id is not None:
+            yield
+
+        clock.disconnect(handler_id)
+        results["tops"] = tops
         page.on_close()
 
         # As on Windows while "Searching…" pulses: there is always something to draw, and nothing is ever idle

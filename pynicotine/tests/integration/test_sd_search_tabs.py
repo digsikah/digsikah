@@ -136,6 +136,14 @@ class SearchTabsTest(TestCase):
         self.assertTrue(in_steps["unique ids"])
         self.assertEqual(in_steps["closed"], [0, True])
 
+    def test_rows_never_vanish_while_more_arrive(self):
+        """For a moment the list was drawn with a gap on top, or nothing at all, and then the rows came back."""
+
+        tops = self.results["tops"]
+        self.assertGreater(len(tops), 20)
+        self.assertNotIn(None, tops)
+        self.assertLess(max(tops) - min(tops), 10)
+
     def test_only_late_results_wait(self):
         """Those that came in time and are still in the queue go in the list, not behind "Show new results"."""
 

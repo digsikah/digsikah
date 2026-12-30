@@ -185,36 +185,6 @@ class ManyChangesTest(TestCase):
         self.assertEqual(len(shown), 299)
         self.assertEqual(shown[0], "faster")
 
-    def test_the_first_row_is_at_the_top_in_every_frame(self):
-        """GTK went on from the row that was first before, and for a moment the list had a gap on top, or nothing."""
-
-        tops = []
-
-        def note_top(*_args):
-
-            row = self.view.view_model.get_item(0).get_item()
-            tops.append(next(
-                (cell.widget.compute_bounds(self.view.widget)[1].get_y() for cell in row.cells
-                 if cell.widget is not None and cell.widget.get_mapped()), None))
-
-        clock = self.window.get_frame_clock()
-        handler_id = clock.connect("after-paint", note_top)
-        self.addCleanup(clock.disconnect, handler_id)
-
-        for first in range(-100, -1100, -100):
-            # Above all the others
-            self.view.expect_new_rows(1000)
-
-            for number in range(first, first + 100):
-                self.view.add_row([f"!{number + 5000:05d}", f"!{number:05d}"], select_row=False)
-
-            self.view.show_new_rows()
-            self.settle(0.1)
-
-        self.assertGreater(len(tops), 5)
-        self.assertNotIn(None, tops)
-        self.assertLess(max(tops) - min(tops), 5)
-
     def test_only_sorted_again_when_its_place_changes(self):
 
         places = {}
