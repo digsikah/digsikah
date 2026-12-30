@@ -18,8 +18,10 @@ from pynicotine.events import events
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.sdactivity import is_do_not_disturb
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -76,6 +78,12 @@ def get_refused_songs(username, timestamp):
 # How long the bell swings (the CSS animation sd-bell-ring lasts the same)
 RING_MS = 600
 
+# The rows made before the panel shows, more than fit in it. The rest come a few at a time, without holding it up
+NUM_FIRST_ROWS = 20
+NUM_NEXT_ROWS = 4
+
+MARK_SEEN_DELAY = 400  # ms, a little more than a group takes to open
+
 
 class ActivityBell:
     """A bell with a dot when something came since you last opened it, and the list of the last 30 days."""
@@ -105,6 +113,7 @@ class ActivityBell:
         self.window = window
         self.update_timer_id = None
         self.expanded_groups = set()
+        self.fill_id = None
 
         self.dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
         add_css_class(self.dot, "sd-bell-dot")
@@ -126,6 +135,9 @@ class ActivityBell:
         self.button = Gtk.MenuButton(child=animated_icon(overlay, "sd-anim-bell"), tooltip_text=_("Activity"),
                                      popover=self.popover)
         add_css_class(self.button, "sd-icon-button")
+
+        # Filled before it shows, so it comes out at its size
+        self.button.set_create_popup_func(lambda *_args: self.populate())
 
         # The bell swings once, less each time, when the pointer comes in (not while it stays). Only the bell moves; the
         # dot of new things stays in its corner, like WinUI's InfoBadge
@@ -170,7 +182,7 @@ class ActivityBell:
         for event_name, callback in (
             ("access-request-added", self.on_activity_changed),
             ("souldigger-activity-added", self.on_activity_changed),
-            ("souldigger-activity-seen", self.on_activity_changed),
+            ("souldigger-activity-seen", self.on_activity_seen),
             ("start", self.on_activity_changed)
         ):
             events.connect(event_name, callback)
@@ -194,9 +206,34 @@ class ActivityBell:
         if self.update_timer_id is None:
             self.update_timer_id = GLib.timeout_add(200, self.update)
 
-    def update(self):
+    def on_activity_seen(self, *_args):
+        """What was read loses its dot, and nothing else moves: a group you've just clicked is opening."""
+
+        if core.activity is not None:
+            seen_ids = {item["id"] for item in core.activity.get_items() if item["seen"]}
+            has_unseen = False
+
+            for button in self._get_item_buttons(self.list_box):
+                is_seen = seen_ids.issuperset(button.sd_item_ids)
+                has_unseen = has_unseen or not is_seen
+                self._set_dot(button, is_seen)
+
+            self.read_button.set_sensitive(has_unseen)
+
+        self.update_button()
+
+    def update(self, *_args):
 
         self.update_timer_id = None
+        self.update_button()
+
+        if self.popover.get_visible():
+            self.populate()
+
+        return False
+
+    def update_button(self):
+
         is_open = self.popover.get_visible()
 
         if is_open and core.activity is not None:
@@ -219,11 +256,6 @@ class ActivityBell:
         if self.dnd_button.get_active() != is_dnd:
             self.dnd_button.set_active(is_dnd)
 
-        if is_open:
-            self.populate()
-
-        return False
-
     def on_dnd_toggled(self, *_args):
 
         is_dnd = self.dnd_button.get_active()
@@ -244,182 +276,348 @@ class ActivityBell:
     def on_popover_visible(self, *_args):
 
         if self.popover.get_visible():
-            self.update()
+            self.update_button()
 
     def on_mark_all_read(self, *_args):
         core.activity.mark_all_seen()
 
     def populate(self):
+        """The rows that are already there stay, with what changed in them: made again, a group that was opening
+        closed and opened at once, and the list lost its place and the row under the pointer."""
 
-        while (child := self.list_box.get_first_child()) is not None:
-            self.list_box.remove(child)
+        if self.fill_id is not None:
+            GLib.source_remove(self.fill_id)
+            self.fill_id = None
 
         items = core.activity.get_items() if core.activity is not None else []
         self.read_button.set_sensitive(any(not item["seen"] for item in items))
         self.read_button.set_visible(bool(items))
 
-        if not items:
-            # From the left and only as tall as its text, as Wishes without wishes. Without an icon: the button that
-            # opens it, right above, already is the bell
-            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=12, margin_end=12,
-                            margin_top=12, margin_bottom=8)
-            empty.append(new_label(_("Nothing new"), css_classes=("sd-body-strong",)))
-            empty_text = new_label(_("Requests, found wishes, finished albums and messages from while you were "
-                                     "away stay here for 30 days."), css_classes=("sd-t2",), wrap=True)
-            empty_text.set_max_width_chars(30)
-            empty.append(empty_text)
-            self.list_box.append(empty)
-            return
-
+        rows = []
         current_day = None
 
         for day, group in self.group_items(items):
             if day != current_day:
                 current_day = day
-                day_label = Gtk.Label(label=day, xalign=0, margin_start=12, margin_top=8, margin_bottom=4)
-                # Small and grey, so the notices stand out, as the groups of Wishes
-                add_css_class(day_label, "sd-caption")
-                add_css_class(day_label, "sd-t2")
-                self.list_box.append(day_label)
+                rows.append((("day", day), self._create_day_label, None, day))
+
+            # A group is known by its oldest notice: the new ones come before it
+            oldest_id = group[-1][0]["id"]
 
             if len(group) > 1:
-                self.list_box.append(self._create_group(group))
-                continue
+                rows.append((("group", oldest_id), self._create_group, self._update_group, group))
+            else:
+                rows.append((("item", oldest_id), self._create_item, self._update_item, group[0]))
 
-            item = group[0]
-            self.list_box.append(self._create_item(item, *self.get_item_text(item)))
+        if not rows:
+            rows.append((("empty",), self._create_empty, None, None))
+
+        filling = self._fill(self.list_box, rows)
+
+        def fill_some(num_rows):
+
+            for _new_row in filling:
+                num_rows -= 1
+
+                if not num_rows:
+                    return True
+
+            return False
+
+        def fill_next():
+
+            if fill_some(NUM_NEXT_ROWS):
+                self.fill_id = idle_add(fill_next)
+            else:
+                self.fill_id = None
+
+        if fill_some(NUM_FIRST_ROWS):
+            self.fill_id = idle_add(fill_next)
+
+    @staticmethod
+    def _fill(box, rows):
+        """Leaves in the box the rows (key, create, update, data), in their order, and gives each one it has to
+        make, so whoever fills it can stop there and go on later."""
+
+        old_rows = {}
+        child = box.get_first_child()
+
+        while child is not None:
+            old_rows[child.sd_key] = child
+            child = child.get_next_sibling()
+
+        for key in old_rows.keys() - {row[0] for row in rows}:
+            old_row = old_rows.pop(key)
+            box.remove(old_row)
+            release_page(old_row)
+
+        previous = None
+
+        for key, create, update, data in rows:
+            row = old_rows.get(key)
+            is_new = row is None
+
+            if is_new:
+                row = create(data)
+                row.sd_key = key
+                box.insert_child_after(row, previous)
+
+            elif row.get_prev_sibling() is not previous:
+                box.reorder_child_after(row, previous)
+
+            if update is not None:
+                update(row, data)
+
+            previous = row
+
+            if is_new:
+                yield row
+
+    @staticmethod
+    def _create_empty(_data):
+
+        # From the left and only as tall as its text, as Wishes without wishes. Without an icon: the button that
+        # opens it, right above, already is the bell
+        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=12, margin_end=12,
+                        margin_top=12, margin_bottom=8)
+        empty.append(new_label(_("Nothing new"), css_classes=("sd-body-strong",)))
+        empty_text = new_label(_("Requests, found wishes, finished albums and messages from while you were "
+                                 "away stay here for 30 days."), css_classes=("sd-t2",), wrap=True)
+        empty_text.set_max_width_chars(30)
+        empty.append(empty_text)
+        return empty
+
+    @staticmethod
+    def _create_day_label(day):
+
+        day_label = Gtk.Label(label=day, xalign=0, margin_start=12, margin_top=8, margin_bottom=4)
+        # Small and grey, so the notices stand out, as the groups of Wishes
+        add_css_class(day_label, "sd-caption")
+        add_css_class(day_label, "sd-t2")
+        return day_label
 
     def group_items(self, items):
         """Notification grouping, as in Windows 11 and Android: the same kind of notice, one after another on the
         same day, is one line with a summary that unfolds. Only uploads denied, the one that piles up: once a day
-        for each person, but many people. Returns [(day, [items])], a person only once in each group."""
+        for each person, but many people. Returns [(day, [(item, text)])], a person only once in each group, with the text
+        of get_item_text."""
 
         groups = []
 
         for item in items:
-            if self.get_item_text(item) is None:
+            text = self.get_item_text(item)
+
+            if text is None:
                 continue
 
             day = format_day_heading(item["time"])
             last = groups[-1] if groups else None
 
             if (item["kind"] in self.GROUPED_KINDS and last is not None and last[0] == day
-                    and last[1][0]["kind"] == item["kind"]):
-                users = {other["data"].get("user") for other in last[1]}
+                    and last[1][0][0]["kind"] == item["kind"]):
+                users = {other["data"].get("user") for other, _text in last[1]}
 
                 if item["data"].get("user") in users:
                     # The same person twice: one name, and its dot goes out with the line
-                    last[1][0].setdefault("also_ids", []).append(item["id"])
+                    last[1][0][0].setdefault("also_ids", []).append(item["id"])
                 else:
-                    last[1].append(item)
+                    last[1].append((item, text))
                 continue
 
-            groups.append((day, [item]))
+            groups.append((day, [(item, text)]))
 
         return groups
 
     def _create_group(self, group):
 
-        first = group[0]
-        num_users = len(group)
-        item_ids = [item["id"] for item in group]
-
-        for item in group:
-            item_ids.extend(item.get("also_ids", ()))
-
-        markup = ngettext("%(num)s person who doesn't share: uploads denied",
-                          "%(num)s people who don't share: uploads denied", num_users) % {
-            "num": _bold(humanize(num_users))}
-        names = ", ".join(item["data"].get("user", "") for item in group[:3])
-
-        if num_users > 3:
-            names = _("%(names)s and %(num)s more") % {"names": names, "num": humanize(num_users - 3)}
-
-        detail = "%s · %s" % (as_line_start(format_time_ago(first["time"])), names)
-        summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item in group),
-                   "data": first["data"], "time": first["time"], "is_group": True}
-
+        key = group[-1][0]["id"]
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        button = self._create_item(summary, markup, detail, None, item_ids=item_ids)
+        box.sd_button = button = self._create_item(group[0])
 
         chevron = Gtk.Image(icon_name="sd-chevron-down-symbolic")
         add_css_class(chevron, "sd-t2")
         add_css_class(chevron, "sd-expander-chevron")  # Turns over as it opens, like WinUI's Expander
         button.get_child().append(self._first_line_cell(chevron))
-        button.set_tooltip_text(_("Show who"))
         box.append(button)
 
         # The people of a group keep the same columns: no dot and no icon (the line above has them), so their
         # names start where the title of the group starts
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        revealer = Gtk.Revealer(child=inner, reveal_child=False)
+        box.sd_people = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        revealer = Gtk.Revealer(child=box.sd_people, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
         box.append(revealer)
 
-        for item in group:
-            inner.append(self._create_item(item, *self.get_item_text(item), show_dot=False, show_icon=False))
+        def show_revealed():
 
-        def show_revealed(revealed):
-            revealer.set_transition_duration(333 if revealed else 167)
-            revealer.set_reveal_child(revealed)
+            is_open = key in self.expanded_groups
+            revealer.set_transition_duration(333 if is_open else 167)
+            revealer.set_reveal_child(is_open)
 
-            if revealed:
+            if is_open:
                 chevron.add_css_class("sd-open")
             else:
                 chevron.remove_css_class("sd-open")
 
-            button.set_tooltip_text(_("Hide") if revealed else _("Show who"))
+            button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
 
-        def on_toggle(*_args):
-            # Kept across the rebuild that marking it as read brings
-            if first["id"] in self.expanded_groups:
-                self.expanded_groups.discard(first["id"])
-            else:
-                self.expanded_groups.add(first["id"])
+        def toggle():
 
-            show_revealed(first["id"] in self.expanded_groups)
+            self.expanded_groups.symmetric_difference_update({key})
+            show_revealed()
 
-        show_revealed(first["id"] in self.expanded_groups)
-        button.connect("clicked", on_toggle)
+            if key in self.expanded_groups:
+                self._follow_opening(box, revealer)
+
+        show_revealed()
+        button.sd_toggle = toggle
         return box
 
-    def _create_item(self, item, markup, detail, action, item_ids=None, show_dot=True, show_icon=True):
+    def _update_group(self, box, group):
+
+        first = group[0][0]
+        num_users = len(group)
+        markup = ngettext("%(num)s person who doesn't share: uploads denied",
+                          "%(num)s people who don't share: uploads denied", num_users) % {
+            "num": _bold(humanize(num_users))}
+        names = ", ".join(item["data"].get("user", "") for item, _text in group[:3])
+
+        if num_users > 3:
+            names = _("%(names)s and %(num)s more") % {"names": names, "num": humanize(num_users - 3)}
+
+        detail = "%s · %s" % (as_line_start(format_time_ago(first["time"])), names)
+        summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item, _text in group),
+                   "data": first["data"], "time": first["time"], "is_group": True,
+                   "also_ids": [item_id for item, _text in group for item_id in (
+                       item["id"], *item.get("also_ids", ()))]}
+        self._update_item(box.sd_button, (summary, (markup, detail, None)))
+
+        for _new_row in self._fill(box.sd_people, [
+                (("item", item["id"]), self._create_person, self._update_item, (item, text)) for item, text in group]):
+            pass
+
+    def _follow_opening(self, box, revealer):
+        """A group near the end of the list opens out of sight: the list goes up with it as it opens, as far as its
+        first line can go."""
+
+        adjustment = self.scrolled.get_vadjustment()
+
+        def on_frame(*_args):
+
+            _success, bounds = box.compute_bounds(self.list_box)
+            top = bounds.get_y()
+            bottom = top + bounds.get_height()
+            value = min(top, bottom - adjustment.get_page_size())
+
+            if value > adjustment.get_value():
+                adjustment.set_value(value)
+
+            if not revealer.get_mapped() or not revealer.get_reveal_child():
+                return GLib.SOURCE_REMOVE
+
+            if not revealer.get_child_revealed():
+                return GLib.SOURCE_CONTINUE
+
+            # Here the sizes are still those of the frame before: a couple more to get to the end
+            nonlocal num_last_frames
+            num_last_frames -= 1
+            return GLib.SOURCE_CONTINUE if num_last_frames else GLib.SOURCE_REMOVE
+
+        num_last_frames = 2
+        box.add_tick_callback(on_frame)
+
+    def _create_person(self, data):
+        return self._create_item(data, is_person=True)
+
+    def _create_item(self, data, is_person=False):
+        """The row of a notice, without its texts (_update_item)."""
+
+        item, _text = data
 
         # Fixed columns: icon | texts | chevron. The icon starts where "Activity" and the days do, and the unread dot
         # sits on its corner, as on the bell of the top bar (WinUI's InfoBadge): with a column of its own, every read
         # notice was left with an empty space before its icon. Icon and chevron are level with the title's first line
         row = Gtk.Box(spacing=16)
-
-        icon = first_line_icon(self.ICONS.get(item["kind"], "sd-info-symbolic"))
-        add_css_class(icon, "sd-t2")
-        unseen = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
-        add_css_class(unseen, "sd-unseen-dot" if not item["seen"] and show_dot else "sd-seen-dot")
-        lead = Gtk.Overlay(child=icon, valign=Gtk.Align.START, opacity=int(show_icon))
-        lead.add_overlay(unseen)
-        row.append(lead)
-
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
-        label = Gtk.Label(xalign=0, wrap=True, max_width_chars=40, use_markup=True)
-        add_css_class(label, "sd-activity-title")
-        label.set_markup(tie_words(markup))
-        texts.append(label)
-
-        songs_label = self._create_songs_label(item)
-
-        if songs_label is not None:
-            texts.append(songs_label)
-
-        # "and 19 more" stays together
-        detail_label = Gtk.Label(label=tie_words(detail, last_letters=8), xalign=0, wrap=True, max_width_chars=40)
-        add_css_class(detail_label, "sd-t3")
-        add_css_class(detail_label, "sd-small")
-        texts.append(detail_label)
-        row.append(texts)
-
         button = Gtk.Button(child=row)
         add_css_class(button, "flat")
         add_css_class(button, "sd-activity-item")
-        button.connect("clicked", self.on_item_clicked, action, item_ids or [item["id"]], unseen)
+
+        icon = first_line_icon(self.ICONS.get(item["kind"], "sd-info-symbolic"))
+        add_css_class(icon, "sd-t2")
+        button.sd_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
+        button.sd_is_person = is_person
+        button.sd_toggle = None
+        lead = Gtk.Overlay(child=icon, valign=Gtk.Align.START, opacity=int(not is_person))
+        lead.add_overlay(button.sd_dot)
+        row.append(lead)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
+        button.sd_title = Gtk.Label(xalign=0, wrap=True, max_width_chars=40, use_markup=True)
+        add_css_class(button.sd_title, "sd-activity-title")
+        texts.append(button.sd_title)
+
+        button.sd_songs = ()
+        button.sd_songs_label = None
+        button.sd_detail = Gtk.Label(xalign=0, wrap=True, max_width_chars=40)
+        add_css_class(button.sd_detail, "sd-t3")
+        add_css_class(button.sd_detail, "sd-small")
+        texts.append(button.sd_detail)
+        row.append(texts)
+
+        button.connect("clicked", self.on_item_clicked)
         return button
+
+    def _update_item(self, button, data):
+
+        item, (markup, detail, action) = data
+        button.sd_item_ids = {item["id"], *item.get("also_ids", ())}
+        button.sd_action = action
+        self._set_dot(button, item["seen"])
+
+        # A label that is told the same text again asks for another layout
+        for label, set_text, text in (
+            (button.sd_title, button.sd_title.set_markup, tie_words(markup)),
+            # "and 19 more" stays together
+            (button.sd_detail, button.sd_detail.set_text, tie_words(detail, last_letters=8))
+        ):
+            if getattr(label, "sd_shown_text", None) != text:
+                label.sd_shown_text = text
+                set_text(text)
+
+        # Not on the summary line of a group, which is about people
+        songs = [] if item["kind"] != "leech" or item.get("is_group") else get_refused_songs(
+            item["data"].get("user", ""), item["time"])
+
+        if songs != list(button.sd_songs):
+            if button.sd_songs_label is not None:
+                button.sd_title.get_parent().remove(button.sd_songs_label)
+
+            button.sd_songs = songs
+            button.sd_songs_label = self._create_songs_label(songs)
+
+            if button.sd_songs_label is not None:
+                button.sd_title.get_parent().insert_child_after(button.sd_songs_label, button.sd_title)
+
+    @staticmethod
+    def _set_dot(button, is_seen):
+
+        button.sd_is_seen = is_seen
+        is_shown = not is_seen and not button.sd_is_person
+        (add_css_class if is_shown else remove_css_class)(button.sd_dot, "sd-unseen-dot")
+        (remove_css_class if is_shown else add_css_class)(button.sd_dot, "sd-seen-dot")
+
+    @classmethod
+    def _get_item_buttons(cls, box):
+
+        child = box.get_first_child()
+
+        while child is not None:
+            if hasattr(child, "sd_people"):
+                yield child.sd_button
+                yield from cls._get_item_buttons(child.sd_people)
+
+            elif hasattr(child, "sd_item_ids"):
+                yield child
+
+            child = child.get_next_sibling()
 
     @staticmethod
     def _first_line_cell(widget):
@@ -435,14 +633,8 @@ class ActivityBell:
     MAX_SONGS_SHOWN = 2
     MAX_SONGS_TOOLTIP = 20
 
-    def _create_songs_label(self, item):
-        """"Wanted: Teardrop, Angel and 3 more" under a notice of uploads denied; on hover, what can't be read there.
-        Not on the summary line of a group, which is about people."""
-
-        if item["kind"] != "leech" or item.get("is_group"):
-            return None
-
-        songs = get_refused_songs(item["data"].get("user", ""), item["time"])
+    def _create_songs_label(self, songs):
+        """"Wanted: Teardrop, Angel and 3 more" under a notice of uploads denied; on hover, what can't be read there."""
 
         if not songs:
             return None
@@ -469,20 +661,35 @@ class ActivityBell:
         label.set_tooltip_text(tooltip)
         return label
 
-    def on_item_clicked(self, _button, action, item_ids, unseen_dot):
+    def on_item_clicked(self, button):
 
-        # What you open is read
-        if core.activity is not None:
-            unseen_dot.remove_css_class("sd-unseen-dot")
-            add_css_class(unseen_dot, "sd-seen-dot")
-            core.activity.mark_seen(item_ids)
+        is_seen = button.sd_is_seen
+        self._set_dot(button, True)
 
-        if action is None:
-            # A group: it only unfolds
+        if button.sd_toggle is not None:
+            # A group only unfolds. Writing on the disk can take longer than a frame, so it waits until it's open
+            button.sd_toggle()
+
+            if not is_seen:
+                GLib.timeout_add(MARK_SEEN_DELAY, self._mark_seen, button.sd_item_ids)
+
             return
 
-        self.popover.popdown()
-        action()
+        # What you open is read
+        if not is_seen:
+            self._mark_seen(button.sd_item_ids)
+
+        if button.sd_action is not None:
+            self.popover.popdown()
+            button.sd_action()
+
+    @staticmethod
+    def _mark_seen(item_ids):
+
+        if core.activity is not None:
+            core.activity.mark_seen(item_ids)
+
+        return GLib.SOURCE_REMOVE
 
     # What each thing says, and where it takes you #
 
