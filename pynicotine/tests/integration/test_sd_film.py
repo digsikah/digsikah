@@ -77,21 +77,17 @@ def get_messages(token, term):
     from types import SimpleNamespace
     from pynicotine.slskmessages import FileAttributes, SharedFile
     r = random.Random(7)
+    pace = {"chinese": 0.002, "tuesday": 0.005, "papa": 0.01}[term.split()[0]]
     out = []
     for i in range(300):
-        album, n, lossless = r.randrange(60), r.choice([1, 1, 1, 2, 3, 8, 12, 14]), r.random() < .5
-        if n >= 8:
-            album = int(r.paretovariate(1)) % 12
-            n = 8 + album % 7
-        ext = "flac" if lossless else "mp3"
-        out.append((min(12, r.lognormvariate(0, .8) * 1.2 + .15), SimpleNamespace(
-            username=f"usuari{i}", token=token, slot_available=i % 3 != 2, upload_speed=900000 - i * 100,
+        album = r.randrange(12)
+        out.append((0.15 + i // 15 * 15 * pace, SimpleNamespace(
+            username=f"usuari{i}", token=token, slot_available=i % 3 != 2, upload_speed=r.randrange(100000, 900000),
             num_queued_uploads=i % 50, private_files=[], addr=SimpleNamespace(ip="1.2.3.4"), unknown=None,
-            public_files=[SharedFile(1, f"@@m\\{term}\\Album {album}\\{k + 1:02d} - {term} song {k}.{ext}", 9000000 + k, None,
-                          FileAttributes(bitrate=None if lossless else 320, length=200 + k,
-                                         sample_rate=44100 if lossless else None, bit_depth=16 if lossless else None))
-                          for k in range(n)])))
-    return sorted(out, key=lambda item: item[0])
+            public_files=[SharedFile(1, f"@@m\\{term}\\Album {album}\\{k:02d} {term}.flac", 9000000 + k, None,
+                          FileAttributes(length=200, sample_rate=44100, bit_depth=16))
+                          for k in range(r.choice([1, 1, 2, 3, 8 + album % 7]))])))
+    return out
 
 
 def steps(window, folder, log_event):
