@@ -329,20 +329,12 @@ class ArtistPage:
         self._update_playing()
 
     def _get_summary(self):
-        """The genre, which is that of the albums if there is any, and the years of all that is theirs. An album of
-        others says neither."""
+        """The genre, which is that of the albums if there is any. Not the years of what you have: under a name,
+        "2010–2022" reads as those of a life."""
 
-        songs = [song.item for song in self._get_loose_songs()]
-        items = self.albums or songs or [song.item for song in self.songs]
-        years = [item.year for item in (*self.albums, *songs) or items if item.year]
+        items = self.albums or [song.item for song in self._get_loose_songs() or self.songs]
         genres = Counter(item.genre for item in items if item.genre).most_common(1)
-        details = [genres[0][0]] if genres else []
-
-        if years:
-            first, last = min(years), max(years)
-            details.append(str(first) if first == last else f"{first}–{last}")
-
-        return " · ".join(details)
+        return genres[0][0] if genres else ""
 
     def _get_own_paths(self):
         return [file_path for album in self.albums for file_path in album.file_paths] + [

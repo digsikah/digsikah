@@ -7,6 +7,7 @@ own."""
 
 import re
 
+from pynicotine.sdfind import fold_text
 from pynicotine.sdgc import let_others_go
 
 LOSSLESS_EXTENSIONS = {"flac", "wav", "aif", "aiff", "ape", "wv", "alac"}
@@ -150,7 +151,8 @@ def is_audio_path(virtual_path):
 
 
 def _folder_words(name):
-    return " ".join(word for word in _NOT_WORD.split(name.lower()) if word)
+    """Without accents: many people leave them out ("Racine carree")."""
+    return " ".join(word for word in _NOT_WORD.split(fold_text(name)) if word)
 
 
 _YEAR = r"(?:19|20)\d\d"
