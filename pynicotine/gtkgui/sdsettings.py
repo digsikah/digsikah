@@ -226,7 +226,7 @@ OPTION_ICONS = {
     'Soulseek is not encrypted': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
-    'Tell people when I start following them': "sd-person-add-symbolic",
+    'Tell people when I start following them': "sd-person-check-symbolic",
     'Someone starts following you': "sd-person-add-symbolic",
     'Say that I use Digsikah when my profile is empty': "sd-fl-person-tag-symbolic",
     'Do not disturb': "sd-alert-off-symbolic",

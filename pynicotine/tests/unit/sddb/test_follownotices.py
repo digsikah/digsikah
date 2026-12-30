@@ -198,6 +198,14 @@ class FollowNoticesTest(TestCase):
 
         self.assertEqual(self.get_followers(), ["anna"])
 
+    def test_two_computers_behind_the_same_router(self):
+
+        for my_address, followers in (("93.184.216.34", []), (THEIR_IP, ["anna"])):
+            core.users.public_ip_address = my_address
+            self.receive(is_verified=False, ip_address="192.168.1.1")
+            events.emit("peer-address", GetPeerAddress("anna", Address(THEIR_IP, 2234)))
+            self.assertEqual(self.get_followers(), followers)
+
     def test_many_names_from_one_address(self):
 
         for number in range(10):

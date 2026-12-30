@@ -72,8 +72,8 @@ class Core:
                  "chatrooms", "pluginhandler", "now_playing", "portmapper", "notifications",
                  "port_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
                  "filechecker", "covers", "tags", "ownedfiles", "wishes", "activity", "privacy", "follownews",
-                 "follownotices", "newmusic", "addons", "_network_thread", "cli_interface_address", "cli_listen_port", "cli_rescanning",
-                 "enabled_components")
+                 "follownotices", "newmusic", "addons", "_network_thread", "cli_interface_address",
+                 "cli_listen_port", "cli_rescanning", "enabled_components")
 
     def __init__(self):
         self.shares: Shares | None = None

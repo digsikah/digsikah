@@ -8,9 +8,12 @@ tell, and nothing is sent until then. Each person is told once, whatever you do 
 never told. If they aren't online, it waits until they are, while you still follow them.
 
 What arrives only shows a line in the bell. Anyone can connect to us with someone else's username, so it counts once the
-address is the one the server gives for that user."""
+address is the one the server gives for that user. At home, two computers behind the same router see each other with a
+local address, and the server gives your own."""
 
 import time
+
+from ipaddress import ip_address as parse_ip_address
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -185,7 +188,12 @@ class FollowNotices:
 
         ip_address = self._unverified.pop(msg.username, None)
 
-        if ip_address is not None and ip_address == msg.addr.ip:
+        if ip_address is None:
+            return
+
+        is_at_home = msg.addr.ip == core.users.public_ip_address and parse_ip_address(ip_address).is_private
+
+        if ip_address == msg.addr.ip or is_at_home:
             self._followed_by(msg.username, ip_address)
 
     def _is_too_many(self, ip_address):
