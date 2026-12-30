@@ -18348,10 +18348,6 @@ msgstr "Use this one"
 msgid "All your artists have a picture"
 msgstr "All your artists have a picture"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures of your artists…"
-msgstr "Search for pictures of your artists…"
-
 #: pynicotine/gtkgui/sdartistpass.py
 #, python-format
 msgid "%(num)s artist without a picture"
@@ -18385,10 +18381,6 @@ msgstr "Space pauses the song"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "From anywhere, with the player on. While you're writing, use Ctrl+Space."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures"
-msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large pictures"
@@ -18587,18 +18579,6 @@ msgid "Remove the picture"
 msgstr "Remove picture"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Those added automatically, to change the ones you don't like"
-msgstr "Those added automatically, to change the ones you don't like"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Click the one you don't like to change it or remove it."
-msgstr "Click the one you don't like to change it or remove it."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "All fine"
-msgstr "All fine"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Later"
 msgstr "Later"
 
@@ -18626,17 +18606,6 @@ msgstr "photo, image, cover, automatic, MusicBrainz"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Pictures of artists, on their own"
 msgstr "Pictures of artists, on their own"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "In “Your collection” › Artists, “Search for pictures” can add them for you."
-msgstr "In “Your collection” › Artists, “Search for pictures” can add them for you."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "%(num)s picture added automatically"
-msgid_plural "%(num)s pictures added automatically"
-msgstr[0] "%(num)s picture added automatically"
-msgstr[1] "%(num)s pictures added automatically"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -19735,3 +19704,70 @@ msgstr "%s doesn't share this file anymore"
 #, python-format
 msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
 msgstr ""
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "To be changed"
+msgstr "To be changed"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Click the pictures that aren't right"
+msgstr "Click the pictures that aren't right"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Previous ones"
+msgstr "Previous"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Next ones"
+msgstr "Next"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it now"
+msgid_plural "Change them now"
+msgstr[0] "Change it now"
+msgstr[1] "Change them now"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it"
+msgid_plural "Change them"
+msgstr[0] "Change it"
+msgstr[1] "Change them"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(first)s–%(last)s of %(total)s"
+msgstr "%(first)s–%(last)s of %(total)s"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(num)s to change at the end"
+msgid_plural "%(num)s to change at the end"
+msgstr[0] "%(num)s to change at the end"
+msgstr[1] "%(num)s to change at the end"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "No picture"
+msgstr "No picture"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "Artist %(num)s of %(total)s"
+msgstr "Artist %(num)s of %(total)s"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture changed"
+msgid_plural "%(num)s pictures changed"
+msgstr[0] "%(num)s picture changed"
+msgstr[1] "%(num)s pictures changed"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Search for the one that is missing…"
+msgid_plural "Search for the %(num)s missing ones…"
+msgstr[0] "Search for the missing one…"
+msgstr[1] "Search for the %(num)s missing…"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection” › Artists, the picture button can add them for you."
+msgstr "In “Your collection” › Artists, the picture button can add them for you."

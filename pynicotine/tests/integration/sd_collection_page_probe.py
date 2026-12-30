@@ -40,6 +40,12 @@ def main():
     from pynicotine.gtkgui import sdcollectionpage  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.sdartistcell import ArtistCell  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets import sdhere  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import MARKED  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import UNSEEN  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import ArtistPicture  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import add_to_list  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import read_list  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdartistpicture import set_list  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import ArtistItem  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import create_artist_items  # pylint: disable=import-outside-toplevel
@@ -1156,24 +1162,66 @@ def main():
         artists["back"] = [profile.page_id, page.kind, page.scrolled.get_vadjustment().get_value() == value]
         artists["neighbors_shown"] = profile.neighbor_box.get_visible()
 
-        # While you review the pictures added without you, an artist opens what can be done with theirs. In their own
-        # page, reached from the player, the others open as always
-        opened = []
-        page.artist_page.append_picture_items = lambda _menu, name: opened.append(name)
-        page.is_reviewing = True
-        page.open_artist(cells[0], page.items["artists"][1])
-        page.show_artist(page.items["artists"][0].name)
+        # The pictures added without you, a page at a time: going on says that those you didn't click are fine. Those
+        # you clicked are for the end, and in the page of an artist, reached from the player, the others open as always
+        review_steps = []
+        artists["review"] = review_steps
+        review = page.review
+        names = [item.name for item in page.items["artists"]]
+        changed = []
+        review.on_change = lambda file_names, on_done: (changed.append(len(file_names)), on_done())
+
+        def add_review_step():
+            review_steps.append([len(read_list(UNSEEN)), len(read_list(MARKED)), page.is_reviewing,
+                                 page.search_entry.get_mapped(), page.list_box.get_mapped()])
+
+        for name in names:
+            add_to_list(UNSEEN, ArtistPicture(name).file_name)
+
+        page.fill()
+        page.on_review_pictures()
+        yield 500
+        num_cells = review.picture_page.num_cells
+        artists["review_fits"] = [
+            1 < num_cells < len(names), len(review.picture_page.cells) == num_cells,
+            all(cell.get_allocation().y + cell.get_height() <= review.picture_page.get_height()
+                for cell in review.picture_page.cells)]
+        add_review_step()
+
+        for index in (0, 1, 1):
+            review.picture_page.cells[index].emit("clicked")
+
+        artists["review_marks"] = [cell.mark.get_visible() for cell in review.picture_page.cells[:3]]
+        add_review_step()
+        review.next_button.emit("clicked")
+        yield 200
+        artists["review_saved"] = len(names) - len(read_list(UNSEEN)) == num_cells - 1
+        page.show_artist(names[0])
         yield 300
         page.open_artist(artist_page.related_cells[0], artist_page.related_cells[0].item)
         yield 300
-        artists["reviewing"] = [opened == [page.items["artists"][1].name],
-                                page.artist == artist_page.related_cells[0].item.name or page.trail[-1][0] == "artist"]
-        del page.artist_page.append_picture_items
-        page.is_reviewing = False
+        artists["reviewing"] = (page.artist == artist_page.related_cells[0].item.name
+                                or page.trail[-1][0] == "artist")
         profile.go_back()
         yield 300
         profile.go_back()
         yield 500
+        # Where you left it
+        artists["review_index"] = [review.index == num_cells]
+        review.previous_button.emit("clicked")
+        artists["review_index"].append(review.index == 0 and review.picture_page.cells[0].mark.get_visible())
+
+        for _number in range(20):
+            if page.is_reviewing:
+                review.next_button.emit("clicked")
+                yield 100
+
+        artists["review_changed"] = changed
+        add_review_step()
+        set_list(UNSEEN, ())
+        set_list(MARKED, ())
+        page.fill()
+        yield 200
 
         page.kind_buttons["albums"].set_active(True)
         yield 500

@@ -131,8 +131,11 @@ class ArtistCell(Gtk.Button):
         add_css_class(self, "flat")
         add_css_class(self, "sd-artist-cell")
         set_css_class(self, "sd-artist-cell-small", is_small)
-        self.connect("clicked", lambda *_args: self.page.open_artist(self, self.item))
+        self.connect("clicked", lambda *_args: self.open())
         add_context_click(self, lambda pos_x, pos_y: self.page.popup_item_menu(self, self.item, pos_x, pos_y))
+
+    def open(self):
+        self.page.open_artist(self, self.item)
 
     def _get_circle_size(self, size):
         return size if self.is_small or self.is_like_albums else size - RING_ROOM

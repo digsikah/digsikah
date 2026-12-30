@@ -177,7 +177,15 @@ class CollectionPageTest(TestCase):
 
         artists = results["artists"]
         self.assertEqual(artists["grouping"][1], "name")
-        self.assertEqual(artists["reviewing"], [True, True])
+        self.assertTrue(artists["reviewing"])
+        # [pictures to go through, marked, whether the review, the search and the list are there]
+        self.assertEqual(artists["review"], [
+            [39, 0, True, False, False], [39, 1, True, False, False], [1, 1, False, True, True]])
+        self.assertEqual(artists["review_fits"], [True, True, True])
+        self.assertEqual(artists["review_marks"], [True, False, False])
+        self.assertTrue(artists["review_saved"])
+        self.assertEqual(artists["review_index"], [True, True])
+        self.assertEqual(artists["review_changed"], [1])
         self.assertEqual(artists["grouping_after"], artists["grouping"][0])
         self.assertEqual(artists["num_shown"], 39)
         self.assertEqual(artists["dividers"], ["9 artists"])

@@ -23,6 +23,7 @@ GLYPHS = {
     "label.sd-profile-initial.sd-profile-initial-large", ".sd-person-avatar",
     ".sd-artist-circle.sd-artist-circle-small label.sd-cover-initial",
     ".sd-artist-circle.sd-artist-circle-large label.sd-cover-initial",
+    ".sd-artist-circle.sd-artist-circle-chosen label.sd-cover-initial",
     "label.sd-artist-initial",
     ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
 }

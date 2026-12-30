@@ -23255,10 +23255,6 @@ msgstr "Usa questa"
 msgid "All your artists have a picture"
 msgstr "Tutti i tuoi artisti hanno una foto"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures of your artists…"
-msgstr "Cerca foto dei tuoi artisti…"
-
 #: pynicotine/gtkgui/sdartistpass.py
 #, python-format
 msgid "%(num)s artist without a picture"
@@ -23292,10 +23288,6 @@ msgstr "Spazio mette in pausa il brano"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "Ovunque, con il lettore attivo. Mentre scrivi, usa Ctrl+Spazio."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures"
-msgstr "Cerca foto"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large pictures"
@@ -23478,18 +23470,6 @@ msgid "Remove the picture"
 msgstr "Togli la foto"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Those added automatically, to change the ones you don't like"
-msgstr "Quelle aggiunte automaticamente, per cambiare quelle che non ti piacciono"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Click the one you don't like to change it or remove it."
-msgstr "Fai clic su quella che non ti piace per cambiarla o toglierla."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "All fine"
-msgstr "Tutte a posto"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Later"
 msgstr "Più tardi"
 
@@ -23517,17 +23497,6 @@ msgstr "fotografia, immagine, copertina, automatico, MusicBrainz"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Pictures of artists, on their own"
 msgstr "Foto degli artisti, da sole"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "In “Your collection” › Artists, “Search for pictures” can add them for you."
-msgstr "In «La tua collezione» › Artisti, «Cerca foto» può aggiungerle per te."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "%(num)s picture added automatically"
-msgid_plural "%(num)s pictures added automatically"
-msgstr[0] "%(num)s foto aggiunta automaticamente"
-msgstr[1] "%(num)s foto aggiunte automaticamente"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -24720,3 +24689,70 @@ msgstr "In «La tua collezione», la scheda Brani ha entrambi. Quello che ascolt
 #, python-format
 msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
 msgstr "Un altro computer della tua rete usa la porta %(port)s, quindi ora Digsikah usa la porta %(new_port)s. Non devi fare nulla."
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "To be changed"
+msgstr "Da cambiare"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Click the pictures that aren't right"
+msgstr "Fai clic sulle foto che non vanno bene"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Previous ones"
+msgstr "Precedenti"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Next ones"
+msgstr "Successive"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it now"
+msgid_plural "Change them now"
+msgstr[0] "Cambiala ora"
+msgstr[1] "Cambiale ora"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it"
+msgid_plural "Change them"
+msgstr[0] "Cambiala"
+msgstr[1] "Cambiale"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(first)s–%(last)s of %(total)s"
+msgstr "%(first)s–%(last)s di %(total)s"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(num)s to change at the end"
+msgid_plural "%(num)s to change at the end"
+msgstr[0] "%(num)s da cambiare alla fine"
+msgstr[1] "%(num)s da cambiare alla fine"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "No picture"
+msgstr "Senza foto"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "Artist %(num)s of %(total)s"
+msgstr "Artista %(num)s di %(total)s"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture changed"
+msgid_plural "%(num)s pictures changed"
+msgstr[0] "%(num)s foto cambiata"
+msgstr[1] "%(num)s foto cambiate"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Search for the one that is missing…"
+msgid_plural "Search for the %(num)s missing ones…"
+msgstr[0] "Cerca quella che manca…"
+msgstr[1] "Cerca le %(num)s che mancano…"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection” › Artists, the picture button can add them for you."
+msgstr "In «La tua collezione» › Artisti, il pulsante della foto può aggiungerle per te."

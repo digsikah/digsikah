@@ -124,6 +124,19 @@ def main():
                 collection_page.kind_buttons["artists"].set_active(True)
                 return
 
+            if page_id == "pictures-review":
+                # A picture that isn't right, and more pages than one
+                from pynicotine.sdartistpicture import MARKED, UNSEEN, ArtistPicture, set_list
+
+                collection_page = window.sd_users.own_profile.collection_page
+                file_names = [ArtistPicture(item.name).file_name for item in collection_page.items["artists"]]
+                set_list(UNSEEN, file_names)
+                set_list(MARKED, file_names[:1])
+                collection_page.on_review_pictures()
+                set_list(UNSEEN, ())
+                set_list(MARKED, ())
+                return
+
             if page_id == "list":
                 collection_page = window.sd_users.own_profile.collection_page
                 lists = collection_page.lists.lists
@@ -434,6 +447,7 @@ def main():
             ("collection-listened", show_played),
             ("collection", lambda: show_own_profile("collection")),
             ("artists", lambda: show_own_profile("artists")),
+            ("pictures-review", lambda: show_own_profile("pictures-review")),
             ("album", lambda: show_own_profile("album")),
             ("list", lambda: show_own_profile("list")),
             ("list-add-songs", lambda: get_album_page().add_button.emit("clicked")),

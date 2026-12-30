@@ -20842,10 +20842,6 @@ msgstr "Jarri hau"
 msgid "All your artists have a picture"
 msgstr "Zure artista guztiek dute argazkia"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures of your artists…"
-msgstr "Bilatu zure artisten argazkiak…"
-
 #: pynicotine/gtkgui/sdartistpass.py
 #, python-format
 msgid "%(num)s artist without a picture"
@@ -20879,10 +20875,6 @@ msgstr "Zuriune-teklak abestia pausatzen du"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "Edonondik, erreproduzitzailea aktibatuta badago. Idazten ari zarela, erabili Ktrl+Zuriunea."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Search for pictures"
-msgstr "Bilatu argazkiak"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large pictures"
@@ -21065,18 +21057,6 @@ msgid "Remove the picture"
 msgstr "Kendu argazkia"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Those added automatically, to change the ones you don't like"
-msgstr "Automatikoki jarritakoak, gustatzen ez zaizkizunak aldatzeko"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Click the one you don't like to change it or remove it."
-msgstr "Egin klik gustatzen ez zaizunean, aldatzeko edo kentzeko."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "All fine"
-msgstr "Denak ondo"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Later"
 msgstr "Geroago"
 
@@ -21104,17 +21084,6 @@ msgstr "irudia, azala, automatikoa, MusicBrainz"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Pictures of artists, on their own"
 msgstr "Artisten argazkiak, berez"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "In “Your collection” › Artists, “Search for pictures” can add them for you."
-msgstr "«Zure bilduma» › Artistak atalean, «Bilatu argazkiak» aukerak jar ditzake."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "%(num)s picture added automatically"
-msgid_plural "%(num)s pictures added automatically"
-msgstr[0] "Argazki %(num)s automatikoki jarrita"
-msgstr[1] "%(num)s argazki automatikoki jarrita"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -22307,3 +22276,70 @@ msgstr "«Zure bilduma»n, Abestiak fitxan daude biak. Entzuten duzuna botoi bat
 #, python-format
 msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
 msgstr "Zure sareko beste ordenagailu batek %(port)s ataka erabiltzen du; horregatik, Digsikahek %(new_port)s ataka erabiltzen du orain. Ez duzu ezer egin behar."
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "To be changed"
+msgstr "Aldatzeko"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Click the pictures that aren't right"
+msgstr "Egin klik ondo ez dauden argazkietan"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Previous ones"
+msgstr "Aurrekoak"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Next ones"
+msgstr "Hurrengoak"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it now"
+msgid_plural "Change them now"
+msgstr[0] "Aldatu orain"
+msgstr[1] "Aldatu orain"
+
+#: pynicotine/gtkgui/sdartistreview.py
+msgid "Change it"
+msgid_plural "Change them"
+msgstr[0] "Aldatu"
+msgstr[1] "Aldatu"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(first)s–%(last)s of %(total)s"
+msgstr "%(first)s–%(last)s / %(total)s"
+
+#: pynicotine/gtkgui/sdartistreview.py
+#, python-format
+msgid "%(num)s to change at the end"
+msgid_plural "%(num)s to change at the end"
+msgstr[0] "%(num)s amaieran aldatzeko"
+msgstr[1] "%(num)s amaieran aldatzeko"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "No picture"
+msgstr "Argazkirik gabe"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "Artist %(num)s of %(total)s"
+msgstr "%(num)s. artista / %(total)s"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture changed"
+msgid_plural "%(num)s pictures changed"
+msgstr[0] "Argazki %(num)s aldatuta"
+msgstr[1] "%(num)s argazki aldatuta"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Search for the one that is missing…"
+msgid_plural "Search for the %(num)s missing ones…"
+msgstr[0] "Bilatu falta dena…"
+msgstr[1] "Bilatu falta diren %(num)s…"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection” › Artists, the picture button can add them for you."
+msgstr "«Zure bilduma» › Artistak atalean, argazkiaren botoiak jar ditzake."
