@@ -3253,8 +3253,9 @@ button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-sma
 label.sd-bubble-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-bubble-time { color: var(--sd-t2); font-size: var(--sd-fs-list); }
 .sd-bubble-text { color: var(--sd-t0); font-size: var(--sd-fs-body); }
-/* An emoji fills its line up to the top, and letters don't: with the room of a line of text it looked stuck to the one above */
-label.sd-bubble-emoji { margin-top: 4px; }
+/* Emoji alone are the whole message: twice the size of the text. They fill their line up to the top, and letters don't, so
+   they need more room above */
+label.sd-bubble-emoji { margin-top: 4px; font-size: var(--sd-fs-title); }
 .sd-bubble-text link, .sd-room-wall link { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
 .sd-bubble-text link:hover { text-decoration: underline; }
 .sd-bubble-automatic { color: var(--sd-t2); font-size: var(--sd-fs-list); }
