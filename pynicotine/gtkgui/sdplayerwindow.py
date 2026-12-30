@@ -20,6 +20,7 @@ from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
+from gi.repository import Graphene
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
@@ -49,11 +50,14 @@ from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdcoverflight import can_fly
 from pynicotine.gtkgui.widgets.sdcoverflight import CoverFlight
+from pynicotine.gtkgui.widgets.sdcoverflight import FADE_IN
+from pynicotine.gtkgui.widgets.sdcoverflight import FADE_OUT
+from pynicotine.gtkgui.widgets.sdcoverflight import get_picture
 from pynicotine.gtkgui.widgets.sdcoverflight import get_screen_place
 from pynicotine.gtkgui.widgets.sdcoverflight import is_in_sight
 from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
+from pynicotine.gtkgui.widgets.sdcoverflight import Panel
 from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
-from pynicotine.gtkgui.widgets.sdcoverflight import START_TIME
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -79,7 +83,6 @@ FADE_TIME = 167              # ms
 FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
 FRAME_TIME = 16
-REVEAL_TIME = 240            # the cover is almost there, and hides all but the texts of the window
 LONGEST_HIDE_TIME = 1000     # whatever happens, the window you've opened is seen
 NUM_LANDING_FRAMES = 3       # with the cover in its place under the one that travels
 COVER_RADIUS = 8             # that of the window, over it
@@ -384,7 +387,7 @@ class PlayerWindow(Window):
         add_css_class(widget, "sd-main")
         add_css_class(widget, "sd-player-window")
 
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.body = body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(body, "sd-player")
         body.append(self._create_stage())
         # The waveform is between two lines. The usual bar is thin, and needs none
@@ -394,12 +397,13 @@ class PlayerWindow(Window):
         for line in self.waveform_lines:
             add_css_class(line, "sd-waveform-line")
 
-        self.rows = (self._create_texts(), self.waveform_lines[0], self._create_position(), self.waveform_lines[1],
-                     self._create_controls())
-
-        for row in self.rows:
-            add_css_class(row, "sd-player-row")
+        for row in (self._create_texts(), self.waveform_lines[0], self._create_position(), self.waveform_lines[1],
+                    self._create_controls()):
             body.append(row)
+
+        self.background = Gtk.Box()  # nothing is seen of it: it has the colour of the window
+        add_css_class(self.background, "sd-player-background")
+        body.append(self.background)
 
         widget.set_child(FixedColumn(body))  # as wide as the cover, whatever the title
 
@@ -1175,6 +1179,13 @@ class PlayerWindow(Window):
 
     # The window #
 
+    def prepare(self):
+        """The pointer is over the button that opens it: what takes a while to read is there when it opens."""
+
+        if not self.is_visible():
+            self.update()
+            self._show_waveform()
+
     def present(self):
 
         self.update()
@@ -1185,33 +1196,29 @@ class PlayerWindow(Window):
             self._stop_flight()
             self.play_button.grab_focus()  # Space pauses
 
-            if not self.is_list:
-                start, texture = self.player.get_cover_place(), self.player.get_cover_texture()
+            self._hide_until_landing()
+            start = self.player.get_cover_place()
+            texture = self.player.get_cover_texture()
 
-                if start is not None and texture is not None and can_fly():
-                    self.cover.set_opacity(0)
-                    self._hide_until_landing()
+            if start is None or not can_fly() or (texture is None and not self.is_list):
+                start = None
 
-                    if self.cover.key == self._shown_path and self.cover.picture is not None:
-                        texture = self.cover.picture.texture  # as sharp as it will be there
+            elif not self.is_list:
+                if self.cover.key == self._shown_path and self.cover.picture is not None:
+                    texture = self.cover.picture.texture  # as sharp as it will be there
 
-                    elif self.cover.picture is None:
-                        # The large one is still being read: it isn't a grey tile when the other arrives
-                        self.cover.show_texture(self._shown_path, texture)
-                else:
-                    start = None
-                    self._grow_cover()
+                elif self.cover.picture is None:
+                    # The large one is still being read: it isn't a grey tile when the other arrives
+                    self.cover.show_texture(self._shown_path, texture)
 
         super().present()
         self._raise()
         self._show_waveform()
 
-        if start is not None:
-            # A frame later, when it's in its place
-            self._flight_id = GLib.timeout_add(FRAME_TIME, self._fly_in, texture, start)
-
-        elif is_opening:
-            self.on_cover_here(not self.is_list, False)
+        if is_opening:
+            # Windows puts it in some other place first, with nothing painted
+            self._flight_id = GLib.timeout_add(
+                FRAME_TIME if start is not None else NUM_LANDING_FRAMES * FRAME_TIME, self._on_opened, texture, start)
 
     def close(self, *_args):
 
@@ -1252,14 +1259,10 @@ class PlayerWindow(Window):
         self._call_windows(call)
 
     def _hide_until_landing(self):
-        """The cover travels alone, as when it goes back: the window would be there before it, with a hole."""
+        """The window itself would be there before the cover, that travels with a picture of the rest."""
 
         self.widget.realize()  # its window of Windows
         self._set_cloaked(True)
-
-        for row in self.rows:
-            add_css_class(row, "sd-arriving")
-
         self._reveal_id = GLib.timeout_add(LONGEST_HIDE_TIME, self._reveal)
 
     def _reveal(self):
@@ -1271,56 +1274,159 @@ class PlayerWindow(Window):
         if self._is_cloaked:
             self._set_cloaked(False)
 
-        for row in self.rows:
-            remove_css_class(row, "sd-arriving")
+        return GLib.SOURCE_REMOVE
+
+    def _get_shown_colour(self, place):
+        """That of the background on the screen, with Mica or without it, where there's never anything else: under the
+        cover, at the left of the texts."""
+
+        def call(user32, _handle, wintypes):
+
+            from ctypes import windll  # pylint: disable=import-outside-toplevel
+
+            user32.GetDC.restype = wintypes.HDC
+            user32.ReleaseDC.argtypes = (wintypes.HWND, wintypes.HDC)
+            windll.gdi32.GetPixel.argtypes = (wintypes.HDC, wintypes.INT, wintypes.INT)
+            windll.gdi32.GetPixel.restype = wintypes.DWORD
+            screen = user32.GetDC(None)
+
+            try:
+                margin = MARGIN / 2 * get_ui_scale() * self.widget.get_scale_factor()
+                value = windll.gdi32.GetPixel(
+                    screen, round(place.left + margin), round(place.top + place.size + margin))
+            finally:
+                user32.ReleaseDC(None, screen)
+
+            if value == 0xFFFFFFFF:  # CLR_INVALID
+                return None
+
+            colour = Gdk.RGBA()
+            colour.red, colour.green, colour.blue = (((value >> shift) & 0xFF) / 255 for shift in (0, 8, 16))
+            colour.alpha = 1
+            return colour
+
+        return self._call_windows(call)
+
+    def _get_texture(self, top, height, colour=None):
+        """A part of the window, as it is now. colour: of the background; if it isn't known, the one that Mica more or
+        less has here."""
+
+        width, scale = self.body.get_width(), self.widget.get_scale_factor()
+        snapshot = Gtk.Snapshot()
+        snapshot.scale(scale, scale)
+        snapshot.append_color(
+            colour or self.background.get_color(), Graphene.Rect().init(0, 0, width, self.body.get_height()))
+        Gtk.WidgetPaintable(widget=self.body).snapshot(snapshot, width, self.body.get_height())
+        return self.widget.get_renderer().render_texture(
+            snapshot.to_node(), Graphene.Rect().init(0, top * scale, width * scale, height * scale))
+
+    def _get_panel(self, colour=None):
+        """What is under the cover."""
+
+        height, scale = self.body.get_height(), self.widget.get_scale_factor()
+        top = self.stage.get_height() - 2 * COVER_RADIUS  # the corners of the cover are round when it leaves
+
+        if top <= 0 or height <= top:
+            return None
+
+        return Panel(get_picture(self._get_texture(top, height - top, colour)), 2 * COVER_RADIUS * scale,
+                     COVER_RADIUS * get_ui_scale() * scale)
+
+    def _get_place(self):
+        """That of the cover, or of the list instead of it."""
+        return get_screen_place(self.stage, top_radius=COVER_RADIUS)
+
+    def _on_opened(self, texture, start):
+
+        if not self._is_painted() and self._is_cloaked:
+            return GLib.SOURCE_CONTINUE
+
+        self._flight_id = None
+
+        if start is not None and self._is_painted():
+            self._fly_in(texture, start)
+        else:
+            self._show_in_place()
 
         return GLib.SOURCE_REMOVE
 
-    def _on_flying_in(self):
+    def _is_painted(self):
+        """Its picture isn't empty."""
 
-        self.on_cover_here(True, True)
+        snapshot = Gtk.Snapshot()
+        Gtk.WidgetPaintable(widget=self.body).snapshot(snapshot, self.body.get_width(), self.body.get_height())
+        return snapshot.to_node() is not None
 
-        if self._reveal_id is not None:
-            GLib.source_remove(self._reveal_id)
-            self._reveal_id = GLib.timeout_add(round(START_TIME * 1000) + REVEAL_TIME, self._reveal)
+    def _show_in_place(self):
+        """Without travelling."""
+
+        self._grow_cover()
+        self._reveal()
+        self.on_cover_here(not self.is_list, False)
 
     def _fly_in(self, texture, start):
 
-        self._flight_id = None
-        end = get_screen_place(self.cover, top_radius=COVER_RADIUS)
+        end = self._get_place()
 
         if end is None or not is_same_screen(start, end):
-            self.cover.set_opacity(1)
-            self._reveal()
-            self._grow_cover()
-            self.on_cover_here(True, False)
-            return GLib.SOURCE_REMOVE
+            self._show_in_place()
+            return
+
+        if self.is_list:
+            # The cover stays in the bar: it's the window that comes from there
+            self.flight = CoverFlight(
+                self._get_texture(0, self.stage.get_height()), start, end, FLY_IN_TIME,
+                on_start=lambda: self.on_cover_here(False, False), on_land=self._on_flown_in,
+                panel=self._get_panel(), fade=FADE_IN)
+            return
 
         self.flight = CoverFlight(
             texture, start, end, FLY_IN_TIME,
-            on_start=self._on_flying_in, on_land=self._on_flown_in)
-        return GLib.SOURCE_REMOVE
+            on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in, panel=self._get_panel())
 
     def _on_flown_in(self):
         self._reveal()
-        self.cover.set_opacity(1)
-        self._finish_flight(self.cover)
+        self._finish_flight(self.stage)
 
     def _fly_out(self):
 
-        if self.is_list or self.cover.picture is None or not can_fly():
+        start = self._get_place() if can_fly() else None
+
+        if start is None:
             return False
 
-        start = get_screen_place(self.cover, top_radius=COVER_RADIUS)
         end = self.player.get_cover_place()
+        has_way = (end is not None and is_same_screen(start, end)
+                   and is_in_sight(self.player.cover_button, end, self.stage))
 
-        if (start is None or end is None or not is_same_screen(start, end)
-                or not is_in_sight(self.player.cover_button, end, self.cover)):
+        if has_way and not self.is_list and self.cover.picture is not None:
+            self.flight = CoverFlight(
+                self.cover.picture.texture, start, end, FLY_OUT_TIME, on_start=self.hide, on_land=self._on_flown_out)
+            return True
+
+        if self._is_cloaked or self.is_covered():
             return False
 
+        # The whole window goes to the bar, or away where it is if the bar isn't in sight
+        colour = self._get_shown_colour(start)
         self.flight = CoverFlight(
-            self.cover.picture.texture, start, end, FLY_OUT_TIME, on_start=self.hide, on_land=self._on_flown_out)
+            self._get_texture(0, self.stage.get_height(), colour), start, end if has_way else start,
+            FLY_OUT_TIME if has_way else FADE_TIME, on_start=self._hide_at_once, on_land=self._on_faded_out,
+            panel=self._get_panel(colour), fade=FADE_OUT)
         return True
+
+    def _hide_at_once(self):
+        """Without what Windows does when a window closes: its picture is over it."""
+
+        self._set_cloaked(True)
+        self.hide()
+
+    def _on_faded_out(self):
+
+        self.on_visible(False)
+        self.on_cover_here(False, False)
+        flight, self.flight = self.flight, None
+        flight.finish()
 
     def _on_visible(self, *_args):
         """While the cover goes back, the arrows of its place don't change."""
@@ -1363,8 +1469,6 @@ class PlayerWindow(Window):
         if self.flight is not None:
             self.flight.cancel()
             self.flight = None
-
-        self.cover.set_opacity(1)
 
         if not is_closing:
             self._reveal()

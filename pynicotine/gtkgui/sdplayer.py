@@ -1464,6 +1464,17 @@ class MiniPlayer:
         self.cover_button.set_open(self._is_window_in_sight())
         prepare()
 
+        if self.file_path is not None:
+            self._create_window()
+            self.window_view.prepare()
+
+    def _create_window(self):
+
+        if self.window_view is None:
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
+            self.window_view = PlayerWindow(self, self.cover_button.set_open, self.cover_button.set_away)
+
     def on_cover_pressed(self, *_args):
         """Windows has just put the main window over the one that is about to close."""
 
@@ -1475,10 +1486,7 @@ class MiniPlayer:
         if self.file_path is None:
             return
 
-        if self.window_view is None:
-            # pylint: disable-next=import-outside-toplevel
-            from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
-            self.window_view = PlayerWindow(self, self.cover_button.set_open, self.cover_button.set_away)
+        self._create_window()
 
         # With the pointer, what the button said before the click: the click itself puts the main window over the other
         is_closing = (self.cover_button.is_open if self.cover_pointer.contains_pointer()

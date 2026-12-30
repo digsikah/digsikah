@@ -8,6 +8,7 @@ over the rest, and the clicks go through it. Windows moves it, so it's smooth wh
 
 import sys
 import threading
+import time
 
 from typing import NamedTuple
 
@@ -17,7 +18,10 @@ from pynicotine.logfacility import log
 LONGEST_WAIT = 3    # seconds, for the cover of the other window to be painted under this one
 FRAME_TIME = 0.02
 START_TIME = 0.05   # still, over the cover it leaves from, that goes meanwhile
+FADE_TIME = 0.08    # of the picture of the window, over the window itself
 IDLE_TIME = 30      # seconds until the graphics card is left
+PANEL_FADE_PART = 0.4  # of the way: the panel comes into sight while it's far from its place
+FADE_IN, FADE_OUT = 1, 2  # what travels isn't in the other place, and comes into sight or goes on the way
 NUM_PIECES = 24     # straight ones, that make the curve
 
 
@@ -53,8 +57,8 @@ def ease(progress):
     return 1.65 * (1 - lowest) ** 2 * lowest + 3 * (1 - lowest) * lowest ** 2 + lowest ** 3
 
 
-def get_square_picture(texture):
-    """Its middle, as the covers show it. The colours stay in the order of Windows, blue first."""
+def get_picture(texture):
+    """The colours stay in the order of Windows, blue first."""
 
     from gi.repository import Gdk        # pylint: disable=import-outside-toplevel
     from gi.repository import GdkPixbuf  # pylint: disable=import-outside-toplevel
@@ -62,9 +66,16 @@ def get_square_picture(texture):
     downloader = Gdk.TextureDownloader.new(texture)
     downloader.set_format(Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED)
     data, stride = downloader.download_bytes()
-    width, height = texture.get_width(), texture.get_height()
+    return GdkPixbuf.Pixbuf.new_from_bytes(
+        data, GdkPixbuf.Colorspace.RGB, True, 8, texture.get_width(), texture.get_height(), stride)
+
+
+def get_square_picture(texture):
+    """Its middle, as the covers show it."""
+
+    picture = get_picture(texture)
+    width, height = picture.get_width(), picture.get_height()
     size = min(width, height)
-    picture = GdkPixbuf.Pixbuf.new_from_bytes(data, GdkPixbuf.Colorspace.RGB, True, 8, width, height, stride)
     return picture.new_subpixbuf((width - size) // 2, (height - size) // 2, size, size)
 
 
@@ -74,15 +85,26 @@ def can_fly():
     return sys.platform == "win32" and animations_enabled()
 
 
+class Panel(NamedTuple):
+    """What the window has under the cover, that comes with it as one piece."""
+
+    picture: object      # as wide as the cover when it lands
+    overlap: float = 0   # how much of its top is under the cover
+    radius: float = 0    # of its corners, at the bottom
+
+
 class CoverFlight:
     """on_start is called when it's on the screen, and the cover it leaves from can go. on_land, when it has arrived:
-    the one in its place can show, and then finish() takes this one away."""
+    the one in its place can show, and then finish() takes this one away. fade: FADE_IN or FADE_OUT,
+    if all of it does."""
 
-    def __init__(self, texture, start, end, duration, on_start, on_land):
+    def __init__(self, texture, start, end, duration, on_start, on_land, panel=None, fade=None):
 
         self.picture = get_square_picture(texture)
         self.start = start
         self.end = end
+        self.panel = panel
+        self.fade = fade
         self.duration = duration / 1000
         self.on_start = on_start
         self.on_land = on_land
@@ -118,8 +140,8 @@ class CoverFlight:
             with _compositor.lock:
                 _compositor.open()
 
-                with FlyingWindow(self.start, self.end) as window:
-                    _compositor.fly(window, self.picture, self.start, self.end, self.duration)
+                with FlyingWindow(self.start, self.end, panel=self.panel) as window:
+                    _compositor.fly(window, self.picture, self.start, self.end, self.duration, self.panel, self.fade)
                     has_started = True
                     self._call(self.on_start)
 
@@ -127,6 +149,11 @@ class CoverFlight:
                     if not self._can_go.wait(START_TIME + self.duration + FRAME_TIME):
                         self._call(self.on_land)
                         self._can_go.wait(LONGEST_WAIT)
+
+                        if self.panel is not None and self.fade != FADE_OUT and not self._is_cancelled:
+                            # The same is under it, but for the exact colour of the background
+                            _compositor.fade_out(window)
+                            time.sleep(FADE_TIME + FRAME_TIME)
 
         except Exception as error:  # pylint: disable=broad-except
             # The covers are left as if it had arrived
@@ -146,14 +173,17 @@ class FlyingWindow:
     """As large as the whole way, with nothing painted: the cover is put on it by the compositor. The clicks go through
     it. Made and closed in the same thread, as Windows wants."""
 
-    def __init__(self, *places):
+    def __init__(self, *places, panel=None):
 
+        # How high it is, for each pixel of the width of the cover
+        ratio = 1 if panel is None else 1 + (panel.picture.get_height() - panel.overlap) / panel.picture.get_width()
         self.left = int(min(place.left for place in places)) - 1
         self.top = int(min(place.top for place in places)) - 1
         self.width = int(max(place.left + place.size for place in places)) + 2 - self.left
-        self.height = int(max(place.top + place.size for place in places)) + 2 - self.top
+        self.height = int(max(place.top + place.size * ratio for place in places)) + 2 - self.top
         self.handle = self.user32 = None
         self.made = []
+        self.root = None
 
     def __enter__(self):
 
@@ -205,6 +235,12 @@ def get_curve(value_at, duration):
     pieces = [(times[number], values[number], (values[number + 1] - values[number]) / (duration / NUM_PIECES))
               for number in range(NUM_PIECES)]
     return [(0, values[0], 0), *pieces], (times[-1], values[-1])
+
+
+def get_opacity(progress, fade):
+    """Whole when it's near the place it has in the window."""
+
+    return min(1, (progress if fade == FADE_IN else 1 - progress) / PANEL_FADE_PART)
 
 
 class Compositor:
@@ -294,81 +330,129 @@ class Compositor:
         self._closing.daemon = True
         self._closing.start()
 
-    def fly(self, window, picture, start, end, duration):
-        """What is made here belongs to the window: released before it closes, the cover would go."""
+    def _create(self, window, owner, index, *args):
+        """What is made belongs to the window: released before it closes, the cover would go."""
 
         import ctypes  # pylint: disable=import-outside-toplevel
 
-        made = window.made
-        real, integer = ctypes.c_float, ctypes.c_uint
+        unknown = ctypes.c_void_p()
+        _call(owner, index, *args, ctypes.byref(unknown))
+        window.made.append(unknown)
+        return unknown
 
-        def create(owner, index, *args):
-            unknown = ctypes.c_void_p()
-            _call(owner, index, *args, ctypes.byref(unknown))
-            made.append(unknown)
-            return unknown
+    def _animate(self, window, owner, index, pieces, end):
+        """The method of owner with this index takes an animation, as get_curve gives it."""
+
+        from ctypes import c_double, c_float  # pylint: disable=import-outside-toplevel
+
+        animation = self._create(window, self.composition, 25)  # CreateAnimation
+
+        for piece_time, value, speed in pieces:
+            _call(animation, 5, c_double(piece_time), c_float(value), c_float(speed), c_float(0),
+                  c_float(0))  # AddCubic
+
+        _call(animation, 8, c_double(end[0]), c_float(end[1]))  # End
+        _call(owner, index, animation)
+
+    def _create_piece(self, window, picture, duration, ways, corner_ways):
+        """A picture that moves. ways: its left, its top and how many times as large as it is, for each part of the way.
+        corner_ways: the same for the radii of its corners, those at the top and those at the bottom, in its pixels."""
+
+        from ctypes import c_float, c_uint  # pylint: disable=import-outside-toplevel
+
+        width, height = picture.get_width(), picture.get_height()
+        get_left, get_top, get_scale = ways
 
         def animate(owner, index, value_at):
-            """Its method with this index takes an animation."""
+            self._animate(window, owner, index, *get_curve(value_at, duration))
 
-            animation = create(self.composition, 25)  # CreateAnimation
-            pieces, (end_time, end_value) = get_curve(value_at, duration)
+        visual = self._create(window, self.composition, 7)                                # CreateVisual
+        surface = self._create(window, self.composition, 8, c_uint(width), c_uint(height), c_uint(87), c_uint(1))
+        self._paint(surface, picture)
+        _call(visual, 15, surface)                                                        # SetContent
+        animate(visual, 3, lambda progress: get_left(progress) - window.left)             # SetOffsetX
+        animate(visual, 5, lambda progress: get_top(progress) - window.top)               # SetOffsetY
 
-            for piece_time, value, speed in pieces:
-                _call(animation, 5, ctypes.c_double(piece_time), real(value), real(speed), real(0), real(0))  # AddCubic
+        transform = self._create(window, self.composition, 13)                            # CreateScaleTransform
+        animate(transform, 3, get_scale)                                                  # SetScaleX
+        animate(transform, 5, get_scale)                                                  # SetScaleY
+        _call(visual, 7, transform)                                                       # SetTransform
+        _call(visual, 11, c_uint(1))                                  # SetBitmapInterpolationMode, linear
+        _call(visual, 12, c_uint(0))                                  # SetBorderMode, soft
 
-            _call(animation, 8, ctypes.c_double(end_time), real(end_value))  # End
-            _call(owner, index, animation)
+        clip = self._create(window, self.composition, 24)                                 # CreateRectangleClip
 
-        size = picture.get_width()
+        for index, side in ((4, 0), (6, 0), (8, width), (10, height)):
+            _call(clip, index, c_float(side))
+
+        for first_index, get_radius in zip((11, 19), corner_ways):
+            for index in range(first_index, first_index + 8, 2):  # two radii for each corner
+                animate(clip, index, get_radius)
+
+        _call(visual, 13, clip)                                                           # SetClip
+        return visual
+
+    def _create_effect(self, window, visual):
+
+        effect = self._create(window, self.composition, 23)                               # CreateEffectGroup
+        _call(visual, 10, effect)                                                         # SetEffect
+        return effect
+
+    def fly(self, window, picture, start, end, duration, panel=None, fade=None):
+
+        from ctypes import c_uint, c_void_p  # pylint: disable=import-outside-toplevel
 
         def get_way(name):
             first, last = getattr(start, name), getattr(end, name)
             return lambda progress: first + (last - first) * ease(progress)
 
         get_left, get_top, get_size = get_way("left"), get_way("top"), get_way("size")
+        get_top_radius, get_bottom_radius = get_way("top_radius"), get_way("bottom_radius")
+        size = picture.get_width()
 
         try:
-            target = create(self.composition, 6, ctypes.c_void_p(window.handle), integer(1))  # CreateTargetForHwnd
-            visual = create(self.composition, 7)                                              # CreateVisual
-            surface = create(self.composition, 8, integer(size), integer(size), integer(87), integer(1))
-            self._paint(surface, picture, size)
-            _call(visual, 15, surface)                                                        # SetContent
+            # CreateTargetForHwnd
+            target = self._create(window, self.composition, 6, c_void_p(window.handle), c_uint(1))
+            window.root = self._create(window, self.composition, 7)
+            cover = self._create_piece(
+                window, picture, duration, (get_left, get_top, lambda progress: get_size(progress) / size),
+                (lambda progress: get_top_radius(progress) * size / get_size(progress),
+                 lambda progress: get_bottom_radius(progress) * size / get_size(progress)))
+            _call(window.root, 16, cover, c_uint(1), None)                                # AddVisual, over the others
 
-            animate(visual, 3, lambda progress: get_left(progress) - window.left)             # SetOffsetX
-            animate(visual, 5, lambda progress: get_top(progress) - window.top)               # SetOffsetY
+            if panel is not None:
+                width = panel.picture.get_width()
+                under = self._create_piece(
+                    window, panel.picture, duration,
+                    (get_left, lambda progress: get_top(progress) + get_size(progress) * (1 - panel.overlap / width),
+                     lambda progress: get_size(progress) / width),
+                    (lambda _progress: 0, lambda _progress: panel.radius))
+                _call(window.root, 16, under, c_uint(0), cover)
 
-            transform = create(self.composition, 13)                                          # CreateScaleTransform
-            animate(transform, 3, lambda progress: get_size(progress) / size)                 # SetScaleX
-            animate(transform, 5, lambda progress: get_size(progress) / size)                 # SetScaleY
-            _call(visual, 7, transform)                                                       # SetTransform
-            _call(visual, 11, integer(1))                                 # SetBitmapInterpolationMode, linear
-            _call(visual, 12, integer(0))                                 # SetBorderMode, soft
+                if fade is None:
+                    self._animate(window, self._create_effect(window, under), 3,          # SetOpacity
+                                  *get_curve(lambda progress: get_opacity(progress, FADE_IN), duration))
 
-            clip = create(self.composition, 24)                                               # CreateRectangleClip
+            if fade is not None:
+                self._animate(window, self._create_effect(window, window.root), 3,
+                              *get_curve(lambda progress: get_opacity(progress, fade), duration))
 
-            for index, side in ((4, 0), (6, 0), (8, size), (10, size)):
-                _call(clip, index, real(side))
-
-            # In the pixels of the picture. Two radii for each corner: the top ones, and the bottom ones
-            for first_index, name in ((11, "top_radius"), (19, "bottom_radius")):
-                get_radius = get_way(name)
-
-                for index in range(first_index, first_index + 8, 2):
-                    animate(clip, index, lambda progress, get=get_radius: get(progress) * size / get_size(progress))
-
-            _call(visual, 13, clip)                                                           # SetClip
-            _call(target, 3, visual)                                                          # SetRoot
+            _call(target, 3, window.root)                                                 # SetRoot
             window.show()
-            _call(self.composition, 3)                                                        # Commit
-            _call(self.composition, 4)                                                        # WaitForCommitCompletion
+            _call(self.composition, 3)                                                    # Commit
+            _call(self.composition, 4)                                                    # WaitForCommitCompletion
 
         except OSError:
             # The graphics card may have been taken away, or its driver changed
             self.close()
             raise
 
-    def _paint(self, surface, picture, size):
+    def fade_out(self, window):
+
+        self._animate(window, self._create_effect(window, window.root), 3, [(0, 1, -1 / FADE_TIME)], (FADE_TIME, 0))
+        _call(self.composition, 3)
+
+    def _paint(self, surface, picture):
 
         import ctypes                # pylint: disable=import-outside-toplevel
         from ctypes import wintypes  # pylint: disable=import-outside-toplevel
@@ -380,7 +464,8 @@ class Compositor:
               ctypes.byref(corner))  # BeginDraw
 
         try:
-            box = (ctypes.c_uint * 6)(corner.x, corner.y, 0, corner.x + size, corner.y + size, 1)
+            right, bottom = corner.x + picture.get_width(), corner.y + picture.get_height()
+            box = (ctypes.c_uint * 6)(corner.x, corner.y, 0, right, bottom, 1)
             _call(self.context, 48, texture, ctypes.c_uint(0), box, data, ctypes.c_uint(picture.get_rowstride()),
                   ctypes.c_uint(0), has_result=False)  # UpdateSubresource
         finally:
