@@ -649,7 +649,7 @@ class ActivityBell:
             text = _("Suspicious FLAC: %(file)s in %(folder)s") if data.get("result") == "suspect" \
                 else _("Broken file: %(file)s in %(folder)s")
             return (
-                text % {"file": escape(data.get("file", "")), "folder": bold(data.get("folder", ""))},
+                text % {"file": bold(data.get("file", "")), "folder": escape(data.get("folder", ""))},
                 _("%s · open Downloads") % when,
                 lambda: window.change_main_page(window.downloads_page)
             )

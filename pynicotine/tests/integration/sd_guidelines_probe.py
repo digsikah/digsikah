@@ -393,6 +393,19 @@ def main():
                           country_code="US" if number % 3 else "ES") for number in range(12)]))
             core.users.login_status = login_status
 
+        def show_followed():
+            """Someone you follow, with new folders: the time and the number stand beside the name."""
+
+            from pynicotine.gtkgui import sdusers  # pylint: disable=import-outside-toplevel
+
+            sdusers.follow("someone")
+            database = sdusers.get_database()
+
+            for day, folders in ((2, {"music\\Old": 5}), (0, {"music\\Old": 5, "music\\New": 9})):
+                database.record_followed_folders("someone", folders, now=int(time.time()) - day * 86400)
+
+            window.change_main_page(window.userbrowse_page)
+
         def show_search_filters():
 
             from pynicotine.core import core  # pylint: disable=import-outside-toplevel
@@ -411,6 +424,7 @@ def main():
             ("search-filters", show_search_filters),
             ("wishes", lambda: (window.search.sd_filters_button.set_active(False), window.search.show_wishes())),
             ("users", lambda: window.change_main_page(window.userbrowse_page)),
+            ("users-followed", show_followed),
             ("discover", window.sd_users.show_discover),
             ("rooms", lambda: window.change_main_page(window.chatrooms_page)),
             ("room", show_room),
