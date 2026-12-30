@@ -64,7 +64,7 @@ def get_news():
         ]),
         (12, [
             ("sd-person-symbolic", _("Pictures of artists, on their own"),
-             _("In “Your collection” › Artists, “Search for pictures” can add them for you.")),
+             _("In “Your collection” › Artists, the picture button can add them for you.")),
             ("sd-fl-contact-card-symbolic", _("More about each artist"),
              _("With a large photo, where they're from, who you got them from and others of the same genre."))
         ]),

@@ -13,6 +13,7 @@ from gi.repository import Pango
 
 from pynicotine import sdartistsearch
 from pynicotine.core import core
+from pynicotine.gtkgui.sdartistcell import ArtistCircle
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
@@ -99,6 +100,8 @@ class PhotoDialog(Dialog):
     look for one in the browser, to paste it here. The size is the same in both and with any number of photos: going
     through many artists, the buttons are always in the same place."""
 
+    can_remove = False   # another choice, after the photos: the artist without any
+
     def __init__(self, application, end_buttons):
 
         self.artist = ""
@@ -107,6 +110,7 @@ class PhotoDialog(Dialog):
         self.buttons = []
         self.placements = {}    # number of the photo: how you left it in its circle
         self.chosen = None
+        self.drag_label = None
         self.is_closed = False
         self.is_another = False   # you didn't ask for those of the picture sites
 
@@ -116,6 +120,13 @@ class PhotoDialog(Dialog):
             _new_centered_label(_("The picture sites aren't answering right now. Try again later.")), "not-connected")
         self.photos_box = Gtk.Box(spacing=AREA_GAP)
         self.editor = CropEditor(size=CROP_SIZE)
+        # What there is without a photo, in the place of the circle
+        self.initial = ArtistCircle(CROP_SIZE)
+        add_css_class(self.initial, "sd-artist-circle-chosen")
+        self.initial.set_valign(Gtk.Align.START)
+        self.chosen_box = Gtk.Box(hexpand=True)
+        self.chosen_box.append(self.editor)
+        self.chosen_box.append(self.initial)
         self.stack.add_named(self.photos_box, "photos")
         self.web_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.stack.add_named(self.web_box, "web")
@@ -136,8 +147,11 @@ class PhotoDialog(Dialog):
         self.other_button.connect("clicked", lambda *_args: self.show_web())
         self.back_button = Gtk.Button(label=_("Back"))
         self.back_button.connect("clicked", lambda *_args: self.show_photos())
+        self.remove_button = Gtk.Button(label=_("Remove the picture"))
+        self.remove_button.connect("clicked", lambda *_args: self.on_remove())
         content = sd_content_dialog_box(" ", body, (self.main_button, *end_buttons),
-                                        start_buttons=(self.other_button, self.back_button), even_buttons=False)
+                                        start_buttons=(self.other_button, self.back_button, self.remove_button),
+                                        even_buttons=False)
         self.title_label = content.sd_title_label
         self.title_label.set_wrap(False)
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
@@ -187,6 +201,8 @@ class PhotoDialog(Dialog):
         self.credit_label.set_label(credit)
         self.other_button.set_visible(name == "photos")
         self.back_button.set_visible(name == "web" and bool(self.photos))
+        # Among the photos, it's one more of them
+        self.remove_button.set_visible(name == "web" and not self.photos and self.can_remove)
         # What had the focus may have gone with the last page
         self.main_button.grab_focus()
 
@@ -215,22 +231,26 @@ class PhotoDialog(Dialog):
 
     def show_photos(self):
 
-        num_photos = len(self.photos)
+        num_choices = len(self.photos) + self.can_remove
         clear_box(self.photos_box)
         self.buttons = []
         self.chosen = None
+        self.drag_label = None
 
-        if num_photos > 1:
+        if num_choices > 1:
             left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=PHOTOS_WIDTH)
             left.append(self._build_photos())
-            left.append(_new_bottom_label(_("Drag the picture to place it.")))
+            self.drag_label = _new_bottom_label(_("Drag the picture to place it."))
+            left.append(self.drag_label)
             self.photos_box.append(left)
 
         # Alone, it's in the middle
-        self.editor.set_halign(Gtk.Align.END if num_photos > 1 else Gtk.Align.CENTER)
-        self.editor.set_hexpand(True)
-        self.photos_box.append(self.editor)
-        title = (_("Which picture of %s do you want?") if num_photos > 1 else _("Is this %s?")) % self.artist
+        for widget in (self.editor, self.initial):
+            widget.set_halign(Gtk.Align.END if num_choices > 1 else Gtk.Align.CENTER)
+            widget.set_hexpand(True)
+
+        self.photos_box.append(self.chosen_box)
+        title = (_("Which picture of %s do you want?") if num_choices > 1 else _("Is this %s?")) % self.artist
         self._show_page("photos", elide_before_name(title, self.artist), _("Use this one"))
         self.on_chosen()
 
@@ -259,7 +279,7 @@ class PhotoDialog(Dialog):
 
     def _build_photos(self):
 
-        num_columns, size = _get_photo_layout(len(self.photos))
+        num_columns, size = _get_photo_layout(len(self.photos) + self.can_remove)
         grid = Gtk.Grid(column_spacing=PHOTO_GAP, row_spacing=PHOTO_GAP, valign=Gtk.Align.START)
 
         for index, (photo, pixbuf) in enumerate(self.photos):
@@ -268,23 +288,37 @@ class PhotoDialog(Dialog):
             cover.set_halign(Gtk.Align.START)
             cover.set_valign(Gtk.Align.START)
             cover.show_texture(None, _get_square_texture(pixbuf, round(2 * size * get_ui_scale())))
-            button = Gtk.ToggleButton(child=cover, active=not index)
-            add_css_class(button, "sd-cover-choice")
-            add_css_class(button, "sd-photo-choice")
-            set_name(button, ", ".join(filter(None, (
+            self._add_choice(grid, num_columns, cover, ", ".join(filter(None, (
                 _("Picture %(num)s of %(total)s") % {"num": index + 1, "total": len(self.photos)}, photo.credit))))
 
-            if self.buttons:
-                button.set_group(self.buttons[0])
-
-            button.connect("toggled", self.on_chosen)
-            self.buttons.append(button)
-            grid.attach(button, index % num_columns, index // num_columns, 1, 1)
+        if self.can_remove:
+            circle = ArtistCircle(size)
+            circle.set_initial(self.artist)
+            self._add_choice(grid, num_columns, circle, _("No picture")).set_tooltip_text(_("No picture"))
 
         return grid
 
+    def _add_choice(self, grid, num_columns, child, name):
+
+        index = len(self.buttons)
+        button = Gtk.ToggleButton(child=child, active=not index)
+        add_css_class(button, "sd-cover-choice")
+        add_css_class(button, "sd-photo-choice")
+        set_name(button, name)
+
+        if self.buttons:
+            button.set_group(self.buttons[0])
+
+        button.connect("toggled", self.on_chosen)
+        self.buttons.append(button)
+        grid.attach(button, index % num_columns, index // num_columns, 1, 1)
+        return button
+
+    def _is_none_chosen(self):
+        return self.chosen == len(self.photos)
+
     def _keep_placement(self):
-        if self.chosen is not None:
+        if self.chosen is not None and not self._is_none_chosen():
             self.placements[self.chosen] = self.editor.crop_area.get_placement()
 
     def on_chosen(self, *_args):
@@ -296,6 +330,20 @@ class PhotoDialog(Dialog):
 
         self._keep_placement()
         self.chosen = chosen
+        is_none = self._is_none_chosen()
+        self.editor.set_visible(not is_none)
+        self.initial.set_visible(is_none)
+
+        if self.drag_label is not None:
+            self.drag_label.set_opacity(0 if is_none else 1)
+
+        self.main_button.set_label(_("Remove the picture") if is_none else _("Use this one"))
+
+        if is_none:
+            self.initial.set_initial(self.artist)
+            self.credit_label.set_label("")
+            return
+
         photo, pixbuf = self.photos[chosen]
         self.editor.crop_area.set_pixbuf(
             pixbuf, self.placements.get(chosen) or ArtistPicture.get_last_crop(FOUND_PATH))
@@ -305,7 +353,9 @@ class PhotoDialog(Dialog):
 
         page = self.stack.get_visible_child_name()
 
-        if page == "photos":
+        if page == "photos" and self._is_none_chosen():
+            self.on_remove()
+        elif page == "photos":
             self._save()
         elif page == "web":
             self.on_paste()
@@ -386,6 +436,9 @@ class PhotoDialog(Dialog):
 
     def on_saved(self):
         raise NotImplementedError
+
+    def on_remove(self):
+        """With can_remove."""
 
     def on_try_again(self):
         """After show_not_connected()."""

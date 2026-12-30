@@ -4449,12 +4449,17 @@ image.sd-album-artist-arrow { -gtk-icon-size: 12px; color: var(--sd-t2); }
 .sd-stats-cover.sd-artist-circle { border-radius: 9999px; background: none; }
 .sd-artist-circle.sd-artist-circle-small label.sd-cover-initial { font-size: 13px; padding-bottom: 1px; }
 .sd-artist-circle.sd-artist-circle-large label.sd-cover-initial { font-size: 48px; padding-bottom: 3px; }
+/* As in the page of an artist */
+.sd-artist-circle.sd-artist-circle-chosen label.sd-cover-initial { font-size: 96px; padding-bottom: 6px; }
 separator.sd-collection-line { min-height: 1px; background-color: var(--sd-l3); }
 button.sd-artist-cell { padding: 0; margin: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
 button.sd-artist-cell:hover, button.sd-artist-cell:active { background: none; }
 button.sd-artist-cell .sd-artist-circle { transition: filter 83ms linear; }
 button.sd-artist-cell:hover .sd-artist-circle { filter: brightness(1.12); }
 button.sd-artist-cell:active .sd-artist-circle { filter: brightness(.9); }
+/* A picture that isn't right. White on its own dark, in both modes: what is under it is a photo */
+image.sd-picture-mark { border-radius: 9999px; background-color: rgba(15, 18, 20, .62); color: #fff; -gtk-icon-size: 32px; }
+button.sd-artist-cell.sd-marked label.sd-small { color: var(--sd-t0); }
 button.sd-artist-cell.sd-artist-cell-small { min-height: 48px; padding: 0 8px; margin: 0 -8px; }
 button.sd-artist-cell.sd-artist-cell-small:hover { background-color: var(--sd-hover); }
 button.sd-artist-cell.sd-artist-cell-small:active { background-color: var(--sd-press); }

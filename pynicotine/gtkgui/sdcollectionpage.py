@@ -45,6 +45,7 @@ from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
 from pynicotine.gtkgui.sdartistcell import get_picture_key
 from pynicotine.gtkgui.sdartistpage import ArtistPage
+from pynicotine.gtkgui.sdartistreview import PictureReview
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import is_collection_shown
@@ -105,7 +106,6 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import UNSEEN
 from pynicotine.sdartistpicture import ArtistPicture
-from pynicotine.sdartistpicture import clear_list
 from pynicotine.sdartistpicture import read_list
 from pynicotine.sdcollection import get_album_folder
 from pynicotine.sdcollectionitems import ARTIST_ORDERS
@@ -141,6 +141,7 @@ from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdcollectionitems import get_family_order
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import has_title
+from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import sort_found
 from pynicotine.sdcollectionitems import suggest_query
@@ -1144,7 +1145,8 @@ class CollectionPage:
         self._left_place = None       # where the list was the last time that it was in sight
         self.is_album_from_profile = False
         self.has_chosen_kind = False
-        self.is_reviewing = False    # only the artists whose picture was added without you
+        self.is_reviewing = False    # in the place of the list, the pictures added without you
+        self.num_unseen = 0          # of those
         self.is_various = False      # only the compilations, among the albums
         self.place_without_various = None  # (where you were, where the list left you), if there were none there
         self.filler = sdartistauto.PictureFiller(
@@ -1313,14 +1315,9 @@ class CollectionPage:
         self.listened_box.append(self.listened_label)
         self.choices_box.append(self.listened_box)
         self.pictures_button = Gtk.Button(
-            child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
-                "sd-search-symbolic", _("Search for pictures")),
-            valign=Gtk.Align.CENTER, tooltip_text=_("Search for pictures of your artists…"))
-        self.pictures_button.connect("clicked", self.on_search_pictures)
-
-        self.review_button = Gtk.Button(valign=Gtk.Align.CENTER, visible=False,
-                                        tooltip_text=_("Those added automatically, to change the ones you don't like"))
-        self.review_button.connect("clicked", self.on_review)
+            icon_name="sd-image-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("Pictures of artists"))
+        set_name(self.pictures_button, _("Pictures of artists"))
+        self.pictures_button.connect("clicked", self.on_pictures)
 
         self.filling_box = Gtk.Box(spacing=8, visible=False)
         self.filling_spinner = Spinner(css_class="sd-inline-spinner", valign=Gtk.Align.CENTER)
@@ -1341,7 +1338,6 @@ class CollectionPage:
 
         self.tools_box = Gtk.Box(spacing=8)
         self.tools_box.append(self.filling_box)
-        self.tools_box.append(self.review_button)
         self.tools_box.append(self.pictures_button)
         self.tools_box.append(self.size_box)
         self.tools_box.append(self.listened_button)
@@ -1389,8 +1385,8 @@ class CollectionPage:
         self.various_box.append(self.various_button)
         self.header.append(self.various_box)
         self.card.append(self.header)
-        self.review_bar = self._build_review_bar()
-        self.card.append(self.review_bar)
+        self.review = PictureReview(self, self.on_change_pictures, lambda: self._set_reviewing(False))
+        self.card.append(self.review.widget)
 
         self.model = Gtk.StringList()
         factory = Gtk.SignalListItemFactory()
@@ -1433,26 +1429,6 @@ class CollectionPage:
             valign=Gtk.Align.CENTER)
         button.connect("clicked", lambda *_args: self.lists.create())
         return button
-
-    def _build_review_bar(self):
-        """In the place of the header, while you look at the pictures added without you."""
-
-        bar = Gtk.Box(spacing=8, visible=False)
-        add_css_class(bar, "sd-collection-header")
-        self.review_label = new_label(css_classes=("sd-body-strong",), ellipsize=False)
-        bar.append(self.review_label)
-        hint_label = new_label(_("Click the one you don't like to change it or remove it."), css_classes=("sd-t2",),
-                               hexpand=True)
-        hint_label.set_margin_start(4)  # 12 in all, as in the header of every box
-        bar.append(hint_label)
-        done_button = Gtk.Button(label=_("All fine"), valign=Gtk.Align.CENTER)
-        add_css_class(done_button, "suggested-action")
-        done_button.connect("clicked", self.on_review_done)
-        bar.append(done_button)
-        later_button = Gtk.Button(label=_("Later"), valign=Gtk.Align.CENTER)
-        later_button.connect("clicked", lambda *_args: self._set_reviewing(False))
-        bar.append(later_button)
-        return bar
 
     def _setup_row(self, _factory, list_item):
         list_item.set_activatable(False)
@@ -2115,12 +2091,16 @@ class CollectionPage:
 
         self.kind_buttons[ALL].set_visible(bool(self.query))
         # Nothing of it is looked for: what you play is in the other tabs
-        self.listened_button.set_visible(self.has_played and not self.query)
+        self.listened_button.set_visible(self.has_played and not self.query and not self.is_reviewing)
+        self.search_entry.set_visible(not self.is_reviewing)
         has_music = self.has_music()
         unseen = self._find_unseen(self.items[ARTISTS])
 
-        if self.kind != ARTISTS or not unseen:
+        if self.kind != ARTISTS or not unseen and not self.review.is_open:
             self.is_reviewing = False
+
+        if not self.is_reviewing:
+            self.review.close()
 
         for kind, label in self.kind_counts.items():
             num_found = len(found[kind]) + (len(found[LISTS]) if kind == SONGS else 0)
@@ -2146,10 +2126,10 @@ class CollectionPage:
         self.is_song_list = self.kind == SONGS and (bool(self.query) or not self.get_piles())
         only_item = self._get_only_found(found) if self.query and found.get(self.kind) else None
         self.has_covers = self.kind not in {ALL, LISTENED} and (not self.is_song_list or bool(found[LISTS]))
-        self.size_box.set_visible(self.has_covers and only_item is None)
+        self.size_box.set_visible(self.has_covers and only_item is None and not self.is_reviewing)
         # That of the songs is in their title. When found, they go by albums, those of an artist in the order of their
         # career: there's nothing to choose
-        self.sort_box.set_visible(self.kind in {ALBUMS, ARTISTS} and only_item is None)
+        self.sort_box.set_visible(self.kind in {ALBUMS, ARTISTS} and only_item is None and not self.is_reviewing)
         self.bar.set_visible(has_music or self.is_reading)
         self.manage_link.set_visible(has_music or self.is_reading)
         self.grouping_dropdown.set_sensitive(has_music)
@@ -2165,14 +2145,18 @@ class CollectionPage:
             return
 
         if self.is_reviewing:
-            found[ARTISTS] = self._find_unseen(found[ARTISTS])
-            self.review_label.set_label(ngettext(
-                "%(num)s picture added automatically", "%(num)s pictures added automatically", len(unseen)) % {
-                    "num": humanize(len(unseen))})
+            # The list stays as it is under it
+            self._show_state(False)
+            self._show_only_found(None)
+
+            if not self.review.is_open:
+                self.review.open(unseen)
+
+            return
 
         shown = (id(self.items[ALBUMS]), self.kind, self.grouping, self.query, self.num_columns, self.cover_size,
                  self.num_small_columns, self.num_song_columns, self.num_beside_columns,
-                 len(unseen) if self.is_reviewing else None, is_various,
+                 is_various,
                  date.today() if self.grouping in {RECENT, PLAYED} else None,
                  self.played_songs.state if self.grouping == PLAYED else None,
                  tuple((item.title, item.key) for item in self.items[LISTS]) if self.kind in {ALL, SONGS} else None)
@@ -2212,15 +2196,15 @@ class CollectionPage:
         # With a few of each, the title of the first ones is in its place. How many were found, their tab says it
         self.header.set_visible(not is_shown and not self.is_reviewing and self.row_kinds is None and (
             not self.query or len(self.places) > 1 or self.various_box.get_visible()))
-        self.review_bar.set_visible(self.is_reviewing)
-        self.list_box.set_visible(not is_shown)
+        self.review.widget.set_visible(self.is_reviewing)
+        self.list_box.set_visible(not is_shown and not self.is_reviewing)
         self.state_box.set_visible(is_shown)
 
         if is_shown:
             self.total_label.set_visible(False)
 
         # A few results in a box as high as the window would be lost in it
-        is_as_high_as_list = bool(self.query) and not is_shown
+        is_as_high_as_list = bool(self.query) and not is_shown and not self.is_reviewing
         self.card.set_valign(Gtk.Align.START if is_as_high_as_list else Gtk.Align.FILL)
         self.scrolled.set_propagate_natural_height(is_as_high_as_list)
 
@@ -2738,7 +2722,7 @@ class CollectionPage:
         """(those with albums, those you only have loose songs by). There are usually many more of the second ones, and
         with large circles you would never reach the end. Without any album, they are what there is to see."""
 
-        if self.is_reviewing or not any(item.num_albums for item in self.items[ARTISTS]):
+        if not any(item.num_albums for item in self.items[ARTISTS]):
             return items, []
 
         return [item for item in items if item.num_albums], [item for item in items if not item.num_albums]
@@ -4669,6 +4653,7 @@ class CollectionPage:
             ("jump", lambda _action, index: self.jump_to(self.places[index.get_int32()]), "i"),
             ("play", self.on_play, "s"), ("play-album", self.on_play_album, "s"), ("show", self.on_show, "s"),
             ("embed-cover", self.on_embed_cover, "s"),
+            ("review-pictures", self.on_review_pictures, None), ("search-pictures", self.on_search_pictures, None),
             ("next", lambda _action, file_path: self.add_song(file_path.get_string(), is_next=True), "s"),
             ("last", lambda _action, file_path: self.add_song(file_path.get_string(), is_next=False), "s"),
             ("next-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=True), "s"),
@@ -4681,20 +4666,40 @@ class CollectionPage:
             ("artist", lambda _action, artist: self.show_artist(artist.get_string()), "s"),
             ("album", lambda _action, file_path: self.show_file(file_path.get_string()), "s")
         ):
-            action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type))
+            action = Gio.SimpleAction(
+                name=name, parameter_type=GLib.VariantType(parameter_type) if parameter_type else None)
             action.connect("activate", callback)
             group.add_action(action)
 
         self.lists.add_actions(group)
         widget.insert_action_group("sdcollection", group)
 
+    def _find_artists_without_picture(self):
+        return sdartistpass.find_artists_without_picture(self.items[ALBUMS], self.items[SONGS], self.song_artists)
+
+    def on_pictures(self, button):
+        """With nothing to review, what the button does is the only thing in its menu."""
+
+        if not self.num_unseen:
+            self.on_search_pictures()
+            return
+
+        menu = Gio.Menu()
+        menu.append(ngettext("Review %(num)s picture", "Review %(num)s pictures", self.num_unseen) % {
+            "num": humanize(self.num_unseen)}, "sdcollection.review-pictures")
+
+        if num_missing := len(self._find_artists_without_picture()):
+            menu.append(ngettext("Search for the one that is missing…", "Search for the %(num)s missing ones…",
+                                 num_missing) % {"num": humanize(num_missing)}, "sdcollection.search-pictures")
+
+        popup_menu_at(button, menu)
+
     def on_search_pictures(self, *_args):
         """With the genre you're looking at, if they're by genres."""
 
         genre = self.shown_place.title if self.grouping == GENRES and self.shown_place is not None else None
         sdartistpass.start(
-            self.own_profile.users_view.window.application,
-            sdartistpass.find_artists_without_picture(self.items[ALBUMS], self.items[SONGS], self.song_artists),
+            self.own_profile.users_view.window.application, self._find_artists_without_picture(),
             genre, self.filler, self.on_picture_changed)
 
     # Pictures added without you #
@@ -4710,9 +4715,7 @@ class CollectionPage:
         is_shown = self.kind == ARTISTS and sdartistpass.is_available()
         is_running = self.filler.is_running
         self.pictures_button.set_visible(is_shown and not is_running and not self.is_reviewing)
-        self.review_button.set_visible(is_shown and not is_running and not self.is_reviewing and num_unseen > 0)
-        self.review_button.set_label(
-            ngettext("Review %(num)s picture", "Review %(num)s pictures", num_unseen) % {"num": humanize(num_unseen)})
+        self.num_unseen = num_unseen
         self.filling_box.set_visible(is_shown and is_running)
         self._show_progress()
 
@@ -4779,23 +4782,23 @@ class CollectionPage:
         self.is_reviewing = is_reviewing
         self.fill()
 
-    def on_review(self, *_args):
+    def on_review_pictures(self, *_args):
         self._set_reviewing(True)
 
-    def on_review_done(self, *_args):
-        clear_list(UNSEEN)
-        self._set_reviewing(False)
+    def on_change_pictures(self, file_names, on_done):
+        """on_done(): of those with these file names, the ones you wanted have another picture, or none."""
 
-    def open_artist(self, cell, item):
-        """Their page or, in the list while you review the pictures, what can be done with theirs."""
+        artists = [artist for artist in list_artists(self.items[ALBUMS], self.items[SONGS], self.song_artists)
+                   if ArtistPicture(artist.name).file_name in file_names]
 
-        if not self.is_reviewing or self.own_profile.page_id != "collection":
-            self.open_item(item)
-            return
+        def on_closed():
+            self.on_picture_changed()
+            on_done()
 
-        menu = Gio.Menu()
-        self.artist_page.append_picture_items(menu, item.name)
-        popup_menu_at(cell, menu)
+        sdartistpass.change(self.own_profile.users_view.window.application, artists, on_closed)
+
+    def open_artist(self, _cell, item):
+        self.open_item(item)
 
     def on_picture_changed(self):
         """Of one artist or of many: read again, wherever they are."""
@@ -4804,6 +4807,7 @@ class CollectionPage:
             self._refill()
 
         self.pictures = CoverLoader(max_covers=MAX_PICTURES)
+        self.review.update()
         self.artist_page.update_picture()
         self.found_page.update_picture()
 
