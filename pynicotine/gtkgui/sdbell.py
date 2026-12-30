@@ -82,6 +82,7 @@ RING_MS = 600
 NUM_FIRST_ROWS = 20
 NUM_NEXT_ROWS = 4
 
+FOLLOWED_HEIGHT = 140  # px, two people and a piece of the next one, so it's clear that there are more
 MARK_SEEN_DELAY = 400  # ms, a little more than a group takes to open
 
 
@@ -496,16 +497,17 @@ class ActivityBell:
             pass
 
     def _follow_opening(self, box, revealer):
-        """A group near the end of the list opens out of sight: the list goes up with it as it opens, as far as its
-        first line can go."""
+        """A group at the end of the list opens out of sight: the list goes up with it until the first people show, and
+        no more, so the line you clicked doesn't go far from the pointer."""
 
         adjustment = self.scrolled.get_vadjustment()
+        seen_height = round(FOLLOWED_HEIGHT * get_ui_scale())
 
         def on_frame(*_args):
 
             _success, bounds = box.compute_bounds(self.list_box)
             top = bounds.get_y()
-            bottom = top + bounds.get_height()
+            bottom = top + box.sd_button.get_height() + min(revealer.get_height(), seen_height)
             value = min(top, bottom - adjustment.get_page_size())
 
             if value > adjustment.get_value():
@@ -663,6 +665,10 @@ class ActivityBell:
         return label
 
     def on_item_clicked(self, button):
+
+        if button.sd_is_person and not button.get_ancestor(Gtk.Revealer).get_child_revealed():
+            # The second click of a double click on the group, with the people already under the pointer
+            return
 
         is_seen = button.sd_is_seen
         self._set_dot(button, True)

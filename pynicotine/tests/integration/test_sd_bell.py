@@ -102,6 +102,22 @@ class BellRowsTest(TestCase):
         self.assertTrue(rows[0].sd_people.get_parent().get_reveal_child())
         self.assertIn("3", rows[0].sd_button.sd_title.get_text())
 
+    def test_double_click_on_a_group_opens_nobody(self):
+
+        group = self.get_rows()[0]
+        person = group.sd_people.get_first_child()
+        revealer = group.sd_people.get_parent()
+        revealer.get_child_revealed = lambda: False
+
+        with patch.object(self.bell, "show_person") as show_person:
+            group.sd_button.emit("clicked")
+            person.emit("clicked")
+            show_person.assert_not_called()
+
+            revealer.get_child_revealed = lambda: True
+            person.emit("clicked")
+            show_person.assert_called_once_with("anna")
+
     def test_what_is_gone_leaves_and_the_order_holds(self):
 
         kept = self.get_rows()[1]
