@@ -156,6 +156,8 @@ def steps(window, folder, log_event):
             log_event("click min")
             window.widget.minimize()
             yield 1500
+            print("PROBE content", pictures._content, sdwindowpicture.get_content(window.widget), window.widget.get_mapped(),
+                  window.widget.get_width(), flush=True)
         log_event("start hover-" + name)
         yield from point()
         yield 2500

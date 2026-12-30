@@ -23,6 +23,7 @@ from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.logfacility import log
 
 WM_DWMSENDICONICTHUMBNAIL, WM_DWMSENDICONICLIVEPREVIEWBITMAP = 0x0323, 0x0326
+WM_WINDOWPOSCHANGED = 0x0047
 PICTURE_MESSAGES = {WM_DWMSENDICONICTHUMBNAIL, WM_DWMSENDICONICLIVEPREVIEWBITMAP}
 DWMWA_FORCE_ICONIC_REPRESENTATION, DWMWA_HAS_ICONIC_BITMAP = 7, 10
 SUBCLASS_ID = 1
@@ -32,20 +33,32 @@ VIEWER_CLASSES = {"Xaml_WindowedPopupClass", "XamlExplorerHostIslandWindow", "Ta
                   "MultitaskingViewFrame"}
 REFRESH_TIME = 1000  # milliseconds
 MAX_REFRESHES = 30   # In a row, in case Explorer leaves its window there without showing it
-BACKGROUNDS = {True: "#202020", False: "#f3f3f3"}  # Under it: with Mica, the window is see-through
+BACKGROUNDS = {True: "#202020", False: "#e1e6eb"}  # Under it: with Mica, the window is see-through
 
 
-def draw_window(window, scale=1):
-    """The whole window with the processor, so that it doesn't matter whether it's minimized: then, as it was."""
+def get_content(window):
+    """What the window has painted. None if there's nothing: a minimized one can be waiting to be laid out."""
+
+    snapshot = Gtk.Snapshot()
+    Gtk.WidgetPaintable(widget=window).snapshot(snapshot, window.get_width(), window.get_height())
+    return snapshot.to_node()
+
+
+def draw_window(window, scale=1, content=None):
+    """The whole window, with the processor. The content is what it had before, if it's minimized."""
 
     width, height = window.get_width(), window.get_height()
     bounds = Graphene.Rect().init(0, 0, round(width * scale), round(height * scale))
+    content = content or get_content(window)
     background = Gdk.RGBA()
     background.parse(BACKGROUNDS[is_dark_mode()])
 
     snapshot = Gtk.Snapshot()
     snapshot.append_color(background, bounds)
-    Gtk.WidgetPaintable(widget=window).snapshot(snapshot, bounds.get_width(), bounds.get_height())
+    snapshot.scale(scale, scale)
+
+    if content is not None:
+        snapshot.append_node(content)
 
     renderer = Gsk.CairoRenderer()
     renderer.realize_for_display(window.get_display())
@@ -84,6 +97,7 @@ class WindowPicture:
         self._timer_id = None
         self._viewer = self._event_hook = None
         self._refreshes = 0
+        self._content = None  # While it's minimized, when GTK doesn't paint it
 
         # Copies of its own of the libraries: the types said here are only for here
         pointer, unsigned, result, number = ctypes.c_void_p, ctypes.c_size_t, ctypes.c_ssize_t, ctypes.c_int
@@ -113,6 +127,7 @@ class WindowPicture:
         self._user32.GetWindowThreadProcessId.argtypes = (pointer, pointer)
         self._user32.GetClassNameW.argtypes = (pointer, wintypes.LPWSTR, number)
         self._user32.IsWindowVisible.argtypes = (pointer,)
+        self._user32.IsIconic.argtypes = (pointer,)
         self._user32.SetWinEventHook.argtypes = (
             wintypes.DWORD, wintypes.DWORD, pointer, event_type, wintypes.DWORD, wintypes.DWORD, wintypes.DWORD)
         self._user32.SetWinEventHook.restype = pointer
@@ -206,6 +221,14 @@ class WindowPicture:
             if message == self._button_created:
                 self._listen_to_explorer()
 
+            elif message == WM_WINDOWPOSCHANGED:
+                # Here GTK doesn't know it yet
+                if not self._user32.IsIconic(handle):
+                    self._content = None
+
+                elif self._content is None:
+                    self._content = get_content(self.window)
+
             elif message in PICTURE_MESSAGES and not self.window.get_width():
                 # Not painted yet: Windows is told when it is
                 return 0
@@ -226,7 +249,8 @@ class WindowPicture:
 
     def send_small(self, max_width, max_height):
 
-        bitmap = self._create_bitmap(make_smaller(draw_window(self.window), max_width, max_height))
+        picture = draw_window(self.window, content=self._content)
+        bitmap = self._create_bitmap(make_smaller(picture, max_width, max_height))
 
         try:
             self._dwmapi.DwmSetIconicThumbnail(self._handle, bitmap, 0)
@@ -239,7 +263,7 @@ class WindowPicture:
         scale = self.window.get_surface().get_scale()
         left, top = self.window.get_surface_transform()  # The shadow of GTK is around it
         place = self._wintypes.POINT(round(left * scale), round(top * scale))
-        bitmap = self._create_bitmap(draw_window(self.window, scale))
+        bitmap = self._create_bitmap(draw_window(self.window, scale, self._content))
 
         try:
             self._dwmapi.DwmSetIconicLivePreviewBitmap(self._handle, bitmap, self._ctypes.byref(place), 0)

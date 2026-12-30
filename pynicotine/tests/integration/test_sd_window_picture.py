@@ -30,13 +30,16 @@ class WindowPictureTest(TestCase):
         window = Gtk.Window(default_width=600, default_height=400, child=Gtk.Label(label="Digsikah"))
         self.addCleanup(window.destroy)
         window.present()
+        self.wait()
+        return window
+
+    def wait(self):
+
         end_time = time.monotonic() + 0.5
 
         while time.monotonic() < end_time:
             GLib.MainContext.default().iteration(False)
             time.sleep(0.005)
-
-        return window
 
     def test_no_pixel_is_skipped(self):
 
@@ -75,3 +78,22 @@ class WindowPictureTest(TestCase):
 
         # They raise an error if Windows refuses them, as it does with a small one that is larger than it asked for
         picture.send_small(120, 80)
+
+    @skipUnless(sys.platform == "win32", "Only Windows has it")
+    def test_minimized_it_is_not_empty(self):
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine.gtkgui.sdwindowpicture import create_window_picture
+        from pynicotine.gtkgui.sdwindowpicture import draw_window
+
+        window = self.show_window()
+        picture = create_window_picture(window)
+        window.minimize()
+        self.wait()
+        self.assertIsNotNone(picture._content)
+        data = draw_window(window, content=picture._content).read_pixel_bytes().get_data()
+        self.assertGreater(len(set(data[0::4])), 3)
+
+        window.unminimize()
+        self.wait()
+        self.assertIsNone(picture._content)
