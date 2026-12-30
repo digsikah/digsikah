@@ -11,7 +11,8 @@ itself when they reach it.
 shares nothing, slow them down or deny them.
 - The same minimum applies to you, after a grace period of 30 days.
 - The number of files is whatever their program tells the server. If someone looks like a bot, nothing is
-sent until their real list arrives, and an empty one counts as sharing nothing.
+sent until their real list arrives, and an empty one counts as sharing nothing. The first time that anyone else
+downloads from you, their list is looked at too, but they wait for a minute at most.
 
 People in your groups are never stopped (they replace Nicotine+'s buddies). Based on the Leech Detector plugin of
 Nicotine+, which is a core part here."""
@@ -38,13 +39,14 @@ BOT_NETWORKS = (ip_network("51.15.0.0/17"), ip_network("51.158.128.0/17"))
 BOT_NAME = re.compile(r"[a-z]+[A-Z][a-z]+[0-9]{4}")
 BOT_NUM_FILES = 1000
 LIST_RETRY_TIME = 5 * 60      # seconds until we ask again for a list that hasn't arrived
+NEW_USER_WAIT = 60            # that someone new waits for us to see their list
 FALSE_NUMBER_TIME = 10 * 60   # and to someone whose number was false, in case they share now
 
 
 class LeechRules:
 
     __slots__ = ("_probed_users", "_last_num_files", "_slowed_users", "_denied_heavy_users",
-                 "_claimed_num_files", "_held_users", "_false_numbers")
+                 "_claimed_num_files", "_held_users", "_new_users", "_false_numbers")
 
     def __init__(self):
 
@@ -52,6 +54,7 @@ class LeechRules:
         self._last_num_files = {}     # username: last number of shared files we know
         self._claimed_num_files = {}  # username: what the server says, while we wait for the list of a possible bot
         self._held_users = set()      # possible bots: nothing is sent to them until we see their list
+        self._new_users = {}          # username: id of the timer that lets them through
         self._false_numbers = {}      # username: when their list came empty, whatever number they tell the server
         self._slowed_users = set()
         self._denied_heavy_users = set()
@@ -73,6 +76,7 @@ class LeechRules:
 
     def _quit(self):
         self._false_numbers.clear()
+        self._new_users.clear()
         self._probed_users.clear()
         self._last_num_files.clear()
         self._claimed_num_files.clear()
@@ -81,6 +85,10 @@ class LeechRules:
         self._denied_heavy_users.clear()
 
     def _server_disconnect(self, _msg):
+
+        for username in list(self._new_users):
+            self._stop_wait(username)
+
         self._probed_users.clear()
         self._claimed_num_files.clear()
         self._held_users.clear()
@@ -145,6 +153,28 @@ class LeechRules:
                     and core.uploads is not None and core.uploads.queued_users.get(username)):
                 core.userbrowse.request_user_shares(username)
 
+    def _is_new(self, username):
+        """They haven't downloaded anything from us yet."""
+
+        if self.is_disabled() or self._is_in_my_groups(username):
+            return False
+
+        database = core.souldigger.db if core.souldigger is not None else None
+        return database is not None and database.is_open and not database.has_downloaded_from_me(username)
+
+    def _stop_wait(self, username):
+
+        timer_id = self._new_users.pop(username, None)
+
+        if timer_id is not None:
+            events.cancel_scheduled(timer_id)
+
+    def _let_new_user_through(self, username):
+        """Their list is taking too long, and nothing else is odd about them. If it arrives later, it still counts."""
+
+        if self._new_users.pop(username, None) is not None:
+            self._release(username)
+
     def _release(self, username):
 
         if username not in self._held_users:
@@ -178,6 +208,11 @@ class LeechRules:
         if self._needs_list(username, ip_address=ip_address):
             self._held_users.add(username)
 
+        elif self._is_new(username):
+            self._held_users.add(username)
+            self._new_users[username] = events.schedule(
+                delay=NEW_USER_WAIT, callback=self._let_new_user_through, callback_args=(username,))
+
         if core.users is not None and username in core.users.watched:
             # Stats from earlier could be outdated by now
             core.users.request_user_stats(username)
@@ -199,8 +234,15 @@ class LeechRules:
             # We saw their list a moment ago, and it was empty: the server's number doesn't let them in
             return
 
-        if source != "peer" and state in {"requesting_stats", "leecher"} and num_files > 0 and (
-                self.is_held(username) or self._needs_list(username, num_files)):
+        is_new = username in self._new_users
+        is_suspect = (self.is_held(username) and not is_new) or self._needs_list(username, num_files)
+
+        if is_new and (source == "peer" or is_suspect or num_files < self.get_minimum()):
+            # Known now, or there's a reason to wait for as long as it takes
+            self._stop_wait(username)
+            is_new = False
+
+        if source != "peer" and state in {"requesting_stats", "leecher"} and num_files > 0 and (is_suspect or is_new):
             self._probed_users[username] = "requesting_shares"
             self._claimed_num_files[username] = num_files
             self._held_users.add(username)

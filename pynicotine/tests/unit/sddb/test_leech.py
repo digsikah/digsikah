@@ -76,6 +76,12 @@ class LeechRulesTest(TestCase):
         events.process_thread_events()
         shutil.rmtree(self.temp_path)
 
+    def know(self, *users):
+        """They've downloaded from us before."""
+
+        for user in users:
+            core.souldigger.db.add_transfer("up", user, "Music\\old.flac", "done")
+
     def queue(self, user, virtual_path="Music\\song.flac"):
 
         transfer = SimpleNamespace(username=user, virtual_path=virtual_path)
@@ -125,6 +131,7 @@ class LeechRulesTest(TestCase):
         self.assertIn("leecher", config.sections["souldigger"]["messaged_leechers"])
 
         # Next session they share enough
+        self.know("leecher")
         core.leechrules._probed_users.clear()  # pylint: disable=protected-access
         self.queue("leecher", "Music\\other.flac")
         core.leechrules.user_stats("leecher", 200)
@@ -135,6 +142,7 @@ class LeechRulesTest(TestCase):
     def test_opening_their_folders_does_not_deny_them(self):
         """The server says they share enough, but the list they show you is empty."""
 
+        self.know("sharer")
         self.queue("sharer")
         core.leechrules.user_stats("sharer", 65)
         core.leechrules.user_stats("sharer", 0, source="peer")
@@ -208,6 +216,7 @@ class LeechRulesTest(TestCase):
             ("someone", "51.15.1.2", True), ("another", "51.158.200.3", True), ("third", "51.15.200.1", False),
             ("fourth", "80.1.2.3", False), ("fifth", "", False)
         ):
+            self.know(user)
             core.leechrules.upload_queued(user, ip_address)
             self.assertEqual(core.leechrules.is_held(user), is_held, user)
 
@@ -294,6 +303,7 @@ class LeechRulesTest(TestCase):
 
         database = core.souldigger.db
         database.add_group_member(database.create_group("Amics"), "tallCedar5678")
+        self.know("marta1987", "DarkWolf1987", "twoWords12", "someone")
 
         for user, num_files in (
             ("marta1987", 640), ("DarkWolf1987", 640), ("twoWords12", 640), ("someone", 1001), ("tallCedar5678", 1000)
@@ -303,6 +313,72 @@ class LeechRulesTest(TestCase):
 
         self.assertEqual(self.browsed, [])
         self.assertEqual(self.uploads.cleared, [])
+
+    def test_someone_new_waits_for_their_list(self):
+
+        for user, num_files, is_denied in (("empty", 0, True), ("sharer", 480, False)):
+            self.queue(user)
+            self.assertTrue(core.leechrules.is_held(user))
+            core.leechrules.user_stats(user, 500)
+            self.assertEqual(self.browsed[-1], user)
+            self.assertTrue(core.leechrules.is_held(user))
+
+            core.leechrules.user_stats(user, num_files, source="peer")
+            self.assertFalse(core.leechrules.is_held(user))
+            self.assertEqual(core.leechrules.is_denied(user), is_denied)
+
+        self.assertEqual(self.uploads.num_queue_checks, 1)
+        self.assertEqual(len(self.uploads.cleared), 1)
+
+        # Someone from before doesn't wait
+        self.know("known")
+        self.queue("known")
+        self.assertFalse(core.leechrules.is_held("known"))
+        core.leechrules.user_stats("known", 500)
+        self.assertNotIn("known", self.browsed)
+
+    def test_someone_new_waits_a_minute_at_most(self):
+
+        # pylint: disable=protected-access
+        self.queue("slow")
+        core.leechrules.user_stats("slow", 500)
+        core.leechrules._let_new_user_through("slow")
+        self.assertFalse(core.leechrules.is_held("slow"))
+        self.assertFalse(core.leechrules.is_denied("slow"))
+        self.assertEqual(self.uploads.num_queue_checks, 1)
+
+        # It arrives later, and it's empty
+        core.leechrules.user_stats("slow", 0, source="peer")
+        self.assertTrue(core.leechrules.is_denied("slow"))
+
+        # The server hasn't said anything of them
+        self.queue("unknown")
+        core.leechrules._let_new_user_through("unknown")
+        self.assertFalse(core.leechrules.is_held("unknown"))
+
+        # There's a reason to wait for these: no files, or the number of the bots
+        for user, num_files in (("silent", 0), ("someone", 1000)):
+            self.queue(user)
+            core.leechrules.user_stats(user, num_files)
+            core.leechrules._let_new_user_through(user)
+            self.assertTrue(core.leechrules.is_held(user))
+
+    def test_someone_new_with_too_few_files_is_denied_at_once(self):
+
+        self.queue("few")
+        core.leechrules.user_stats("few", 3)
+        self.assertTrue(core.leechrules.is_denied("few"))
+        self.assertFalse(core.leechrules.is_held("few"))
+        self.assertEqual(self.browsed, [])
+
+    def test_a_disconnection_starts_the_wait_again(self):
+
+        self.queue("new")
+        core.leechrules._server_disconnect(None)  # pylint: disable=protected-access
+        core.leechrules._let_new_user_through("new")  # pylint: disable=protected-access
+        self.assertEqual(self.uploads.num_queue_checks, 0)
+        self.queue("new")
+        self.assertTrue(core.leechrules.is_held("new"))
 
     def test_zero_is_like_soulseek(self):
 
