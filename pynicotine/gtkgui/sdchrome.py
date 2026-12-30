@@ -627,8 +627,7 @@ class SouldiggerChrome:
         # Forward (Alt+Right) also runs inside a "back"
         is_back = self._going_back and not self._going_forward
         self.page_turn.hold(
-            lambda: self._get_turn_region(old_place), lambda: self._get_turn_direction(old_place, is_back),
-            self._get_turned_page)
+            lambda: self._get_turn_region(old_place), lambda: self._get_turn_direction(old_place, is_back))
 
     def turn_part(self, stack, is_forward, is_vertical=False, under=None):
         """Before a stack of pages shows another one. The way of its menu: down for a list of sections, to the right for
@@ -667,12 +666,7 @@ class SouldiggerChrome:
             return left, top, right - left, bottom - top
 
         side = 1 if is_forward else -1
-        self.page_turn.hold(
-            get_region, lambda: (0, side) if is_vertical else (side, 0), stack.get_visible_child)
-
-    def _get_turned_page(self):
-        return (self.content_stack.get_visible_child() if self._is_settings_visible()
-                else self.window.notebook.get_current_page())
+        self.page_turn.hold(get_region, lambda: (0, side) if is_vertical else (side, 0))
 
     def _get_turn_place(self):
         """(section, page, its place from left to right, the edges of the bars that are on screen)."""
