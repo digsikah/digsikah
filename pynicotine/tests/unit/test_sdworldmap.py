@@ -22,6 +22,8 @@ from pynicotine.gtkgui.widgets.sdworldmap import get_countries  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_nearest_small  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_outline  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_traced  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_trip  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_view  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_zoom  # noqa: E402
@@ -206,3 +208,35 @@ class WorldMapMoveTest(TestCase):
         self.assertGreater(max(widths), 200)
         self.assertLessEqual(max(widths), WORLD[2])
         self.assertEqual(way(1), (700.0, 260.0, 60.0, 26.25))
+
+
+class WorldMapLightTest(TestCase):
+
+    # A square, and an island beside it
+    COUNTRY = "M0,0L10,0L10,10L0,10ZM20,0L21,0L21,1L20,1Z"
+
+    def test_outline_closes_each_piece(self):
+
+        pieces, longest = get_outline(Gsk.Path.parse(self.COUNTRY))
+
+        self.assertEqual([lengths[-1] for _points, lengths in pieces], [40, 4])
+        self.assertEqual(longest, 40)
+        self.assertEqual(pieces[0][0][0], pieces[0][0][-1])
+
+    def test_light_goes_along_the_country_and_not_the_island(self):
+
+        outline = get_outline(Gsk.Path.parse(self.COUNTRY))
+        traced, islands = get_traced(outline, 0.375)  # a side and a half
+        (points, lengths), = get_outline(traced)[0]
+
+        self.assertEqual(points[:3], [(0, 0), (10, 0), (10, 5)])
+        self.assertEqual(lengths[2], 15)
+        self.assertEqual([lengths[-1] for _points, lengths in get_outline(islands)[0]], [4])
+        self.assertEqual(get_outline(get_traced(outline, 1.0)[0])[1], 40)
+
+    def test_every_country_can_be_gone_along(self):
+
+        for country in get_countries():
+            for path in (country.path, country.coarse_path):
+                self.assertNotRegex(path.to_string(), "[CQOAHVchvqa]")  # get_outline() only knows straight lines
+                self.assertGreater(get_outline(path)[1], 0)
