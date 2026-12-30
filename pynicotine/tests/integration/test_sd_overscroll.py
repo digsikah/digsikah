@@ -136,6 +136,24 @@ class OverscrollTest(TestCase):
         self._wait(100)
         self.assertEqual(self._get_offset(content, page), -500)
 
+    def test_a_fast_wheel(self):
+        """It gets to the end and goes on in the same frame, before the rows are in their new place: they stayed where
+        they were before."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+        factory = Gtk.SignalListItemFactory()
+        factory.connect("setup", lambda _factory, item: item.set_child(Gtk.Label(label="row", height_request=40)))
+        rows = Gtk.ListView(model=Gtk.NoSelection(model=Gtk.StringList.new(["row"] * 200)), factory=factory)
+        page = Gtk.ScrolledWindow(child=rows)
+        self._show(page)
+        page.get_vadjustment().set_value(300)
+        self._wait(100)
+        page.get_vadjustment().set_value(0)
+        self._turn_wheel(-1, page)
+        offsets = [self._get_offset(row, page) for row in rows.observe_children() if row.get_mapped()]
+        self.assertTrue(0 < min(offsets) < 17, min(offsets))
+
     def test_closed_halfway(self):
 
         from gi.repository import Gtk  # pylint: disable=import-outside-toplevel

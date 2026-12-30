@@ -195,6 +195,8 @@ TEXTS_HEIGHT = 6 + 20 + 16
 TITLE_HEIGHT = 48
 TITLE_MARGIN = 8
 GENRE_TITLE_HEIGHT = 56  # with a button at its end: as much under it as over it, once you jump there
+TITLE_ACTION_MARGIN = 4  # and the space of the line: what a title does is 12 px from it
+TITLE_ACTION_DROP = 3    # and its text rests on the same line as the title and its count
 LONG_STEP_KEYS = {Gdk.KEY_Home, Gdk.KEY_KP_Home, Gdk.KEY_End, Gdk.KEY_KP_End,
                   Gdk.KEY_Page_Up, Gdk.KEY_KP_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Down}
 JUMP_TRIES = 6
@@ -668,13 +670,13 @@ class SongCell(SongTile):
 
 
 class ListTools(Gtk.Box):
-    """At the end of the title of your lists."""
+    """Next to the title of your lists."""
 
     __gtype_name__ = "DigsikahListTools"
     tools_name = LISTS
 
     def __init__(self, page):
-        super().__init__(valign=Gtk.Align.CENTER, halign=Gtk.Align.END, hexpand=True)
+        super().__init__(valign=Gtk.Align.CENTER, margin_start=TITLE_ACTION_MARGIN, margin_top=TITLE_ACTION_DROP)
         self.append(page.create_new_list_button())
 
     def update(self):
@@ -682,17 +684,25 @@ class ListTools(Gtk.Box):
 
 
 class SongTools(Gtk.Box):
-    """At the end of the title of the other songs: only they are sorted, and not the lists over them."""
+    """Next to the title of the other songs: only they are sorted, and not the lists over them.
+
+    Shuffle is first, as next to the title of a genre."""
 
     __gtype_name__ = "DigsikahSongTools"
     tools_name = SONGS
 
     def __init__(self, page):
 
-        super().__init__(spacing=8, valign=Gtk.Align.CENTER, halign=Gtk.Align.END, hexpand=True)
+        super().__init__(spacing=8, valign=Gtk.Align.CENTER, margin_start=TITLE_ACTION_MARGIN, margin_top=TITLE_ACTION_DROP)
         self.page = page
         self.groupings = ()
         self.is_updating = False
+        self.shuffle_button = Gtk.Button(
+            child=page.own_profile._icon_and_label(  # pylint: disable=protected-access
+                "sd-shuffle-symbolic", _("Shuffle all")),
+            valign=Gtk.Align.CENTER)
+        self.shuffle_button.connect("clicked", lambda *_args: self.page.shuffle_other_songs())
+        self.append(self.shuffle_button)
         self.sort_label = new_label(_("Sort by"), css_classes=("sd-t2",), ellipsize=False)
         self.append(self.sort_label)
         self.dropdown = create_dropdown(valign=Gtk.Align.CENTER)
@@ -705,12 +715,6 @@ class SongTools(Gtk.Box):
         self.genres_button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
         self.genres_button.connect("clicked", lambda *_args: self.page.popup_genres(self.get_parent(), self))
         self.append(self.genres_button)
-        self.shuffle_button = Gtk.Button(
-            child=page.own_profile._icon_and_label(  # pylint: disable=protected-access
-                "sd-shuffle-symbolic", _("Shuffle all")),
-            valign=Gtk.Align.CENTER)
-        self.shuffle_button.connect("clicked", lambda *_args: self.page.shuffle_other_songs())
-        self.append(self.shuffle_button)
 
     def update(self):
 
@@ -935,13 +939,14 @@ class CollectionRow(Gtk.Box):
             self.main_title.append(self.title_label)
             self.main_title.append(self.title_count)
             self.title_box.append(self.main_title)
-            self.title_button = Gtk.Button(label=_("Show everything"), halign=Gtk.Align.END, hexpand=True,
-                                           valign=Gtk.Align.CENTER)
+            # What each title does is next to it: at the other end of the row, nothing said what it was about
+            self.title_button = Gtk.Button(label=_("Show everything"), valign=Gtk.Align.CENTER,
+                                           margin_start=TITLE_ACTION_MARGIN, margin_top=TITLE_ACTION_DROP)
             self.title_button.connect("clicked", lambda *_args: self.page.show_kind(self.shown_kind))
             self.title_box.append(self.title_button)
             self.genre_button = Gtk.Button(child=self.page.own_profile._icon_and_label(
-                "sd-shuffle-symbolic", _("Shuffle")), halign=Gtk.Align.END, hexpand=True,
-                valign=Gtk.Align.CENTER)
+                "sd-shuffle-symbolic", _("Shuffle")), valign=Gtk.Align.CENTER,
+                margin_start=TITLE_ACTION_MARGIN, margin_top=TITLE_ACTION_DROP)
             self.genre_button.connect("clicked", lambda *_args: self.page.shuffle_genre(self.shown_genre))
             self.title_box.append(self.genre_button)
             add_context_click(self.title_label, lambda pos_x, pos_y: self.page.popup_genre_menu(
@@ -3238,7 +3243,8 @@ class CollectionPage:
                 found = (row.index, (line - bounds.get_y()) / max(1, bounds.get_height()))
 
         if found is None:
-            return None
+            # At the top, the bounce of the list takes the first row away from there for a moment
+            return self.places[0] if self.places and not self.scrolled.get_vadjustment().get_value() else None
 
         index, part = found
 
