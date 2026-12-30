@@ -17800,6 +17800,35 @@ msgstr ""
 msgid "More treble"
 msgstr ""
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the folder"
+msgstr "Name of the folder"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the file"
+msgstr "Name of the file"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Custom format"
+msgstr "Custom format"
+
+#: pynicotine/gtkgui/sdrenameview.py
+#, python-format
+msgid "For example, %s"
+msgstr "For example, %s"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Use \\ to put a folder inside another one."
+msgstr "Use \\ to put a folder inside another one."
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "How the name is made"
+msgstr "How the name is made"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "It will look like this"
+msgstr "It will look like this"
+
 msgid "Voice"
 msgstr ""
 

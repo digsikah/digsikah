@@ -335,6 +335,7 @@ def main():
             from pynicotine.gtkgui.sdimportdialog import ImportDialog
             from pynicotine.gtkgui.sdlegaldialog import LicenseTextDialog
             from pynicotine.gtkgui.sdlegaldialog import ThirdPartyDialog
+            from pynicotine.gtkgui.sdrenameview import NameFormatDialog
             from pynicotine.gtkgui.sdnews import WhatsNewDialog
             from pynicotine.gtkgui.sdwishdialog import WishDialog
 
@@ -352,6 +353,10 @@ def main():
                     ("download", create_download_dialog), ("properties", create_file_properties),
                     ("spectrogram", create_spectrogram),
                     ("color", lambda: ColorDialog(application, "Color", "#2a9d8f", print)),
+                    ("folder-name", lambda: NameFormatDialog(
+                        application, "Name of the folder", True, "{artist}\\{year} - {album}", print)),
+                    ("file-name", lambda: NameFormatDialog(
+                        application, "Name of the file", False, "{track} - {title}", print)),
                     ("license", lambda: LicenseTextDialog(application)),
                     ("third-party", lambda: ThirdPartyDialog(application)))
 

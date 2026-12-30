@@ -7554,34 +7554,6 @@ msgstr "Carpeta de baixades"
 msgid "Show Digsikah"
 msgstr "Mostra Digsikah"
 
-#: pynicotine/gtkgui/sdrenameview.py:41
-msgid "Folder name pattern"
-msgstr "Patró del nom de carpeta"
-
-#: pynicotine/gtkgui/sdrenameview.py:42
-msgid "File name pattern"
-msgstr "Patró del nom de fitxer"
-
-#: pynicotine/gtkgui/sdrenameview.py:65
-msgid "Add:"
-msgstr "Afegeix:"
-
-#: pynicotine/gtkgui/sdrenameview.py:110
-msgid "Preview"
-msgstr "Vista prèvia"
-
-#: pynicotine/gtkgui/sdrenameview.py:116
-msgid "Before"
-msgstr "Abans"
-
-#: pynicotine/gtkgui/sdrenameview.py:119
-msgid "After"
-msgstr "Després"
-
-#: pynicotine/gtkgui/sdrenameview.py:128
-msgid "Only the names change, never the tags. Characters Windows doesn't accept are replaced."
-msgstr "Només canvien els noms, mai les etiquetes. Els caràcters no vàlids se substitueixen."
-
 #: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:848
 msgid "All"
 msgstr "Tot"
@@ -8221,6 +8193,35 @@ msgstr "Comprova els fitxers quan s'acaben"
 #: pynicotine/gtkgui/sdsettings.py:712
 msgid "Tells you if a file is cut short or can't be opened. It never deletes anything on its own"
 msgstr "T'avisa si un fitxer està tallat o no es pot obrir. Mai no esborra res pel seu compte"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the folder"
+msgstr "Nom de la carpeta"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the file"
+msgstr "Nom del fitxer"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Custom format"
+msgstr "Personalitzat"
+
+#: pynicotine/gtkgui/sdrenameview.py
+#, python-format
+msgid "For example, %s"
+msgstr "Per exemple, %s"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Use \\ to put a folder inside another one."
+msgstr "Amb \\ fas una carpeta dins d'una altra."
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "How the name is made"
+msgstr "Com es forma"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "It will look like this"
+msgstr "Quedarà així"
 
 #: pynicotine/gtkgui/sdsettings.py:715
 msgid "Clean up the names of what you download"

@@ -7560,34 +7560,6 @@ msgstr "Cartella dei download"
 msgid "Show Digsikah"
 msgstr "Mostra Digsikah"
 
-#: pynicotine/gtkgui/sdrenameview.py:41
-msgid "Folder name pattern"
-msgstr "Schema del nome della cartella"
-
-#: pynicotine/gtkgui/sdrenameview.py:42
-msgid "File name pattern"
-msgstr "Schema del nome del file"
-
-#: pynicotine/gtkgui/sdrenameview.py:65
-msgid "Add:"
-msgstr "Aggiungi:"
-
-#: pynicotine/gtkgui/sdrenameview.py:110
-msgid "Preview"
-msgstr "Anteprima"
-
-#: pynicotine/gtkgui/sdrenameview.py:116
-msgid "Before"
-msgstr "Prima"
-
-#: pynicotine/gtkgui/sdrenameview.py:119
-msgid "After"
-msgstr "Dopo"
-
-#: pynicotine/gtkgui/sdrenameview.py:128
-msgid "Only the names change, never the tags. Characters Windows doesn't accept are replaced."
-msgstr "Cambiano solo i nomi, mai i tag. I caratteri che Windows non accetta vengono sostituiti."
-
 #: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:848
 msgid "All"
 msgstr "Tutti"
@@ -8233,6 +8205,35 @@ msgstr "Controlla i file quando finiscono"
 #: pynicotine/gtkgui/sdsettings.py:712
 msgid "Tells you if a file is cut short or can't be opened. It never deletes anything on its own"
 msgstr "Ti avvisa se un file è tagliato o non si apre. Non elimina mai niente di sua iniziativa"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the folder"
+msgstr "Nome della cartella"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the file"
+msgstr "Nome del file"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Custom format"
+msgstr "Personalizzato"
+
+#: pynicotine/gtkgui/sdrenameview.py
+#, python-format
+msgid "For example, %s"
+msgstr "Per esempio, %s"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Use \\ to put a folder inside another one."
+msgstr "Con \\ crei una cartella dentro un'altra."
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "How the name is made"
+msgstr "Come si forma"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "It will look like this"
+msgstr "Verrà così"
 
 #: pynicotine/gtkgui/sdsettings.py:715
 msgid "Clean up the names of what you download"

@@ -237,8 +237,8 @@ def get_button_problems(button):
     # What it says and its padding, without a narrowest width that would leave air around it
     natural_width = button.get_child().measure(Gtk.Orientation.HORIZONTAL, -1)[1] / get_ui_scale() + BUTTON_PADDING
     # The buttons of a dialog and the parts of a selector are as wide as the widest one, and so are two that take turns
-    # in the same place ("Edit profile" and "Done")
-    is_even = (is_choice or places & {"sd-dialog-footer", "dialog-action-area", "sd-segmented"}
+    # in the same place ("Edit profile" and "Done"), and those of a grid of several rows, that share its columns
+    is_even = (is_choice or places & {"sd-dialog-footer", "dialog-action-area", "sd-segmented", "sd-button-grid"}
                or isinstance(button.get_parent(), Gtk.Stack))
 
     if get_size(button)[0] > natural_width + STRETCH_TOLERANCE and not is_even:
