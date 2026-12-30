@@ -24,10 +24,10 @@ _RULES = [(family, re.compile(rf"\b(?:{words})\b")) for family, words in (
     (CHILL, r"trip ?hop|down ?tempo|ambient|chill ?(?:out|wave|hop)?|lounge|lo ?fi(?! house)|idm|new age|"
             r"easy listening|psy ?(?:bient|dub|chill)|drone|illbient|vapor ?wave|balearic|meditat\w+|"
             r"field recordings?|hauntology"),
-    (DANCE, r"euro ?(?:dance|house|disco|beat|pop)|italo ?(?:disco|dance|house)?|happy hardcore|hands up|(?:synth|"
-            r"electro|dance) ?pop|synthwave|hi nrg|makina|bakalao|nu disco|edm|big ?room|dancefloor|nightcore|"
+    (DANCE, r"euro ?(?:dance|house|disco|beat|pop)|italo ?(?:disco|dance|house)?|hands up|(?:synth|"
+            r"electro|dance) ?pop|synthwave|hi nrg|nu disco|edm|big ?room|dancefloor|nightcore|"
             r"(?:retro|out)(?:wave|run)|darksynth|melbourne bounce"),
-    (HOUSE, r"hard ?bass|electro ?house|ghetto ?tech|ragga ?tek"),
+    (HOUSE, r"happy hardcore|makina|bakalao|hard ?bass|electro ?house|ghetto ?tech|ragga ?tek"),
     (ELECTRO, r"electro ?swing|glitch(?: ?hop)?|big ?beat|electro ?clash|break ?beats?|breaks|ebm|elektro|"
               r"electro(?! (?:latino|cumbia|industrial))|folktronica|indietronica|nu ?breaks?|chip ?tune|8 ?bit|"
               r"broken beat|new ?beat|leftfield|complextro|plunderphonics|mash ?ups?"),
