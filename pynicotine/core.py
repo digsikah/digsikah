@@ -54,6 +54,7 @@ if TYPE_CHECKING:
     from pynicotine.sdprivacy import Privacy
     from pynicotine.sdaddons import Addons
     from pynicotine.sdfollownews import FollowNews
+    from pynicotine.sdfollownotices import FollowNotices
     from pynicotine.sdnewmusic import NewMusic
     from pynicotine.uploads import Uploads
     from pynicotine.userbrowse import UserBrowse
@@ -71,7 +72,7 @@ class Core:
                  "chatrooms", "pluginhandler", "now_playing", "portmapper", "notifications",
                  "port_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
                  "filechecker", "covers", "tags", "ownedfiles", "wishes", "activity", "privacy", "follownews",
-                 "newmusic", "addons", "_network_thread", "cli_interface_address", "cli_listen_port", "cli_rescanning",
+                 "follownotices", "newmusic", "addons", "_network_thread", "cli_interface_address", "cli_listen_port", "cli_rescanning",
                  "enabled_components")
 
     def __init__(self):
@@ -105,6 +106,7 @@ class Core:
         self.activity: Activity | None = None
         self.privacy: Privacy | None = None
         self.follownews: FollowNews | None = None
+        self.follownotices: FollowNotices | None = None
         self.newmusic: NewMusic | None = None
         self.addons: Addons | None = None
 
@@ -124,8 +126,8 @@ class Core:
                 "notifications", "network_filter", "now_playing", "statistics", "port_checker",
                 "search", "downloads", "uploads", "interests", "userbrowse", "userinfo", "buddies",
                 "chatrooms", "privatechat", "pluginhandler", "accessrequests", "souldigger", "leechrules",
-                "slowdown", "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews", "newmusic",
-                "addons"
+                "slowdown", "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews",
+                "follownotices", "newmusic", "addons"
             }
 
         self.enabled_components = enabled_components
@@ -280,6 +282,11 @@ class Core:
             # The new folders of the people you follow, once a day
             from pynicotine.sdfollownews import FollowNews
             self.follownews = FollowNews()
+
+        if "follownotices" in enabled_components and "activity" in enabled_components:
+            # Telling other Digsikah users that you follow them, and being told
+            from pynicotine.sdfollownotices import FollowNotices
+            self.follownotices = FollowNotices()
 
         if "newmusic" in enabled_components and "filechecker" in enabled_components:
             # New music by the artists you chose, once a day

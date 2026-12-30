@@ -805,15 +805,23 @@ class PersonProfileView:
 
     def _build_follow_icon(self, username, is_followed, has_changed):
 
+        from pynicotine.gtkgui.sdusers import will_be_told  # pylint: disable=import-outside-toplevel
+
         # With no name beside the icon, the tooltip also says how it is now
-        text = _("You follow them. Click to stop.") if is_followed else _("Follow")
+        if is_followed:
+            text = _("You follow them. Click to stop.")
+        else:
+            text = _("Follow. They'll get a notice.") if will_be_told(username) else _("Follow")
+
         button = Gtk.Button(child=FollowIcon(is_followed, has_changed), tooltip_text=text)
-        button.update_property([Gtk.AccessibleProperty.LABEL], [_("Following") if is_followed else text])
+        button.update_property([Gtk.AccessibleProperty.LABEL], [_("Following") if is_followed else _("Follow")])
         add_css_class(button, "sd-pane-icon-button")
         button.connect("clicked", self.on_unfollow if is_followed else self.on_follow, username)
         return button
 
     def _build_follow_button(self, username, is_followed, has_changed):
+
+        from pynicotine.gtkgui.sdusers import will_be_told  # pylint: disable=import-outside-toplevel
 
         # As wide as the longer of its two texts, so nothing beside it moves when you click
         follow_texts = Gtk.Stack(hhomogeneous=True)
@@ -832,6 +840,8 @@ class PersonProfileView:
         if is_followed:
             follow_texts.set_visible_child_name("following")
             button.set_tooltip_text(_("Click to stop following them"))
+        elif will_be_told(username):
+            button.set_tooltip_text(_("They'll get a notice"))
 
         button.connect("clicked", self.on_unfollow if is_followed else self.on_follow, username)
         return button
