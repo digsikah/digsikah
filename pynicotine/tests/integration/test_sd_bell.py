@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
+import time
 
 from types import SimpleNamespace
 from unittest import TestCase
@@ -68,144 +69,180 @@ class BellRowsTest(TestCase):
 
     @staticmethod
     def create_item(item_id, user, kind="leech"):
-        return {"id": item_id, "time": 1000000000, "kind": kind, "seen": False,
+        return {"id": item_id, "time": time.time(), "kind": kind, "seen": False,
                 "data": {"user": user, "files": 0, "title": "Mezzanine"}}
 
-    def get_rows(self):
-        return [row for row in self.bell.list_box if row.sd_key[0] != "day"]
+    def get_keys(self):
+        return [row.sd_key for row in self.bell.list_box]
 
     def test_reading_keeps_the_rows(self):
 
-        rows = self.get_rows()
-        self.assertEqual([row.sd_key for row in rows], [("item", 3), ("group", 2)])
-        self.assertTrue(rows[1].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
+        rows = list(self.bell.list_box)
+        self.assertEqual(self.get_keys(), [("item", 3), ("denied",)])
+        self.assertTrue(rows[1].sd_dot.has_css_class("sd-unseen-dot"))
 
         for item in self.items:
             item["seen"] = item["kind"] == "leech"
 
         self.bell.on_activity_seen()
-        self.assertEqual(self.get_rows(), rows)
-        self.assertFalse(rows[1].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertEqual(list(self.bell.list_box), rows)
+        self.assertFalse(rows[1].sd_dot.has_css_class("sd-unseen-dot"))
         self.assertTrue(rows[0].sd_dot.has_css_class("sd-unseen-dot"))
 
-    def test_uploads_denied_once_a_day_and_last(self):
+    def test_only_a_few_and_the_requests_first(self):
 
-        for item in self.items[2:]:
-            item["time"] -= 86400
-
-        self.items += [self.create_item(1, "", kind="done")]
-        self.items[-1]["time"] -= 86400
-        groups = self.bell.group_items(self.items)
-        self.assertEqual([[item["id"] for item, _text in group] for _day, group in groups], [[5, 4], [3], [1], [2]])
-
-    def test_open_group_stays_open_when_one_more_comes(self):
-
-        from gi.repository import Gtk
-
-        rows = self.get_rows()
-        rows[1].sd_button.emit("clicked")
-        people = list(rows[1].sd_people)
-        self.items.insert(0, self.create_item(6, "dora"))
+        self.items = [self.create_item(i, "", kind="done") for i in range(20, 1, -1)]
+        self.items.append(self.create_item(1, "", kind="request"))
+        self.items[-1]["data"]["request_id"] = 1
+        self.core.souldigger = Mock()
+        self.core.souldigger.db.get_access_request.return_value = {"state": "pending", "username": "anna"}
         self.bell.populate()
+        self.assertEqual(self.get_keys(), [("item", 1), ("item", 20), ("item", 19), ("item", 18)])
 
-        self.assertEqual(self.get_rows(), rows)
-        self.assertEqual(list(rows[1].sd_people)[1:], people)
-        self.assertEqual(self.bell.expanded_groups, {2})
-        self.assertTrue(rows[1].sd_people.get_ancestor(Gtk.Revealer).get_reveal_child())
-        self.assertIn("4", rows[1].sd_button.sd_title.get_text())
-
-    def test_double_click_on_a_group_opens_nobody(self):
-
-        from gi.repository import Gtk
-
-        group = self.get_rows()[1]
-        person = group.sd_people.get_first_child()
-        revealer = group.sd_people.get_ancestor(Gtk.Revealer)
-        revealer.get_child_revealed = lambda: False
-
-        with patch.object(self.bell, "show_person") as show_person:
-            group.sd_button.emit("clicked")
-            person.emit("clicked")
-            show_person.assert_not_called()
-
-            revealer.get_child_revealed = lambda: True
-            person.emit("clicked")
-            show_person.assert_called_once_with("anna")
-
-    def test_a_long_group_opens_with_the_last_people(self):
-
-        from pynicotine.gtkgui.sdbell import MAX_PEOPLE
-
-        # One more than it shows has a row of its own, instead of "Show 1 more"
-        for num_people, num_more in ((MAX_PEOPLE + 1, 0), (MAX_PEOPLE + 7, 7)):
-            self.items = [self.create_item(i, f"user{i}") for i in range(num_people, 0, -1)]
-            self.bell.populate()
-            group = self.get_rows()[0]
-            self.assertEqual(len(list(group.sd_people)), num_people - num_more)
-            self.assertEqual(len(list(group.sd_more_people)), num_more)
-            self.assertEqual(group.sd_more_line.get_reveal_child(), num_more > 0)
-
-        self.assertIn("7", group.sd_more_button.get_label())
-        group.sd_button.emit("clicked")
-        group.sd_more_button.emit("clicked")
-        self.assertTrue(group.sd_is_whole)
-        self.assertFalse(group.sd_more_line.get_reveal_child())
-
-        # Another notice doesn't fold it again, and reading reaches those that were hidden
-        self.items.insert(0, self.create_item(50, "dora"))
+        self.core.souldigger.db.get_access_request.return_value = {"state": "granted", "username": "anna"}
         self.bell.populate()
-        self.assertFalse(group.sd_more_line.get_reveal_child())
-        self.assertEqual(len(list(group.sd_more_people)), 8)
+        self.assertEqual(self.get_keys(), [("item", 20), ("item", 19), ("item", 18), ("item", 17)])
+
+    def test_albums_of_an_artist_in_one_line(self):
+
+        self.items = [self.create_item(i, "", kind="done") for i in (3, 2, 1)]
+
+        for item, title in zip(self.items, ("Tubby — Roots", "Other — Roots", "Tubby — Dub")):
+            item["data"].update(title=title, is_album=True)
+
+        self.bell.populate()
+        first, second = self.bell.list_box
+        self.assertEqual((first.sd_key[:2], second.sd_key), (("albums", "Tubby"), ("item", 2)))
+        self.assertEqual(first.sd_item_ids, {3, 1})
+        self.assertIn("Roots, Dub", first.sd_detail.get_text())
+
+    def test_uploads_denied_of_long_ago_stay_in_the_page(self):
 
         for item in self.items:
-            item["seen"] = True
+            item["time"] -= 2 * 86400
 
-        self.bell.on_activity_seen()
-        self.assertTrue(all(person.sd_is_seen for person in group.sd_more_people))
-
-        # Closed and opened, it starts with the last ones
-        group.sd_button.emit("clicked")
-        group.sd_button.emit("clicked")
-        self.assertFalse(group.sd_is_whole)
-        self.assertTrue(group.sd_more_line.get_reveal_child())
-
-    def test_songs_of_a_person(self):
-
-        songs = ["Loca", "Whenever", "Suerte"]
-        self.assertIsNone(self.bell._create_person_songs([]))  # pylint: disable=protected-access
-
-        for num_songs in (1, 3):
-            line = self.bell._create_person_songs(songs[:num_songs])  # pylint: disable=protected-access
-            labels = [label.get_text() for label in line]
-            self.assertEqual(labels[0], "Loca")
-            self.assertEqual(len(labels), min(num_songs, 2))
-
-        self.assertIn("2", labels[1])
-        self.assertEqual(line.get_tooltip_text(), "\n".join(songs))
+        self.bell.populate()
+        self.assertEqual(self.get_keys(), [("item", 3)])
 
     def test_what_is_gone_leaves_and_the_order_holds(self):
 
-        kept = self.get_rows()[0]
+        kept = self.bell.list_box.get_first_child()
         self.items = [self.create_item(7, "", kind="done"), self.items[2]]
         self.bell.populate()
-        rows = self.get_rows()
-        self.assertEqual([row.sd_key for row in rows], [("item", 7), ("item", 3)])
-        self.assertIs(rows[1], kept)
+        self.assertEqual(self.get_keys(), [("item", 7), ("item", 3)])
+        self.assertIs(self.bell.list_box.get_last_child(), kept)
+        self.assertTrue(self.bell.more_box.get_visible())
 
         self.items = []
         self.bell.populate()
-        self.assertEqual([row.sd_key for row in self.bell.list_box], [("empty",)])
+        self.assertEqual(self.get_keys(), [("empty",)])
+        self.assertFalse(self.bell.more_box.get_visible())
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"), "The page needs a display")
+class ActivityPageTest(TestCase):
+    """The page behind the bell: every notice, by days, without making the list again under the pointer."""
+
+    def setUp(self):
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from pynicotine.gtkgui.sdactivitypage import ActivityPage
+        from pynicotine.gtkgui.sdbell import ActivityBell
+
+        create_item = BellRowsTest.create_item
+        self.items = [create_item(5, "anna"), create_item(4, "bob"), create_item(3, "", kind="done"),
+                      create_item(2, "carl"), create_item(1, "", kind="music")]
+        self.items[-1]["data"] = {"artist": "Tubby", "title": "Roots"}
+        self.items[-1]["time"] -= 86400
+        self.core = Mock(souldigger=None)
+        self.core.activity.get_items.side_effect = lambda: [dict(item) for item in self.items]
+        self.core.activity.count_new.return_value = 0
+        self.core.activity.db.get_recent_download_paths.return_value = []
+        self.core.downloads.transfers = {}
+
+        for target in (patch("pynicotine.gtkgui.sdbell.core", self.core), patch("pynicotine.gtkgui.sdbell.events"),
+                       patch("pynicotine.gtkgui.sdactivitypage.core", self.core),
+                       patch("pynicotine.gtkgui.sdactivitypage.events"),
+                       patch("pynicotine.gtkgui.sdbell.is_do_not_disturb", return_value=False)):
+            target.start()
+            self.addCleanup(target.stop)
+
+        self.page = ActivityPage(ActivityBell(Mock()))
+        self.page.refresh()
+
+    def get_ids(self):
+
+        rows = list(self.page._get_rows())  # pylint: disable=protected-access
+        return [[row.sd_key[0] for row in rows if row.get_parent() is card.sd_list] for card in self.page.days_box]
+
+    def fill(self):
+
+        from gi.repository import GLib
+
+        while self.page.fill_id is not None:
+            GLib.MainContext.default().iteration(True)
+
+    def test_days_and_uploads_denied(self):
+
+        self.assertEqual(self.get_ids(), [[3], [1]])
+        people = [self.page.denied_list.get_row_at_index(index).sd_title.get_text() for index in range(3)]
+        self.assertEqual(people, ["anna", "bob", "carl"])
+        self.assertTrue(self.page.denied_card.get_visible())
+
+        self.items = [item for item in self.items if item["kind"] != "leech"]
+        self.page.refresh()
+        self.assertFalse(self.page.denied_card.get_visible())
+
+    def test_one_more_keeps_the_others(self):
+
+        rows = list(self.page._get_rows())  # pylint: disable=protected-access
+        self.items.insert(0, BellRowsTest.create_item(6, "", kind="done"))
+        self.page.refresh()
+        self.assertEqual(self.get_ids(), [[6, 3], [1]])
+        self.assertEqual(list(self.page._get_rows())[1:], rows)  # pylint: disable=protected-access
+
+        self.items = self.items[-1:]
+        self.page.refresh()
+        self.assertEqual(self.get_ids(), [[1]])
+        self.assertIs(next(self.page._get_rows()), rows[1])  # pylint: disable=protected-access
+
+    def test_filters(self):
+
+        for filter_id, shown in (("downloads", [True, False]), ("wishes", [False, True]), ("users", [False, False]),
+                                 ("all", [True, True])):
+            self.page.on_filter(None, filter_id)
+            self.assertEqual([card.get_visible() for card in self.page.days_box], shown)
+            self.assertEqual(self.page.empty_card.get_visible(), not any(shown))
+            self.assertEqual([key for key, button in self.page.filter_buttons.items() if button.get_active()],
+                             [filter_id])
 
     def test_many_notices_come_a_few_at_a_time(self):
 
-        from gi.repository import GLib
-        from pynicotine.gtkgui.sdbell import NUM_FIRST_ROWS
+        from pynicotine.gtkgui.sdactivitypage import NUM_FIRST_ROWS
 
-        self.items = [self.create_item(i, "", kind="done") for i in range(100, 0, -1)]
-        self.bell.populate()
-        self.assertLess(len(list(self.bell.list_box)), NUM_FIRST_ROWS + 5)
+        self.items = [BellRowsTest.create_item(i, "", kind="done") for i in range(100, 0, -1)]
+        self.page.on_filter(None, "wishes")
+        self.page.refresh()
+        self.assertLess(len(self.get_ids()[0]), NUM_FIRST_ROWS + 5)
+        self.fill()
+        self.assertEqual(self.get_ids(), [list(range(100, 0, -1))])
+        # The ones that came later follow the filter too
+        self.assertFalse(any(row.get_visible() for row in self.page._get_rows()))  # pylint: disable=protected-access
 
-        while self.bell.fill_id is not None:
-            GLib.MainContext.default().iteration(True)
+    def test_who_it_came_from(self):
 
-        self.assertEqual([row.sd_key[1] for row in self.get_rows()], list(range(100, 0, -1)))
+        self.items[2]["data"].update(path="/m/roots", is_album=True, num_songs=2)
+        paths = self.core.activity.db.get_recent_download_paths
+        rows = [{"username": "anna", "virtual_path": "x", "local_path": f"/m/roots/{i}.flac", "quality": "16/44100"}
+                for i in range(2)]
+        paths.return_value = rows
+        self.page.refresh()
+        self.assertIn("anna", next(self.page._get_rows()).sd_detail.get_text())  # pylint: disable=protected-access
+
+        # From two people, nobody in particular
+        rows[1]["username"] = "bob"
+        self.page.refresh()
+        detail = next(self.page._get_rows()).sd_detail.get_text()  # pylint: disable=protected-access
+        self.assertNotIn("anna", detail)
+        self.assertNotIn("bob", detail)

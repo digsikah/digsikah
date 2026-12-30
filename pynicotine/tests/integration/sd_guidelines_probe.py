@@ -360,6 +360,23 @@ def main():
                     ("license", lambda: LicenseTextDialog(application)),
                     ("third-party", lambda: ThirdPartyDialog(application)))
 
+        def add_activity():
+            """A notice of each kind, and people whose uploads were denied."""
+
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+            path = "/music/A very long name of a folder with the whole works"
+
+            for kind, data in (
+                    ("disk", {"path": path, "is_full": True}), ("pm", {"user": "someone", "count": 3}),
+                    ("music", {"artist": "King Tubby", "title": "Roots"}),
+                    ("done", {"path": path, "num_songs": 12, "is_album": True, "title": "King Tubby — Roots"}),
+                    ("done", {"path": path + "2", "num_songs": 1, "is_album": False, "title": "King Tubby — Dub"}),
+                    ("access_granted", {"user": "someone", "folder": "Locked", "path": path}),
+                    ("wish", {"query": "king tubby", "label": "King Tubby — Roots", "users": 3}),
+                    ("leech", {"user": "someone", "files": 0}), ("leech", {"user": "someone_else", "files": 12})):
+                core.activity.add(kind, **data)
+
         def show_room():
 
             # pylint: disable=import-outside-toplevel
@@ -419,7 +436,9 @@ def main():
             ("access-group-filled", lambda: show_access_with_people("group")),
             ("access-request-filled", lambda: show_access_with_people("request")),
             ("bell", chrome.bell.button.popup),
-            ("account", lambda: (chrome.bell.button.popdown(), chrome.me_button.popup())),
+            ("bell-filled", add_activity),
+            ("activity", lambda: (chrome.bell.button.popdown(), chrome.bell.show_page())),
+            ("account", lambda: (chrome.hide_settings(), chrome.me_button.popup())),
             ("status", lambda: (chrome.me_button.popdown(), window.on_toggle_status())),
             ("settings", lambda: (chrome.status_popover.popdown(), application.on_preferences()))
         )

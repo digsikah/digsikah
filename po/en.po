@@ -4377,13 +4377,6 @@ msgstr "Completed uploads"
 msgid "Wish found: %s"
 msgstr ""
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Wish found: %(wish)s, %(num)s user has it"
-msgid_plural "Wish found: %(wish)s, %(num)s users have it"
-msgstr[0] ""
-msgstr[1] ""
-
 #: pynicotine/gtkgui/sdbell.py:259 pynicotine/gtkgui/wishes.py:368
 #, python-format
 msgid "%s user has it"
@@ -14919,9 +14912,31 @@ msgstr ""
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
 msgstr ""
 
-#: souldigger D-561/D-567/D-643
-msgid "Uploads denied · see what they wanted"
-msgstr ""
+#: pynicotine/gtkgui/sdbell.py
+msgid "Show all activity"
+msgstr "Show all activity"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(artist)s: %(num)s album finished"
+msgid_plural "%(artist)s: %(num)s albums finished"
+msgstr[0] "%(artist)s: %(num)s album finished"
+msgstr[1] "%(artist)s: %(num)s albums finished"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+#, python-format
+msgid "%(num)s song downloaded"
+msgid_plural "%(num)s songs downloaded"
+msgstr[0] "%(num)s song downloaded"
+msgstr[1] "%(num)s songs downloaded"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You can download it now"
+msgstr "You can download it now"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Nothing in the last 30 days"
+msgstr "Nothing in the last 30 days"
 
 #: souldigger D-561/D-567/D-643
 msgid "Uploads denied"
@@ -14933,16 +14948,6 @@ msgstr ""
 
 #: souldigger D-561/D-567/D-643
 msgid "Show the people you follow"
-msgstr ""
-
-#: souldigger D-561/D-567/D-643
-#, python-format
-msgid "%(names)s and %(num)s more"
-msgstr ""
-
-#: souldigger D-773
-#, python-format
-msgid "Wanted: %s"
 msgstr ""
 
 #: souldigger D-773

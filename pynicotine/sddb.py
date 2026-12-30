@@ -1679,8 +1679,9 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
     def get_recent_download_paths(self, num_days: int = 31) -> list[sqlite3.Row]:
         return self._query(
-            "SELECT virtual_path, local_path FROM transfer_history WHERE finished_at > ? AND direction = 'down' "
-            "AND result = 'done' AND local_path IS NOT NULL", (_now() - num_days * 24 * 60 * 60,))
+            "SELECT username, virtual_path, local_path, quality FROM transfer_history WHERE finished_at > ? "
+            "AND direction = 'down' AND result = 'done' "
+            "AND local_path IS NOT NULL", (_now() - num_days * 24 * 60 * 60,))
 
     def set_missing_qualities(self, qualities: list[tuple[str, str, str]]) -> None:
         """(username, virtual path, quality) of downloads read later from their files."""
