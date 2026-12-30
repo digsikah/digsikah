@@ -136,6 +136,13 @@ class RequestedListsTest(TestCase):
         self.assertEqual(self.browse.users["anna"].num_files, 1)
         self.assertEqual(self.allowed, set())
 
+    def test_a_whole_list_comes_while_counting(self):
+
+        self.browse.count_user_shares("anna")
+        self.receive("anna")
+        self.browse.count_user_shares("anna")
+        self.browse.count_user_shares("anna")
+
     def test_a_list_on_its_way_to_a_page_is_not_only_counted(self):
 
         self.browse.request_user_shares("anna")

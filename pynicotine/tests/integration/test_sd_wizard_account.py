@@ -74,6 +74,8 @@ class WizardAccountTest(TestCase):
 
     def test_signing_out_forgets_the_password(self):
         self.assertEqual(self.results["signed out"], ["someone", "", True])
+        self.assertTrue(self.results["saved without password"])
+        self.assertFalse(self.results["old configuration"])
 
     def test_with_an_account_the_assistant_does_not_come_back(self):
 

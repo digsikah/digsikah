@@ -829,6 +829,7 @@ class UserBrowse:
 
         if not msg.sd_from_disk:
             self._requested.pop(username, None)
+            self._want_whole_list(username)  # which came: nothing to count any more
 
         if msg.sd_num_files is None:
             msg.count_files()

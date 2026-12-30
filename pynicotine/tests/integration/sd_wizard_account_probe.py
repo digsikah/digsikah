@@ -112,6 +112,11 @@ def main():
         core.users.log_out()
         results["signed out"] = [config.sections["server"]["login"], config.sections["server"]["passw"],
                                  config.need_config()]
+
+        with open(config.config_file_path, encoding="utf-8") as file_handle:
+            results["saved without password"] = "\npassw = \n" in file_handle.read()
+
+        results["old configuration"] = os.path.exists(f"{config.config_file_path}.old")
         window.application.on_fast_configure()
         yield
         results["sign in"] = [len(get_sign_in_dialogs()), wizard.is_visible()]

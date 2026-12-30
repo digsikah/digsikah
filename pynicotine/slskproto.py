@@ -608,6 +608,11 @@ class NetworkThread(Thread):
                 self._listen_port = wanted_port
                 self._create_listen_socket()
                 break
+        else:
+            # A router or a VPN that never gives the port we ask for: it isn't another computer, and moving is useless
+            self._close_listen_socket()
+            self._listen_port = wanted_port
+            self._create_listen_socket()
 
         if self._listen_port is None or self._listen_port == wanted_port:
             return

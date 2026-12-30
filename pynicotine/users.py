@@ -125,6 +125,7 @@ class Users:
 
         config.sections["server"]["passw"] = ""
         config.write_configuration()
+        config.remove_old_configuration()  # the password is still in it
 
         if self.login_status != UserStatus.OFFLINE:
             core.disconnect()

@@ -1153,6 +1153,20 @@ class Config:
 
         write_file_and_backup(self.config_file_path, self._write_config_callback, protect=True)
 
+    def remove_old_configuration(self) -> None:
+        """The copy of the last time it was saved, that opens if the file is damaged."""
+
+        from pynicotine.logfacility import log
+
+        try:
+            os.remove(encode_path(f"{self.config_file_path}.old"))
+
+        except FileNotFoundError:
+            pass
+
+        except OSError as error:
+            log.add_debug("Unable to delete the old configuration: %s", error)
+
     def write_config_backup(self, file_path: str) -> None:
 
         from pynicotine.logfacility import log

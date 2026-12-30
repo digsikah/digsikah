@@ -59,6 +59,12 @@ class DownloadFolderTest(TestCase):
         core.shares.set_download_folder(self.new_path)
         self.assertEqual(self.get_shared_paths(), [self.music_path, self.old_path, self.new_path])
 
+    def test_folder_of_an_unplugged_disk_stays_shared(self):
+
+        unplugged_path = os.path.join(self.old_path, "Unplugged", "Downloads")
+        self.assertFalse(core.shares.is_empty_folder(unplugged_path))
+        self.assertTrue(core.shares.is_empty_folder(os.path.join(self.old_path, "Deleted")))
+
     def test_new_folder_is_not_shared_without_the_switch(self):
 
         core.shares.set_share_downloads(False)

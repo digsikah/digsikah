@@ -57,18 +57,6 @@ def _count_files(folder_path):
     return num_files, num_folders
 
 
-def _is_empty(folder_path):
-
-    try:
-        return not os.listdir(folder_path)
-
-    except FileNotFoundError:
-        return True
-
-    except OSError:
-        return False
-
-
 def _label(text="", css_class=None, wrap=True, xalign=0, **kwargs):
 
     label = Gtk.Label(label=text, wrap=wrap, xalign=xalign, **kwargs)
@@ -787,7 +775,7 @@ class SouldiggerWizard(Dialog):
     def on_download_folder_selected(self, selected, _data):
 
         for folder_path in selected:
-            if _is_empty(core.downloads.get_default_download_folder()):
+            if core.shares.is_empty_folder(core.downloads.get_default_download_folder()):
                 # Nothing was downloaded there: it would stay shared, empty, next to the new one
                 core.shares.set_share_downloads(False)
 

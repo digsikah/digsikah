@@ -158,6 +158,20 @@ class ListenPortTest(TestCase):
         self.assertEqual(thread._user_addresses["me"].addr.port, 2236)
         events.emit_main_thread.assert_called_once_with("sd-listen-port", 2234, 2236, True)
 
+    def test_a_router_that_never_gives_the_port(self):
+        """Back to the chosen port, and nothing is saved."""
+
+        thread = Mock(SD_PORT_ATTEMPTS=20, _listen_port=2234, _local_ip_address=HOST, _login_username="me",
+                      _user_addresses={})
+        thread._portmapper.add_port_mapping.return_value = False
+
+        with patch("pynicotine.slskproto.events") as events:
+            NetworkThread._open_listen_port(thread)
+
+        self.assertEqual(thread._listen_port, 2234)
+        self.assertEqual(thread._create_listen_socket.call_count, thread._close_listen_socket.call_count)
+        events.emit_main_thread.assert_not_called()
+
     def test_keeps_the_new_port(self):
 
         state = dict(sdport._state)

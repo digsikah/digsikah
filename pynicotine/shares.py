@@ -1247,7 +1247,7 @@ class Shares:
         transfers_config = config.sections["transfers"]
         is_sharing_downloads = transfers_config["sd_share_downloads"]
 
-        if is_sharing_downloads and self._is_empty_folder(os.path.expandvars(transfers_config["downloaddir"])):
+        if is_sharing_downloads and self.is_empty_folder(os.path.expandvars(transfers_config["downloaddir"])):
             self.set_share_downloads(False)
 
         transfers_config["downloaddir"] = folder_path
@@ -1256,8 +1256,18 @@ class Shares:
             self.set_share_downloads(True)
 
     @staticmethod
-    def _is_empty_folder(folder_path: str) -> bool:
-        return not any(file_names for _path, _folder_names, file_names in os.walk(encode_path(folder_path)))
+    def is_empty_folder(folder_path: str) -> bool:
+        """Without any file in it, or deleted. One that can't be read, as when its disk isn't plugged in, may have
+        some."""
+
+        if not os.path.exists(encode_path(folder_path)):
+            return os.path.isdir(encode_path(os.path.dirname(os.path.normpath(folder_path))))
+
+        errors = []
+        has_files = any(file_names for _path, _folder_names, file_names in os.walk(
+            encode_path(folder_path), onerror=errors.append))
+
+        return not has_files and not errors
 
     def set_share_downloads(self, enabled: bool) -> None:
         """The switch "Share what you download". A folder that you chose to share yourself stays shared without it, even

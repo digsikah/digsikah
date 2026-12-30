@@ -424,7 +424,7 @@ def main():
             core.users.login_status = login_status
 
         def check_band(own, wait):
-            """How far the end of the picture's band is from the covers beside it, with and without albums you recommend."""
+            """How far the end of the picture's band is from the covers beside it, with and without such albums."""
 
             from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
 

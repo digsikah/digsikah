@@ -1330,7 +1330,6 @@ class OwnProfileView:
         for button in (*self.edit_buttons, self.done_button):
             button.set_visible(self.page_id == "edit")
 
-
         self._fit_crumbs()
         self._fit_edit_buttons()
 
@@ -2170,7 +2169,8 @@ class OwnProfileView:
 
         if first_start:
             left.append(Gtk.Separator())
-            left.append(new_label(format_since(float(first_start)), css_classes=("sd-t2", "sd-profile-foot"), wrap=True))
+            left.append(new_label(
+                format_since(float(first_start)), css_classes=("sd-t2", "sd-profile-foot"), wrap=True))
 
         return left
 
