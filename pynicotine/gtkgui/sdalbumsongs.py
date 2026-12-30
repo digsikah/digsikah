@@ -29,17 +29,18 @@ from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.sdreorder import RowReorder
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import split_guests
 from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import OWN_ORDER
+from pynicotine.sdlists import YEAR
 
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
 SONG_COVER_SIZE = 32
 BLOCK_COVER_SIZE = 96
-YEAR_WIDTH = 48
 DURATION_WIDTH = 24  # of most songs; those of a list grow together
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
 PLAY_KEYS = {Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter}
@@ -406,17 +407,16 @@ class AlbumBlock(Gtk.Box):
 
 
 class SongLine(Gtk.Box):
-    """A loose song in a list: its cover, what it is and whose, its year and how long it is."""
+    """A loose song in a list: its cover, what it is and whose, and how long it is."""
 
     __gtype_name__ = "DigsikahSongLine"
 
-    def __init__(self, lists, is_narrow=False):
-        """lists: the ListActions. is_narrow: the year after the artist, without a column of its own."""
+    def __init__(self, lists):
+        """lists: the ListActions."""
 
         super().__init__(spacing=12)
         self.lists = lists
         self.file_path = None
-        self.is_narrow = is_narrow
         self.cover = Cover(SONG_COVER_SIZE)
         self.cover.set_icon_name("sd-music-note-symbolic")
         self.cover_box = Gtk.Box(valign=Gtk.Align.CENTER)
@@ -439,21 +439,16 @@ class SongLine(Gtk.Box):
         self.failed_mark = FailedMark()
         self.append(self.failed_mark)
         self.append(Gtk.Box(hexpand=True))
-        self.year_label, self.duration_label = (
-            new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False) for _index in range(2))
-
-        for label, width, is_shown in ((self.year_label, YEAR_WIDTH, not is_narrow),
-                                       (self.duration_label, DURATION_WIDTH, True)):
-            label.set_size_request(width, -1)
-            label.set_visible(is_shown)
-            self.append(label)
-
         self.heart = HeartButton(lambda: self.lists.toggle_favorite(self.file_path))
-        self.insert_child_after(self.heart, self.year_label)
-        self.labels = (self.title_label, self.artist_label, self.year_label)
+        self.append(self.heart)
+        self.duration_label = new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
+        self.duration_label.set_size_request(DURATION_WIDTH, -1)
+        self.append(self.duration_label)
+        self.labels = (self.title_label, self.artist_label)
 
     def show_song(self, item, artist, duration, loader):
-        """With is_narrow, artist is all that the second line says."""
+        """artist: all that the second line says. The year goes in it, if it matters there: in a column of its own it
+        would be far from everything."""
 
         self.file_path = item.file_path
         self.heart.set_on(self.lists.lists.is_favorite(item.file_path))
@@ -461,7 +456,6 @@ class SongLine(Gtk.Box):
         self.title_label.set_label(item.title)
         self.artist_label.set_label(artist)
         self.artist_label.set_visible(bool(artist))  # without it, the title alone in the middle
-        self.year_label.set_label(str(item.year or ""))
         self.show_duration(duration)
 
     def show_duration(self, duration):
@@ -486,7 +480,7 @@ class PileSongs(Gtk.ListBox):
 
     __gtype_name__ = "DigsikahPileSongs"
 
-    def __init__(self, collection_page, pile, songs, is_narrow=False, is_showing_all=False):
+    def __init__(self, collection_page, pile, songs, is_showing_all=False):
         """songs: [AlbumSong], or none while their durations are read."""
 
         super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
@@ -505,23 +499,26 @@ class PileSongs(Gtk.ListBox):
         # In any other order, the place where a song is dropped would mean nothing
         can_move = self.row_keys is not None and collection_page.lists.lists.get_order(pile.name) == OWN_ORDER
         self.reorder = RowReorder(self, self._on_song_dragged) if can_move else None
+        # Only where the order is by it: anywhere else, nothing says what it's there for
+        self.has_years = (collection_page.lists.lists.get_order(pile.name) == YEAR if self.row_keys is not None
+                          else pile.grouping == YEARS)
 
         if self.row_keys is not None and pile.name == FAVORITES:
             # All of them have it
             add_css_class(self, "sd-favorites")
 
         for item in pile.songs[:self.num_songs]:
-            self.append(self._build_row(item, durations.get(item.file_path), is_narrow))
+            self.append(self._build_row(item, durations.get(item.file_path)))
 
         self.connect("row-activated", self.on_song_activated)
         only_choose_with_space(self)
 
-    def _build_row(self, item, duration, is_narrow):
+    def _build_row(self, item, duration):
 
         artist = self.collection_page.get_item_text(item)
-        line = SongLine(self.collection_page.lists, is_narrow)
+        line = SongLine(self.collection_page.lists)
         self.duration_sizes.add_widget(line.duration_label)
-        year = str(item.year or "") if is_narrow else ""
+        year = str(item.year or "") if self.has_years else ""
         line.show_song(item, " · ".join(filter(None, (artist, year))), duration,
                        self.collection_page.get_song_covers())
         row = create_song_row(line, item, artist)
@@ -585,7 +582,7 @@ class ArtistSongs(Gtk.ListBox):
         # Whose page it is, it's already known
         guests = split_guests(song.artist, self.page.artist)
         others = song.artist or "" if guests is None else guests
-        line = SongLine(self.page.collection_page.lists, is_narrow=True)
+        line = SongLine(self.page.collection_page.lists)
         self.duration_sizes.add_widget(line.duration_label)
         line.show_song(song.item, " · ".join(filter(None, (
             song.item.album_title, str(song.item.year or ""), others))), duration,
