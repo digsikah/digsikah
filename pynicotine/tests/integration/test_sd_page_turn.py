@@ -10,7 +10,7 @@ from pynicotine.tests.integration.test_sd_smooth import HAS_DISPLAY
 from pynicotine.tests.integration.test_sd_smooth import wait
 from pynicotine.tests.integration.test_sd_smooth import WindowTest
 
-REGION = (0, 40, 400, 160)
+REGION = (0, 40, 400, 100)  # inside the window also on Windows, whose title bar takes a part of it
 
 
 @skipIf(not HAS_DISPLAY, "Needs GTK 4 and a display")

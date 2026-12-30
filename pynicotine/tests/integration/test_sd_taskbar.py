@@ -77,11 +77,8 @@ class TaskbarTest(TestCase):
     @skipUnless(sys.platform == "win32", "Only Windows has it")
     def test_windows_takes_it(self):
 
-        # pylint: disable=import-outside-toplevel,no-name-in-module,unused-import
+        # pylint: disable=import-outside-toplevel
 
-        # As the program does when it starts: without it, the window doesn't say its handle
-        gi.require_version("GdkWin32", "4.0")
-        from gi.repository import GdkWin32  # noqa: F401
         from pynicotine.config import config
         from pynicotine.gtkgui import sdtaskbar
 
