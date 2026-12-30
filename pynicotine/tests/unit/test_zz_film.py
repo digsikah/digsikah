@@ -115,8 +115,33 @@ def steps(window, folder, log_event):
         user32.mouse_event(2, 0, 0, 0, 0)
         user32.mouse_event(4, 0, 0, 0, 0)
 
-    click(664, 746)  # The console goes
+    click(664, 746)  # The console comes, and goes
     yield 1200
+    click(664, 746)
+    yield 1200
+    window.present()
+    user32.SetForegroundWindow(hwnd)
+    yield 800
+
+    def point():
+        mouse(ICON, 660)
+        for _ in range(21):
+            user32.mouse_event(1, 0, 4, 0, 0)
+            yield 15
+
+    for name in ("open", "minimized"):
+        if name == "minimized":
+            window.widget.minimize()
+            yield 1000
+        yield from point()
+        yield 900
+        log_event("click hover-" + name)
+        user32.mouse_event(1, 1, 0, 0, 0)
+        yield 1000
+        mouse(300, 200)
+        yield 800
+    window.widget.unminimize()
+    yield 800
     before = window.sd_minimize_animation
     before.is_paused = True
     user32.SetForegroundWindow(hwnd)
@@ -142,30 +167,10 @@ def steps(window, folder, log_event):
             log_event("click " + name + turn + "-min")
             window.widget.minimize() if turn == "1" else click(ICON, 746)
             yield 1200
-            if turn == "2":
-                # The window in small, while it's minimized
-                mouse(500, 500)
-                yield 300
-                mouse(ICON, 767)
-                yield 200
-                mouse(ICON, 746)
-                yield 700
-                log_event("click " + name + turn + "-hover")
-                yield 1200
             log_event("click " + name + turn + "-res")
             click(ICON, 746)
             yield 1500
             print("PROBE look", name, turn, look(), flush=True)
-
-    # To the tray from the taskbar: nothing should fly
-    window.widget.minimize()
-    yield 1200
-    log_event("click tray-hide")
-    window.hide()
-    yield 1200
-    log_event("click tray-show")
-    window.present()
-    yield 1500
 
 
 def drive(folder):
