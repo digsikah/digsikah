@@ -3,9 +3,9 @@
 
 """Memory that nobody uses any more goes back to the system.
 
-What you close is freed, but the system's allocator keeps it for the next time: after going through a large collection
-or some searches, a quarter of the memory of the program was empty. It's asked to let it go, when nothing moves, and
-only if something was done since the last time."""
+What you close is freed, but the system's allocator keeps some of it for the next time. It's asked to let it go, when
+nothing moves, and only if something was done since the last time. Linux keeps a lot (a quarter of the memory of the
+program, after going through a large collection and some searches); Windows, a few megabytes."""
 
 import ctypes
 import sys
