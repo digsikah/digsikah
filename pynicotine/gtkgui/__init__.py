@@ -203,7 +203,9 @@ def run(argv, hidden, ci_mode, isolated_mode, multi_instance):
         # Use Cairo software rendering due to flickering issues in the GPU renderer (#2859).
         # Reevaluate when the new GPU renderers are stable:
         # https://blog.gtk.org/2024/01/28/new-renderers-for-gtk/
-        os.environ["GDK_DISABLE"] = "gl,vulkan"
+        # GDK opens a Direct3D 11 and a Direct3D 12 device at the start, even though Cairo uses neither of them. The
+        # driver of the graphics card can reserve gigabytes of memory for them.
+        os.environ["GDK_DISABLE"] = "gl,vulkan,d3d11,d3d12"
         os.environ["GSK_RENDERER"] = "cairo"
 
     error = check_gtk_version(gtk_api_version=os.environ.get("NICOTINE_GTK_VERSION", get_default_gtk_version()))
