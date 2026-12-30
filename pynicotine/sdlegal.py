@@ -27,7 +27,8 @@ LICENSE_FILES = {
     "GPL-3.0-or-later": ("COPYING.txt", "COPYING"),
     "MIT": ("MIT.txt", os.path.join("LICENSES", "MIT.txt")),
     "CC-BY-4.0": ("CC-BY-4.0.txt", os.path.join("LICENSES", "CC-BY-4.0.txt")),
-    "CC-BY-SA-4.0": ("CC-BY-SA-4.0.txt", os.path.join("LICENSES", "CC-BY-SA-4.0.txt"))
+    "CC-BY-SA-4.0": ("CC-BY-SA-4.0.txt", os.path.join("LICENSES", "CC-BY-SA-4.0.txt")),
+    "Unicode-3.0": ("Unicode-3.0.txt", os.path.join("LICENSES", "Unicode-3.0.txt"))
 }
 
 
@@ -58,7 +59,9 @@ def get_third_party():
         ("IP2Location LITE",
          _("Digsikah uses the IP2Location LITE database for IP geolocation: the country of each user. "
            "Adapted to another format"),
-         "CC-BY-SA-4.0", "© 2001–2025 Hexasoft Development Sdn. Bhd.", "https://lite.ip2location.com")
+         "CC-BY-SA-4.0", "© 2001–2025 Hexasoft Development Sdn. Bhd.", "https://lite.ip2location.com"),
+        ("Unicode CLDR", _("Names of the regions of each country"), "Unicode-3.0", "© 1991–2026 Unicode, Inc.",
+         "https://cldr.unicode.org")
     ]
 
 

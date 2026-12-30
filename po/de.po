@@ -25016,3 +25016,74 @@ msgstr "Von der Suche zu deiner Kopie"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
 msgstr "Rechtsklick auf einen Song mit ✓ und „Deine Kopie öffnen“: Du siehst ihn in Freigegebene Ordner."
+
+#: pynicotine/sdlegal.py
+msgid "Names of the regions of each country"
+msgstr "Namen der Regionen jedes Landes"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "Change where they're from"
+msgstr "Herkunft ändern"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "All the artists from: %s"
+msgstr "Alle Künstler aus: %s"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "Only for this artist…"
+msgstr "Nur für diesen Künstler…"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "Those you already use"
+msgstr "Bereits von dir verwendet"
+
+#: pynicotine/gtkgui/sdplacetag.py
+msgid "In the same state"
+msgstr "Im selben Staat"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Only for this artist"
+msgstr "Nur für diesen Künstler"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "No region"
+msgstr "Keine Region"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Find a region"
+msgstr "Region suchen"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Uncheck all"
+msgstr "Alle abwählen"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Sets of regions"
+msgstr "Gruppen von Regionen"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "Of your artists"
+msgstr "Von deinen Künstlern"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+msgid "All regions"
+msgstr "Alle Regionen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Where artists are from"
+msgstr "Herkunft der Künstler"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The regions you choose are shown instead of the state. Without any, it's the state"
+msgstr "Die gewählten Regionen erscheinen anstelle des Staates. Ohne Auswahl erscheint der Staat"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "country, region, nation, stateless, Catalonia, Scotland, Quebec, map"
+msgstr "Land, Region, Nation, Gebiet, Staat, Bayern, Schottland, Katalonien"
+
+#: pynicotine/gtkgui/widgets/sdterritorypicker.py
+#, python-format
+msgid "%s region"
+msgid_plural "%s regions"
+msgstr[0] "%s Region"
+msgstr[1] "%s Regionen"

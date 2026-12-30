@@ -425,6 +425,16 @@ SCHEMA_MIGRATIONS = (
     );
     CREATE INDEX plays_played_at ON plays (played_at);
     """,
+
+    # Version 21: the regions that an artist is from, from the smallest to the largest: "ES-B ES-CT" (NULL: not asked
+    # yet). And what you say of an artist yourself, apart: what a site says never takes its place
+    """
+    ALTER TABLE artist_places ADD COLUMN regions TEXT;
+    CREATE TABLE artist_territories (
+        artist    TEXT PRIMARY KEY,
+        territory TEXT NOT NULL
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -1504,14 +1514,19 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
     # Where artists are from #
 
-    def set_artist_place(self, artist: str, country_code: str, city_id: str | None = None) -> None:
-        """artist: from fold_text(). The names of a city that is known already come with it."""
+    def set_artist_place(self, artist: str, country_code: str, city_id: str | None = None,
+                         regions: tuple[str, ...] | None = None) -> None:
+        """artist: from fold_text(). The names of a city that is known already come with it. regions: None when they
+        aren't known yet, and those of before stay if the country is the same."""
 
         with self.transaction() as connection:
             connection.execute(
-                "INSERT OR REPLACE INTO artist_places (artist, country_code, city_id, city_names) VALUES (?, ?, ?, "
-                "(SELECT city_names FROM artist_places WHERE city_id = ? AND country_code = ? "
-                "AND city_names IS NOT NULL LIMIT 1))", (artist, country_code, city_id, city_id, country_code))
+                "INSERT OR REPLACE INTO artist_places (artist, country_code, city_id, city_names, regions) "
+                "VALUES (?, ?, ?, (SELECT city_names FROM artist_places WHERE city_id = ? AND country_code = ? "
+                "AND city_names IS NOT NULL LIMIT 1), "
+                "COALESCE(?, (SELECT regions FROM artist_places WHERE artist = ? AND country_code = ?)))",
+                (artist, country_code, city_id, city_id, country_code,
+                 None if regions is None else " ".join(regions), artist, country_code))
 
     def set_city_names(self, city_id: str, country_code: str, names: dict[str, str]) -> None:
 
@@ -1519,11 +1534,25 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             connection.execute("UPDATE artist_places SET city_names = ? WHERE city_id = ? AND country_code = ?",
                                (json.dumps(names, ensure_ascii=False), city_id, country_code))
 
-    def get_artist_places(self) -> dict[str, tuple[str, dict[str, str]]]:
-        """{artist: (country, names of the city)}"""
+    def get_artist_places(self) -> dict[str, tuple[str, dict[str, str], tuple[str, ...] | None]]:
+        """{artist: (country, names of the city, regions or None)}"""
 
-        return {row["artist"]: (row["country_code"], json.loads(row["city_names"] or "{}")) for row in self._query(
-            "SELECT artist, country_code, city_names FROM artist_places")}
+        return {row["artist"]: (row["country_code"], json.loads(row["city_names"] or "{}"),
+                                None if row["regions"] is None else tuple(row["regions"].split()))
+                for row in self._query("SELECT artist, country_code, city_names, regions FROM artist_places")}
+
+    def set_artist_territory(self, artist: str, territory: str | None) -> None:
+        """What you say of an artist. None: what is known of them again."""
+
+        with self.transaction() as connection:
+            if territory is None:
+                connection.execute("DELETE FROM artist_territories WHERE artist = ?", (artist,))
+            else:
+                connection.execute("INSERT OR REPLACE INTO artist_territories (artist, territory) VALUES (?, ?)",
+                                   (artist, territory))
+
+    def get_artist_territories(self) -> dict[str, str]:
+        return {row["artist"]: row["territory"] for row in self._query("SELECT * FROM artist_territories")}
 
     def has_city_names(self, city_id: str, country_code: str) -> bool:
         """Also when it was asked for and nothing was found."""

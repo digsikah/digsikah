@@ -33,7 +33,7 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdpicturedialog import PictureFrame
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
-from pynicotine.gtkgui.sdstatsdata import get_country_name
+from pynicotine.gtkgui.sdplacetag import PlaceTag
 from pynicotine.gtkgui.sdsonglists import SONG
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
@@ -346,7 +346,7 @@ class ArtistPage:
             song.file_path for song in self.songs]
 
     def _get_facts(self):
-        """[(icon, text)]. What isn't known isn't there."""
+        """[(icon, text or the widget in its place)]. What isn't known isn't there."""
 
         from pynicotine.gtkgui.sdcollectionpage import format_duration  # pylint: disable=import-outside-toplevel
 
@@ -354,8 +354,7 @@ class ArtistPage:
         place = get_places().get(fold_text(self.artist))
 
         if place is not None:
-            facts.append(("sd-fl-location-symbolic", ", ".join(filter(None, (
-                place.city, get_country_name(place.country))))))
+            facts.append(("sd-fl-location-symbolic", PlaceTag(self.artist, place, self._update_facts).widget))
 
         file_paths = self._get_own_paths()
         counts = []
@@ -402,7 +401,7 @@ class ArtistPage:
             icon = first_line_icon(icon_name)
             add_css_class(icon, "sd-t2")
             row.append(icon)
-            row.append(new_label(text, wrap=True))
+            row.append(text if isinstance(text, Gtk.Widget) else new_label(text, wrap=True))
             self.facts_box.append(row)
 
     def _build_name(self):

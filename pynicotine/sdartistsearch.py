@@ -605,12 +605,9 @@ def _search(artist, albums, songs, callback, is_wanted):
 
     def save_place(details):
 
-        if sdartistplaces.get_area_id(details) is not None:
+        if not _save_known(artist, details, is_wanted):
             # After the photos
-            core.covers.add_job(_find_country, artist, details, is_wanted)
-            return
-
-        events.invoke_main_thread(sdartistplaces.save, artist, details, _load, is_wanted)
+            core.covers.add_job(_find_area, artist, details, is_wanted)
 
     try:
         photos, pages, is_complete = find_photos(artist, albums, songs, *_create_fetchers(is_wanted), save_place)
@@ -669,7 +666,7 @@ def _find_places(ids, is_wanted):
         pass
 
 
-def _find_country(artist, details, is_wanted):
+def _find_area(artist, details, is_wanted):
 
     fetch_slowly, _fetch = _create_fetchers(is_wanted, is_patient=True)
 
@@ -680,38 +677,44 @@ def _find_country(artist, details, is_wanted):
         pass
 
 
-def _save_from_areas(details, fetch_slowly, is_wanted):
-    """details: {artist: what MusicBrainz says} of those whose city is known, but not the country."""
+def _save_known(artist, details, is_wanted):
+    """What MusicBrainz says of an artist. Whether that's all: if not, the region of their city is still to be asked
+    for, and the country when it isn't there."""
 
-    area_ids = {artist: sdartistplaces.get_area_id(artist_details) for artist, artist_details in details.items()}
-    countries = sdartistplaces.find_area_countries(list(dict.fromkeys(area_ids.values())), fetch_slowly, _load)
+    is_complete = sdartistplaces.get_region_area_id(details) is None and sdartistplaces.get_area_id(details) is None
+
+    # It does nothing when the country isn't known
+    events.invoke_main_thread(sdartistplaces.save, artist, details, _load, is_wanted, () if is_complete else None)
+    return is_complete
+
+
+def _save_from_areas(details, fetch_slowly, is_wanted):
+    """details: {artist: what MusicBrainz says} of those whose city or region is known."""
+
+    area_ids = {artist: (sdartistplaces.get_region_area_id(artist_details)
+                         or sdartistplaces.get_area_id(artist_details))
+                for artist, artist_details in details.items()}
+    areas = sdartistplaces.find_area_places(list(dict.fromkeys(area_ids.values())), fetch_slowly, _load)
 
     for artist, area_id in area_ids.items():
-        if area_id in countries:
-            events.invoke_main_thread(sdartistplaces.save, artist, {**details[artist], "country": countries[area_id]},
-                                      _load, is_wanted)
+        artist_details, area = details[artist], areas[area_id]
+
+        if sdartistplaces.get_area_id(artist_details) is not None:
+            artist_details = {**artist_details, "country": area.country}
+
+        events.invoke_main_thread(sdartistplaces.save, artist, artist_details, _load, is_wanted, area.regions)
 
 
 def _save_places(ids, fetch_slowly, is_wanted):
 
     data = _load(fetch_slowly(MUSICBRAINZ_URL % ("artist", quote(f"arid:({' OR '.join(ids.values())})"))))
     details = {item.get("id"): item for item in data.get("artists") or []}
+    from_areas = {artist: details[artist_id] for artist, artist_id in ids.items()
+                  if artist_id in details and not _save_known(artist, details[artist_id], is_wanted)}
 
-    without_country = {}
-
-    for artist, artist_id in ids.items():
-        if artist_id not in details:
-            continue
-
-        if sdartistplaces.get_area_id(details[artist_id]) is not None:
-            without_country[artist] = details[artist_id]
-            continue
-
-        events.invoke_main_thread(sdartistplaces.save, artist, details[artist_id], _load, is_wanted)
-
-    # Last: the others are saved already if the connection is lost
-    if without_country:
-        _save_from_areas(without_country, fetch_slowly, is_wanted)
+    # Last: the countries are saved already if the connection is lost
+    if from_areas:
+        _save_from_areas(from_areas, fetch_slowly, is_wanted)
 
 
 def search(artist, albums, songs, callback, is_wanted=lambda: True):

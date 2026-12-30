@@ -600,3 +600,7 @@ Some borders are changed, to be the ones the United Nations recognizes.
 **IP2Location country data licensed under the [CC-BY-SA-4.0 License](https://creativecommons.org/licenses/by-sa/4.0/).**  
 Copyright (c) 2001–2025 Hexasoft Development Sdn. Bhd.  
 Nicotine+ uses the IP2Location LITE database for [IP geolocation](https://lite.ip2location.com).
+
+**Names of regions from [Unicode CLDR](https://cldr.unicode.org), licensed under the [Unicode License v3](https://www.unicode.org/license.txt).**  
+Copyright (c) 1991–2026 Unicode, Inc.  
+Some names are changed.

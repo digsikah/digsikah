@@ -3413,6 +3413,13 @@ menubutton.sd-visibility-tag > button:active { background-color: var(--sd-press)
 menubutton.sd-visibility-tag > button label { color: var(--sd-t2); font-size: var(--sd-fs-small); }
 menubutton.sd-visibility-tag > button image { color: var(--sd-t2); }
 menubutton.sd-visibility-tag > button image.sd-visibility-arrow { -gtk-icon-size: 10px; }
+/* Where an artist is from: it reads as the lines under it, and its text starts where theirs do */
+.sd-main menubutton.sd-place-tag { margin: -4px 0 -4px -8px; }
+.sd-main menubutton.sd-place-tag > button { border: none; padding: 0 4px 0 8px; }
+menubutton.sd-place-tag > button label { color: var(--sd-t1); font-size: var(--sd-fs-body); }
+/* Its list, as close as the menu that takes its place */
+popover.sd-wishes-flyout.sd-place-list list.sd-wish-ideas > row { margin-top: 0; margin-bottom: 0; }
+popover.sd-place-menu label.title { font-weight: 400; color: var(--sd-t2); opacity: 1; }
 /* A round button over a picture, that covers what's under it */
 button.sd-inline-badge { min-width: 32px; min-height: 32px; padding: 0; border-radius: 9999px; background-color: var(--sd-fly); }
 button.sd-inline-badge:hover { background-image: linear-gradient(var(--sd-ctl-hover), var(--sd-ctl-hover)); }

@@ -27,6 +27,7 @@ def get_option_keywords():
         _("Remember what you listen to"): _("history, plays, play count, most played, Last.fm, privacy"),
         _("Theme"): _("dark, light, mode, night, black, white"),
         _("Accent color"): _("highlight, tone, appearance"),
+        _("Where artists are from"): _("country, region, nation, stateless, Catalonia, Scotland, Quebec, map"),
         _("Font size"): _("letter, zoom, scale, bigger, smaller, read"),
         _("Animations"): _("motion, movement, effects, slow, performance"),
         _("Bounce at the end"): _("overscroll, elastic, spring, wheel, scroll"),

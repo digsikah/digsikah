@@ -45,6 +45,7 @@ class CountryPicker:
 
     LIST_WIDTH = 240  # Room for the names, however short what the button says is
     MAX_HEIGHT = 268  # Seven rows and a half: the cut one says there's more below
+    HAS_FLAGS = True
 
     def __init__(self, on_changed, get_counts=None, any_text=None):
 
@@ -79,7 +80,7 @@ class CountryPicker:
                                      margin_end=8, margin_top=8)
         self.entry.set_width_chars(1)
         self.entry.set_max_width_chars(1)
-        self.entry.connect("search-changed", lambda *_args: self.list_box.invalidate_filter())
+        self.entry.connect("search-changed", self._on_search_changed)
         box.append(self.entry)
         self.clear_button = Gtk.Button(label=_("Clear"), halign=Gtk.Align.START, margin_start=10,
                                        margin_top=4)
@@ -94,9 +95,14 @@ class CountryPicker:
         self.list_box.set_filter_func(self._filter_row)
         self.list_box.set_header_func(self._set_header)
         self.list_box.connect("row-activated", self._on_row_activated)
-        box.append(Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True,
-                                      max_content_height=round(self.MAX_HEIGHT * get_ui_scale())))
+        # Otherwise the field would be left alone, as if there were no list
+        nothing_label = Gtk.Label(label=_("No results"), xalign=0, margin_start=8, margin_top=12, margin_bottom=12)
+        add_css_class(nothing_label, "sd-t2")
+        self.list_box.set_placeholder(nothing_label)
+        self.scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                           propagate_natural_height=True,
+                                           max_content_height=round(self.MAX_HEIGHT * get_ui_scale()))
+        box.append(self.scrolled)
         self.popover.set_child(box)
 
     @property
@@ -140,15 +146,21 @@ class CountryPicker:
         self.entry.set_text("")
         self.entry.grab_focus()
 
-    def _create_row(self, code, count, is_present):
+    def _on_search_changed(self, *_args):
+        self.list_box.invalidate_filter()
+
+    def _create_row(self, code, count, is_present, name=None):
 
         row = Gtk.ListBoxRow()
         row.sd_code = code
         row.sd_present = is_present
-        row.sd_name = get_country_name(code)
+        row.sd_name = name or get_country_name(code)
         line = Gtk.Box(spacing=8)
         add_css_class(line, "sd-country-row")  # 32 px, as the rows of the drop-down lists
-        line.append(Gtk.Image(icon_name=get_flag_icon_name(code), valign=Gtk.Align.CENTER))
+
+        if self.HAS_FLAGS:
+            line.append(Gtk.Image(icon_name=get_flag_icon_name(code), valign=Gtk.Align.CENTER))
+
         name_label = Gtk.Label(label=row.sd_name, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END,
                                has_tooltip=True)
         name_label.connect("query-tooltip", self._on_name_tooltip)
@@ -200,11 +212,16 @@ class CountryPicker:
             row.set_header(None)
             return
 
-        header = Gtk.Label(label=text, xalign=0, margin_start=8, margin_top=8, margin_bottom=4,
+        row.set_header(self._create_header(text))
+
+    @staticmethod
+    def _create_header(text, margin_top=8):
+
+        header = Gtk.Label(label=text, xalign=0, margin_start=8, margin_top=margin_top, margin_bottom=4,
                            ellipsize=Pango.EllipsizeMode.END)
         add_css_class(header, "sd-caption")
         add_css_class(header, "sd-t2")
-        row.set_header(header)
+        return header
 
     def _on_row_activated(self, _list_box, row):
 

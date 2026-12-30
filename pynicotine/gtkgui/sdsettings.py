@@ -49,6 +49,8 @@ from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
+from pynicotine.gtkgui.widgets.sdterritorypicker import TerritoryPicker
+from pynicotine.gtkgui.widgets.sdterritorypicker import get_artist_regions
 from pynicotine.gtkgui.widgets.sdtimepicker import TimePicker
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import as_number_field
@@ -68,6 +70,7 @@ from pynicotine import sdwaveform
 from pynicotine.sdlegal import get_copyright_lines
 from pynicotine.sdlegal import get_source_url
 from pynicotine.sdprivacy import DONATION_URL
+from pynicotine.sdterritories import get_chosen
 from pynicotine.utils import human_size_limit
 from pynicotine.utils import human_speed_limit
 from pynicotine.utils import open_uri
@@ -147,6 +150,7 @@ OPTION_ICONS = {
     'Bounce at the end': "sd-fl-arrow-bounce-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
     'Your collection tab': "sd-fl-music-note-2-symbolic",
+    'Where artists are from': "sd-fl-location-symbolic",
     'Shared folders': "sd-fl-folder-multiple-symbolic",
     'Share documents too': "sd-fl-document-person-symbolic",
     'Minimum shared files to download': "sd-fl-document-multiple-symbolic",
@@ -851,6 +855,9 @@ class SouldiggerSettings:
             Row("switch", _("Your collection tab"),
                 _("If you hide it, you can still open it from your profile"), "souldigger", "collection_tab",
                 apply=self._update_collection_tab),
+            Row("territories", _("Where artists are from"),
+                _("The regions you choose are shown instead of the state. Without any, it's the state"),
+                "souldigger", "artist_territories"),
             # It's about how the tabs look, not about downloads
             Row("switch", _("Number on the Transfers tab"),
                 _("How many files are downloading right now"), "souldigger", "transfers_tab_count",
@@ -1942,6 +1949,13 @@ class SouldiggerSettings:
             box.append(restore)
             return box
 
+        if row.kind == "territories":
+            picker = TerritoryPicker(row.change_value, get_artist_regions)
+            picker.set_codes(get_chosen())
+            row.widget = picker.widget
+            row.picker = picker
+            return row.widget
+
         if row.kind == "time":
             row.widget = TimePicker(row.title, row.get_value(), row.change_value)
             return row.widget
@@ -2413,6 +2427,10 @@ class SouldiggerSettings:
 
         elif row.kind == "time":
             row.widget.set_time(value)
+
+        elif row.kind == "territories":
+            # Also from the page of an artist
+            row.picker.set_codes(get_chosen())
 
     # Events #
 

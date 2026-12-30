@@ -22,7 +22,7 @@ FOUND_PATH = ""  # as the file you chose, for a picture found on the internet
 SKIPPED = "skipped.txt"    # you saw their photos and wanted none
 SEARCHED = "searched-2.txt"  # searched for without you: no need to ask again until who they are is told better
 LEFT_OUT = "left-out.txt"  # of the genres you didn't choose: only searched for if you ask
-PLACED = "placed-2.txt"    # asked where it's from, known or not: no need to ask again until it's told better
+PLACED = "placed-3.txt"    # asked where it's from, known or not: no need to ask again until it's told better
 UNSEEN = "unseen.txt"      # it has a picture that you didn't choose, and you haven't said yet that it's fine
 
 

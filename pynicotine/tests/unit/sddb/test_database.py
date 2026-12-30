@@ -501,7 +501,24 @@ class BackupTest(DatabaseTestCase):
         self.db.set_artist_place("c", "DE", "city")
         self.db.set_artist_place("d", "ES")
         self.assertEqual(self.db.get_artist_places(), {
-            "a": ("GB", {"ca": "Londres"}), "b": ("GB", {"ca": "Londres"}), "c": ("DE", {}), "d": ("ES", {})})
+            "a": ("GB", {"ca": "Londres"}, None), "b": ("GB", {"ca": "Londres"}, None), "c": ("DE", {}, None),
+            "d": ("ES", {}, None)})
+
+    def test_artist_regions(self):
+        """What a site says never changes what you say, nor forgets a region that was known."""
+
+        self.db.set_artist_place("a", "ES", None, ("ES-B", "ES-CT"))
+        self.db.set_artist_territory("a", "PPCC")
+        self.db.set_artist_place("a", "ES")
+        self.db.set_artist_place("b", "ES", None, ())
+        self.assertEqual(self.db.get_artist_places(), {"a": ("ES", {}, ("ES-B", "ES-CT")), "b": ("ES", {}, ())})
+        self.assertEqual(self.db.get_artist_territories(), {"a": "PPCC"})
+
+        # Now they are said to be from another country
+        self.db.set_artist_place("a", "FR")
+        self.assertEqual(self.db.get_artist_places()["a"], ("FR", {}, None))
+        self.db.set_artist_territory("a", None)
+        self.assertEqual(self.db.get_artist_territories(), {})
 
     def test_restore(self):
 
