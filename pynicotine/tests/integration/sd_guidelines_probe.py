@@ -501,8 +501,9 @@ def main():
             yield f"help-{topic_id}", lambda topic_id=topic_id: application.show_help(topic_id)
 
         yield "tour", lambda: (window.change_main_page(window.downloads_page), application.start_tour())
-        yield "tour-2", lambda: application.sd_tour.on_next()
-        yield "tour-3", lambda: application.sd_tour.on_next()
+
+        for number in range(2, 7):
+            yield f"tour-{number}", lambda: application.sd_tour.on_next()
 
         for name, create in get_dialogs():
             yield f"dialog-{name}", lambda create=create: show_dialog(create)

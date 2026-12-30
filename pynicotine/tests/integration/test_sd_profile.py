@@ -85,6 +85,9 @@ class ProfileTest(TestCase):
     def test_filters_are_chips(self):
         self.assertEqual(self.results["chips"], [[1, True], [3, True], False, [{}, False]])
 
+    def test_first_filter_is_explained_once(self):
+        self.assertEqual(self.results["filter_tip"], [True, True, True, False, ["stats-filters"], False])
+
     def test_each_direction_has_its_board(self):
         self.assertEqual(self.results["boards"], [
             ["latest", ["new_artists"]], ["music", []],

@@ -1306,6 +1306,9 @@ class OwnProfileView:
         self.stats_menu_button.set_visible(not is_map)
         self.filter_box.set_visible(self.page_id == "stats" and bool(self.stats_page.filters))
 
+        if self.page_id != "stats":
+            self.stats_page.close_filter_tip()
+
         # The title lined up with the page under it
         maximum = self.CONTENT_WIDTH if is_profile else self.WHOLE_WIDTH if is_map else self.WIDE_CONTENT_WIDTH
 

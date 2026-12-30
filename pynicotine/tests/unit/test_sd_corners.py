@@ -22,7 +22,8 @@ FLOATING_SURFACES = {
     "window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right)"
     ":not(.tiled-bottom)",
     ".sd-player-window .sd-player-large-cover",
-    "popover.sd-add-songs scrolledwindow"  # what scrolls, down to the edge of its flyout
+    "popover.sd-add-songs scrolledwindow",  # what scrolls, down to the edge of its flyout
+    ".sd-tour-art"  # the drawing, up to the top edge of its bubble
 }
 
 # Bars, marks and columns of a few px, with 2 px (3 px the scroll bar under the pointer)
@@ -31,7 +32,7 @@ THIN = {
     "scrollbar slider", "scrollbar:hover slider", "treeview.view progressbar, treeview.view .progressbar",
     "treeview.view trough, treeview.view .trough", "list.sd-settings-sidebar > row .sd-pill",
     "levelbar.sd-profile-bar > trough", "levelbar.sd-profile-bar > trough > block", ".sd-meter",
-    ".sd-tour-dot"
+    ".sd-tour-dot", ".sd-art-line", ".sd-art-bar", ".sd-art-bar-done"
 }
 
 # The capsule of a segmented control: its pieces have 4 px and are 2 px inside, so 6 px follow them
@@ -64,7 +65,8 @@ ROUND = {
     ".sd-profile-ring", ".sd-profile-like", ".sd-profile-like.sd-with-picture",
     "button.sd-profile-like-remove", "button.sd-profile-like-button",
     ".sd-crop-frame",  # the circle over the picture, in its editor
-    "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon"
+    "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon",
+    ".sd-art-play", ".sd-art-person"
 }
 
 

@@ -1250,8 +1250,8 @@ class MyShares:
                 position, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None))
         folder_list.add_css_class("navigation-sidebar")
         folder_list.add_css_class("sd-folder-tree")
-        folder_scroll = Gtk.ScrolledWindow(child=folder_list, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                           vexpand=True)
+        folder_scroll = self.folder_scroll = Gtk.ScrolledWindow(
+            child=folder_list, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
 
         # No permanent "How do locks work?" line: a teaching tip explains it the first time a lock can be chosen, and
         # the same words stay as the tooltip of the lock

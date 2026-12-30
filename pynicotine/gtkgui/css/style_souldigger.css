@@ -114,6 +114,8 @@
 
     /* Shadows */
     --sd-e1: 0 8px 16px rgba(0, 0, 0, 0.14);
+    --sd-tip: color-mix(in srgb, var(--sd-wash) 22%, var(--sd-fly));
+    --sd-tip-shadow: 0 2px 6px rgba(0, 0, 0, 0.07), 0 10px 28px rgba(0, 0, 0, 0.13);
     --sd-e2: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
 
     /* Fonts (the code overrides them for the chosen size) */
@@ -206,6 +208,8 @@
         --sd-me-letter: color-mix(in srgb, var(--sd-accent) 35%, var(--sd-t00));
 
         --sd-e1: 0 8px 16px rgba(0, 0, 0, 0.26);
+        --sd-tip: color-mix(in srgb, var(--sd-accent) 20%, var(--sd-fly));
+        --sd-tip-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 10px 28px rgba(0, 0, 0, 0.28);
         --sd-e2: 0 32px 64px rgba(0, 0, 0, 0.37), 0 2px 21px rgba(0, 0, 0, 0.32);
     }
 }
@@ -1874,18 +1878,59 @@ button.sd-swatch-cirera { background-color: #b04a5a; background-image: none; }
 button.sd-swatch-pissarra { background-color: #7d8b99; background-image: none; }
 
 /* Guided tour */
-popover.sd-tour-popover > contents { padding: 16px 16px 12px 16px; }
+/* The bubble of the guided tour: the same tone as the teaching tips, larger, with a drawing on top */
+popover.sd-tour-popover > contents, popover.sd-tour-popover > arrow {
+    background-color: var(--sd-tip);
+    border-color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fly));
+}
+popover.sd-tour-popover > contents { padding: 0; box-shadow: var(--sd-tip-shadow); }
+popover.sd-tour-popover > arrow { min-width: 14px; min-height: 7px; }
+popover.sd-tour-popover.sd-on-art > arrow { background-color: var(--sd-fly); }
+.sd-tour { padding: 16px 16px 12px 16px; }
 .sd-tour-title { font-weight: 600; font-size: var(--sd-fs-subtitle); color: var(--sd-t00); }
+.sd-tour-text { margin-top: 4px; margin-bottom: 1px; }
+.sd-tour-footer { margin-top: 16px; }
+.sd-tour-counter { font-size: var(--sd-fs-small); color: color-mix(in srgb, var(--sd-t0) 78%, transparent); }
+popover.sd-tour-popover button.sd-tip-close {
+    min-width: 32px; min-height: 28px; padding: 4px 0 0 0; margin: -4px -12px -4px 0; border-radius: 4px;
+    -gtk-icon-size: 10px; color: color-mix(in srgb, var(--sd-t0) 80%, transparent);
+}
 .sd-tour-dot { min-height: 3px; border-radius: 2px; background-color: var(--sd-l1); }
 .sd-tour-dot.sd-tour-dot-done { background-color: var(--sd-accent); }
+.sd-tour-art {
+    background-color: var(--sd-fly); border-radius: 8px 8px 0 0;  /* opaque also with Mica */
+    color: var(--sd-t2);
+}
+.sd-art-line { border-radius: 3px; background-color: color-mix(in srgb, var(--sd-t00) 16%, transparent); }
+.sd-art-line.sd-art-strong { background-color: color-mix(in srgb, var(--sd-t00) 38%, transparent); }
+.sd-art-row { min-height: 28px; padding: 0 8px; border-radius: 4px; }
+.sd-art-row.sd-art-chosen { background-color: var(--sd-tint); }
+.sd-art-cover { border-radius: 4px; }
+.sd-art-tone-1 { background-color: var(--sd-accent); }
+.sd-art-tone-2 { background-color: #b0703c; }
+.sd-art-tone-3 { background-color: #5b78a6; }
+.sd-art-tone-4 { background-color: #8b5b86; }
+.sd-art-bar { border-radius: 2px; background-color: color-mix(in srgb, var(--sd-t00) 14%, transparent); }
+.sd-art-bar-done { border-radius: 2px; background-color: var(--sd-accent); }
+.sd-art-bar-done.sd-art-bar-full { background-color: var(--sd-ok); }
+.sd-art-done { color: var(--sd-ok); }
+.sd-art-pointer { color: var(--sd-t00); -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.sd-art-accent { color: var(--sd-accent); }
+.sd-art-play { border-radius: 14px; background-color: rgba(0, 0, 0, 0.6); color: #ffffff; }
+.sd-art-person { border-radius: 24px; background-color: color-mix(in srgb, var(--sd-t00) 10%, transparent); }
+.sd-art-person.sd-art-me { background-color: var(--sd-tint); color: var(--sd-accent); }
+.sd-art-bubble { border-radius: 4px; padding: 12px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); }
+.sd-art-bubble.sd-art-mine { background-color: var(--sd-tint); }
 /* The guided tour's spotlight (widgets/sdspotlight.py): how dark the dim is goes in "color". The title bar, which has
-   no stops, is dimmed as much with a filter */
+   no stops, is dimmed as much: its background with a veil, since it lets the window through, and the rest with a filter */
 .sd-spotlight { color: rgba(0, 0, 0, 0.4); }
-headerbar { transition: filter 167ms cubic-bezier(0.1, 0.9, 0.2, 1); }
-headerbar.sd-tour-dim { filter: brightness(0.6); }
+headerbar, headerbar > windowhandle { transition: 167ms cubic-bezier(0.1, 0.9, 0.2, 1); transition-property: box-shadow, filter; }
+headerbar.sd-titlebar.sd-tour-dim { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.4); }
+headerbar.sd-tour-dim > windowhandle { filter: brightness(0.6); }
 @media (prefers-color-scheme: dark) {
     .sd-spotlight { color: rgba(0, 0, 0, 0.55); }
-    headerbar.sd-tour-dim { filter: brightness(0.45); }
+    headerbar.sd-titlebar.sd-tour-dim { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.55); }
+    headerbar.sd-tour-dim > windowhandle { filter: brightness(0.45); }
 }
 
 /* Help and data dialogs */
@@ -3400,8 +3445,20 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opac
 .sd-discover-call { padding: 4px 0 0 0; }
 /* "+ Add" among your tastes is a chip that opens a flyout: only the button inside looks like a chip */
 menubutton.sd-chip-menu { padding: 0; background: none; box-shadow: none; border: none; min-height: 0; }
-/* Teaching tip, like WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
-popover.sd-teaching-tip > contents { padding: 12px 8px 16px 16px; }
+/* Teaching tip: the size of WinUI's, in the tone of what it talks about, so it doesn't look like one more card */
+popover.sd-teaching-tip > contents, popover.sd-teaching-tip > arrow {
+    background-color: var(--sd-tip);
+    border-color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fly));
+}
+popover.sd-teaching-tip > contents { padding: 12px 16px; box-shadow: var(--sd-tip-shadow); }
+popover.sd-teaching-tip.sd-with-text > contents { min-width: 286px; }  /* 320 with padding and edge, the least in WinUI */
+popover.sd-teaching-tip > arrow { min-width: 14px; min-height: 7px; }
+popover.sd-teaching-tip label.sd-tip-text { font-size: var(--sd-fs-small); color: color-mix(in srgb, var(--sd-t0) 78%, transparent); }
+/* 32 px to click on, with ✕ level with the capitals and without making the title's row taller */
+popover.sd-teaching-tip button.sd-tip-close {
+    min-width: 32px; min-height: 28px; padding: 4px 0 0 0; margin: -8px -12px -8px 0; border-radius: 4px;
+    -gtk-icon-size: 10px; color: color-mix(in srgb, var(--sd-t0) 80%, transparent);
+}
 
 /* An artist of Discover whose turn to be searched hasn't come */
 box.sd-chip.sd-waiting > label { color: var(--sd-t2); opacity: 0.7; }

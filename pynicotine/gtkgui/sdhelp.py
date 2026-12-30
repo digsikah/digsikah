@@ -736,7 +736,7 @@ class HelpDialog:
             if topic_id == "soulseek":
                 # The guided tour goes inside the page, not in a bar at the top
                 tour_box = self._support_box(
-                    _("New to Digsikah?"), _("A short tour shows you where everything is, in two minutes."),
+                    _("New to Digsikah?"), _("A short tour shows you what you can do, section by section."),
                     _("Take the guided tour"), self.on_tour)
                 tour_box.set_margin_top(0)  # right under the title
                 page.append(tour_box)
@@ -919,5 +919,4 @@ class HelpDialog:
         self.application.show_report_error()
 
     def on_tour(self, *_args):
-        self.close()
         self.application.start_tour()

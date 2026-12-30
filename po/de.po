@@ -25319,3 +25319,63 @@ msgstr "Wichtigstes Jahrzehnt"
 #: pynicotine/gtkgui/sdmappage.py
 msgid "More details"
 msgstr "Weitere Details"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "You've filtered the whole page"
+msgstr "Du hast die ganze Seite gefiltert"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Add more filters, or remove them with their cross."
+msgstr "Füge weitere Filter hinzu oder entferne sie mit ihrem Kreuz."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Search for whatever you want"
+msgstr "Suche, was du willst"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” and Digsikah will keep searching for it."
+msgstr "Gib den Namen ein und doppelklicke auf ein Ergebnis, um es herunterzuladen. Findest du es nicht, speichere es in „Wünsche“ und Digsikah sucht weiter danach."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Follow your downloads"
+msgstr "Verfolge deine Downloads"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
+msgstr "Startet einer nicht, klicke ihn mit der rechten Maustaste an und wähle „Warum wird es nicht heruntergeladen?“. In „Uploads“ siehst du, was andere von dir laden."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Listen to your music"
+msgstr "Höre deine Musik"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
+msgstr "Alles, was du hast, nach Alben, Künstlern und Songs. Hier hörst du es an: Was du teilst, wählst du in Freigegebene Ordner."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Choose what you share"
+msgstr "Wähle, was du teilst"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
+msgstr "Andere können herunterladen, was in diesen Ordnern ist. Sperrst du einen mit einem Schloss, kommt nur hinein, wen du willst."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Meet the others"
+msgstr "Lerne die anderen kennen"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in their folders."
+msgstr "In „Chat“ deine Unterhaltungen und die Räume. In „Benutzer“ die Leute, denen du folgst, und was es bei ihnen Neues gibt."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "And up here, what's yours"
+msgstr "Und hier oben: deine Sachen"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Your notices, Settings, and your profile in your picture. To take the tour again, open Help with F1."
+msgstr "Deine Hinweise, die Einstellungen und in deinem Bild dein Profil. Um die Tour zu wiederholen, öffne die Hilfe mit F1."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A short tour shows you what you can do, section by section."
+msgstr "Eine kurze Tour zeigt dir Bereich für Bereich, was du hier machen kannst."

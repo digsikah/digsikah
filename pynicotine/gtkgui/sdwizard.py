@@ -1144,7 +1144,7 @@ class SouldiggerWizard(Dialog):
             window.change_main_page(window.myshares.page)
 
         if wants_tour:
-            self.application.start_tour()
+            self.application.start_tour(is_first_time=True)
 
     def _get_shared_folders(self):
         return [list(shares) for shares in core.shares.get_shared_folders()]

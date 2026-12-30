@@ -1005,6 +1005,57 @@ class SouldiggerChrome:
         page = self.window.notebook.get_current_page()
         return self._main_place(page) if page is not None else None
 
+    # The guided tour: it goes through the sections without leaving them as places to go back to #
+
+    def start_visit(self):
+        """What end_visit() needs to leave everything as it was."""
+
+        visit = (self._current_place(), list(self.back_stack), list(self.forward_stack))
+        self._forget_visit()
+        return visit
+
+    def visit_section(self, group_id):
+        """The section as its tab shows it, with the first of its pages."""
+
+        self._navigating_by_tab = True
+
+        try:
+            if group_id == COLLECTION:
+                self.window.sd_users.show_own_profile(COLLECTION)
+                self.window.sd_users.own_profile.set_section()
+            else:
+                if self._is_settings_visible():
+                    self.hide_settings()
+
+                pages = {"transfers": "downloads", "social": self.last_page_of_group["social"]}
+                self.window.change_main_page(self.window.tabs[pages.get(group_id, group_id)].page)
+        finally:
+            self._navigating_by_tab = False
+
+        self._forget_visit()
+
+    def _forget_visit(self):
+
+        self.back_stack.clear()
+        self.forward_stack.clear()
+        self.update_back_button()
+
+    def end_visit(self, visit):
+        """Back to where you were before."""
+
+        place, back_stack, forward_stack = visit
+        self._going_back = True
+
+        try:
+            if place is not None:
+                self._show_place(place)
+        finally:
+            self._going_back = False
+
+        self.back_stack[:] = back_stack
+        self.forward_stack[:] = forward_stack
+        self.update_back_button()
+
     def go_forward(self):
         """Undoes a back: the place you went back from. There's no button for it, as in Windows Settings."""
 
