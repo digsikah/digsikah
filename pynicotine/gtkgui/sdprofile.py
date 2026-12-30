@@ -106,6 +106,9 @@ from pynicotine.gtkgui.sdprofileedit import create_flyout_button
 from pynicotine.gtkgui.sdprofileedit import is_in_open_field
 from pynicotine.gtkgui.sdprofileedit import remove_cover_button
 from pynicotine.gtkgui.sdprofileedit import save_settings
+from pynicotine.gtkgui.sdprofileheader import PICTURE_SIZE
+from pynicotine.gtkgui.sdprofileheader import create_likes
+from pynicotine.gtkgui.sdprofileheader import create_profile_header
 from pynicotine.gtkgui.sdstatspage import AlbumCell
 from pynicotine.gtkgui.sdstatspage import AlbumItem
 from pynicotine.gtkgui.sdstatspage import Row
@@ -1975,7 +1978,7 @@ class OwnProfileView:
         """Who you are and what others read."""
 
         merge_sections()
-        left = _card(spacing=16)
+        left = _card(spacing=0)
         add_css_class(left, "sd-profile-left")
         add_css_class(left, "sd-own-sheet")
         left.set_size_request(self.PROFILE_CARD_WIDTH, -1)
@@ -1984,36 +1987,37 @@ class OwnProfileView:
         # Round, as everywhere (the editor's square frame gives the same circle)
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
 
+        is_editing = self.page_id == "edit"
         picture_path = config.sections["userinfo"]["pic"]
         picture_path = os.path.expandvars(picture_path) if picture_path else ""
 
-        if picture_path and os.path.isfile(picture_path):
+        if not os.path.isfile(picture_path):
+            picture_path = ""
+
+        if picture_path:
             picture = Gtk.Picture.new_for_filename(picture_path)
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.COVER)
             add_css_class(picture, "sd-profile-picture")
-            frame = PictureFrame(picture)
-            frame.set_halign(Gtk.Align.CENTER)  # centred, with the name and the status line under it
+            frame = PictureFrame(picture, PICTURE_SIZE)
         else:
-            # The circle with your initial, and "Add a picture" under it
-            frame = self._build_no_picture(username)
+            frame = no_picture(username, size=PICTURE_SIZE)[0]
 
         add_css_class(frame, "sd-identity-picture")
 
-        if self.page_id == "edit":
+        if is_editing:
             self.editor = ProfileEditor(self)
 
-            if picture_path and os.path.isfile(picture_path):
-                frame = self.editor.build_picture(frame)
+        if is_editing or not picture_path:
+            # Without a picture yet, also outside of "Edit profile"
+            frame = self._add_picture_button(frame, bool(picture_path))
 
-        left.append(frame)
-
-        # Your name and, under it, centred lines of the same height, without icons: they would be off the centre
+        # Your name and, under it, lines of the same height, without icons
         identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(lines, "sd-profile-lines")
-        name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # centred under the picture
-        name_label = new_label(username, css_classes=("sd-user-card-name",))
+        name_row = Gtk.Box(spacing=8)
+        name_label = full_text_when_cut(new_label(username, css_classes=("sd-user-card-name",)))
         name_row.append(name_label)
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
         status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
@@ -2032,7 +2036,6 @@ class OwnProfileView:
         country_code = core.users.countries.get(username) if core.users is not None else None
         country = core.network_filter.COUNTRIES.get(country_code) \
             if country_code and core.network_filter is not None else None
-        is_editing = self.page_id == "edit"
         place = ", ".join(part for part in ("" if is_editing else get_city(), country) if part)
         place = format_country(country_code, place) if country else place  # "🇪🇸 Barcelona, Spain"
 
@@ -2042,47 +2045,43 @@ class OwnProfileView:
         if is_editing:
             lines.append(self.editor.build_city(place))
         elif place:
-            place_label = new_label(place, css_classes=("sd-t2",), wrap=True, xalign=0.5)
-            place_label.set_justify(Gtk.Justification.CENTER)
-            lines.append(place_label)
+            lines.append(new_label(place, css_classes=("sd-t2",), wrap=True))
 
+        lines.append(self._build_following_link())
+        left.append(create_profile_header(frame, picture_path, username, identity))
+        left.append(Gtk.Separator())
+
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        add_css_class(body, "sd-profile-body")
+
+        if is_editing:
+            body.append(self.editor.sections_box)
+        else:
+            self._build_text_blocks(body)
+
+        left.append(body)
+
+        # At the foot, as the formats of the box beside it
         database = get_database()
         first_start = database.get_meta("first_start_at") if database is not None else None
 
         if first_start:
-            since_label = new_label(format_since(float(first_start)), css_classes=("sd-t2",), wrap=True, xalign=0.5)
-            since_label.set_justify(Gtk.Justification.CENTER)
-            lines.append(since_label)
-
-        lines.append(self._build_following_link())
-
-        # Everything above the first line is centred under the picture, as the account card of Windows Settings; the
-        # sections under the line start at the left
-        left.append(identity)
-
-        left.append(Gtk.Separator())
-
-        if is_editing:
-            left.append(self.editor.sections_box)
-        else:
-            self._build_text_blocks(left)
+            left.append(Gtk.Separator())
+            left.append(new_label(format_since(float(first_start)), css_classes=("sd-t2", "sd-profile-foot"), wrap=True))
 
         return left
 
-    def _build_no_picture(self, username):
-        """No picture yet: your initial in a circle and "Add a picture", which opens the picture editor."""
+    def _add_picture_button(self, frame, has_picture):
+        """A round button at the edge of the picture, that opens its editor."""
 
-        from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
-
-        box, inner = no_picture(username, size=PictureFrame.SIZE)
-        box.set_halign(Gtk.Align.CENTER)
-
-        add_button = Gtk.Button(label=_("Add a picture"), halign=Gtk.Align.CENTER)
-        add_css_class(add_button, "flat")
-        add_css_class(add_button, "sd-link")
-        add_button.connect("clicked", self.on_choose_picture)
-        inner.append(add_button)
-        return box
+        overlay = Gtk.Overlay(child=frame, halign=Gtk.Align.START)
+        button = Gtk.Button(icon_name="sd-edit-symbolic" if has_picture else "sd-add-symbolic",
+                            tooltip_text=_("Change the picture…") if has_picture else _("Add a picture"),
+                            halign=Gtk.Align.END, valign=Gtk.Align.END)
+        add_css_class(button, "sd-inline-badge")
+        button.connect("clicked", self.on_choose_picture)
+        overlay.add_overlay(button)
+        return overlay
 
     def _build_following_link(self):
         """To Social › Users, those you follow: "You follow 2 users ›"."""
@@ -2097,7 +2096,9 @@ class OwnProfileView:
 
         # The same link as the other cards. Without a tooltip, that would only say it again over "Edit profile"
         self.following_link = self.create_link(text, self.users_view.show_following)
-        self.following_link.set_halign(Gtk.Align.CENTER)
+        self.following_link.set_halign(Gtk.Align.START)
+        add_css_class(self.following_link, "sd-dash-link-start")
+        full_text_when_cut(self.following_link.get_child().get_first_child()).set_ellipsize(Pango.EllipsizeMode.END)
         return self.following_link
 
     def _build_text_blocks(self, box):
@@ -2112,8 +2113,8 @@ class OwnProfileView:
         sections_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         description = unescape(config.sections["userinfo"]["descr"] or "").strip()
 
+        # Without a title: right under your name, it's clear what it is
         section = _section(spacing=4)
-        section.append(section_header(_("About me")))
 
         if description:
             section.append(long_text(description, is_open=self.is_about_open, on_toggled=self.on_about_toggled))
@@ -2152,7 +2153,7 @@ class OwnProfileView:
         section.append(section_header(_("Likes")))
 
         if likes:
-            section.append(chips([get_like_name(key) for key in likes]))
+            section.append(create_likes([get_like_name(key) for key in likes], self.covers, self._get_sheet_width()))
         else:
             section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"),
                                                lambda: self.show_edit_part("likes")))
@@ -2267,6 +2268,12 @@ class OwnProfileView:
 
     def on_about_toggled(self, is_open):
         self.is_about_open = is_open
+
+    def _get_sheet_width(self):
+        """Of the text of the card on the left, in px of the screen."""
+
+        width = self.profile_width if self.is_profile_stacked else self.PROFILE_CARD_WIDTH
+        return round((width - 32) * get_ui_scale())
 
     def _get_music_width(self):
         return self.profile_width - (0 if self.is_profile_stacked else self.PROFILE_CARD_WIDTH + 12)

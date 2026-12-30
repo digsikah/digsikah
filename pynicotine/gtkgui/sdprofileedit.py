@@ -34,7 +34,7 @@ VISIBILITY_ICONS = {"everyone": "sd-eye-symbolic", "following": "sd-users-symbol
 VISIBILITY_KEYS = ("profile_city_visible", "profile_rules_visible", "profile_wishes_visible",
                    "profile_recommended_visible")
 MAX_RULES = 10
-CITY_WIDTH = 200
+CITY_WIDTH = 160  # what there is beside the picture
 LONG_FIELD_HEIGHT = 72
 
 
@@ -435,28 +435,17 @@ class ProfileEditor:
         self.sections_box.append(section)
         return section
 
-    def build_picture(self, picture):
-        """The picture with a pencil at its edge, that opens its own editor."""
-
-        overlay = Gtk.Overlay(child=picture, halign=Gtk.Align.CENTER)
-        button = Gtk.Button(icon_name="sd-edit-symbolic", tooltip_text=_("Change the picture…"),
-                            halign=Gtk.Align.END, valign=Gtk.Align.END)
-        add_css_class(button, "sd-inline-badge")
-        button.connect("clicked", self.on_change_picture)
-        overlay.add_overlay(button)
-        return overlay
-
     def build_city(self, country):
         """Under your name: the city, that you write, and the country, that comes by itself. Who sees the city goes
         with it, only while it's being written."""
 
-        row = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
+        row = Gtk.Box(spacing=4)
         country_label = new_label(country, css_classes=("sd-t2",), wrap=True)
         country_label.set_visible(bool(country))
 
         def create_footer():
-            tag = VisibilityTag(self.own_profile, "profile_city_visible", Gtk.Align.CENTER)
-            tag.widget.set_halign(Gtk.Align.CENTER)
+            tag = VisibilityTag(self.own_profile, "profile_city_visible", Gtk.Align.START)
+            tag.widget.set_halign(Gtk.Align.START)
             return tag.widget
 
         def on_open():
@@ -698,9 +687,6 @@ class ProfileEditor:
     def update_recommended(self):
         self.recommended_section.set_visible(not get_recommended())
         self.recommended_tag.update()
-
-    def on_change_picture(self, *_args):
-        self.own_profile.on_choose_picture()
 
 
 class SeenByOthersFlyout:

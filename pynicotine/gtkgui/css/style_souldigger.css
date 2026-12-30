@@ -3434,8 +3434,8 @@ button.sd-inline-text:hover image.sd-inline-pencil, button.sd-inline-text:focus-
 button.sd-inline-add { padding: 0 8px; margin: 0 -8px; font-weight: normal; }
 button.sd-inline-add label, button.sd-inline-add image { color: var(--sd-t2); }
 .sd-inline-field { margin: 0 -8px; }
-/* The city, in the middle of its line: as wide as its name, and without a place for the pencil */
-.sd-inline-city .sd-inline-field { margin: 0; }
+/* The city: as wide as its name, that starts where the one over it does, and without a place for the pencil */
+.sd-inline-city .sd-inline-field { margin: 0 0 0 -8px; }
 /* The line stays as tall as it was: the 24 px to click go 2 px over it and under it */
 .sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0; padding: 0 8px; }
 entry.sd-inline-removable { padding-right: 32px; }  /* Its ✕ */
@@ -3559,6 +3559,25 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 
 /* ===== Your profile: sheet on the left, the cards of your activity on the right ===== */
 .sd-profile-left > separator { margin: 0; }
+.sd-own-sheet { --sd-sheet-line: var(--sd-l1); --sd-ring: var(--sd-card); }
+@media (prefers-color-scheme: dark) { .sd-own-sheet { --sd-sheet-line: rgba(255, 255, 255, .084); } }  /* As the box of Statistics beside it */
+window.sd-mica .sd-own-sheet { --sd-ring: var(--sd-fly); }  /* There a card is a veil, and what's behind would show through */
+.sd-own-sheet.sd-profile-card { padding: 0; }
+.sd-own-sheet > separator { background-color: var(--sd-sheet-line); }
+/* The band of your picture, with the picture over its edge and your name beside it, under the band. It ends where the
+   covers beside it start */
+.sd-profile-band { min-height: 85px; border-radius: 3px 3px 0 0; }
+.sd-profile-band-shade { background-image: linear-gradient(to bottom, rgba(0, 0, 0, .1), rgba(0, 0, 0, .3)); }
+.sd-profile-header { min-height: 181px; }
+.sd-profile-ring { margin: 53px 0 16px 16px; border-radius: 9999px; background-color: var(--sd-ring); box-shadow: 0 0 0 4px var(--sd-ring); }
+.sd-profile-names { padding: 8px 16px 16px 144px; }
+.sd-profile-body { padding: 16px; }
+label.sd-profile-foot { padding: 10px 16px; }
+/* An artist you like with their picture, or a genre: as large as the picture asks for */
+/* The letter is said here too: they are measured before being in the window, to fill the lines */
+.sd-profile-like { font-family: "Segoe UI Variable Text", "Segoe UI", "Twemoji Country Flags", sans-serif; }
+.sd-profile-like { min-height: 24px; padding: 0 12px; border-radius: 12px; color: var(--sd-t0); background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent); }
+.sd-profile-like.sd-with-picture { min-height: 32px; padding: 0 10px 0 4px; border-radius: 16px; }
 /* In yours, the titles and what you write at 14, over the lines under your name at 12 */
 .sd-own-sheet .sd-profile-section { font-size: var(--sd-fs-body); }
 .sd-own-sheet label.sd-profile-tag { font-size: var(--sd-fs-small); }
