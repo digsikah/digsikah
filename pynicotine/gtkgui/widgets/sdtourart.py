@@ -103,8 +103,10 @@ def _collection():
         cover = Gtk.Overlay(child=_cover(tone, 56))
 
         if tone == 1:
-            cover.add_overlay(_box(_icon("sd-play-filled-symbolic", 14, is_centered=True), css=("sd-art-play",), width_request=28,
-                                   height_request=28, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER))
+            cover.add_overlay(_box(_icon("sd-play-filled-symbolic", 14, is_centered=True), css=("sd-art-play",),
+                                   width_request=28, height_request=28, halign=Gtk.Align.CENTER,
+                                   valign=Gtk.Align.CENTER))
+
         covers.append(_box(cover, _line(44, tone == 1), vertical=True, spacing=8))
 
     return _box(*covers, spacing=16)
@@ -123,7 +125,8 @@ def _myshares():
 def _social():
     """A conversation"""
 
-    theirs = _box(_box(_icon("sd-person-symbolic", is_centered=True), css=("sd-art-person",), width_request=28, height_request=28),
+    theirs = _box(_box(_icon("sd-person-symbolic", is_centered=True), css=("sd-art-person",), width_request=28,
+                       height_request=28),
                   _box(_line(128, True), css=("sd-art-bubble",)), spacing=8)
     mine = _box(_box(_line(88, True), css=("sd-art-bubble", "sd-art-mine")), halign=Gtk.Align.END)
     return _box(theirs, mine, vertical=True, spacing=8, width_request=240)
@@ -132,8 +135,8 @@ def _social():
 def _you():
     """A notice"""
 
-    return _box(_box(_icon("sd-activity-symbolic", css=("sd-art-accent",), is_centered=True), css=("sd-art-person",), width_request=36,
-                     height_request=36),
+    return _box(_box(_icon("sd-activity-symbolic", css=("sd-art-accent",), is_centered=True), css=("sd-art-person",),
+                     width_request=36, height_request=36),
                 _box(_line(128, True), _line(88), vertical=True, spacing=8, valign=Gtk.Align.CENTER), _filler(),
                 css=("sd-art-notice",), spacing=12, width_request=240)
 

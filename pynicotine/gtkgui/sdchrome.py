@@ -1035,14 +1035,14 @@ class SouldiggerChrome:
         self.forward_stack.clear()
         self.update_back_button()
 
-    def end_visit(self, visit, returns=True):
-        """returns: to where you were before."""
+    def end_visit(self, visit):
+        """Back to where you were before."""
 
         place, back_stack, forward_stack = visit
         self._going_back = True
 
         try:
-            if returns and place is not None:
+            if place is not None:
                 self._show_place(place)
         finally:
             self._going_back = False

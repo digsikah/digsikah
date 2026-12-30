@@ -175,6 +175,9 @@ class GuidedTour:
     def start(self, is_first_time=False):
         """is_first_time: from the welcome. It ends in Search, ready for the first one, instead of where you were."""
 
+        if self.visit is not None:
+            return
+
         self.index = 0
         self.is_first_time = is_first_time
         self.visit = self.chrome.start_visit()
@@ -193,7 +196,7 @@ class GuidedTour:
 
     def show_stop(self):
 
-        section, get_targets, art_id, title, text = self.stops[self.index]
+        section, _get_targets, art_id, title, text = self.stops[self.index]
 
         if section is not None:
             self._open_section(section)

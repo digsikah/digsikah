@@ -22,9 +22,10 @@ SQUARE = ('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="1
           '<path class="error" d="M0 0h16v16H0z" fill="#000"/></svg>')
 CELL = 8
 
-# Colours that are what they show, and not a style: a person's colour, a picture, a colour to pick, an emoji (the list
-# of the chooser is GTK's only scrolled window with .view)
-OWN_COLOURS = re.compile(r"sd-person-|sd-swatch|picture|emoji|scrolledwindow\.view|sd-stats-cover|colored-icon")
+# Colours that are what they show, and not a style: a person's colour, a picture or a drawing, a colour to pick, an
+# emoji (the list of the chooser is GTK's only scrolled window with .view)
+OWN_COLOURS = re.compile(r"sd-person-|sd-swatch|picture|emoji|scrolledwindow\.view|sd-stats-cover|colored-icon|"
+                         r"sd-tour-art")
 
 
 def write_theme(folder_path):

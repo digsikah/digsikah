@@ -23903,3 +23903,55 @@ msgstr "Has filtrat tota la pàgina"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Add more filters, or remove them with their cross."
 msgstr "Suma-hi més filtres, o treu-los amb la seva creu."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Search for whatever you want"
+msgstr "Cerca el que vulguis"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” and Digsikah will keep searching for it."
+msgstr "Escriu-ne el nom i fes doble clic en un resultat per baixar-lo. Si no ho trobes, desa-ho a «Desitjos» i Digsikah ho anirà cercant."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Follow your downloads"
+msgstr "Segueix les baixades"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
+msgstr "Si una no comença, fes-hi clic dret i tria «Per què no baixa?». A «Pujades» veus què et baixen."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Listen to your music"
+msgstr "Escolta la teva música"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
+msgstr "Tot el que tens, per àlbums, artistes i cançons. És per escoltar-ho: el que comparteixes es tria a Carpetes compartides."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Choose what you share"
+msgstr "Tria què comparteixes"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
+msgstr "Els altres poden baixar el que hi ha en aquestes carpetes. Si en tanques una amb candau, només hi entra qui tu vulguis."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Meet the others"
+msgstr "Coneix els altres"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in their folders."
+msgstr "A «Xat», les converses i les sales. A «Usuaris», la gent que segueixes i què tenen de nou."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "And up here, what's yours"
+msgstr "Les teves coses, aquí dalt"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Your notices, Settings, and your profile in your picture. To take the tour again, open Help with F1."
+msgstr "Els avisos, la Configuració i, a la teva foto, el teu perfil. Per repetir la visita, obre l'Ajuda amb F1."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A short tour shows you what you can do, section by section."
+msgstr "Una visita curta t'ensenya què hi pots fer, secció per secció."

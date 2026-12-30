@@ -22310,3 +22310,55 @@ msgstr "Orri osoa iragazi duzu"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Add more filters, or remove them with their cross."
 msgstr "Gehitu iragazki gehiago, edo kendu beren gurutzearekin."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Search for whatever you want"
+msgstr "Bilatu nahi duzuna"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” and Digsikah will keep searching for it."
+msgstr "Idatzi izena eta egin klik bikoitza emaitza batean deskargatzeko. Aurkitzen ez baduzu, gorde «Nahiak» atalean, eta Digsikahk bilatzen jarraituko du."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Follow your downloads"
+msgstr "Jarraitu zure deskargak"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
+msgstr "Bat hasten ez bada, egin klik eskuineko botoiarekin eta aukeratu «Zergatik ez da deskargatzen?». «Igoerak» atalean, besteek zuretik deskargatzen dutena."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Listen to your music"
+msgstr "Entzun zure musika"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
+msgstr "Duzun guztia, albumka, artistaka eta abestika. Hemen entzuten duzu: partekatzen duzuna Partekatutako karpetak atalean aukeratzen da."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Choose what you share"
+msgstr "Aukeratu zer partekatu"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
+msgstr "Besteek karpeta hauetan dagoena deskarga dezakete. Bat giltzarrapoarekin ixten baduzu, zuk nahi duzuna bakarrik sartzen da."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Meet the others"
+msgstr "Ezagutu besteak"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in their folders."
+msgstr "«Txata» atalean, elkarrizketak eta gelak. «Erabiltzaileak» atalean, jarraitzen duzun jendea eta zer berri duten."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "And up here, what's yours"
+msgstr "Zure gauzak, hemen goian"
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "Your notices, Settings, and your profile in your picture. To take the tour again, open Help with F1."
+msgstr "Abisuak, Ezarpenak eta, zure argazkian, zure profila. Bisita errepikatzeko, ireki Laguntza F1 sakatuta."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A short tour shows you what you can do, section by section."
+msgstr "Bisita labur batek zer egin dezakezun erakusten dizu, atalez atal."

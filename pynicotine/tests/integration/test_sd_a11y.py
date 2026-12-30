@@ -83,7 +83,15 @@ class AccessibilityTest(TestCase):
     def test_the_tour_keeps_the_focus(self):
         """Tab goes round the buttons of its bubble, not to the dimmed program behind it"""
 
-        self.assertEqual(self.results["tour"]["keys"], ["close", "skip", "back", "next", "back"])
+        self.assertEqual(self.results["tour"]["keys"], ["close", "back", "next", "back"])
+
+    def test_the_tour_leaves_you_where_you_were(self):
+        """Back to the Help it was opened from, with the same places to go back to. From the welcome, in Search"""
+
+        self.assertEqual(self.results["tour"]["ends"], {
+            "stops": 6, "returns_to_help": True, "keeps_back": True,
+            "stops_without_collection": 5, "first_time": "search", "first_time_back": 0
+        })
 
     def test_a_text_is_no_stop_of_tab(self):
         """The licences are texts you can select with the mouse: Tab goes only through their links and buttons"""

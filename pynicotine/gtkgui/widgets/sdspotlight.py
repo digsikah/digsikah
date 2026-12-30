@@ -136,8 +136,9 @@ class Spotlight:
         return (round(left), round(top), round(right - left), round(bottom - top))
 
     def light(self, *groups):
-        """Lights each group, (widgets, padding), in a hole of its own. The holes keep their order from one stop to the next: each
-        one moves to its next place, and the one with nothing to light closes where it was. False if nothing moves."""
+        """Lights each group, (widgets, padding), in a hole of its own. The holes keep their order from one stop to
+        the next: each one moves to its next place, and the one with nothing to light closes where it was. False if
+        nothing moves."""
 
         if self.overlay is None:
             return False
