@@ -1077,7 +1077,7 @@ class OwnProfileView:
         self.neighbor_box = self._create_neighbor_buttons()
         self.toolbar.append(self.neighbor_box)
         self._create_edit_buttons()
-        self.page_motion = PageMotion(self.stack)
+        self.page_motion = PageMotion(self.stack, self.toolbar_clamp)
         self._moving_album = None
         pages = Gtk.Overlay(child=self.stack)
         pages.add_overlay(self.page_motion)
