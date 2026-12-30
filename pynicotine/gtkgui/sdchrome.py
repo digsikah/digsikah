@@ -2649,6 +2649,8 @@ class SouldiggerChrome:
 
         # Chat: number of private conversations with new messages
         num_unread_chats = len(getattr(window.privatechat, "unread_pages", ()))
+        # In Social, its own rows and lists say it, and the tab doesn't repeat it
+        says_chats, says_mention = self.chat_sidebar.update_counts()
 
         num_downloading = 0
 
@@ -2663,7 +2665,7 @@ class SouldiggerChrome:
             button = self.group_buttons[group_id]
             has_news = any(window.tabs[page_id].page in unread_main_pages for page_id in page_ids)
 
-            if group_id == "social" and num_unread_chats:
+            if group_id == "social" and num_unread_chats and says_chats:
                 badge.set_text(humanize(num_unread_chats))
                 badge.set_visible(True)
 
@@ -2682,7 +2684,7 @@ class SouldiggerChrome:
             if group_id == "social":
                 # Rooms only reach this tab when they mention you (chatrooms.py), and then with a dot; the number of
                 # private conversations already says there's something to read
-                self.group_dots[group_id].set_visible(has_news and not num_unread_chats)
+                self.group_dots[group_id].set_visible(says_mention and not num_unread_chats)
                 remove_css_class(button, "sd-has-news")
 
             elif has_news:

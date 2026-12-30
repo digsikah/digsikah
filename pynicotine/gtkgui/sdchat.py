@@ -151,6 +151,7 @@ class ChatSidebar:
         self._room_list_timer_id = None
         self._filter_text = ""
         self._requests_expanded = False
+        self._counts_id = None
         self._unread_requests = set()
         self._unanswered = {}            # username: when they wrote what you haven't answered
         self._request_names = set()
@@ -191,6 +192,9 @@ class ChatSidebar:
         add_css_class(self.mention_dot, "sd-dot")
         add_css_class(self.mention_dot, "sd-new")
         self.view_buttons["chat"].get_child().append(self.mention_dot)
+
+        for signal_name in ("map", "unmap"):
+            self.view_selector.connect(signal_name, self.queue_update_counts)
 
         self.search_entry = Gtk.SearchEntry(visible=True)
         self.search_entry.add_css_class("sd-panel-search")
@@ -1402,6 +1406,7 @@ class ChatSidebar:
         card.body.insert_child_after(self.rooms_left, card.list)
         adjustment = card.scrolled.get_vadjustment()
         adjustment.connect("value-changed", self._on_rooms_scrolled)
+        adjustment.connect("value-changed", self.queue_update_counts)
         adjustment.connect("notify::page-size", lambda *_args: idle_add(self._on_rooms_scrolled))
 
         self.room_detail = detail = DetailCard("sd-fl-chat-multiple-symbolic")
@@ -1595,7 +1600,7 @@ class ChatSidebar:
         window = self.window
         self._place_field()
         self._mark_view()
-        self._update_counts()
+        self.queue_update_counts()
         view = self.get_view()
         current = self._current()
 
@@ -1688,21 +1693,93 @@ class ChatSidebar:
         self._update_profile_row()
         self._update_users_state(bool(users))
 
-    def _update_counts(self):
-        """The conversations with something new, and whether someone wrote your name in a room, in every place that
-        says it."""
+    def _is_row_in_sight(self, card, row):
+        """Whether the row is on screen, not scrolled away, filtered out or in a list that's hidden."""
 
-        window = self.window
-        num_unread = len(window.privatechat.unread_pages)
-        has_mention = any(window.chatrooms.unread_pages.values())
+        if row is None or not row.get_mapped():
+            return False
+
+        is_known, bounds = row.compute_bounds(card.scrolled)
+        middle = bounds.get_y() + bounds.get_height() / 2 if is_known else -1
+
+        return 0 <= middle <= card.scrolled.get_height()
+
+    def _get_news_place(self, view, is_in_sight):
+        """Where to say that a list, "chats" or "rooms", has something new: only at the next click on the way to it.
+        "tab" (Social), "section" (Chat), "view" (the name of the list), or None when the row itself is in sight."""
+
+        if not self.view_selector.get_mapped():
+            return "tab"
+
+        current_view = self.get_view()
+
+        if current_view not in self.CHAT_VIEWS:
+            return "section"
+
+        card = self.users_card if current_view == "chats" else self.rooms_card
+
+        if current_view == view and is_in_sight(card):
+            return None
+
+        return "view" if card.views.widget.get_mapped() else "section"
+
+    def _are_chats_in_sight(self, card):
+
+        requests_row, _label = self._rows.get(("requests", ""), (None, None))
+
+        for page in self.window.privatechat.unread_pages:
+            name = next((name for name, chat in self.window.privatechat.pages.items() if chat.container == page), None)
+            row, _label = self._rows.get(("user", name), (None, None))
+
+            if row is None and requests_row is not None and core.privatechat.is_chat_request(name or ""):
+                row = requests_row
+
+            if not self._is_row_in_sight(card, row):
+                return False
+
+        return True
+
+    def _are_mentions_in_sight(self, card):
+
+        chatrooms = self.window.chatrooms
+        return all(self._is_row_in_sight(card, self._directory_rows.get(room_name))
+                   for room_name, page in chatrooms.pages.items() if chatrooms.unread_pages.get(page.container))
+
+    def update_counts(self):
+        """The conversations with something new, and whether someone wrote your name in a room. Each is said once, at
+        the next click on the way to it. Returns whether the tab of Social has to say them."""
+
+        num_unread = len(self.window.privatechat.unread_pages)
+        has_mention = any(self.window.chatrooms.unread_pages.values())
+        chats_place = self._get_news_place("chats", self._are_chats_in_sight) if num_unread else None
+        rooms_place = self._get_news_place("rooms", self._are_mentions_in_sight) if has_mention else None
+
         badge = self.view_buttons["chat"].sd_count
         badge.set_text(humanize(num_unread))
-        badge.set_visible(bool(num_unread))
-        self.mention_dot.set_visible(has_mention)
+        badge.set_visible(chats_place == "section")
+        self.mention_dot.set_visible(rooms_place == "section")
 
         for card in (self.users_card, self.rooms_card):
-            card.views.set_count("chats", num_unread)
-            card.views.dots["rooms"].set_visible(has_mention)
+            card.views.set_count("chats", num_unread if chats_place == "view" else 0)
+            card.views.dots["rooms"].set_visible(rooms_place == "view")
+
+        return chats_place == "tab", rooms_place == "tab"
+
+    def queue_update_counts(self, *_args):
+        """Once the lists have their place on screen."""
+
+        if self._counts_id is None:
+            self._counts_id = idle_add(self._update_counts_idle)
+
+    def _update_counts_idle(self):
+
+        self._counts_id = None
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.update_counts()
+
+        return False
 
     def _update_users_state(self, has_rows):
 
@@ -1852,9 +1929,11 @@ class ChatSidebar:
 
         if kind == "requests":
             num_requests, num_unread = value
+            # Open, each one below has its own number
+            says_unread = bool(num_unread) and not (self._requests_expanded or self._filter_text)
             count_label.set_text(humanize(num_unread))
-            count_label.set_visible(bool(num_unread))
-            (add_css_class if num_unread else remove_css_class)(row, "sd-unread")
+            count_label.set_visible(says_unread)
+            (add_css_class if says_unread else remove_css_class)(row, "sd-unread")
             row.sd_preview_label.set_text(ngettext("%(num)s user you don't know", "%(num)s users you don't know",
                                                    num_requests) % {"num": humanize(num_requests)})
             row.sd_chevron.set_from_icon_name("sd-chevron-down-symbolic" if self._requests_expanded
