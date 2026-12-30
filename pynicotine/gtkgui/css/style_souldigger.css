@@ -3451,8 +3451,8 @@ menubutton.sd-visibility-tag > button label { color: var(--sd-t2); font-size: va
 menubutton.sd-visibility-tag > button image { color: var(--sd-t2); }
 menubutton.sd-visibility-tag > button image.sd-visibility-arrow { -gtk-icon-size: 10px; }
 /* Where an artist is from: it reads as the lines under it, and its text starts where theirs do */
-.sd-main menubutton.sd-place-tag { margin: -4px 0 -4px -8px; }
-.sd-main menubutton.sd-place-tag > button { border: none; padding: 0 4px 0 8px; }
+.sd-main menubutton.sd-place-tag { margin: -2px 0 -2px -8px; }
+.sd-main menubutton.sd-place-tag > button { border: none; min-height: 0; padding: 2px 4px 2px 8px; }
 menubutton.sd-place-tag > button label { color: var(--sd-t1); font-size: var(--sd-fs-body); }
 /* Its list, as close as the menu that takes its place */
 popover.sd-wishes-flyout.sd-place-list list.sd-wish-ideas > row { margin-top: 0; margin-bottom: 0; }

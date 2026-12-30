@@ -67,3 +67,10 @@ class PlaceTagTest(TestCase):
         self.assertEqual(self.results["own"], ["Euskal Herria", False, ["ES-CT"]])
         self.assertEqual(self.results["saved"], {"unknown": "EH"})
         self.assertEqual(self.results["own no more"], ["Spain", False, ["ES-CT"]])
+
+    def test_city(self):
+
+        one_line = "L'Hospitalet de Llobregat, Catalan Countries"
+        self.assertEqual(self.results["lines"], [one_line, one_line, one_line.replace(", ", ",\n")])
+        # Once, when both are called the same
+        self.assertEqual(self.results["texts"], ["Luxembourg", "Madrid", "Spain"])

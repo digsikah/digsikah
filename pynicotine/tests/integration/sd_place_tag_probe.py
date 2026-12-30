@@ -30,7 +30,9 @@ def main():
         from gi.repository import Gtk
         from pynicotine.config import config
         from pynicotine.core import core
+        from pynicotine.gtkgui.sdplacetag import get_place_text
         from pynicotine.gtkgui.sdplacetag import PlaceTag
+        from pynicotine.sdartistplaces import ArtistPlace
         from pynicotine.sdartistplaces import get_places
 
         database = core.souldigger.db
@@ -110,6 +112,21 @@ def main():
         pick("unknown", "")
         yield
         see("own no more", "unknown")
+
+        # Its city: in two lines when it doesn't fit in one
+        place = ArtistPlace("ES", "l'Hospitalet de Llobregat", ("ES-B", "ES-CT"), None, "PPCC")
+        results["lines"] = []
+
+        for line_width in (None, 2000, 200):
+            tag = PlaceTag("known", place, lambda: None, line_width)
+            line = Gtk.Box()
+            line.append(tag.widget)
+            box.set_child(line)
+            yield
+            results["lines"].append(tag.label.get_label())
+
+        results["texts"] = [get_place_text(place) for place in (
+            ArtistPlace("LU", "Luxembourg"), ArtistPlace("ES", "Madrid", ("ES-MD",), None, "ES-MD"), ArtistPlace("ES"))]
 
     def run(window):
 
