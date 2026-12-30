@@ -1357,6 +1357,23 @@ msgstr "%s no ha enviat la llista sencera. Aquí només hi ha els fitxers que ja
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
+msgid "Download “%s”"
+msgstr "Baixa «%s»"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s song"
+msgid_plural "%(selected)s of %(num)s songs"
+msgstr[0] "%(selected)s de %(num)s cançó"
+msgstr[1] "%(selected)s de %(num)s cançons"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(songs)s and %(files)s"
+msgstr "%(songs)s i %(files)s"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
 msgid "%(selected)s of %(num)s file"
 msgid_plural "%(selected)s of %(num)s files"
 msgstr[0] "%(selected)s de %(num)s fitxer"

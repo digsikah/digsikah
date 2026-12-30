@@ -54,7 +54,7 @@ def main():
         dialog = window.search.download_dialog
         results["search"] = {
             "visible": dialog.is_visible(),
-            "files": sum(folders[folder] for folders in dialog.num_files.values()),
+            "files": dialog.get_num_files()[1],
             "folder button": dialog.download_folder_button.widget.get_mapped(),
             "folder": bool(dialog.download_folder_button.get_path())
         }
@@ -83,7 +83,7 @@ def main():
         dialog.present()
         yield
 
-        results["browse"] = {"visible": dialog.is_visible(), "files": dialog.num_files["second"]["@@b\\Music\\Disc"]}
+        results["browse"] = {"visible": dialog.is_visible(), "files": dialog.get_num_files()[1]}
         dialog.close()
         yield
 
@@ -121,6 +121,57 @@ def main():
         dialog.close()
         core.users.login_status = UserStatus.OFFLINE
         results["choose"] = states
+        yield
+
+    def folder_list(window):
+        """Two folders inside another: a click, the space bar, folding one and a new name."""
+
+        from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.dialogs.download import Download  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.dialogs.download import ListFolder  # pylint: disable=import-outside-toplevel
+
+        root = "@@d\\Music\\Some Band"
+        dialog = Download(window.application)
+        dialog.update_files([
+            ("fourth", f"{root}\\{folder}\\{number:02d} - Some Band - Song {number}.flac", 1000, None, True, root)
+            for folder in ("First", "Second") for number in (1, 2, 10)], partial_files=False)
+        dialog.present()
+        yield
+
+        states = []
+
+        def add_state():
+            shown = {row.item: row for row in dialog.rows if row.item is not None}
+            states.append([
+                (shown[item].title.get_label(), shown[item].number.get_label(), shown[item].check.get_active(),
+                 shown[item].check.get_inconsistent()) if isinstance(item, ListFolder)
+                else (item.title, item.number, item.is_selected) for item in dialog.list_store if item in shown])
+
+        add_state()
+        dialog.list_view.emit("activate", 1)
+        dialog.list_view.scroll_to(2, Gtk.ListScrollFlags.FOCUS, None)
+        dialog.list_view.grab_focus()
+        yield
+        dialog.on_list_key_pressed(None, Gdk.KEY_space, 0, Gdk.ModifierType(0))
+        add_state()
+
+        height = dialog.widget.get_height()
+        dialog.list_view.emit("activate", 0)
+        yield
+        yield
+        add_state()
+        results["list"] = states
+        focus = dialog.widget.get_focus()
+        results["list focus"] = focus.get_first_child().item is dialog.list_store[0]
+        results["list is shorter"] = dialog.widget.get_height() < height
+
+        folder = dialog.list_store[0]
+        dialog.on_rename_response(types.SimpleNamespace(get_entry_value=lambda: "Other name"), None, folder)
+        results["list names"] = [dialog.title_label.get_label(), folder.name,
+                                 os.path.basename(dialog.download_folder_button.widget.get_tooltip_text()) ==
+                                 os.path.basename(dialog.download_folder_button.get_path())]
+        dialog.close()
         yield
 
     def hover_folders(window):
@@ -293,8 +344,8 @@ def main():
         def run_steps():
             """Each yield lets the program draw what was just opened."""
 
-            for step in (search_folder, browse_folder, hover_folders, choose_files, other_dialogs, room_wall,
-                         properties, archive):
+            for step in (search_folder, browse_folder, hover_folders, choose_files, folder_list,
+                         other_dialogs, room_wall, properties, archive):
                 try:
                     yield from step(self) or ()
                 except Exception as error:  # pylint: disable=broad-except

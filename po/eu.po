@@ -1363,6 +1363,23 @@ msgstr "%s erabiltzaileak ez du zerrenda osoa bidali. Hemen lehendik aurkitutako
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
+msgid "Download “%s”"
+msgstr "Deskargatu «%s»"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s song"
+msgid_plural "%(selected)s of %(num)s songs"
+msgstr[0] "%(selected)s / %(num)s abesti"
+msgstr[1] "%(selected)s / %(num)s abesti"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(songs)s and %(files)s"
+msgstr "%(songs)s eta %(files)s"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
 msgid "%(selected)s of %(num)s file"
 msgid_plural "%(selected)s of %(num)s files"
 msgstr[0] "%(selected)s / %(num)s fitxategi"

@@ -60,6 +60,19 @@ class DownloadFolderTest(TestCase):
             ["waiting", True], ["waiting", False],
             [4, True, False, True], [0, False, False, False], [1, False, True, True], [4, True, False, True]])
 
+    def test_folder_list(self):
+        """The songs by number, with their titles; a folder with only some ticked; and folded."""
+
+        first = ["Song 1", "1"], ["Song 2", "2"], ["Song 10", "10"]
+        second = [["Second", "", True, False], *([*song, True] for song in first)]
+        self.assertEqual(self.results["list"], [
+            [["First", "", True, False], *([*song, True] for song in first), *second],
+            [["First", "", False, True], [*first[0], False], [*first[1], False], [*first[2], True], *second],
+            [["First", "", False, True], *second]])
+        self.assertTrue(self.results["list is shorter"])
+        self.assertTrue(self.results["list focus"], "The keyboard stays on the folder you fold")
+        self.assertEqual(self.results["list names"], ["Download 2 folders", "Other name", True])
+
     def test_hovering_folders(self):
         self.assertIn("sd_chevron", self.results["hovered"])
 
