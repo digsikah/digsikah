@@ -8,6 +8,7 @@ and the empty/waiting state. The same pieces everywhere."""
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.gtkgui.sdlayout import beside_name
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import stand_on_line
@@ -319,16 +320,17 @@ def picture_row_box(picture):
     return box, texts, top
 
 
-def two_line_row(icon_name, title, line, tags=(), picture=None):
+def two_line_row(icon_name, title, line, tags=(), picture=None, mark=None):
     """A row of the template: a 32 px round icon (or a picture in its place), the title over a grey line, and small
-    widgets (a "You're in" tag, a pin) after the title. Returns (row, title label, grey line label)."""
+    widgets (a "You're in" tag, a pin) at the end of the title's line. mark: right after the title. Returns (row, title
+    label, grey line label)."""
 
     row = Gtk.ListBoxRow(visible=True)
-    title_label, line_label = fill_two_line_row(row, icon_name, title, line, tags, picture)
+    title_label, line_label = fill_two_line_row(row, icon_name, title, line, tags, picture, mark)
     return row, title_label, line_label
 
 
-def fill_two_line_row(row, icon_name, title, line, tags=(), picture=None):
+def fill_two_line_row(row, icon_name, title, line, tags=(), picture=None, mark=None):
     """What's inside a two_line_row, for a long list whose rows are filled when they're about to be seen. Returns (title
     label, grey line label)."""
 
@@ -339,7 +341,7 @@ def fill_two_line_row(row, icon_name, title, line, tags=(), picture=None):
     box, texts, top = picture_row_box(picture)
     title_label = full_text_when_cut(Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3, visible=True))
     add_css_class(title_label, "sd-person-name")
-    top.append(title_label)
+    top.append(title_label if mark is None else beside_name(title_label, mark))
 
     for tag in tags:
         top.append(tag)

@@ -400,6 +400,30 @@ def get_type_problems(root, label):
     return [("dialog-type", f"{size} px: {label.get_text()}")] if size != expected_size else []
 
 
+def get_mark_problems(widget):
+    """Our logo beside the name of who uses Digsikah: in the accent color everywhere, also where the icons of a row are
+    grey, and right after the name."""
+
+    if not widget.has_css_class("sd-users-mark"):
+        return []
+
+    color, name, problems = widget.get_color(), widget.get_prev_sibling(), []
+
+    while name is not None and not name.get_visible():
+        name = name.get_prev_sibling()  # the name as a link, while it isn't one
+
+    if max(color.red, color.green, color.blue) - min(color.red, color.green, color.blue) < 0.15:
+        problems.append(("digsikah-mark", "without the accent color"))
+
+    if name is not None:
+        gap = get_edges(widget, widget.get_parent())[0] - get_edges(name, widget.get_parent())[2]
+
+        if gap > 12 * get_ui_scale():
+            problems.append(("digsikah-mark", f"{round(gap)} px from the name"))
+
+    return problems
+
+
 def audit(root):
     """The problems under a widget (a window, a page or a popover), as a list of [rule, what]."""
 
@@ -412,6 +436,7 @@ def audit(root):
 
         tooltip = (widget.get_tooltip_text() or "").strip()
         problems += get_place_problems(widget, set(widget.get_css_classes()))
+        problems += get_mark_problems(widget)
 
         if len(tooltip) > TOOLTIP_LENGTH:
             problems.append(("tooltip-length", f"{len(tooltip)}: {tooltip}"))

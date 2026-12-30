@@ -10,6 +10,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui import sdlistdetail
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sddiscover import add_person_card
+from pynicotine.gtkgui.sdlayout import digsikah_mark
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
@@ -53,14 +54,11 @@ class BannedPage:
 
     def _person_row(self, username, line):
 
-        tags = []
-
-        if core.souldigger is not None and core.souldigger.uses_souldigger(username):
-            tags.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah")))
-
+        uses_digsikah = core.souldigger is not None and core.souldigger.uses_souldigger(username)
         # The chat's avatar, with their status
         avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username), shows_ban=False)
-        row, _title, _line = sdlistdetail.two_line_row(None, username, line, tags=tags, picture=avatar.widget)
+        row, _title, _line = sdlistdetail.two_line_row(
+            None, username, line, mark=digsikah_mark() if uses_digsikah else None, picture=avatar.widget)
         row.sd_username = username
         add_person_menu(row, self.window.application, lambda username=username: username, tab_name="userlist")
         return row
