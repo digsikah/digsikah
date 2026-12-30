@@ -368,6 +368,32 @@ def main():
 
         results["in steps"]["closed"] = [len(searches.sd_responses), searches.sd_responding_page is None]
 
+        # The list stops taking late results while some that came in time still wait for their turn
+        core.search.do_search("in time", "global")
+        page = get_page()
+        page.HOLD_AFTER_SECONDS = 60
+
+        for msg in get_messages(page):
+            events.emit("file-search-response", msg)
+
+        page._on_start_holding()
+        results["in time"] = {"holds at once": page.sd_holding}
+
+        while searches.sd_responses_source_id is not None or not page.sd_holding:
+            yield
+
+        results["in time"]["shown"] = [page.num_results_visible, len(page.sd_held_rows)]
+
+        for msg in get_messages(page)[:1]:
+            msg.username += " late"
+            events.emit("file-search-response", msg)
+
+        while searches.sd_responses_source_id is not None:
+            yield
+
+        results["in time"]["late"] = [page.num_results_visible, len(page.sd_held_rows) > 0]
+        page.on_close()
+
         # As on Windows while "Searching…" pulses: there is always something to draw, and nothing is ever idle
         def draw():
             time.sleep(0.002)

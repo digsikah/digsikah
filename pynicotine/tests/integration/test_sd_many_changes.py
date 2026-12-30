@@ -166,6 +166,25 @@ class ManyChangesTest(TestCase):
         self.assertIsNone(self.view._apart)
         self.assertEqual(len(self.get_shown()), 200)
 
+    def test_expected_rows_shown_and_sorted_at_once(self):
+
+        places = {}
+        self.view.default_sort_key_callback = lambda row: places.get(row, 1)
+        self.view._resort()
+        self.settle()
+        row = self.view.iterators["00100"]
+        self.view.expect_new_rows(1000)
+        self.add(range(401, 500))
+        places[row] = 0
+        self.view.set_row_value(row, "id", "faster")
+        self.view.show_new_rows()
+
+        self.assertIsNone(self.view._apart)
+        self.assertIsNone(self.view._resort_timer_id)
+        shown = self.get_shown()
+        self.assertEqual(len(shown), 299)
+        self.assertEqual(shown[0], "faster")
+
     def test_only_sorted_again_when_its_place_changes(self):
 
         places = {}
