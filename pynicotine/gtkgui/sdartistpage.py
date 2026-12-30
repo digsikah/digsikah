@@ -44,6 +44,7 @@ from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdclamp import StickyColumn
 from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -168,6 +169,9 @@ class ArtistPage:
 
             if self.own_profile.page_id == "artist" and self.artist is not None:
                 self._fill()
+
+        for block in self.album_blocks:
+            block.set_width(self._get_music_width() + 2 * MARGIN)
 
         for cell in self.album_cells:
             cell.width = self._get_cover_size()
@@ -315,7 +319,8 @@ class ArtistPage:
             self.box.append(left)
         else:
             left.set_size_request(LEFT_WIDTH, -1)
-            self.box.append(FixedColumn(left))
+            # Whose they are, and its commands, stay beside the albums that go by
+            self.box.append(StickyColumn(left, self.widget))
 
         self.box.append(right)
 
@@ -722,7 +727,7 @@ class ArtistPage:
         add_css_class(self.albums_header, "sd-only-header")
 
         for album in self.albums:
-            block = AlbumBlock(self, album)
+            block = AlbumBlock(self, album, self._get_music_width() + 2 * MARGIN)
             add_css_class(block, "sd-card")
             add_css_class(block, "sd-album-block")
             self.album_blocks.append(block)

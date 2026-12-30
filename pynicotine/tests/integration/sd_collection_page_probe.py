@@ -458,6 +458,30 @@ def main():
         blocks = artist_page.album_blocks
         results["artist"]["blocks_in_boxes"] = (
             all(block.has_css_class("sd-card") for block in blocks) and artist_page.albums_box.get_spacing())
+        side = blocks[0].side
+        column = side.get_parent()
+        side_height, block_height = side.get_height(), blocks[0].get_height()
+
+        # As if it had more songs, half gone by: what it is stays in sight, and never goes out of its box
+        tops = []
+        adjustment = column.adjustment
+        column.adjustment = SimpleNamespace(get_page_size=lambda: 2 * side_height)  # that window is too low for it
+
+        for hidden_height in (0, 40, 1000):
+            column.hidden_height = hidden_height
+            column.queue_allocate()
+            column.allocate(column.get_width(), side_height + 100, -1, None)
+            tops.append(round(side.compute_bounds(column)[1].get_y()))
+
+        column.adjustment = SimpleNamespace(get_page_size=lambda: side_height - 1)
+        column.allocate(column.get_width(), side_height + 101, -1, None)
+        tops.append(round(side.compute_bounds(column)[1].get_y()))
+        column.adjustment = adjustment
+        column.hidden_height = 0
+        column.queue_allocate()
+        results["artist"]["block_side"] = [
+            blocks[0].cover.get_width() == side.get_width() == blocks[0].cover.get_height(),
+            side_height <= block_height, tops]
         rows = [block.song_list.get_row_at_index(0) for block in blocks[:2]]
         blocks[0].song_list.select_row(rows[0])
         blocks[1].song_list.select_row(rows[1])

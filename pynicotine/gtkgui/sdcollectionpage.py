@@ -929,6 +929,7 @@ class CollectionPage:
 
         self.own_profile = own_profile
         self.covers = CoverLoader(max_covers=MAX_COVERS)
+        self.sharp_covers = {}  # size in pixels: the CoverLoader of the large ones
         self.pictures = CoverLoader(max_covers=MAX_PICTURES)  # of the artists
         self.song_covers = None      # small
         self.items = {kind: [] for kind in KINDS}
@@ -3672,6 +3673,30 @@ class CollectionPage:
 
     # Opening and playing #
 
+    def show_large_cover(self, cover, album, size):
+        cover.show_album(album.key, album, self.covers)
+        self.sharpen_cover(cover, album, size)
+
+    def sharpen_cover(self, cover, album, size):
+        """Where the screen needs more pixels than the cover that shows has, a sharper one comes in its place."""
+
+        num_pixels = round(size * get_ui_scale()) * self.own_profile.widget.get_scale_factor()
+
+        if num_pixels <= READ_COVER_SIZE:
+            return
+
+        if num_pixels not in self.sharp_covers:
+            self.sharp_covers[num_pixels] = CoverLoader(max_covers=10, size=num_pixels)
+
+        sharp_covers = self.sharp_covers[num_pixels]
+
+        def on_read(textures):
+            if textures and cover.picture is not None and cover.key == album.key:
+                cover.picture.texture = textures[0]
+                cover.picture.queue_draw()
+
+        self.covers.get(album.key, album, lambda _textures: sharp_covers.get(album.key, album, on_read))
+
     def open_item(self, item, song_path=None):
         """song_path: the one that an album is opened for. It lights up."""
 
@@ -4536,7 +4561,6 @@ class AlbumPage:
         self.widget = self.scrolled
         add_unselect_on_empty_click(self.scrolled, self)
         self.is_listening = False
-        self.sharp_covers = None
         self.width = max_width
         self.other_cells = []
         self.cover = None
@@ -4965,8 +4989,7 @@ class AlbumPage:
         texts.append(buttons)
 
     def _show_cover(self, cover):
-        """The one the collection has already read, at once and, where the screen needs more pixels than it has, a
-        sharper one in its place."""
+        """The one the collection has already read, at once."""
 
         album = self.album
         texture = self.own_profile.page_motion.texture if self.own_profile.page_id == "album" else None
@@ -4976,21 +4999,7 @@ class AlbumPage:
         else:
             cover.show_album(album.key, album, self.collection_page.covers)
 
-        size = round(ALBUM_COVER_SIZE * get_ui_scale()) * self.box.get_scale_factor()
-
-        if size <= READ_COVER_SIZE:
-            return
-
-        if self.sharp_covers is None or self.sharp_covers.size != size:
-            self.sharp_covers = CoverLoader(max_covers=10, size=size)
-
-        def on_read(textures):
-            if textures and cover.picture is not None and cover.key == album.key:
-                cover.picture.texture = textures[0]
-                cover.picture.queue_draw()
-
-        self.collection_page.covers.get(
-            album.key, album, lambda _textures: self.sharp_covers.get(album.key, album, on_read))
+        self.collection_page.sharpen_cover(cover, album, ALBUM_COVER_SIZE)
 
     def _build_songs(self):
 
