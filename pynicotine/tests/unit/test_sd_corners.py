@@ -37,6 +37,9 @@ THIN = {
 # The capsule of a segmented control: its pieces have 4 px and are 2 px inside, so 6 px follow them
 SEGMENTED = {".sd-segmented", ".sd-selector-bar", ".sd-segmented:not(.sd-selector-bar)"}
 
+# What fills a box to its edge, inside its border of 1 px: 4 less 1
+INSIDE_BORDER = {".sd-profile-band"}
+
 # Circles and pieces with round ends: the radius is half the height, or more
 ROUND = {
     "image.sd-cover-play",  # the ▶ over a cover
@@ -57,6 +60,7 @@ ROUND = {
     "label.sd-chat-tag", "button.sd-chat-tag",
     "label.sd-profile-tag",
     "button.sd-inline-badge", ".sd-profile-picture-frame", "label.sd-profile-initial",
+    ".sd-profile-ring", ".sd-profile-like", ".sd-profile-like.sd-with-picture",
     ".sd-crop-frame",  # the circle over the picture, in its editor
     "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon"
 }
@@ -85,6 +89,8 @@ class CornersTest(TestCase):
                     allowed = {0, 2, 3}
                 elif selector in SEGMENTED:
                     allowed = IN_PAGE | {6}
+                elif selector in INSIDE_BORDER:
+                    allowed = {0, 3}
                 elif selector in ROUND:
                     continue
                 else:
@@ -96,5 +102,5 @@ class CornersTest(TestCase):
         self.assertEqual(loose, [], "4 px inside a page or a dialog, 8 px only for what floats over it")
 
         # A rule that is gone or renamed doesn't leave its exception behind
-        exceptions = FLOATING_SURFACES | THIN | SEGMENTED | ROUND
+        exceptions = FLOATING_SURFACES | THIN | SEGMENTED | INSIDE_BORDER | ROUND
         self.assertEqual(sorted(exceptions - selectors), [])

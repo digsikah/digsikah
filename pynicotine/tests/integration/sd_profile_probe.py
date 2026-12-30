@@ -547,7 +547,7 @@ def main():
             texts = get_texts(own.edit_music_box)
             # The albums you recommend come first, and those do have who sees them
             results["only_you"] = [texts[texts.index(_("Your collection")):].count(only_you)]
-            results["edit_buttons"] = [own.edit_stack.get_visible_child() is own.done_button]
+            results["edit_buttons"] = [own.done_button.get_visible(), own.edit_button.get_mapped()]
             others = own.seen_by_others
 
             def is_format_seen():
@@ -559,15 +559,13 @@ def main():
             others.selector.get_last_child().set_active(True)
             results["collection"].append(is_format_seen())
             wait(300)
-            widths = [own.edit_stack.get_width()]
             own.done_button.emit("clicked")
             wait(300)
-            widths.append(own.edit_stack.get_width())
             results["collection"].append(own.page_id)
-            results["edit_buttons"] += [own.edit_stack.get_visible_child() is own.edit_button,
-                                        widths[0] == widths[1] > 0]
+            results["edit_buttons"] += [own.done_button.get_visible(), own.edit_button.get_mapped(),
+                                        own.widget.get_root().get_focus() is own.edit_button]
             own.show("stats")
-            results["edit_buttons"].append(own.edit_stack.get_visible())
+            results["edit_buttons"].append(own.done_button.get_visible())
             own.show("profile")
             results["only_you"].append(get_texts(own.profile_box).count(only_you))
 

@@ -3570,9 +3570,13 @@ window.sd-mica .sd-own-sheet { --sd-ring: var(--sd-fly); }  /* There a card is a
 .sd-profile-band-shade { background-image: linear-gradient(to bottom, rgba(0, 0, 0, .1), rgba(0, 0, 0, .3)); }
 .sd-profile-header { min-height: 181px; }
 .sd-profile-ring { margin: 53px 0 16px 16px; border-radius: 9999px; background-color: var(--sd-ring); box-shadow: 0 0 0 4px var(--sd-ring); }
+/* Over the picture's band, dark in both modes so the pencil is seen over any picture */
+button.sd-profile-edit { min-width: 32px; min-height: 32px; padding: 0; margin: 8px; border: none; border-radius: 4px; color: #fff; background-color: rgba(0, 0, 0, .45); box-shadow: none; }
+button.sd-profile-edit:hover { background-color: rgba(0, 0, 0, .6); }
+button.sd-profile-edit:active { background-color: rgba(0, 0, 0, .7); }
 .sd-profile-names { padding: 8px 16px 16px 144px; }
 .sd-profile-body { padding: 16px; }
-label.sd-profile-foot { padding: 10px 16px; }
+label.sd-profile-foot { padding: 12px 16px; }
 /* An artist you like with their picture, or a genre: as large as the picture asks for */
 /* The letter is said here too: they are measured before being in the window, to fill the lines */
 .sd-profile-like { font-family: "Segoe UI Variable Text", "Segoe UI", "Twemoji Country Flags", sans-serif; }

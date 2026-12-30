@@ -147,9 +147,9 @@ class ProfileTest(TestCase):
         """Neither your collection nor your statistics say "Only you", in your profile or while you edit it."""
         self.assertEqual(self.results["only_you"], [0, 0])
 
-    def test_done_is_where_edit_was(self):
-        """At the right of the title, one in the place of the other and as wide; not on the other pages."""
-        self.assertEqual(self.results["edit_buttons"], [True, True, True, False])
+    def test_done_takes_you_back_to_edit(self):
+        """One or the other, never both, and with "Done" the focus returns to the pencil."""
+        self.assertEqual(self.results["edit_buttons"], [True, False, False, True, True, False])
 
     def test_your_collection_as_covers(self):
 

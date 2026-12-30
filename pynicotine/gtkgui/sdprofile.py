@@ -1302,11 +1302,9 @@ class OwnProfileView:
 
         self._update_neighbor_buttons()
 
-        for button in self.edit_buttons:
+        for button in (*self.edit_buttons, self.done_button):
             button.set_visible(self.page_id == "edit")
 
-        self.edit_stack.set_visible(self.page_id in {"profile", "edit"})
-        self.edit_stack.set_visible_child(self.done_button if self.page_id == "edit" else self.edit_button)
 
         self._fit_crumbs()
         self._fit_edit_buttons()
@@ -2048,7 +2046,12 @@ class OwnProfileView:
             lines.append(new_label(place, css_classes=("sd-t2",), wrap=True))
 
         lines.append(self._build_following_link())
-        left.append(create_profile_header(frame, picture_path, username, identity))
+        header = create_profile_header(frame, picture_path, username, identity)
+
+        if not is_editing:
+            header.add_overlay(self._create_edit_button())
+
+        left.append(header)
         left.append(Gtk.Separator())
 
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
@@ -2098,7 +2101,11 @@ class OwnProfileView:
         self.following_link = self.create_link(text, self.users_view.show_following)
         self.following_link.set_halign(Gtk.Align.START)
         add_css_class(self.following_link, "sd-dash-link-start")
-        full_text_when_cut(self.following_link.get_child().get_first_child()).set_ellipsize(Pango.EllipsizeMode.END)
+        label = full_text_when_cut(self.following_link.get_child().get_first_child())
+        label.set_ellipsize(Pango.EllipsizeMode.END)
+        label.set_wrap(True)
+        label.set_lines(2)
+        label.set_xalign(0)
         return self.following_link
 
     def _build_text_blocks(self, box):
@@ -2753,7 +2760,7 @@ class OwnProfileView:
 
     def on_edit_profile(self, *_args):
         self.show("edit")
-        self.done_button.grab_focus()  # in the place of the one that was pressed
+        self.done_button.grab_focus()  # the one that was pressed isn't there now
 
     # Edit profile #
 
@@ -2761,12 +2768,20 @@ class OwnProfileView:
 
         self._leave_page()
 
-        if self.page_id == "profile":
+        if self.page_id == "profile" and self.edit_button is not None:
             self.edit_button.grab_focus()
 
+    def _create_edit_button(self):
+        """A pencil at the corner of the block that it edits, the picture too."""
+
+        self.edit_button = Gtk.Button(icon_name="sd-edit-symbolic", tooltip_text=_("Edit profile"),
+                                      halign=Gtk.Align.END, valign=Gtk.Align.START)
+        add_css_class(self.edit_button, "sd-profile-edit")
+        self.edit_button.connect("clicked", self.on_edit_profile)
+        return self.edit_button
+
     def _create_edit_buttons(self):
-        """At the right of the title, as the commands of a page: "Edit profile", and "Done" in its very place and as
-        wide as it, so the pointer doesn't move. While you edit, how others see you comes before."""
+        """While you edit, at the right of the title: how others see you, and "Done"."""
 
         self.seen_by_others = SeenByOthersFlyout(self)
         preview_button = create_flyout_button(
@@ -2776,17 +2791,11 @@ class OwnProfileView:
         for button in self.edit_buttons:
             self.toolbar.append(button)
 
-        # One button that edits everything, the picture too
-        self.edit_button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit profile")))
-        self.edit_button.get_child().set_halign(Gtk.Align.CENTER)
-        self.edit_button.connect("clicked", self.on_edit_profile)
-        self.done_button = Gtk.Button(label=_("Done"))
+        self.edit_button = None  # with the header of the profile
+        self.done_button = Gtk.Button(label=_("Done"), valign=Gtk.Align.CENTER)
         add_css_class(self.done_button, "suggested-action")
         self.done_button.connect("clicked", self.on_edit_done)
-        self.edit_stack = Gtk.Stack(valign=Gtk.Align.CENTER)
-        self.edit_stack.add_child(self.edit_button)
-        self.edit_stack.add_child(self.done_button)
-        self.toolbar.append(self.edit_stack)
+        self.toolbar.append(self.done_button)
 
     def _fit_edit_buttons(self):
 
