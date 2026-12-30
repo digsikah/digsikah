@@ -19002,8 +19002,8 @@ msgid "In a folder per user"
 msgstr "In una cartella per utente"
 
 #: souldigger D-561/D-567/D-643
-msgid "Show who"
-msgstr "Mostra chi"
+msgid "Uploads denied · see what they wanted"
+msgstr "Upload negati · guarda cosa volevano"
 
 #: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
@@ -19029,6 +19029,12 @@ msgid "and %s more"
 msgstr "e altri %s"
 
 #: souldigger D-561/D-643
+#, python-format
+msgid "%(num)s person who doesn't share"
+msgid_plural "%(num)s people who don't share"
+msgstr[0] "%(num)s utente che non condivide"
+msgstr[1] "%(num)s utenti che non condividono"
+
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
 msgid_plural "%(num)s people who don't share: uploads denied"

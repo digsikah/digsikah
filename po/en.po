@@ -14903,7 +14903,7 @@ msgid "Your profile picture is now %(width)s × %(height)s pixels, the size othe
 msgstr ""
 
 #: souldigger D-561/D-567/D-643
-msgid "Show who"
+msgid "Uploads denied · see what they wanted"
 msgstr ""
 
 #: souldigger D-561/D-567/D-643
@@ -14930,6 +14930,12 @@ msgid "and %s more"
 msgstr ""
 
 #: souldigger D-561/D-643
+#, python-format
+msgid "%(num)s person who doesn't share"
+msgid_plural "%(num)s people who don't share"
+msgstr[0] ""
+msgstr[1] ""
+
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
 msgid_plural "%(num)s people who don't share: uploads denied"

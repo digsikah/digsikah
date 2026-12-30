@@ -40,3 +40,117 @@ class BellFolderTest(TestCase):
             ActivityBell.show_download_folder(bell, "/moved")
 
         tree_view.select_row.assert_called_once_with("song")
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"), "The bell needs a display")
+class BellRowsTest(TestCase):
+    """The list isn't made again under the pointer: what changes, changes in its row."""
+
+    def setUp(self):
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from pynicotine.gtkgui.sdbell import ActivityBell
+
+        self.items = [self.create_item(5, "anna"), self.create_item(4, "bob"),
+                      self.create_item(3, "", kind="done"), self.create_item(2, "carl")]
+        self.core = Mock(souldigger=None)
+        self.core.activity.get_items.side_effect = lambda: [dict(item) for item in self.items]
+        self.core.activity.count_new.return_value = 0
+
+        for target in (patch("pynicotine.gtkgui.sdbell.core", self.core), patch("pynicotine.gtkgui.sdbell.events"),
+                       patch("pynicotine.gtkgui.sdbell.is_do_not_disturb", return_value=False)):
+            target.start()
+            self.addCleanup(target.stop)
+
+        self.bell = ActivityBell(Mock())
+        self.bell.populate()
+
+    @staticmethod
+    def create_item(item_id, user, kind="leech"):
+        return {"id": item_id, "time": 1000000000, "kind": kind, "seen": False,
+                "data": {"user": user, "files": 0, "title": "Mezzanine"}}
+
+    def get_rows(self):
+        return [row for row in self.bell.list_box if row.sd_key[0] != "day"]
+
+    def test_reading_keeps_the_rows(self):
+
+        rows = self.get_rows()
+        self.assertEqual([row.sd_key for row in rows], [("item", 3), ("group", 2)])
+        self.assertTrue(rows[1].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
+
+        for item in self.items:
+            item["seen"] = item["kind"] == "leech"
+
+        self.bell.on_activity_seen()
+        self.assertEqual(self.get_rows(), rows)
+        self.assertFalse(rows[1].sd_button.sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertTrue(rows[0].sd_dot.has_css_class("sd-unseen-dot"))
+
+    def test_uploads_denied_once_a_day_and_last(self):
+
+        for item in self.items[2:]:
+            item["time"] -= 86400
+
+        self.items += [self.create_item(1, "", kind="done")]
+        self.items[-1]["time"] -= 86400
+        groups = self.bell.group_items(self.items)
+        self.assertEqual([[item["id"] for item, _text in group] for _day, group in groups], [[5, 4], [3], [1], [2]])
+
+    def test_open_group_stays_open_when_one_more_comes(self):
+
+        rows = self.get_rows()
+        rows[1].sd_button.emit("clicked")
+        people = list(rows[1].sd_people)
+        self.items.insert(0, self.create_item(6, "dora"))
+        self.bell.populate()
+
+        self.assertEqual(self.get_rows(), rows)
+        self.assertEqual(list(rows[1].sd_people)[1:], people)
+        self.assertEqual(self.bell.expanded_groups, {2})
+        self.assertTrue(rows[1].sd_people.get_parent().get_reveal_child())
+        self.assertIn("4", rows[1].sd_button.sd_title.get_text())
+
+    def test_double_click_on_a_group_opens_nobody(self):
+
+        group = self.get_rows()[1]
+        person = group.sd_people.get_first_child()
+        revealer = group.sd_people.get_parent()
+        revealer.get_child_revealed = lambda: False
+
+        with patch.object(self.bell, "show_person") as show_person:
+            group.sd_button.emit("clicked")
+            person.emit("clicked")
+            show_person.assert_not_called()
+
+            revealer.get_child_revealed = lambda: True
+            person.emit("clicked")
+            show_person.assert_called_once_with("anna")
+
+    def test_what_is_gone_leaves_and_the_order_holds(self):
+
+        kept = self.get_rows()[0]
+        self.items = [self.create_item(7, "", kind="done"), self.items[2]]
+        self.bell.populate()
+        rows = self.get_rows()
+        self.assertEqual([row.sd_key for row in rows], [("item", 7), ("item", 3)])
+        self.assertIs(rows[1], kept)
+
+        self.items = []
+        self.bell.populate()
+        self.assertEqual([row.sd_key for row in self.bell.list_box], [("empty",)])
+
+    def test_many_notices_come_a_few_at_a_time(self):
+
+        from gi.repository import GLib
+        from pynicotine.gtkgui.sdbell import NUM_FIRST_ROWS
+
+        self.items = [self.create_item(i, "", kind="done") for i in range(100, 0, -1)]
+        self.bell.populate()
+        self.assertLess(len(list(self.bell.list_box)), NUM_FIRST_ROWS + 5)
+
+        while self.bell.fill_id is not None:
+            GLib.MainContext.default().iteration(True)
+
+        self.assertEqual([row.sd_key[1] for row in self.get_rows()], list(range(100, 0, -1)))
