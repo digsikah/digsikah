@@ -613,8 +613,25 @@ def main():
 
                 row = sidebar.private_list.get_row_at_index(row.get_index() + 1)
 
+        def get_news_places():
+            """Every place on screen with the number of the message you haven't read"""
+
+            labels = {"tab": window.sd_chrome.group_badges["social"], "section": sidebar.view_buttons["chat"].sd_count}
+
+            for card in (sidebar.users_card, sidebar.rooms_card):
+                if card.widget.get_mapped():
+                    labels["view"] = card.views._counts["chats"]
+
+            labels.update((name or kind, label) for (kind, name), (_row, label) in sidebar._rows.items())
+            return [place for place, label in labels.items() if label.get_mapped()]
+
         # What these steps leave, instead of what's on screen
         outcomes = {
+            "news-from-another-section": get_news_places,
+            "news-from-rooms": get_news_places,
+            "news-in-sight": get_news_places,
+            "news-filtered-out": get_news_places,
+            "news-back-in-sight": get_news_places,
             "who-in-the-header": see_who_in_the_header,
             "only-lossless": keep_only_lossless,
             "only-locked": keep_only_locked,
@@ -682,6 +699,11 @@ def main():
             ("folders", lambda: window.userbrowse.sd_open_person("other", "folders")),
             # The conversation isn't on screen: a message is new until you go to it
             ("message-while-hidden", receive_message),
+            ("news-from-another-section", lambda: window.change_main_page(window.downloads_page)),
+            ("news-from-rooms", lambda: (window.change_main_page(window.private_page), choose("rooms"))),
+            ("news-in-sight", lambda: choose("chats")),
+            ("news-filtered-out", lambda: search("nobody")),
+            ("news-back-in-sight", lambda: search("")),
             ("message-read", lambda: core.privatechat.show_user("other")),
             ("unanswered", lambda: None),
             ("only-unanswered", lambda: sidebar.users_card.view_chips.chips["unanswered"].set_active(True)),

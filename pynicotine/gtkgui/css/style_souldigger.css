@@ -3304,7 +3304,7 @@ list.sd-discover-people > row:selected {
 }
 list.sd-discover-people > row.sd-has-news label.sd-person-line { color: var(--sd-t0); }
 list.sd-inbox-list separator.sd-chat-group-line { margin: 4px 12px; }
-list.sd-inbox-list > row.sd-unread label { font-weight: normal; }
+list.sd-inbox-list > row.sd-unread label:not(.sd-badge) { font-weight: normal; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-name { font-weight: 600; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-preview { color: var(--sd-t0); }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-time { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); font-weight: 600; }

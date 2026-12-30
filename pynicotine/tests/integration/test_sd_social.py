@@ -45,6 +45,12 @@ WIDE = {
     "folders": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
     # The conversations with something new
     "message-while-hidden": 1,
+    # Its number is in one place: the next click on the way to it
+    "news-from-another-section": ["tab"],
+    "news-from-rooms": ["view"],
+    "news-in-sight": ["other"],
+    "news-filtered-out": ["view"],
+    "news-back-in-sight": ["other"],
     "message-read": 0,
     # Whose conversations show, which ones say you haven't answered, and the chips; until you say it needs no answer.
     # You opened someone's and never wrote: it isn't a conversation, and it's gone once you leave it
