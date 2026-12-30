@@ -81,6 +81,12 @@ class GridMotion(Gtk.Widget):
 
     def go(self, pieces, texts):
 
+        if (pieces.keys() == self._old_pieces.keys() and texts.keys() == self._old_texts.keys()
+                and all(self._is_still(key, piece) for key, piece in pieces.items())):
+            # Another size and back, before anything moved
+            self.finish()
+            return
+
         # An image of each one, already of its size. Painted from the whole picture, each cover was made small again in
         # every frame, and only 25 of them came in a second
         self._old_pieces = {key: self._flatten(piece) if key not in pieces else piece

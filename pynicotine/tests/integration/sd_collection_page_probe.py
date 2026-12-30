@@ -1543,11 +1543,20 @@ def main():
         # pylint: disable=protected-access
         motion, in_lists["still"] = page.motion, []
         Gtk.Settings.get_default().props.gtk_enable_animations = True
+        from pynicotine.gtkgui.widgets.sdgridmotion import Piece  # pylint: disable=import-outside-toplevel
+        get_pieces, calls = page._get_pieces, []
 
-        for button in (*page.size_box, page.size_box.get_first_child()):
-            if button.get_active():
-                continue
+        def get_pieces_and_cover():
+            pieces, texts = get_pieces()
+            calls.append(None)
+            # As a cover of the songs under them, that there aren't here
+            pieces["other"] = Piece((0, 300, 100 + 10 * len(calls)), 100, lambda _snapshot: None)
+            return pieces, texts
 
+        page._get_pieces = get_pieces_and_cover
+        small_button, large_button = reversed(list(page.size_box))
+
+        for button in ((small_button, large_button) if large_button.get_active() else (large_button, small_button)):
             button.set_active(True)
 
             for _try in range(400):
@@ -1558,9 +1567,19 @@ def main():
 
             in_lists["still"].append([
                 len(motion._old_texts), motion._old_texts.keys() == motion._new_texts.keys(),
-                all(motion._is_still(key, piece) for key, piece in motion._new_pieces.items())])
+                [key for key, piece in motion._new_pieces.items() if not motion._is_still(key, piece)]])
 
+        # And with nothing that moves, it's over at once
         yield 600
+        page._get_pieces, has_moved = get_pieces, False
+        button = next(button for button in page.size_box if not button.get_active())
+        button.set_active(True)
+
+        for _try in range(60):
+            has_moved = has_moved or motion.is_moving()
+            yield 5
+
+        in_lists["still"].append([has_moved, motion.is_held, page.scrolled.get_opacity()])
         Gtk.Settings.get_default().props.gtk_enable_animations = False
         # pylint: enable=protected-access
         page.open_item(page.items["lists"][0])
