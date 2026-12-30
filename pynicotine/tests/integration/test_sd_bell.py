@@ -89,7 +89,9 @@ class BellRowsTest(TestCase):
             target.start()
             self.addCleanup(target.stop)
 
+        self.unread = []
         self.bell = ActivityBell(Mock())
+        self.bell.window.sd_chrome.chat_sidebar.get_unread.side_effect = lambda: self.unread
         self.bell.populate()
 
     @staticmethod
@@ -98,21 +100,22 @@ class BellRowsTest(TestCase):
                 "data": {"user": user, "files": 0, "title": "Mezzanine"}}
 
     def get_keys(self):
-        return [row.sd_key for row in self.bell.list_box]
+        """Of the notices, without the titles and the lines between them."""
+        return [row.sd_key for row in self.bell.list_box if hasattr(row, "sd_item_ids")]
 
     def test_reading_keeps_the_rows(self):
 
         rows = list(self.bell.list_box)
-        self.assertEqual(self.get_keys(), [("item", 3), ("denied",)])
-        self.assertTrue(rows[1].sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertEqual([row.sd_key for row in rows], [("denied",), ("line", ("item", 3)), ("item", 3)])
+        self.assertTrue(rows[0].sd_dot.has_css_class("sd-unseen-dot"))
 
         for item in self.items:
             item["seen"] = item["kind"] == "leech"
 
         self.bell.on_activity_seen()
         self.assertEqual(list(self.bell.list_box), rows)
-        self.assertFalse(rows[1].sd_dot.has_css_class("sd-unseen-dot"))
-        self.assertTrue(rows[0].sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertFalse(rows[0].sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertTrue(rows[2].sd_dot.has_css_class("sd-unseen-dot"))
 
     def test_only_a_few_and_the_requests_first(self):
 
@@ -122,11 +125,73 @@ class BellRowsTest(TestCase):
         self.core.souldigger = Mock()
         self.core.souldigger.db.get_access_request.return_value = {"state": "pending", "username": "anna"}
         self.bell.populate()
-        self.assertEqual(self.get_keys(), [("item", 1), ("item", 20), ("item", 19), ("item", 18)])
+        self.assertEqual(self.get_keys(), [("item", i) for i in (1, 20, 19, 18, 17)])
+        self.assertEqual(sum(row.sd_key[0] == "title" for row in self.bell.list_box), 2)
 
-        self.core.souldigger.db.get_access_request.return_value = {"state": "granted", "username": "anna"}
+        # Without anything to do, one group, and it needs no title
+        self.core.souldigger.db.get_access_request.return_value = {"state": "answered", "username": "anna"}
         self.bell.populate()
-        self.assertEqual(self.get_keys(), [("item", 20), ("item", 19), ("item", 18), ("item", 17)])
+        self.assertEqual(self.get_keys(), [("item", i) for i in (20, 19, 18, 17, 16)])
+        self.assertFalse(any(row.sd_key[0] == "title" for row in self.bell.list_box))
+
+    def test_what_waits_leaves_room_for_the_rest(self):
+
+        self.items = [self.create_item(i, "", kind="wish") for i in range(20, 10, -1)]
+        self.items += [self.create_item(i, "", kind="done") for i in (3, 2, 1)]
+        self.bell.populate()
+        self.assertEqual(self.get_keys(), [("item", i) for i in (20, 19, 18, 3, 2)])
+
+        # A wish that you've seen is one more thing that happened
+        for item in self.items:
+            item["seen"] = True
+
+        self.bell.populate()
+        self.assertEqual(self.get_keys(), [("item", i) for i in (20, 19, 18, 17, 16)])
+
+    def test_a_message_until_you_read_it(self):
+        """One line for each person, with what the notice of the ones that came while you were away says."""
+
+        self.items = [self.create_item(3, "", kind="done"), self.create_item(2, "anna", kind="pm")]
+        self.unread = [("anna", time.time() - 60, "hello?", 2), ("bob", time.time() - 120, "hi", 1)]
+        self.bell.populate()
+        self.assertEqual(self.get_keys(), [("item", ("pm", "anna")), ("item", ("pm", "bob")), ("item", 3)])
+        row = list(self.bell.list_box)[1]
+        self.assertEqual(row.sd_detail.get_text(), "2 unread messages · hello?")
+
+        # Marking the rest as read doesn't read a message
+        self.items[0]["seen"] = True
+        self.bell.on_activity_seen()
+        self.assertTrue(row.sd_dot.has_css_class("sd-unseen-dot"))
+        self.assertFalse(self.bell.read_button.get_sensitive())
+
+        self.bell.on_item_clicked(row)
+        self.assertEqual(list(self.core.activity.mark_seen.call_args.args[0]), [2])
+        self.core.privatechat.show_user.assert_called_once_with("anna")
+
+        self.unread = []
+        self.bell.populate()
+        self.assertEqual(self.get_keys(), [("item", 3), ("item", 2)])
+        self.assertFalse(any(button.sd_dot.has_css_class("sd-unseen-dot")
+                             for button in self.bell._get_item_buttons()))  # pylint: disable=protected-access
+
+    def test_every_kind_says_who_and_what(self):
+
+        for kind, data, texts in (
+            ("wish", {"label": "Kind of Blue", "users": 3}, ("Kind of Blue", "Wish found · 3 users have it")),
+            ("wish_done", {"query": "Kind of Blue"}, ("Kind of Blue", "Wish downloaded")),
+            ("pm", {"user": "anna", "count": 2}, ("anna", "2 private messages while you were away")),
+            ("access_granted", {"user": "anna", "folder": "Dub"}, ("anna", "Unlocked “Dub” for you")),
+            ("locked_download", {"user": "anna", "folder": "Dub"}, ("anna", "Downloaded “Dub” · locked")),
+            ("music", {"artist": "Tubby", "title": "Roots"}, ("Tubby", "New music: “Roots”")),
+            ("check", {"file": "1.flac", "folder": "Dub", "result": "suspect"}, ("1.flac", "Suspicious FLAC · Dub")),
+            ("version", {"version": "2.0"}, ("Digsikah 2.0", "New version")),
+            ("done", {"title": "Roots", "is_album": True}, ("Roots", "Album finished"))
+        ):
+            self.assertEqual(self.bell.get_short_text({"kind": kind, "data": data}), texts)
+
+        self.core.activity.get_folder_error_text.return_value = ("Can't save <here> & there", "Look at “D:\\M”")
+        self.assertEqual(self.bell.get_short_text({"kind": "disk", "data": {}, "time": 1}),
+                         ("Can't save <here> & there", "Look at “D:⁠\\M”"))
 
     def test_albums_of_an_artist_in_one_line(self):
 
@@ -136,7 +201,7 @@ class BellRowsTest(TestCase):
             item["data"].update(title=title, is_album=True)
 
         self.bell.populate()
-        first, second = self.bell.list_box
+        first, _line, second = self.bell.list_box
         self.assertEqual((first.sd_key[:2], second.sd_key), (("albums", "Tubby"), ("item", 2)))
         self.assertEqual(first.sd_item_ids, {3, 1})
         self.assertIn("Roots, Dub", first.sd_detail.get_text())
@@ -151,17 +216,17 @@ class BellRowsTest(TestCase):
 
     def test_what_is_gone_leaves_and_the_order_holds(self):
 
-        kept = self.bell.list_box.get_first_child()
+        kept = self.bell.list_box.get_last_child()
         self.items = [self.create_item(7, "", kind="done"), self.items[2]]
         self.bell.populate()
         self.assertEqual(self.get_keys(), [("item", 7), ("item", 3)])
         self.assertIs(self.bell.list_box.get_last_child(), kept)
-        self.assertTrue(self.bell.more_box.get_visible())
+        self.assertTrue(self.bell.all_button.get_visible())
 
         self.items = []
         self.bell.populate()
-        self.assertEqual(self.get_keys(), [("empty",)])
-        self.assertFalse(self.bell.more_box.get_visible())
+        self.assertEqual([row.sd_key for row in self.bell.list_box], [("empty",)])
+        self.assertFalse(self.bell.all_button.get_visible())
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"), "The page needs a display")
@@ -189,11 +254,14 @@ class ActivityPageTest(TestCase):
         for target in (patch("pynicotine.gtkgui.sdbell.core", self.core), patch("pynicotine.gtkgui.sdbell.events"),
                        patch("pynicotine.gtkgui.sdactivitypage.core", self.core),
                        patch("pynicotine.gtkgui.sdactivitypage.events"),
+                       patch("pynicotine.gtkgui.sdactivitytile.core", self.core),
                        patch("pynicotine.gtkgui.sdbell.is_do_not_disturb", return_value=False)):
             target.start()
             self.addCleanup(target.stop)
 
-        self.page = ActivityPage(ActivityBell(Mock()))
+        bell = ActivityBell(Mock())
+        bell.window.sd_chrome.chat_sidebar.get_unread.return_value = []
+        self.page = ActivityPage(bell)
         self.page.refresh()
 
     def get_ids(self):
@@ -210,17 +278,51 @@ class ActivityPageTest(TestCase):
 
     def test_days_and_uploads_denied(self):
 
-        self.assertEqual(self.get_ids(), [[3], [1]])
-        people = [self.page.denied_list.get_row_at_index(index).sd_title.get_text() for index in range(3)]
-        self.assertEqual(people, ["anna", "bob", "carl"])
-        self.assertTrue(self.page.denied_card.get_visible())
+        self.assertEqual(self.get_ids(), [[3, "denied"], [1]])
+        row = list(self.page._get_rows())[1]  # pylint: disable=protected-access
+        self.assertEqual(row.sd_title.get_text(), "Uploads denied to 3 users")
+        self.assertEqual(row.sd_detail.get_text(), "anna, bob, carl")
+
+        self.items = [item for item in self.items if item["data"].get("user") not in {"bob", "carl"}]
+        self.page.refresh()
+        self.assertEqual(row.sd_title.get_text(), "Uploads denied to anna")
 
         self.items = [item for item in self.items if item["kind"] != "leech"]
         self.page.refresh()
-        self.assertFalse(self.page.denied_card.get_visible())
+        self.assertEqual(self.get_ids(), [[3], [1]])
+
+    def test_what_you_answered(self):
+
+        database = Mock()
+        self.core.souldigger = Mock(db=database)
+        self.items = [BellRowsTest.create_item(1, "", kind="request")]
+        self.items[0]["data"] = {"request_id": 1, "title": "Dub"}
+        request = {"id": 1, "state": "pending", "username": "anna", "message": "please"}
+        database.get_access_request.return_value = request
+        self.page.refresh()
+        row = next(self.page._get_rows())  # pylint: disable=protected-access
+        self.assertEqual((row.sd_title.get_text(), row.sd_detail.get_text(), row.sd_button.get_visible()),
+                         ("anna asks you for access to “Dub”", "please", True))
+
+        request["state"] = "answered"
+
+        for results, text in ((("granted",), "You gave them access"), (("denied",), "You didn't give them access"),
+                              (("granted", "denied"), "You gave them access to a part")):
+            database.get_access_request_items.return_value = [{"result": result} for result in results]
+            self.page.refresh()
+            self.assertEqual((row.sd_title.get_text(), row.sd_detail.get_text(), row.sd_button.get_visible()),
+                             ("anna asked you for access to “Dub”", text, False))
+
+    def test_the_day_goes_above_in_a_narrow_window(self):
+
+        day = self.page.days_box.get_first_child()
+
+        for width, is_wide in ((500, False), (3000, True)):
+            self.page.on_width(width)
+            self.assertEqual((day.sd_side_title.get_visible(), day.sd_top_title.get_visible()), (is_wide, not is_wide))
 
     def test_the_menu_of_a_person(self):
-        """Right click on a person or on a message of theirs, and a row that shows someone else later follows."""
+        """Right click on a message of theirs."""
 
         self.items.append(BellRowsTest.create_item(0, "dora", kind="pm"))
         target = "pynicotine.gtkgui.sdactivitypage.add_person_menu"
@@ -231,25 +333,23 @@ class ActivityPageTest(TestCase):
 
         self.assertEqual(add_menu.call_count, 1)
         self.assertEqual(get_username(), "dora")
-        row = self.page.denied_list.get_row_at_index(0)
-        self.assertEqual(row.sd_username, "anna")
 
     def test_one_more_keeps_the_others(self):
 
         rows = list(self.page._get_rows())  # pylint: disable=protected-access
         self.items.insert(0, BellRowsTest.create_item(6, "", kind="done"))
         self.page.refresh()
-        self.assertEqual(self.get_ids(), [[6, 3], [1]])
+        self.assertEqual(self.get_ids(), [[6, 3, "denied"], [1]])
         self.assertEqual(list(self.page._get_rows())[1:], rows)  # pylint: disable=protected-access
 
         self.items = self.items[-1:]
         self.page.refresh()
         self.assertEqual(self.get_ids(), [[1]])
-        self.assertIs(next(self.page._get_rows()), rows[1])  # pylint: disable=protected-access
+        self.assertIs(next(self.page._get_rows()), rows[-1])  # pylint: disable=protected-access
 
     def test_filters(self):
 
-        for filter_id, shown in (("downloads", [True, False]), ("wishes", [False, True]), ("users", [False, False]),
+        for filter_id, shown in (("downloads", [True, False]), ("wishes", [False, True]), ("users", [True, False]),
                                  ("all", [True, True])):
             self.page.on_filter(None, filter_id)
             self.assertEqual([card.get_visible() for card in self.page.days_box], shown)

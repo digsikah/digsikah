@@ -6,11 +6,10 @@
 import os
 import time
 
-from html import escape
+from functools import partial
 
 from gi.repository import GLib
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -19,7 +18,6 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.sdactivity import is_do_not_disturb
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
-from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
 from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -27,22 +25,18 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import animations_enabled
-from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
-from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_time_ago
+from pynicotine.sddates import get_days_ago
 from pynicotine.sdmissing import get_search_text
 from pynicotine.sdsongs import get_song_title
 from pynicotine.search import SearchMode
 from pynicotine.utils import humanize
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import encode_path
-
-
-def _bold(text):
-    return f"<span weight='600'>{escape(str(text))}</span>"
+from pynicotine.utils import open_uri
 
 
 def get_refused_songs(username, timestamp):
@@ -70,8 +64,10 @@ def get_refused_songs(username, timestamp):
 # How long the bell swings (the CSS animation sd-bell-ring lasts the same)
 RING_MS = 600
 
-# What the panel shows before "Show all activity": it's a glance, not the list
-MAX_NOTICES = 4
+# What the panel shows: it's a glance, not the list. What waits for you never leaves out all the rest
+MAX_NOTICES = 5
+MIN_NEWS = 2
+TILE_SIZE = 32
 ALBUM_SEPARATOR = " — "
 
 
@@ -142,6 +138,7 @@ class ActivityBell:
         self.window = window
         self.update_timer_id = None
         self.page = None
+        self.tiles = None
         self.is_filled = False
 
         self.dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
@@ -179,12 +176,16 @@ class ActivityBell:
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=8, margin_top=8, margin_bottom=8)
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
         add_css_class(title, "sd-body-strong")
-        self.read_button = Gtk.Button(label=_("Mark all as read"), valign=Gtk.Align.CENTER)
-        with_icon(self.read_button, "sd-checkmark-symbolic")
+        self.all_button = Gtk.Button(label=_("Show everything"), valign=Gtk.Align.CENTER)
+        self.all_button.connect("clicked", self.on_show_all)
+        self.read_button = Gtk.Button(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.CENTER,
+                                      tooltip_text=_("Mark all as read"))
+        set_name(self.read_button, _("Mark all as read"))
         add_css_class(self.read_button, "flat")
-        add_css_class(self.read_button, "sd-link")
+        add_css_class(self.read_button, "sd-icon-button")
         self.read_button.connect("clicked", self.on_mark_all_read)
         header.append(title)
+        header.append(self.all_button)
         header.append(self.read_button)
 
         # Do not disturb at hand, as in the Windows 11 notification center. It's full of accent while it's on, and the
@@ -199,23 +200,17 @@ class ActivityBell:
 
         # The list scrolls under a line, so it's clear what stays and what moves
         box.append(header)
-        box.append(Gtk.Separator())
+        line = Gtk.Separator()
+        add_css_class(line, "sd-activity-line")
+        box.append(line)
 
         self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4,
-                                margin_top=4, margin_bottom=8)
+                                margin_top=8, margin_bottom=4)
         self.scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                            propagate_natural_height=True,
                                            max_content_height=round(520 * get_ui_scale()))
         box.append(self.scrolled)
 
-        self.more_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.more_box.append(Gtk.Separator())
-        more_button = Gtk.Button(label=_("Show all activity"), halign=Gtk.Align.CENTER, margin_top=4, margin_bottom=4)
-        add_css_class(more_button, "flat")
-        add_css_class(more_button, "sd-activity-all")
-        more_button.connect("clicked", self.on_show_all)
-        self.more_box.append(more_button)
-        box.append(self.more_box)
         self.popover.set_child(box)
 
         for event_name, callback in (
@@ -245,19 +240,75 @@ class ActivityBell:
         if self.update_timer_id is None:
             self.update_timer_id = GLib.timeout_add(200, self.update)
 
+    def on_chats_changed(self):
+        """A private message arrived or was read. The bell doesn't light up for it: Social does already."""
+
+        self.on_activity_changed()
+
+        if self.page is not None:
+            self.page.on_activity_changed()
+
+    def get_items(self):
+        """What there is to show, the newest first: the notices, and the conversations with messages you haven't read,
+        one each and until you read them, whatever you do with the rest."""
+
+        items = core.activity.get_items() if core.activity is not None else []
+
+        unread = {username: (moment, message, count)
+                  for username, moment, message, count in self.window.sd_chrome.chat_sidebar.get_unread()}
+        chats = {}
+        others = []
+
+        for item in items:
+            username = item["data"].get("user")
+
+            if item["kind"] != "pm":
+                others.append(item)
+
+            elif username in unread:
+                # It arrived while you were away: the conversation says it better
+                chats.setdefault(username, []).append(item)
+
+            else:
+                others.append({**item, "seen": True})
+
+        for username, (moment, message, count) in unread.items():
+            old_items = chats.get(username, [])
+            moment = moment or (old_items[0]["time"] if old_items else time.time())
+            others.append({"id": ("pm", username), "time": moment, "kind": "pm", "seen": False, "is_unread_chat": True,
+                           "also_ids": [item["id"] for item in old_items],
+                           "data": {"user": username, "count": count, "message": message}})
+
+        if unread:
+            others.sort(key=lambda item: -item["time"])
+
+        return others
+
+    @staticmethod
+    def get_ids(item):
+        return {item["id"], *item.get("also_ids", ())}
+
+    @staticmethod
+    def has_unseen(items):
+        """Something for "Mark all as read". A message is read in its conversation."""
+        return any(not item["seen"] and not item.get("is_unread_chat") for item in items)
+
+    @staticmethod
+    def mark_seen(item_ids):
+
+        if core.activity is not None:
+            core.activity.mark_seen(item_id for item_id in item_ids if isinstance(item_id, int))
+
     def on_activity_seen(self, *_args):
         """What was read loses its dot, and nothing else moves."""
 
-        if core.activity is not None:
-            seen_ids = {item["id"] for item in core.activity.get_items() if item["seen"]}
-            has_unseen = False
+        items = self.get_items()
+        seen_ids = {item["id"] for item in items if item["seen"]}
 
-            for button in self._get_item_buttons():
-                is_seen = seen_ids.issuperset(button.sd_item_ids)
-                has_unseen = has_unseen or not is_seen
-                self._set_dot(button, is_seen)
+        for button in self._get_item_buttons():
+            self._set_dot(button, seen_ids.issuperset(button.sd_item_ids))
 
-            self.read_button.set_sensitive(has_unseen)
+        self.read_button.set_sensitive(self.has_unseen(items))
 
         self.update_button()
 
@@ -351,12 +402,25 @@ class ActivityBell:
 
     def populate(self):
 
-        items = core.activity.get_items() if core.activity is not None else []
-        self.read_button.set_sensitive(any(not item["seen"] for item in items))
+        items = self.get_items()
+        self.read_button.set_sensitive(self.has_unseen(items))
         self.read_button.set_visible(bool(items))
+        self.all_button.set_visible(bool(items))
+        waiting, news = self.get_summary(items)
+        rows = []
 
-        rows = [(key, self._create_item, self._update_item, data) for key, data in self.get_summary(items)]
-        self.more_box.set_visible(bool(rows))
+        if any(line["item"]["kind"] == "done" for line in news):
+            self._get_tiles().read_albums()
+
+        for title, lines in ((_("Waiting for you"), waiting), (_("Latest news"), news)):
+            if waiting and news:
+                rows.append((("title", title), self._create_title, None, title))
+
+            for index, line in enumerate(lines):
+                if index:
+                    rows.append((("line", line["key"]), self._create_line, None, None))
+
+                rows.append((line["key"], self._create_item, self._update_item, line))
 
         if not rows:
             rows.append((("empty",), self._create_empty, None, None))
@@ -364,44 +428,58 @@ class ActivityBell:
         for _new_row in keep_or_create(self.list_box, rows):
             pass
 
+    def _get_tiles(self):
+
+        if self.tiles is None:
+            from pynicotine.gtkgui.sdactivitytile import ActivityTiles  # pylint: disable=import-outside-toplevel
+            self.tiles = ActivityTiles(TILE_SIZE, self.ICONS)
+
+        return self.tiles
+
     def get_summary(self, items):
-        """The lines of the panel: first the requests that wait for your answer, then the last things that came, with
-        the albums of an artist in one line, and at the end the uploads denied of the last day, the ones that pile up
-        and matter least. Returns [(key, (item, (markup, detail, action)))]."""
+        """The lines of the panel, the newest first: (what waits for you to do something, the rest). The albums of an
+        artist are one line, and the uploads denied of the last day another one, as they pile up."""
 
         groups = {}
-        denied = [item for item in items if item["kind"] == "leech"]
+        last_denied = next((item["time"] for item in items if item["kind"] == "leech"), 0)
 
         for item in items:
             if item["kind"] == "leech":
+                if (time.time() - last_denied >= 24 * 60 * 60
+                        or format_day_heading(item["time"]) != format_day_heading(last_denied)):
+                    continue
+
+                key = ("denied",)
+
+            elif self.get_action(item) is None:
                 continue
 
-            text = self.get_item_text(item)
+            elif artist := self._get_album_artist(item):
+                key = ("albums", artist, format_day_heading(item["time"]))
 
-            if text is None:
-                continue
+            else:
+                key = ("item", item["id"])
 
-            artist = self._get_album_artist(item)
-            key = ("albums", artist, format_day_heading(item["time"])) if artist else ("item", item["id"])
-            groups.setdefault(key, []).append((item, text))
+            groups.setdefault(key, []).append(item)
 
-        waiting = [key for key, group in groups.items() if self.is_waiting(group[0][0])]
-        keys = waiting + [key for key in groups if key not in waiting]
-        lines = [self._sum_up(groups[key], key) for key in keys[:MAX_NOTICES]]
-
-        if denied and time.time() - denied[0]["time"] < 24 * 60 * 60:
-            lines.append((("denied",), self._sum_up_denied(denied)))
-
-        return lines
+        waiting = [key for key, group in groups.items() if self.is_waiting(group[0])]
+        news = [key for key in groups if key not in waiting]
+        waiting = waiting[:MAX_NOTICES - min(MIN_NEWS, len(news))]
+        return tuple([self._sum_up(key, groups[key]) for key in keys]
+                     for keys in (waiting, news[:MAX_NOTICES - len(waiting)]))
 
     @staticmethod
     def is_waiting(item):
-        """A request that you haven't answered."""
+        """There's something for you to do: a request without an answer, a message you haven't read, or what you were
+        after and haven't seen."""
 
-        if item["kind"] != "request" or core.souldigger is None or core.souldigger.db is None:
-            return False
+        if item.get("is_unread_chat"):
+            return True
 
-        request = core.souldigger.db.get_access_request(item["data"].get("request_id", -1))
+        if item["kind"] in {"wish", "access_granted"}:
+            return not item["seen"]
+
+        request = ActivityBell.get_request(item)
         return request is not None and request["state"] == "pending"
 
     @staticmethod
@@ -413,32 +491,37 @@ class ActivityBell:
         artist, separator, _album = item["data"].get("title", "").partition(ALBUM_SEPARATOR)
         return artist if separator else None
 
-    def _sum_up(self, group, key):
+    def _sum_up(self, key, group):
+        """A line: {key, item (the last one of the group), ids, is_seen, name, detail, action}."""
 
-        first, text = group[0]
+        item = group[0]
+        line = {"item": item, "ids": {item_id for item in group for item_id in self.get_ids(item)},
+                "is_seen": all(item["seen"] for item in group)}
+
+        if key[0] == "denied":
+            names = list(dict.fromkeys(item["data"].get("user", "") for item in group))
+            name = names[0] if len(names) == 1 else ngettext("%(num)s user", "%(num)s users", len(names)) % {
+                "num": humanize(len(names))}
+            return {**line, "key": key, "name": name, "action": self.show_denied, "detail": ngettext(
+                "Uploads denied · doesn't share", "Uploads denied · they don't share", len(names))}
 
         if len(group) == 1:
-            return ("item", first["id"]), (first, text)
+            name, detail = self.get_short_text(item)
+            return {**line, "key": ("item", item["id"]), "name": name, "detail": detail,
+                    "action": self.get_action(item)}
 
-        artist = key[1]
-        names = [item["data"]["title"].partition(ALBUM_SEPARATOR)[2] for item, _text in group]
-        markup = ngettext("%(artist)s: %(num)s album finished", "%(artist)s: %(num)s albums finished", len(group)) % {
-            "artist": _bold(artist), "num": humanize(len(group))}
-        summary = {**first, "seen": all(item["seen"] for item, _text in group),
-                   "also_ids": [item["id"] for item, _text in group]}
-        return key, (summary, (
-            markup, f"{as_line_start(format_time_ago(first['time']))} · {', '.join(names)}", self.show_page))
+        names = [item["data"]["title"].partition(ALBUM_SEPARATOR)[2] for item in group]
+        finished = ngettext("%(num)s album finished", "%(num)s albums finished", len(group)) % {
+            "num": humanize(len(group))}
+        return {**line, "key": key, "name": key[1], "detail": f"{finished} · {', '.join(names)}",
+                "action": self.show_page}
 
-    def _sum_up_denied(self, denied):
+    @staticmethod
+    def _create_title(title):
+        return new_label(title, css_classes=("sd-t2", "sd-small", "sd-activity-group"))
 
-        last_day = format_day_heading(denied[0]["time"])
-        denied = [item for item in denied if format_day_heading(item["time"]) == last_day]
-        num_users = len({item["data"].get("user") for item in denied})
-        people = ngettext("%(num)s person who doesn't share", "%(num)s people who don't share", num_users) % {
-            "num": humanize(num_users)}
-        summary = {**denied[0], "seen": all(item["seen"] for item in denied),
-                   "also_ids": [item["id"] for item in denied]}
-        return summary, (_("Uploads denied"), f"{last_day} · {people}", self.show_denied)
+    def _create_line(self, _data):
+        return self._get_tiles().create_line()
 
     @staticmethod
     def _create_empty(_data):
@@ -454,63 +537,62 @@ class ActivityBell:
         empty.append(empty_text)
         return empty
 
-    def _create_item(self, data):
+    def _create_item(self, line):
         """The row of a notice, without its texts (_update_item)."""
 
-        item, _text = data
-
-        # Fixed columns: icon | texts. The icon starts where "Activity" does, and the unread dot sits on its corner, as
-        # on the bell of the top bar (WinUI's InfoBadge): with a column of its own, every read notice was left with an
-        # empty space before its icon. The icon is level with the title's first line
-        row = Gtk.Box(spacing=16)
+        row = Gtk.Box(spacing=12)
         button = Gtk.Button(child=row)
         add_css_class(button, "flat")
         add_css_class(button, "sd-activity-item")
-
-        icon = first_line_icon(self.ICONS.get(item["kind"], "sd-info-symbolic"))
-        add_css_class(icon, "sd-t2")
-        button.sd_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
-        lead = Gtk.Overlay(child=icon, valign=Gtk.Align.START)
-        lead.add_overlay(button.sd_dot)
+        lead, button.sd_dot = self._get_tiles().create(line["item"])
         row.append(lead)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
-        button.sd_title = Gtk.Label(xalign=0, use_markup=True, wrap=True, max_width_chars=40)
-        add_css_class(button.sd_title, "sd-activity-title")
-        texts.append(button.sd_title)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+        first_line = Gtk.Box(spacing=8)
+        button.sd_title = full_text_when_cut(new_label(css_classes=("sd-activity-title",), hexpand=True))
+        button.sd_when = new_label(css_classes=("sd-t3", "sd-small"), ellipsize=False)
+        first_line.append(button.sd_title)
+        first_line.append(button.sd_when)
+        texts.append(first_line)
 
-        # One line: the names of many albums are cut, and whole under the pointer
-        button.sd_detail = full_text_when_cut(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
-        add_css_class(button.sd_detail, "sd-t3")
-        add_css_class(button.sd_detail, "sd-small")
+        # What to do about an error is a sentence, not a name that can be cut
+        is_sentence = line["item"]["kind"] in {"disk", "backup", "data"}
+        button.sd_detail = new_label(css_classes=("sd-t2", "sd-small"), wrap=is_sentence)
+
+        if is_sentence:
+            button.sd_detail.set_max_width_chars(40)
+        else:
+            full_text_when_cut(button.sd_detail)
+
         texts.append(button.sd_detail)
         row.append(texts)
 
         button.connect("clicked", self.on_item_clicked)
         return button
 
-    def _update_item(self, button, data):
+    def _update_item(self, button, line):
 
-        item, (markup, detail, action) = data
-        button.sd_item_ids = {item["id"], *item.get("also_ids", ())}
-        button.sd_action = action
-        self._set_dot(button, item["seen"])
+        button.sd_item_ids = line["ids"]
+        button.sd_action = line["action"]
+        self._set_dot(button, line["is_seen"])
 
         # A label that is told the same text again asks for another layout
-        for label, set_text, text in (
-            (button.sd_title, button.sd_title.set_markup, tie_words(markup)),
-            (button.sd_detail, button.sd_detail.set_text, detail)
-        ):
-            if getattr(label, "sd_shown_text", None) != text:
-                label.sd_shown_text = text
-                set_text(text)
+        for label, text in ((button.sd_title, line["name"]), (button.sd_detail, line["detail"]),
+                            (button.sd_when, self.get_when(line["item"]["time"]))):
+            if label.get_text() != text:
+                label.set_text(text)
+
+    @staticmethod
+    def get_when(timestamp):
+        """"5 minutes ago", or its day."""
+        return (as_line_start(format_time_ago(timestamp)) if get_days_ago(timestamp) == 0
+                else format_day_heading(timestamp))
 
     @staticmethod
     def _set_dot(button, is_seen):
 
         button.sd_is_seen = is_seen
         (remove_css_class if is_seen else add_css_class)(button.sd_dot, "sd-unseen-dot")
-        (add_css_class if is_seen else remove_css_class)(button.sd_dot, "sd-seen-dot")
 
     def _get_item_buttons(self):
 
@@ -525,8 +607,8 @@ class ActivityBell:
     def on_item_clicked(self, button):
 
         # What you open is read. The uploads denied, when their page shows them
-        if not button.sd_is_seen and core.activity is not None:
-            core.activity.mark_seen(button.sd_item_ids)
+        if not button.sd_is_seen:
+            self.mark_seen(button.sd_item_ids)
 
         if button.sd_action is not None:
             self.popover.popdown()
@@ -534,184 +616,162 @@ class ActivityBell:
 
     # What each thing says, and where it takes you #
 
-    def get_item_text(self, item):  # pylint: disable=too-many-return-statements
-        """(markup, detail, action), or None for things we don't show."""
+    @staticmethod
+    def get_request(item):
+
+        if item["kind"] != "request" or core.souldigger is None or core.souldigger.db is None:
+            return None
+
+        return core.souldigger.db.get_access_request(item["data"].get("request_id", -1))
+
+    @staticmethod
+    def get_request_title(item, request):
+        """What they asked for."""
+
+        return item["data"].get("title") or ", ".join(
+            row["name"] or row["path"] for row in core.souldigger.db.get_access_request_items(request["id"]))
+
+    def get_short_text(self, item):
+        """(who or what, what happened): the two lines of a notice in the panel, without its time."""
 
         kind = item["kind"]
         data = item["data"]
-        when = as_line_start(format_time_ago(item["time"]))
-        window = self.window
+        quoted = _("“%s”")
+        request = self.get_request(item)
 
-        def bold(text):
-            return f"<span weight='600'>{escape(str(text))}</span>"
-
-        def quoted(text):
-            return escape(_("“%s”") % text)
-
-        if kind == "request":
-            database = core.souldigger.db if core.souldigger is not None else None
-            request = database.get_access_request(data.get("request_id", -1)) if database is not None else None
-
-            if request is None:
-                return None
-
-            names = [data["title"]] if data.get("title") else [
-                row["name"] or row["path"] for row in database.get_access_request_items(request["id"])]
-            return (
-                _("%(user)s asks you for access to %(item)s") % {
-                    "user": bold(request["username"]), "item": quoted(", ".join(names))},
-                _("%s · open Access requests") % when,
-                self.show_access_requests
-            )
+        if request is not None:
+            text = _("Asks you for access to %s") if request["state"] == "pending" else _("Asked you for access to %s")
+            return request["username"], text % (quoted % self.get_request_title(item, request))
 
         if kind == "locked_download":
-            return (
-                _("%(user)s downloaded %(folder)s · locked") % {
-                    "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))},
-                _("%s · open Uploads") % when,
-                # Their rows selected, as the Windows notice about an upload does
-                lambda username=data.get("user", ""): self.show_uploads_of(username)
-            )
+            return data.get("user", ""), _("Downloaded %s · locked") % (quoted % data.get("folder", ""))
 
         if kind == "access_granted":
-            # A request you sent, accepted
-            return (
-                _("%(user)s unlocked %(folder)s for you") % {
-                    "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))},
-                _("%s · download it now") % when,
-                lambda username=data.get("user", ""), path=data.get("path", ""): self.download_unlocked(username, path)
-            )
+            return data.get("user", ""), _("Unlocked %s for you") % (quoted % data.get("folder", ""))
 
-        if kind == "wish":
-            num_users = data.get("users", 0)
-            wish = bold(data.get("label") or data.get("query", ""))
-            detail = _("%s · see the results") % when
+        if kind in {"wish", "wish_done"}:
+            detail = _("Wish found") if kind == "wish" else _("Wish downloaded")
 
-            if num_users:
+            if num_users := data.get("users", 0):
                 who = ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users)
-                detail = f"{when} · {who[:1].lower()}{who[1:]}"
+                detail += f" · {who[:1].lower()}{who[1:]}"
 
-            # Straight to the wish's results, which is where you download it from
-            return (_("Wish found: %s") % wish, detail,
-                    lambda query=data.get("query", ""): window.search.open_wish(query) if query
-                    else window.search.show_wishes())
-
-        if kind == "wish_done":
-            return (
-                _("Wish downloaded: %s") % bold(data.get("label") or data.get("query", "")),
-                _("%s · open Downloads") % when,
-                lambda path=data.get("path", ""): self.show_download_folder(path)
-            )
+            return data.get("label") or data.get("query", ""), detail
 
         if kind == "done":
-            folder_path = data.get("path", "")
-            num_songs = data.get("num_songs", 0)
-            title = bold(data.get("title") or data.get("folder", ""))
-
-            if data.get("is_album"):
-                text = _("Album finished: %s") % title
-
-            elif num_songs == 1:
-                text = _("Song downloaded: %s") % title
-
-            elif num_songs:
-                text = _("%(num)s songs downloaded from: %(folder)s") % {
-                    "num": humanize(num_songs), "folder": title}
-
-            else:
-                # The lines of earlier versions don't say what arrived
-                text = _("Download finished: %s") % title
-
-            if folder_path and not self._is_album_in_downloads(folder_path) and os.path.isdir(encode_path(folder_path)):
-                # Cleared from the list, a click would open Downloads and say nothing. The songs are on the disk: the
-                # line says so and opens their folder
-                return (
-                    text,
-                    _("%s · open the folder") % when,
-                    lambda path=folder_path: open_folder(path)
-                )
-
-            return (
-                text,
-                _("%s · open Downloads") % when,
-                lambda path=folder_path: self.show_download_folder(path)
-            )
+            return data.get("title") or data.get("folder", ""), self.get_finished_text(data)
 
         if kind == "music":
-            artist, title = data.get("artist", ""), data.get("title", "")
-            return (
-                _("New music by %(artist)s: %(title)s") % {"artist": bold(artist), "title": quoted(title)},
-                _("%s · search for it") % when,
-                lambda: core.search.do_search(get_search_text(f"{artist} {title}"), SearchMode.GLOBAL)
-            )
+            return data.get("artist", ""), _("New music: %s") % (quoted % data.get("title", ""))
 
         if kind == "check":
-            text = _("Suspicious FLAC: %(file)s in %(folder)s") if data.get("result") == "suspect" \
-                else _("Broken file: %(file)s in %(folder)s")
-            return (
-                text % {"file": bold(data.get("file", "")), "folder": escape(data.get("folder", ""))},
-                _("%s · open Downloads") % when,
-                lambda: self.show_download_file(data.get("user"), data.get("folder"), data.get("file"))
-            )
-
-        if kind == "disk":
-            title, text = core.activity.get_folder_error_text(data.get("path", ""), data.get("is_full"))
-            return (
-                # A line doesn't end in "D:" (word joiner)
-                bold(title) + "\n" + escape(text.replace(":\\", ":\u2060\\")),
-                _("%s · open Downloads") % when,
-                lambda: window.change_main_page(window.downloads_page)
-            )
-
-        if kind == "backup":
-            title, text = core.activity.get_backup_failed_text(data.get("path", ""))
-            return (
-                bold(title) + "\n" + escape(text.replace(":\\", ":\u2060\\")),
-                _("%s · open Settings") % when,
-                lambda: window.application.on_preferences(page_id="tools")
-            )
-
-        if kind == "data":
-            title, text = core.activity.get_data_recovered_text(data.get("backup_time"))
-            return (
-                bold(title) + "\n" + escape(text),
-                _("%s · open Shared Folders") % when,
-                lambda: window.change_main_page(window.myshares.page)
-            )
+            text = _("Suspicious FLAC") if data.get("result") == "suspect" else _("Broken file")
+            return data.get("file", ""), f"{text} · {data.get('folder', '')}"
 
         if kind == "pm":
             count = data.get("count", 1)
-            username = data.get("user", "")
-            return (
-                ngettext("%(user)s · %(num)s private message while you were away",
-                         "%(user)s · %(num)s private messages while you were away", count) % {
-                    "user": bold(username), "num": humanize(count)},
-                _("%s · open the conversation") % when,
-                lambda: core.privatechat.show_user(username)
-            )
+
+            if item.get("is_unread_chat"):
+                num_messages = ngettext("%(num)s unread message", "%(num)s unread messages", count) % {
+                    "num": humanize(count)}
+                return data["user"], " · ".join(part for part in (num_messages, data["message"]) if part)
+
+            return data.get("user", ""), ngettext(
+                "%(num)s private message while you were away", "%(num)s private messages while you were away",
+                count) % {"num": humanize(count)}
 
         if kind == "version":
-            from pynicotine.utils import open_uri
+            return "Digsikah " + data.get("version", ""), _("New version")
+
+        # An error: its title, and what to do about it
+        if kind == "disk":
+            title, text = core.activity.get_folder_error_text(data.get("path", ""), data.get("is_full"))
+
+        elif kind == "backup":
+            title, text = core.activity.get_backup_failed_text(data.get("path", ""))
+
+        else:
+            title, text = core.activity.get_data_recovered_text(data.get("backup_time"))
+
+        # A line doesn't end in "D:" (word joiner)
+        return title, text.replace(":\\", ":\u2060\\")
+
+    @staticmethod
+    def get_finished_text(data):
+
+        num_songs = data.get("num_songs", 0)
+
+        if data.get("is_album"):
+            return _("Album finished")
+
+        if num_songs == 1:
+            return _("Song downloaded")
+
+        if num_songs:
+            return ngettext("%(num)s song downloaded", "%(num)s songs downloaded", num_songs) % {
+                "num": humanize(num_songs)}
+
+        # The lines of earlier versions don't say what arrived
+        return _("Download finished")
+
+    def get_action(self, item):  # pylint: disable=too-many-return-statements
+        """Where a click on the notice takes you, or None for the ones that aren't shown."""
+
+        kind = item["kind"]
+        data = item["data"]
+        window = self.window
+
+        if kind == "request":
+            return self.show_access_requests if self.get_request(item) is not None else None
+
+        if kind == "locked_download":
+            # Their rows selected, as the Windows notice about an upload does
+            return partial(self.show_uploads_of, data.get("user", ""))
+
+        if kind == "access_granted":
+            return partial(self.download_unlocked, data.get("user", ""), data.get("path", ""))
+
+        if kind == "wish":
+            # Straight to the wish's results, which is where you download it from
+            query = data.get("query", "")
+            return partial(window.search.open_wish, query) if query else window.search.show_wishes
+
+        if kind == "wish_done":
+            return partial(self.show_download_folder, data.get("path", ""))
+
+        if kind == "done":
+            folder_path = data.get("path", "")
+
+            if folder_path and not self._is_album_in_downloads(folder_path) and os.path.isdir(encode_path(folder_path)):
+                # Cleared from the list, a click would open Downloads and say nothing. The songs are on the disk
+                return partial(open_folder, folder_path)
+
+            return partial(self.show_download_folder, folder_path)
+
+        if kind == "music":
+            return partial(core.search.do_search, get_search_text(f"{data.get('artist', '')} {data.get('title', '')}"),
+                           SearchMode.GLOBAL)
+
+        if kind == "check":
+            return partial(self.show_download_file, data.get("user"), data.get("folder"), data.get("file"))
+
+        if kind == "disk":
+            return lambda: window.change_main_page(window.downloads_page)
+
+        if kind == "backup":
+            return lambda: window.application.on_preferences(page_id="tools")
+
+        if kind == "data":
+            return lambda: window.change_main_page(window.myshares.page)
+
+        if kind == "pm":
+            return partial(core.privatechat.show_user, data.get("user", ""))
+
+        if kind == "version":
             url = data.get("url", "")
-            return (
-                _("New version: %s") % bold("Digsikah " + data.get("version", "")),
-                _("%s · open the download page") % when,
-                lambda: open_uri(url) if url.startswith("https://github.com/") else None
-            )
+            return lambda: open_uri(url) if url.startswith("https://github.com/") else None
 
-        if kind == "leech":
-            return (
-                ngettext("%(user)s shares %(num)s file: uploads denied",
-                         "%(user)s shares %(num)s files: uploads denied",
-                         data.get("files", 0)) % {
-                    "user": bold(data.get("user", "")), "num": humanize(data.get("files", 0))},
-                # A denied upload isn't in Uploads: their profile, where you can let them through or ban them.
-                # "Card" (fitxa) is the pane beside a private chat, not this
-                _("%s · open their profile") % when,
-                lambda: self.show_person(data.get("user", ""))
-            )
-
-        return None
+        return self.show_denied if kind == "leech" else None
 
     def download_unlocked(self, username, virtual_path):
         """The downloads that didn't happen, again, in Downloads; if they were cleared, their folders."""

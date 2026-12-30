@@ -4256,21 +4256,6 @@ msgstr ""
 msgid "%(user)s asks you for access to %(item)s"
 msgstr "%(user)s et demana accés a %(item)s"
 
-#: pynicotine/gtkgui/sdbell.py:245
-#, python-format
-msgid "%s · open Access requests"
-msgstr "%s · obre Peticions d'accés"
-
-#: pynicotine/gtkgui/sdbell.py:251
-#, python-format
-msgid "%(user)s downloaded %(folder)s · locked"
-msgstr "%(user)s s'ha endut %(folder)s · amb candau"
-
-#: pynicotine/gtkgui/sdbell.py:253
-#, python-format
-msgid "%s · open Uploads"
-msgstr "%s · obre Pujades"
-
 #: pynicotine/gtkgui/sdbell.py:259
 #, python-format
 msgid "Wish found: %s"
@@ -4287,61 +4272,6 @@ msgstr[1] "El tenen %s usuaris"
 #, python-format
 msgid "%s · open Wishes"
 msgstr "%s · obre Desitjos"
-
-#: pynicotine/gtkgui/sdbell.py:268
-#, python-format
-msgid "Wish downloaded: %s"
-msgstr "Desig baixat: %s"
-
-#: pynicotine/gtkgui/sdbell.py:269 pynicotine/gtkgui/sdbell.py:276
-#: pynicotine/gtkgui/sdbell.py:285
-#, python-format
-msgid "%s · open Downloads"
-msgstr "%s · obre Baixades"
-
-#: pynicotine/gtkgui/sdbell.py:275
-#, python-format
-msgid "Album finished: %s"
-msgstr "Àlbum acabat: %s"
-
-#: pynicotine/gtkgui/sdbell.py:281
-#, python-format
-msgid "Suspicious FLAC: %(file)s in %(folder)s"
-msgstr "FLAC sospitós: %(file)s a %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py:282
-#, python-format
-msgid "Broken file: %(file)s in %(folder)s"
-msgstr "Fitxer trencat: %(file)s a %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py:293
-#, python-format
-msgid "%(user)s · %(num)s private message while you were away"
-msgid_plural "%(user)s · %(num)s private messages while you were away"
-msgstr[0] "%(user)s · %(num)s missatge privat mentre no hi eres"
-msgstr[1] "%(user)s · %(num)s missatges privats mentre no hi eres"
-
-#: pynicotine/gtkgui/sdbell.py:296
-#, python-format
-msgid "%s · open the conversation"
-msgstr "%s · obre la conversa"
-
-#: pynicotine/gtkgui/sdbell.py:304
-#, python-format
-msgid "New version: %s"
-msgstr "Versió nova: %s"
-
-#: pynicotine/gtkgui/sdbell.py:305
-#, python-format
-msgid "%s · open the download page"
-msgstr "%s · obre la pàgina de baixada"
-
-#: pynicotine/gtkgui/sdbell.py:311
-#, python-format
-msgid "%(user)s shares %(num)s file: uploads denied"
-msgid_plural "%(user)s shares %(num)s files: uploads denied"
-msgstr[0] "%(user)s comparteix %(num)s fitxer: pujades denegades"
-msgstr[1] "%(user)s comparteix %(num)s fitxers: pujades denegades"
 
 #: pynicotine/gtkgui/sdbell.py:314
 #, python-format
@@ -18177,17 +18107,6 @@ msgstr "A la carpeta de baixades"
 msgid "In a folder per user"
 msgstr "En una carpeta per usuari"
 
-#: pynicotine/gtkgui/sdbell.py
-msgid "Show all activity"
-msgstr "Mostra tota l'activitat"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%(artist)s: %(num)s album finished"
-msgid_plural "%(artist)s: %(num)s albums finished"
-msgstr[0] "%(artist)s: %(num)s àlbum acabat"
-msgstr[1] "%(artist)s: %(num)s àlbums acabats"
-
 #: pynicotine/gtkgui/sdactivitypage.py
 #, python-format
 msgid "%(num)s song downloaded"
@@ -18204,10 +18123,6 @@ msgid "Nothing in the last 30 days"
 msgstr "Res en els últims 30 dies"
 
 #: souldigger D-561/D-567/D-643
-msgid "Uploads denied"
-msgstr "Pujades denegades"
-
-#: souldigger D-561/D-567/D-643
 msgid "Leechers blocked"
 msgstr "Leechers bloquejats"
 
@@ -18219,13 +18134,6 @@ msgstr "Mostra la gent que segueixes"
 #, python-format
 msgid "and %s more"
 msgstr "i %s més"
-
-#: souldigger D-561/D-643
-#, python-format
-msgid "%(num)s person who doesn't share"
-msgid_plural "%(num)s people who don't share"
-msgstr[0] "%(num)s usuari que no comparteix"
-msgstr[1] "%(num)s usuaris que no comparteixen"
 
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
@@ -18393,10 +18301,6 @@ msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Deixaràs de compartir i no rebràs missatges fins que el tornis a obrir."
 
 #: pynicotine/gtkgui/search.py
-msgid "%s · see the results"
-msgstr "%s · mira'n els resultats"
-
-#: pynicotine/gtkgui/search.py
 msgid "No results yet"
 msgstr "Encara sense resultats"
 
@@ -18531,10 +18435,6 @@ msgstr[0] "%s àlbum"
 msgstr[1] "%s àlbums"
 
 #: souldigger D-692
-msgid "%s · open their profile"
-msgstr "%s · obre el perfil"
-
-#: souldigger D-692
 msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
 msgstr "Un àlbum, una cançó, un llibre o qualsevol altra cosa que encara no pots baixar: no ho té ningú, o només amb candau. Digsikah ho continua cercant i t'avisa quan algú ho té com demanaves."
 
@@ -18548,10 +18448,6 @@ msgid_plural "%s artists in common"
 msgstr[0] "%s artista en comú"
 msgstr[1] "%s artistes en comú"
 
-#: pynicotine/gtkgui/sdbell.py:424
-msgid "%s · open the folder"
-msgstr "%s · obre la carpeta"
-
 #: pynicotine/gtkgui/sdbell.py:402
 msgid "%(user)s unlocked %(folder)s for you"
 msgstr "%(user)s t'ha obert %(folder)s"
@@ -18559,10 +18455,6 @@ msgstr "%(user)s t'ha obert %(folder)s"
 #: pynicotine/sdactivity.py:180
 msgid "%s unlocked it for you"
 msgstr "%s t'ho ha obert"
-
-#: pynicotine/gtkgui/sdbell.py:404
-msgid "%s · download it now"
-msgstr "%s · baixa-ho ara"
 
 #: pynicotine/gtkgui/sdusers.py:1438
 msgid "Access you asked for"
@@ -20505,21 +20397,6 @@ msgstr "Baixada acabada"
 msgid "%(num)s songs of %(folder)s, from %(user)s"
 msgstr "%(num)s cançons de %(folder)s, de %(user)s"
 
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Song downloaded: %s"
-msgstr "Cançó baixada: %s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%(num)s songs downloaded from: %(folder)s"
-msgstr "%(num)s cançons baixades de: %(folder)s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "Download finished: %s"
-msgstr "Baixada acabada: %s"
-
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Finished downloads"
 msgstr "Baixades acabades"
@@ -21647,11 +21524,6 @@ msgstr "Hem recuperat l'historial, els desitjos i els candaus de la còpia del %
 #: pynicotine/sdactivity.py
 msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
 msgstr "No hi havia cap còpia: l'historial i els desitjos comencen de nou. Les teves carpetes tenen candau fins que decideixis qui les pot baixar."
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%s · open Shared Folders"
-msgstr "%s · obre Carpetes compartides"
 
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
@@ -22962,10 +22834,6 @@ msgstr "Fa dies que no es fa cap còpia de les teves dades"
 msgid "Digsikah can't write in “%s”. Check that the disk is connected and has space, or choose another folder."
 msgstr "Digsikah no pot escriure a «%s». Comprova que el disc estigui connectat i tingui espai, o tria una altra carpeta."
 
-#, python-format
-msgid "%s · open Settings"
-msgstr "%s · obre Configuració"
-
 msgid "Choose a backup"
 msgstr "Tria una còpia"
 
@@ -23275,16 +23143,6 @@ msgstr "Ja no rebràs cap avís de música nova de %s"
 #, python-format
 msgid "MusicBrainz can't tell which artist %s is, so you won't get notices about their new music"
 msgstr "MusicBrainz no sap ben bé qui és %s, i no podrem avisar-te de la seva música nova"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "New music by %(artist)s: %(title)s"
-msgstr "Música nova de %(artist)s: %(title)s"
-
-#: pynicotine/gtkgui/sdbell.py
-#, python-format
-msgid "%s · search for it"
-msgstr "%s · cerca-la"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Tell me about new music"
@@ -23895,3 +23753,83 @@ msgstr "Les llistes i les altres cançons, juntes"
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, the Songs tab has both. What you listen to is a button on the right."
 msgstr "A «La teva col·lecció», la pestanya Cançons té totes dues coses. El que escoltes és un botó, a la dreta."
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Waiting for you"
+msgstr "Pendents"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Latest news"
+msgstr "Últimes novetats"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s album finished"
+msgid_plural "%(num)s albums finished"
+msgstr[0] "%(num)s àlbum acabat"
+msgstr[1] "%(num)s àlbums acabats"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Uploads denied · doesn't share"
+msgid_plural "Uploads denied · they don't share"
+msgstr[0] "Pujades denegades · no comparteix"
+msgstr[1] "Pujades denegades · no comparteixen"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Asks you for access to %s"
+msgstr "Et demana accés a %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Asked you for access to %s"
+msgstr "Et va demanar accés a %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(user)s asked you for access to %(item)s"
+msgstr "%(user)s et va demanar accés a %(item)s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Downloaded %s · locked"
+msgstr "S'ha endut %s · amb candau"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Unlocked %s for you"
+msgstr "T'ha obert %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "New music: %s"
+msgstr "Música nova: %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s private message while you were away"
+msgid_plural "%(num)s private messages while you were away"
+msgstr[0] "%(num)s missatge privat mentre no hi eres"
+msgstr[1] "%(num)s missatges privats mentre no hi eres"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Waiting for your answer"
+msgstr "Espera la teva resposta"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You didn't answer in time"
+msgstr "No vas contestar a temps"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You gave them access"
+msgstr "Li vas donar accés"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You gave them access to a part"
+msgstr "Li vas donar accés a una part"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "You didn't give them access"
+msgstr "No li vas donar accés"
+
+#: pynicotine/gtkgui/sdactivitypage.py
+msgid "Uploads denied to %s"
+msgstr "Pujades denegades a %s"
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "%(num)s unread message"
+msgid_plural "%(num)s unread messages"
+msgstr[0] "%(num)s missatge sense llegir"
+msgstr[1] "%(num)s missatges sense llegir"
