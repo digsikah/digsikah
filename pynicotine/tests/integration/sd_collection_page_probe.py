@@ -456,6 +456,8 @@ def main():
 
         results["artist"]["blocks"] = [get_blocks()]
         blocks = artist_page.album_blocks
+        results["artist"]["blocks_in_boxes"] = (
+            all(block.has_css_class("sd-card") for block in blocks) and artist_page.albums_box.get_spacing())
         rows = [block.song_list.get_row_at_index(0) for block in blocks[:2]]
         blocks[0].song_list.select_row(rows[0])
         blocks[1].song_list.select_row(rows[1])
