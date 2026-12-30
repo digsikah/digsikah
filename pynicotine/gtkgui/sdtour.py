@@ -7,6 +7,8 @@ the others, and what is at the top right.
 Each stop opens its section and lights two things: its tab, so you know where it is, and the part the bubble talks
 about (sdspotlight). A sentence or two on what isn't obvious; what each button does is in its tooltip and in Help."""
 
+import re
+
 from gi.repository import Gdk
 from gi.repository import Gtk
 
@@ -26,6 +28,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 WIDTH = 334            # 336 with its edge, the widest of a TeachingTip
 TEXT_CHARS = 38
 TAB_PADDING = -1       # Not to the lines that separate the tabs
+QUOTE_START = re.compile(r"([«„“]\u202f?[^\s»“”]+) ")   # No line ends with the first word of a name in quotes
 PANEL_TOP = 110        # In a list, the bubble points at the middle of its first rows
 
 
@@ -204,7 +207,7 @@ class GuidedTour:
         num_stops = len(self.stops)
         self.counter_label.set_label(_("%(num)s of %(total)s") % {"num": self.index + 1, "total": num_stops})
         self.title_label.set_label(title)
-        self.text_label.set_label(text)
+        self.text_label.set_label(QUOTE_START.sub("\\1\u00a0", text))
         self.art.show_drawing(art_id)
         self.back_button.set_visible(self.index > 0)
         self.next_button.set_label(_("Done") if self.index == num_stops - 1 else _("Next"))
@@ -220,7 +223,16 @@ class GuidedTour:
         # In a narrow window some parts are hidden: the tab is enough
         self.targets = [widget for widget in get_targets() if widget.get_mapped()] or tab
         # What the text names somewhere else in the section
-        others = [self.window.search.sd_wishes_flyout.button] if section == "search" else []
+        others = []
+
+        if section == "search":
+            others = [self.window.search.sd_wishes_flyout.button]
+
+        elif section == "myshares":
+            lock_button = self.window.myshares.lock_button
+            # Off, with nothing chosen or an empty folder, it's too pale to be lit
+            others = [lock_button] if lock_button.get_mapped() and lock_button.is_sensitive() else []
+
         return self.spotlight.light((tab, TAB_PADDING), (self.targets, PADDING), (others, PADDING))
 
     def _on_frame(self, *_args):

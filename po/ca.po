@@ -23918,7 +23918,7 @@ msgstr "Segueix les baixades"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
-msgstr "Si una no comença, fes-hi clic dret i tria «Per què no baixa?». A «Pujades» veus què et baixen."
+msgstr "Si una no comença, fes-hi clic dret i tria «Per què no baixa?». A «Pujades» veus què et baixen els altres."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Listen to your music"

@@ -1914,14 +1914,15 @@ popover.sd-tour-popover button.sd-tip-close {
 .sd-art-tone-4 { background-color: #8b5b86; }
 .sd-art-bar { border-radius: 2px; background-color: color-mix(in srgb, var(--sd-t00) 14%, transparent); }
 .sd-art-bar-done { border-radius: 2px; background-color: var(--sd-accent); }
+.sd-art-bar-done.sd-art-bar-full { background-color: var(--sd-ok); }
 .sd-art-done { color: var(--sd-ok); }
 .sd-art-pointer { color: var(--sd-t00); -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
 .sd-art-accent { color: var(--sd-accent); }
 .sd-art-play { border-radius: 14px; background-color: rgba(0, 0, 0, 0.6); color: #ffffff; }
-.sd-art-person { border-radius: 18px; background-color: color-mix(in srgb, var(--sd-t00) 10%, transparent); }
+.sd-art-person { border-radius: 24px; background-color: color-mix(in srgb, var(--sd-t00) 10%, transparent); }
+.sd-art-person.sd-art-me { background-color: var(--sd-tint); color: var(--sd-accent); }
 .sd-art-bubble { border-radius: 4px; padding: 12px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); }
 .sd-art-bubble.sd-art-mine { background-color: var(--sd-tint); }
-.sd-art-notice { border-radius: 4px; padding: 12px 16px; background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent); }
 /* The guided tour's spotlight (widgets/sdspotlight.py): how dark the dim is goes in "color". The title bar, which has
    no stops, is dimmed as much: its background with a veil, since it lets the window through, and the rest with a filter */
 .sd-spotlight { color: rgba(0, 0, 0, 0.4); }

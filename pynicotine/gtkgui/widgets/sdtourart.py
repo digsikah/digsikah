@@ -52,7 +52,8 @@ def _cover(tone, size):
 def _bar(width, part):
 
     bar = _box(css=("sd-art-bar",), width_request=width, height_request=4, valign=Gtk.Align.CENTER)
-    bar.append(_box(css=("sd-art-bar-done",), width_request=int(width * part)))
+    bar.append(_box(css=("sd-art-bar-done", "sd-art-bar-full") if part == 1 else ("sd-art-bar-done",),
+                    width_request=int(width * part)))
     return bar
 
 
@@ -133,12 +134,19 @@ def _social():
 
 
 def _you():
-    """A notice"""
+    """The bell, Settings and your picture, as they are at the top right"""
 
-    return _box(_box(_icon("sd-activity-symbolic", css=("sd-art-accent",), is_centered=True), css=("sd-art-person",),
-                     width_request=36, height_request=36),
-                _box(_line(128, True), _line(88), vertical=True, spacing=8, valign=Gtk.Align.CENTER), _filler(),
-                css=("sd-art-notice",), spacing=12, width_request=240)
+    pieces = []
+
+    for icon_name, css in (("sd-activity-symbolic", ()), ("sd-settings-symbolic", ()),
+                           ("sd-person-symbolic", ("sd-art-me",))):
+        circle = _box(_icon(icon_name, 20, is_centered=True), css=("sd-art-person", *css), width_request=48,
+                      height_request=48, halign=Gtk.Align.CENTER)
+        line = _line(56, True)
+        line.set_halign(Gtk.Align.CENTER)
+        pieces.append(_box(circle, line, vertical=True, spacing=12))
+
+    return _box(*pieces, spacing=32)
 
 
 class TourArt(Gtk.Stack):
