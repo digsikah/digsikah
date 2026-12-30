@@ -428,7 +428,7 @@ def main():
                 username=f"person{number}", token=page.token, slot_available=number % 3 != 2,
                 upload_speed=chance.randrange(100000, 900000), num_queued_uploads=number % 50, private_files=[],
                 addr=types.SimpleNamespace(ip="1.2.3.4"), unknown=None, public_files=[
-                    SharedFile(1, f"@@m\\many people\\Album {album}\\{track:02d} many people.flac", 9000000 + track, None,
+                    SharedFile(1, f"@@m\\many people\\Album {album}\\{track:02d} many.flac", 9000000 + track, None,
                                FileAttributes(length=200, sample_rate=44100, bit_depth=16))
                     for track in range(chance.choice([1, 1, 2, 3, 8 + album % 7]))]))
 
