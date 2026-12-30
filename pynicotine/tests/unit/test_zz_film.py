@@ -73,7 +73,7 @@ def record(folder):
                 picture = GdkPixbuf.Pixbuf.new_from_bytes(
                     GLib.Bytes.new(bytes(data)), GdkPixbuf.Colorspace.RGB, True, 8, width, height, width * 4)
                 picture = picture.composite_color_simple(width, height, 0, 255, 8, 0, 0)
-                _ok, jpeg = picture.save_to_bufferv("jpeg", ["quality"], ["97"])
+                _ok, jpeg = picture.save_to_bufferv(*(("png", [], []) if "hover" in name else ("jpeg", ["quality"], ["90"])))
                 print("PROBE frame", name[6:], round((moment - click) * 1000), base64.b64encode(jpeg).decode())
 
 
@@ -146,42 +146,68 @@ def steps(window, folder, log_event):
         user32.keybd_event(0x1B, 0, 2, 0)
         user32.keybd_event(0x12, 0, 2, 0)
 
-    for name in ("open", "again", "minimized"):
-        if name == "again":
-            window.change_main_page(window.search_page)
-            yield 700
-        if name == "minimized":
-            window.change_main_page(window.downloads_page)
-            yield 700
-            log_event("click min")
-            window.widget.minimize()
-            yield 1500
-            print("PROBE content", pictures._content, sdwindowpicture.get_content(window.widget), window.widget.get_mapped(),
-                  window.widget.get_width(), flush=True)
-        log_event("start hover-" + name)
-        yield from point()
-        yield 2500
-        log_event("click hover-" + name)
-        yield 900
-        for _ in range(20):
-            user32.mouse_event(1, 0, -5, 0, 0)
-            yield 15
+    tag = "old" if os.environ.get("SD_OLD") else "new"
+    fill(window)
+    yield 1500
+    mouse(300, 200)
+    yield 500
+    for turn in "12":
+        log_event("click min" + turn + tag)
+        window.widget.minimize()
         yield 1500
-        log_event("click peek-" + name)
-        yield 900
-        mouse(300, 200)
+        log_event("click res" + turn + tag)
+        window.widget.unminimize()
         yield 1500
-        log_event("start alttab-" + name)
-        alt_tab()
-        yield 1500
-        log_event("click alttab-" + name)
-        yield 900
-        alt_tab_end()
-        log_event("start nobody")
-        yield 4000
-    log_event("click res")
+    yield from point()
+    yield 2500
+    log_event("click hover-" + tag)
+    yield 900
+    mouse(300, 200)
+    yield 1500
+    log_event("click min3" + tag)
+    window.widget.minimize()
+    yield 1500
+    log_event("click res3" + tag)
     window.widget.unminimize()
-    yield 1200
+    yield 1500
+
+
+def fill(window):
+
+    from pynicotine import slskmessages as m
+    from pynicotine.core import core
+    from pynicotine.events import events
+    from pynicotine.slskmessages import FileAttributes, UserStatus
+    from pynicotine.transfers import TransferStatus as S
+    events.emit("server-login", m.Login(
+        username="prova", password="", major_version=0, minor_version=0, success=True,
+        local_address=m.Address("1.2.3.4", 2234), server_address=m.Address("server.slsknet.org", 2242)))
+
+    for user in ("anna", "pol", "marta"):
+        core.users.watch_user(user)
+        core.users.statuses[user] = UserStatus.ONLINE
+        events.emit("user-status", m.GetUserStatus(username=user, status=UserStatus.ONLINE))
+
+    lossless = FileAttributes(length=300, sample_rate=44100, bit_depth=16)
+    albums = (("anna", "Miles Davis", "Kind of Blue (1959)", ("So What", "Freddie Freeloader", "Blue in Green", "All Blues")),
+              ("pol", "Pink Floyd", "The Dark Side of the Moon (1973)", ("Speak to Me", "Breathe", "Time", "Money")),
+              ("marta", "Massive Attack", "Mezzanine (1998)", ("Angel", "Risingson", "Teardrop")))
+
+    for user, artist, album, songs in albums:
+        for n, song in enumerate(songs):
+            core.downloads.enqueue_download(
+                user, f"@@m\\{artist}\\{album}\\{n + 1:02d} - {song}.flac", size=30_000_000, file_attributes=lossless)
+
+    states = [S.FINISHED, S.FINISHED, S.TRANSFERRING, S.QUEUED] * 3
+
+    for transfer, status in zip(list(core.downloads.transfers.values()), states):
+        transfer.status = status
+        transfer.current_byte_offset = {S.FINISHED: transfer.size, S.TRANSFERRING: 12_600_000}.get(status, 0)
+        if status == S.TRANSFERRING:
+            transfer.speed, transfer.time_left = 1_250_000, 18
+        window.downloads.update_model(transfer)
+
+    window.change_main_page(window.downloads_page)
 
 
 def drive(folder):
@@ -192,6 +218,9 @@ def drive(folder):
     from pynicotine.gtkgui import mainwindow
     original = mainwindow.MainWindow.__init__
     from pynicotine.gtkgui import sdwindowpicture
+
+    if os.environ.get("SD_OLD"):
+        mainwindow.create_window_picture = lambda _window: None
 
     def follow(name):
         method = getattr(sdwindowpicture.WindowPicture, name)
@@ -298,10 +327,13 @@ class ProbeTest(unittest.TestCase):
         recorder = subprocess.Popen([sys.executable, __file__, "record", folder], env=environment)
         time.sleep(1)
 
-        try:
-            subprocess.run([sys.executable, __file__, "drive", folder], env=environment, timeout=110, check=False)
-        except subprocess.TimeoutExpired:
-            print("PROBE timeout")
+        for old in ("", "1"):
+            try:
+                subprocess.run([sys.executable, __file__, "drive", folder], env={**environment, "SD_OLD": old}, timeout=80,
+                               check=False)
+            except subprocess.TimeoutExpired:
+                print("PROBE timeout")
+            time.sleep(2)
 
         with open(os.path.join(folder, "end"), "w", encoding="utf-8"):
             pass
