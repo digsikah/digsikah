@@ -1156,6 +1156,9 @@ class MainWindow(Window):
 
         previous_page_id = self.current_page_id
 
+        if getattr(self, "sd_chrome", None) is not None and page.id != previous_page_id:
+            self.sd_chrome.turn_page()
+
         self.show_tab(page)
         self.notebook.set_current_page(page)
 

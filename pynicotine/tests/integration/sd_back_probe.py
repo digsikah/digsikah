@@ -96,9 +96,13 @@ def main():
         def click_tab(group_id):
             chrome.group_buttons[group_id].emit("clicked")
 
-        def note_fade():
-            results["collection-fade"].append(
-                [chrome.content_stack.get_transition_running(), own.stack.get_transition_running()])
+        def note_turn():
+            """How the page is about to come in: 1 from the right or the bottom, -1 from the left or the top."""
+
+            turn = chrome.page_turn
+            turn._num_failures = turn._num_to_skip = 0  # pylint: disable=protected-access
+            results["page-turns"].append(
+                turn._get_direction() if turn._is_held else None)  # pylint: disable=protected-access
 
         def say_back():
             results["back-text"].append(chrome._get_back_text())  # pylint: disable=protected-access
@@ -225,17 +229,19 @@ def main():
                 (lambda: results["start-collection"].append(own.collection_page.album.title), None),
                 (lambda: click_tab("collection"), None),
                 (lambda: click_tab("search"), None)]),
-            # A fade here showed the bars of the window going out and coming back
-            ("collection-fade", [
+            # The new page comes from the side you're going to, and ← always from the left
+            ("page-turns", [
                 (lambda: by_tab(window.downloads_page), None),
-                (lambda: (fill_collection(), chrome.select_group_num(5), note_fade()), None),
-                (lambda: (settings_section("privacy"), note_fade()), None), (lambda: (back(), note_fade()), None),
+                (lambda: (by_tab(window.uploads_page), note_turn()), None),
+                (lambda: (by_tab(window.downloads_page), note_turn()), None),
+                (lambda: (fill_collection(), chrome.select_group_num(5), note_turn()), None),
+                (lambda: (settings_section("privacy"), note_turn()), None), (lambda: (back(), note_turn()), None),
                 (lambda: own.collection_page.show_album(albums[0]), None),
-                (lambda: (chrome.select_group_num(3), note_fade()), None),
-                (lambda: (settings_section("privacy"), note_fade()), None),
+                (lambda: (chrome.select_group_num(3), note_turn()), None),
+                (lambda: (settings_section("privacy"), note_turn()), None),
                 (lambda: chrome.on_show_own_page(None, None, "profile"), None),
-                (lambda: (own.show("collection"), note_fade()), None),
-                (lambda: (chrome.on_show_own_page(None, None, "profile"), note_fade()), None)]),
+                (lambda: (own.show("collection"), note_turn()), None),
+                (lambda: (chrome.on_show_own_page(None, None, "profile"), note_turn()), None)]),
             # Your profile from there, by the picture: ← returns to the album, and forward undoes it
             ("your-profile-from-collection", [
                 (lambda: by_tab(window.downloads_page), None),

@@ -685,8 +685,7 @@ class SouldiggerSettings:
         container.append(sidebar)
 
         # Only the section on screen sets how narrow the window can be, not the widest of all
-        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False,
-                               transition_type=Gtk.StackTransitionType.CROSSFADE)
+        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False)
         container.append(self.stack)
 
         for section_id, title, icon_name, rows in self.sections:
@@ -2526,6 +2525,9 @@ class SouldiggerSettings:
             return
 
         if list_row is not self.pill_row:
+            self.application.window.sd_chrome.turn_part(
+                self.stack, self.pill_row is None or list_row.get_index() > self.pill_row.get_index(),
+                is_vertical=True)
             self.sidebar_line.slide(self.pill_row, list_row)
             self.pill_row = list_row
 

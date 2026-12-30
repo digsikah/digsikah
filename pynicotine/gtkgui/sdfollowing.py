@@ -312,6 +312,9 @@ class FollowingPage(PeopleRecords):
         for name, button in self.music_buttons.items():
             button.set_active(name == music_view)
 
+        if music_view != self.music_view and (chrome := getattr(self.window, "sd_chrome", None)) is not None:
+            chrome.turn_part(self.music_stack, music_view == "folders", under=self.music_selector)
+
         self.music_stack.set_visible_child_name(music_view)
         self._update_music_selector()
 

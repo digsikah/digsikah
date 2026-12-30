@@ -457,9 +457,7 @@ class UsersView:
         # Coming back from Settings, someone's profile and so on returns to the same page of yours
         chrome.register_overlay_place("own-profile", self.own_profile.get_place_label, self.own_profile.get_place_state,
                                       self.show_own_place_state)
-        self.own_profile.is_arriving = not chrome.is_overlay_shown("own-profile")
-        chrome.show_settings(self.own_profile.widget, name="own-profile",
-                             is_collection=self.own_profile.is_section_page(page_id))
+        chrome.show_settings(self.own_profile.widget, name="own-profile")
         return True
 
     def show_following(self):
@@ -609,6 +607,10 @@ class UsersView:
         self.window.sd_chrome.chat_sidebar.refresh()
 
     def set_view(self, view_id):
+
+        if view_id != self.view_id and (chrome := getattr(self.window, "sd_chrome", None)) is not None:
+            # From the ones you follow to Users like you, or to the banned ones
+            chrome.turn_part(self.view_stack, view_id != "following")
 
         self.view_id = view_id
 
