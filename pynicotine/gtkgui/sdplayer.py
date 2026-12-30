@@ -32,6 +32,8 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
+from pynicotine.gtkgui.widgets.sdglide import GlidingThumb
+from pynicotine.gtkgui.widgets.sdglide import SongClock
 from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import show_note
@@ -60,12 +62,15 @@ POSITION_MIN_WIDTH = 100
 MIN_WIDTH = 620  # what is left of the smallest window: with less, the player would make it wider
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
+SEEK_NEAR = 0.1      # seconds from it, to say that it did
 COVER_WIDTH = 32
 COVER_RADIUS = 4
 MAX_SKIPPED = 5      # songs in a row that can't be played: with more, it's a disk that is missing
 MAX_NOTE_LETTERS = 40  # of a title, in the note that says it was skipped
 WARNING_ICON = "dialog-warning-symbolic"
-NEXT_TIME = 15       # seconds before the end: the next song is given to the player, that opens it for when it's needed
+# Seconds before the end: the next song is given to the player, that opens it for when it's needed, and looks for where
+# this one ends for the ear, which can be long before
+NEXT_TIME = 25
 FADE_TIME = 5        # seconds of two songs at once
 RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
 
@@ -440,6 +445,9 @@ class MiniPlayer:
         self.position_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Position")])
         self.position_scale.connect("change-value", self.on_seek)
         ignore_wheel(self.position_scale)
+        self.song_clock = SongClock()
+        self._album_paths = None, False  # of two songs, and whether the second one follows the first in its album
+        self.position_thumb = GlidingThumb(self.position_scale, self.song_clock)
 
         # Click the speaker to mute, and again to get the sound back as it was (as in Windows' volume control)
         self.muted = False
@@ -1228,8 +1236,22 @@ class MiniPlayer:
             if transition == "fade" and duration > 4 * FADE_TIME:
                 fade = FADE_TIME
 
-        backend.set_next(next_path if fade or transition == "seamless" else None, fade)
+        backend.set_next(next_path if fade or transition == "seamless" else None, fade,
+                         bool(fade and next_path) and self._is_next_of_album(next_path))
         return False
+
+    def _is_next_of_album(self, next_path):
+        """Whether it's the one that comes after this one in the same album, whose music may not stop between them."""
+
+        paths = self.file_path, next_path
+
+        if self._album_paths[0] != paths:
+            info, next_info = self.info, read_song_info(next_path)
+            self._album_paths = paths, bool(
+                info.album and info.album == next_info.album and info.number and next_info.number == info.number + 1
+                and os.path.dirname(self.file_path) == os.path.dirname(next_path))
+
+        return self._album_paths[1]
 
     def is_equalizer_failing(self):
         """It's on, but this song can't go through it."""
@@ -1312,6 +1334,7 @@ class MiniPlayer:
             backend.close()
 
         self._cancel_seek()
+        self.song_clock.set(0, 0, is_running=False)
         self.listening.stop()
         self.file_path = self.info = None
         self.queue = self.given_queue = self.added = self.order = self.similar = self.taken_out = ()
@@ -1344,12 +1367,13 @@ class MiniPlayer:
             GLib.source_remove(self._save_id)
             self._save_id = None
 
-    def _set_position(self, position, duration):
+    def _set_position(self, position, duration, is_running=False):
 
         self._updating = True
         self.position_scale.set_range(0, max(duration, 1))
         self.position_scale.set_value(min(position, duration))
         self._updating = False
+        self.song_clock.set(min(position, duration), max(duration, 1), is_running)
 
     def _update(self):
 
@@ -1360,6 +1384,7 @@ class MiniPlayer:
             return False
 
         state = self._get_state(backend)
+        self._log_notes()
 
         if self._go_on(backend, state):
             return True
@@ -1424,7 +1449,9 @@ class MiniPlayer:
         if state == sdaudio.PLAYING:
             self.listening.update(position, duration)
 
-        if self._seek_value is not None and (self._seek_id is not None or time.monotonic() < self._seek_hold_until):
+        is_held = self._is_seek_held(position)
+
+        if is_held:
             # The bar was just moved: keep the chosen point until the player gets there
             position = self._seek_value
 
@@ -1434,7 +1461,8 @@ class MiniPlayer:
         if duration:
             self._duration, self._position = duration, position
             self._show_duration()
-            self._set_position(position or 0, duration)
+            self._set_position(position or 0, duration,
+                               is_running=state == sdaudio.PLAYING and bool(position) and not is_held)
 
         # The tags can be wrong by a little: never past the end
         self.position_label.set_text(format_time(min(position, duration) if position and duration else position))
@@ -1583,6 +1611,12 @@ class MiniPlayer:
 
         return duration
 
+    def _log_notes(self):
+        """What went wrong with the sound: it's heard, but nobody could tell why afterwards."""
+
+        while sdequalizer.NOTES:
+            self._write_log("Player: " + sdequalizer.NOTES.popleft())
+
     def _log_times(self, backend, state, position, duration):
         """Once per song, when it's playing: what the player answers for the times, in the error log. To find out why
         the length doesn't arrive on some computers."""
@@ -1625,6 +1659,7 @@ class MiniPlayer:
 
         value = max(0, min(value, duration))
         self._seek_value = value
+        self.song_clock.set(value, duration, is_running=False)
         self.position_label.set_text(format_time(value))
 
         # While dragging, GTK sends many values: seek once the bar rests a moment
@@ -1652,6 +1687,23 @@ class MiniPlayer:
             backend.play()
 
         return False
+
+    def _is_seek_held(self, position):
+
+        if self._seek_value is None:
+            return False
+
+        if self._seek_id is not None:
+            return True
+
+        time_left = self._seek_hold_until - time.monotonic()
+
+        if time_left <= 0:
+            return False
+
+        # As soon as the player is where it has to be, the bar goes on with it
+        elapsed = SEEK_HOLD - time_left
+        return position is None or not -SEEK_NEAR <= position - self._seek_value <= elapsed + SEEK_NEAR
 
     def _cancel_seek(self):
 

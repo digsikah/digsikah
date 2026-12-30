@@ -10,7 +10,7 @@ from unittest import TestCase
 from unittest import skipUnless
 
 from pynicotine import sdwaveform
-from pynicotine.sdwaveform import PowerMeter
+from pynicotine.sdfade import PowerMeter
 from pynicotine.sdwaveform import WaveformReader
 
 
@@ -47,7 +47,7 @@ class LevelsTest(TestCase):
         data = array("f", [0.0] * rate + [0.5] * rate).tobytes()
 
         for num_bytes in (len(data), 8 * 4096, 8 * 777):
-            meter = PowerMeter(rate, 2)
+            meter = PowerMeter(rate, 2, 0.1)
 
             for start in range(0, len(data), num_bytes):
                 meter.add(data[start:start + num_bytes])

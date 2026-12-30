@@ -114,12 +114,12 @@ class EqualizerTest(TestCase):
         self.assertTrue(self.switch.is_equalized)
         self.assertEqual((equalized.opened, equalized.gains), (["a.flac"], [0, 0, 0, 0]))
         self.switch.set_next("b.flac")
-        equalized.set_next.assert_called_once_with("b.flac", 0)
+        equalized.set_next.assert_called_once_with("b.flac", 0, False)
         equalized.take_moved.return_value = "b.flac"
         self.assertEqual(self.switch.take_moved(), "b.flac")
 
-        self.switch.set_next("c.flac", 5)
-        equalized.set_next.assert_called_with("c.flac", 5)
+        self.switch.set_next("c.flac", 5, True)
+        equalized.set_next.assert_called_with("c.flac", 5, True)
         # The usual player again, with the song that sounds
         self.switch.set_seamless(False)
         self.assertFalse(self.switch.is_equalized)
@@ -165,7 +165,7 @@ class EqualizerTest(TestCase):
     def test_what_it_cannot_play_sounds_without_it(self):
 
         self.switch.set_equalizer(True, (6, 0, 0, 0))
-        self.play()
+        self.play(0)
         self.equalized_player.state = sdaudio.FAILED
 
         self.assertEqual(self.switch.get_state(), sdaudio.PLAYING)
@@ -175,10 +175,63 @@ class EqualizerTest(TestCase):
         self.switch.open("b.flac")
         self.assertTrue(self.switch.is_equalized)
 
-    def test_a_song_that_nobody_can_play(self):
+    def test_it_starts_again_in_the_middle_of_a_song(self):
 
         self.switch.set_equalizer(True, (6, 0, 0, 0))
         self.play()
+        self.equalized_player.state = sdaudio.FAILED
+
+        # At the same point, and it sounds the same
+        self.assertEqual(self.switch.get_state(), sdaudio.PLAYING)
+        self.assertTrue(self.switch.is_equalized)
+        self.assertEqual(self.equalized_player.opened, ["a.flac", "a.flac"])
+        self.assertEqual((self.equalized_player.position, self.equalized_player.volume), (30, 0.5))
+
+        # Later on, once more
+        self.equalized_player.position = 40
+        self.equalized_player.state = sdaudio.FAILED
+        self.assertEqual(self.switch.get_state(), sdaudio.PLAYING)
+        self.assertTrue(self.switch.is_equalized)
+
+        # But not if it stops there again
+        self.equalized_player.state = sdaudio.FAILED
+        self.switch.get_state()
+        self.assertFalse(self.switch.is_equalized)
+        self.assertEqual(self.player.position, 40)
+
+    def test_it_starts_again_paused(self):
+
+        self.switch.set_equalizer(True, (6, 0, 0, 0))
+        self.play()
+        self.switch.pause()
+
+        for _index in range(2):
+            self.equalized_player.state = sdaudio.FAILED
+            self.assertEqual(self.switch.get_state(), sdaudio.PAUSED)
+
+        self.assertFalse(self.switch.is_equalized)
+
+    def test_without_it_a_song_is_not_louder_than_the_others(self):
+
+        self.switch.set_equalizer(True, (6, 1, 0, 0))
+        self.play(0)
+        self.equalized_player.state = sdaudio.FAILED
+        self.switch.get_state()
+        self.assertFalse(self.switch.is_equalized)
+
+        # What sounds is the cube of it
+        self.assertAlmostEqual(self.player.volume ** 3, 0.5 ** 3 * sdequalizer.get_level(-6))
+        self.switch.set_volume(1)
+        self.assertAlmostEqual(self.player.volume ** 3, sdequalizer.get_level(-6))
+
+        # With the equalizer off, the whole volume
+        self.switch.set_equalizer(False, (6, 1, 0, 0))
+        self.assertEqual(self.player.volume, 1)
+
+    def test_a_song_that_nobody_can_play(self):
+
+        self.switch.set_equalizer(True, (6, 0, 0, 0))
+        self.play(0)
         self.player.is_slow = True
         self.equalized_player.state = self.player.state = sdaudio.FAILED
         self.switch.get_state()
@@ -211,6 +264,7 @@ class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
         self._is_read = False
 
     def _close_voice(self):
+        self._waiting.clear()
         self.pieces.clear()
 
     def _submit(self, piece):
@@ -222,11 +276,119 @@ class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
         self.seek_to = seconds
         self._seek()
 
-        while not self.pieces:
+        while not self.pieces and not self._is_read:
             self._read()
+            self._send()
 
         level = struct.unpack_from("<f", self.pieces[0])[0]
         return self._start_time, round(level * 32768 / 500)
+
+
+class QueueTest(TestCase):
+    """XAudio2 takes 64 pieces at once and gives an error with the next one. Before a fade a lot of sound is given, and
+    each format cuts it in its own way."""
+
+    # pylint: disable=protected-access
+
+    MAX_QUEUED = 64
+
+    def play(self, rate, piece_samples, seconds, next_song=None, next_path=None):
+        """Each piece has a number, so that it's seen if one is lost or moves. Returns how many the voice had at most,
+        and how much was given of the next song."""
+
+        queue, heard, most, num_played = [], bytearray(), 0, 0
+        num_pieces = round(seconds * rate / piece_samples)
+
+        class File:
+            sound_format = "same"
+
+            def __init__(self, _windows=None, file_path="a"):
+                self.file_path, self.is_read, self.place = file_path, False, 0
+                self._format = SimpleNamespace(rate=rate, channels=1, block=4)
+
+            def open(self):
+                pass
+
+            def close(self):
+                pass
+
+            def read_data(self):
+                self.place += 1
+                self.is_read = self.place >= num_pieces
+                return 0, struct.pack("<f", self.place / 65536) * piece_samples
+
+        source = File()
+
+        class Song(sdequalizer._Song):
+            sound_format = "same"
+
+            def read_data(self):
+                piece = source.read_data()
+                self._is_read = source.is_read
+                return piece
+
+            def close(self):
+                pass
+
+            def _submit(self, piece):
+                if len(queue) >= QueueTest.MAX_QUEUED:
+                    raise OSError("0x88960001")
+
+                self._buffers.append(piece)
+                queue.append(len(piece) // 4)
+                heard.extend(piece.raw)
+
+            def _get_voice_state(self):
+                return len(queue), num_played
+
+            def _apply(self):
+                pass
+
+        song = Song(SimpleNamespace(ctypes=ctypes, call=lambda *_args, **_kwargs: None), "a", (0, 0, 0, 0), 1)
+        song._format = source._format
+        song.is_wanted, song.next_song, song.next_path = True, next_song, next_path
+
+        with patch.object(sdequalizer, "SongFile", File):
+            for _ in range(round((seconds - 0.1) / song.WAIT)):
+                song._step()
+                self.assertFalse(song._is_starved)
+                self.assertEqual(song.state, "playing")
+                most = max(most, len(queue))
+                left = round(song.WAIT * rate)
+
+                while left and queue:
+                    num = min(left, queue[0])
+                    queue[0] -= num
+                    left -= num
+                    num_played += num
+
+                    if not queue[0]:
+                        queue.pop(0)
+
+                self.assertEqual(left, 0)
+
+        sound = b"".join(struct.pack("<f", num / 65536) * piece_samples for num in range(1, num_pieces + 1))
+        self.assertEqual(bytes(heard[:len(sound)]), sound)
+        return most, len(heard) - len(sound)
+
+    def test_before_a_fade(self):
+
+        # FLAC has pieces of 4096 samples, or of 1152 and even less, and the rate can be high
+        for rate, piece_samples in ((44100, 4096), (44100, 1152), (44100, 576), (96000, 4096), (192000, 4096)):
+            with self.subTest(rate=rate, piece_samples=piece_samples):
+                next_song = SimpleNamespace(state="loading", fade_seconds=5)
+                self.assertLess(self.play(rate, piece_samples, 16, next_song=next_song)[0], self.MAX_QUEUED)
+
+    def test_small_pieces(self):
+
+        for rate, piece_samples in ((44100, 576), (192000, 1152)):
+            with self.subTest(rate=rate, piece_samples=piece_samples):
+                self.assertLess(self.play(rate, piece_samples, 4)[0], self.MAX_QUEUED)
+
+    def test_the_next_one_without_a_silence(self):
+        most, num_more = self.play(44100, 576, 4, next_path="b")
+        self.assertLess(most, self.MAX_QUEUED)
+        self.assertGreater(num_more, 0)
 
 
 class SilenceTest(TestCase):
@@ -428,7 +590,8 @@ class SeamlessTest(TestCase):
             def _apply(self):
                 pass
 
-        song = self.song = Song(SimpleNamespace(ctypes=ctypes, call=lambda *_args: None), "a", (0, 0, 0, 0), 1)
+        windows = SimpleNamespace(ctypes=ctypes, call=lambda *_args, **_kwargs: None)
+        song = self.song = Song(windows, "a", (0, 0, 0, 0), 1)
         patcher = patch.object(sdequalizer, "SongFile", FakeFile)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -496,10 +659,12 @@ class SeamlessTest(TestCase):
         song = self.song
         other = song.next_song = Mock(fade_seconds=1, state="loading")
         other.set = Mock(side_effect=lambda **values: other.configure_mock(**values))
+        song.source._number = 0x3f  # loud
 
         self.play(1.6)
         self.assertFalse(song.is_leaving)
-        self.assertEqual(self.voice, [1] * 25)
+        self.assertEqual(self.voice, [0x3f] * 25)
+        self.assertTrue(song.goes_on)
 
         # It wasn't ready until now: it's done in what is left
         other.state = "paused"
@@ -521,6 +686,84 @@ class SeamlessTest(TestCase):
         self.play(1.2)
         self.assertEqual((song._get_fade(), song.fade_seconds), (1, 0))
 
+    def test_the_silence_is_left_out(self):
+        """The one before it, and the one after it."""
+
+        song = self.song
+        song._leaves_silence_out = True
+        pieces = [[0] * 3, [0, 0, 0x3f], [0x3f] * 3, [0x3f] * 14, [0] * 20]
+        song.read_data = lambda: self._read_piece(song, pieces)
+        song.next_song = Mock(fade_seconds=1, state="paused", goes_on=False)
+        self.play(0.1)
+        self.assertEqual(self.voice, [0] + [0x3f] * 18 + [0] * 20)
+        self.assertFalse(song.goes_on)
+        self.assertAlmostEqual(song.position, 0.5)
+
+        self.play(0.7)
+        self.assertFalse(song.is_leaving)
+        self.play(0.2)
+        self.assertTrue(song.is_leaving)
+        self.play(1)
+        self.assertTrue(song._must_end)
+
+    @staticmethod
+    def _read_piece(song, pieces):
+
+        piece = pieces.pop(0)
+        song._is_read = not pieces
+        return 0, b"".join(bytes([number] * 4) for number in piece)
+
+
+class ApplyTest(TestCase):
+    """What is asked of the effect and of the volume."""
+
+    # pylint: disable=protected-access
+
+    def setUp(self):
+
+        self.calls = []
+        self.num_glitches = 0
+        windows = SimpleNamespace(ctypes=ctypes, call=self.call, Gains=ctypes.c_float * 12)
+        self.song = sdequalizer._Song(windows, "a", (6, 1, 0, 0), 1, fade=5)
+        self.song._format = SimpleNamespace(rate=10)
+        sdequalizer.NOTES.clear()
+
+    def call(self, _pointer, index, *args, **_kwargs):
+
+        self.calls.append(index)
+
+        if index == self.song.GET_PERFORMANCE:
+            place = self.song.GLITCHES_PLACE
+            args[0]._obj[place:place + 4] = self.num_glitches.to_bytes(4, "little")
+
+    def test_a_fade_leaves_the_effect_alone(self):
+
+        for self.song._num_played in range(60):
+            self.song._apply()
+
+        self.assertEqual(self.calls.count(self.song.SET_EFFECT), 1)
+        self.assertEqual(self.calls.count(self.song.SET_VOLUME), 51)
+
+        self.song.gains = (0, 0, 0, 0)
+        self.song._apply()
+        self.assertEqual(self.calls.count(self.song.SET_EFFECT), 2)
+        self.assertEqual(self.calls.count(self.song.TURN_EFFECT_OFF), 1)
+
+    def test_gaps_are_written_down_once(self):
+
+        self.song._is_sounding, self.song._start_time, self.song.position = True, 0, 12
+        self.song._look_for_gaps(3)
+        self.assertFalse(sdequalizer.NOTES)
+
+        self.num_glitches = 2
+        self.song._look_for_gaps(3)
+        self.song._look_for_gaps(3)
+        self.assertEqual(list(sdequalizer.NOTES), ["Windows left 2 gaps in the sound, at 12.0 s"])
+
+        self.song._look_for_gaps(0)
+        self.song._look_for_gaps(0)
+        self.assertEqual(len(sdequalizer.NOTES), 2)
+
 
 class FakeSong:
     """What the player asks of each one."""
@@ -530,7 +773,7 @@ class FakeSong:
     def __init__(self, _windows, file_path, _gains, _volume, fade=0):
 
         self.file_path, self.fade_seconds = file_path, fade
-        self.is_wanted = self.is_leaving = self.is_over = False
+        self.is_wanted = self.is_leaving = self.is_over = self.goes_on = False
         self.next_path = self.next_song = self.moved_to = self.seek_to = None
         self.state, self.position, self.duration = "paused", 0, 40
         self.made.append(self)
@@ -578,6 +821,16 @@ class FadeTest(TestCase):
         self.assertTrue(FakeSong.made[2].is_over)
         self.assertIsNone(self.first.next_song)
         self.assertFalse(self.first.is_over)
+
+    def test_an_album_that_does_not_stop(self):
+
+        self.first.goes_on = True
+        self.player.set_next("b", 5, is_same_album=False)
+        self.assertIs(self.first.next_song, self.second)
+
+        self.player.set_next("b", 5, is_same_album=True)
+        self.assertTrue(self.second.is_over)
+        self.assertEqual((self.first.next_song, self.first.next_path), (None, "b"))
 
     def test_the_other_one_is_the_one_that_counts(self):
 
@@ -642,6 +895,20 @@ class WindowsSongTest(TestCase):
                         self.assertEqual(heard, int(seconds))
 
                 windows.release(song._reader)
+
+    def test_the_engine_says_how_many_gaps_it_has_left(self):
+
+        # pylint: disable=protected-access
+        windows = sdequalizer.Windows()
+        windows.ole32.CoInitializeEx(None, 0)
+        engine = ctypes.c_void_p()
+        windows.check(windows.xaudio2.XAudio2Create(ctypes.byref(engine), 0, 1))
+        self.addCleanup(windows.release, engine)
+
+        song = sdequalizer._Song(windows, "a", (0, 0, 0, 0), 1)
+        song._engine = engine
+        song._look_for_gaps(0)
+        self.assertEqual(song._num_glitches, 0)
 
     def test_it_goes_to_the_very_sample(self):
         """What is heard after going to a point is the same as when the song gets there by itself."""

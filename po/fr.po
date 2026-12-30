@@ -24137,7 +24137,7 @@ msgstr "Sans blanc"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Crossfade"
-msgstr "Fondu enchaîné"
+msgstr "Fondu entre les morceaux"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "gapless, crossfade, silence, album, mix, DJ"
@@ -24422,7 +24422,7 @@ msgstr "Dans sa fenêtre, avec une lune qui arrête la musique quand vous allez 
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › Player."
-msgstr "Choisissez une courte pause, sans blanc ou un fondu enchaîné dans Paramètres › Lecteur."
+msgstr "Choisissez une courte pause, sans blanc ou un fondu entre les morceaux dans Paramètres › Lecteur."
 
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move"

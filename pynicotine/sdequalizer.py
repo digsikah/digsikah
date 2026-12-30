@@ -16,6 +16,10 @@ from collections import deque
 
 from pynicotine.logfacility import log
 from pynicotine.sdcom import ComCaller
+from pynicotine.sdfade import get_silence
+from pynicotine.sdfade import goes_on
+from pynicotine.sdfade import plan_fade
+from pynicotine.sdfade import PowerMeter
 from pynicotine.utils import encode_path
 
 # Where each band is, in Hz: bass, mids, vocals, treble
@@ -29,6 +33,8 @@ PRESETS = {
     "voice": (-3, 1, 4, 1)
 }
 CUSTOM = "custom"
+
+NOTES = deque(maxlen=50)   # what went wrong while a song sounded, for the error log: whoever writes there takes them
 
 
 def clean_gains(gains):
@@ -694,12 +700,19 @@ class _Song(SongFile, threading.Thread):
 
     AHEAD = 1.5          # seconds decoded before they sound: enough for the window to be busy meanwhile
     WAIT = 0.03
+    END_AHEAD = 30       # when the next one has to come in over the end, which must be known before
+    MAX_PIECES = 20      # of those, at once: meanwhile it doesn't listen
+    MAX_QUEUED = 60      # pieces waiting in the voice: with more than 64, XAudio2 gives an error
+    SENT_TIME = 0.2      # seconds in each of them, at least, while there's enough decoded
+    MAX_SILENCE = 15     # seconds that are left out before the song that comes in
     FADE_WAIT = 0.01     # the volume goes in steps: this small, they aren't heard
     MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
 
     # Methods of the voices of XAudio2
     TURN_EFFECT_ON, TURN_EFFECT_OFF = 3, 4
     SET_EFFECT, SET_VOLUME, DESTROY, START, STOP, SUBMIT, GET_STATE = 6, 12, 18, 19, 20, 21, 25
+    GET_PERFORMANCE = 11   # and of the engine
+    GLITCHES_PLACE = 32    # in what that one gives, in bytes
 
     def __init__(self, windows, file_path, gains, volume, fade=0):
         """fade: seconds that it takes to be heard whole, over the end of another one."""
@@ -720,19 +733,28 @@ class _Song(SongFile, threading.Thread):
         self._first_sample = 0     # the same, of this song
         self.next_song = None      # the one that comes in while this one ends, instead: ready, and still silent
         self.is_leaving = False    # it has come in
+        self.goes_on = False       # the sound doesn't end with it, it's cut
         self.fade_seconds = fade
+        self._leaves_silence_out = bool(fade)
+        self._meter = None         # of how loud it is
+        self._meter_start = 0      # in samples of this voice
+        self._fade = None          # when the other one comes in
         self._fade_start = 0       # in samples of this voice
         self._num_played = 0
         self._must_end = False
         self._wake = threading.Event()
         self._engine = self._effect = None
         self._master = self._submix = self._voice = None
+        self._waiting = deque()    # decoded, but the voice doesn't have it yet
         self._buffers = deque()    # they must stay in memory until they have sounded
         self._start_time = None    # of the first sample that this voice was given
         self._asked_time = None    # where it was asked to go
         self._num_given = 0        # samples, since then
+        self._num_left_out = 0     # of the silence before it
         self._is_sounding = False
-        self._applied = None
+        self._applied_gains = self._applied_level = None
+        self._is_starved = False   # it had nothing to sound with, and the song wasn't over
+        self._num_glitches = 0
 
     def set(self, **values):
 
@@ -763,23 +785,44 @@ class _Song(SongFile, threading.Thread):
         return math.sin(done * math.pi / 2)
 
     def _give_way(self):
-        """When what is left is what the other one takes to come in, it does. Later if it isn't ready: then it's done
-        in what is left. It's known for sure where the song ends, because it has been read already."""
+        """The other one comes in when what is heard of this one ends. Later if it isn't ready: then it's done in what
+        is left. It's known where that is, because the song has been read already."""
 
         next_song = self.next_song
 
         if (next_song is None or self.is_leaving or not self._is_read or not self.is_wanted
-                or self.seek_to is not None or next_song.state != "paused"):
+                or self.seek_to is not None or next_song.state != "paused" or self._fade is None):
             return
 
+        start, leaving, entering = self._fade
         seconds_left = self._get_time_ahead(self._num_played)
 
-        if not 0 < seconds_left <= next_song.fade_seconds:
+        if self._num_played < start or seconds_left <= 0:
             return
 
-        self._fade_start, self.fade_seconds = self._num_played, seconds_left
-        next_song.set(fade_seconds=seconds_left, is_wanted=True)
+        self._fade_start, self.fade_seconds = self._num_played, min(leaving, seconds_left)
+        next_song.set(fade_seconds=min(entering, seconds_left), is_wanted=True)
         self.is_leaving = True
+
+    def _plan_fade(self, seconds):
+
+        powers, fade, start = [], None, 0
+
+        if self._meter is not None:
+            piece_time = self._meter.piece_samples / self._format.rate
+            num_pieces = round(self.END_AHEAD / piece_time)
+            powers = self._meter.powers[-num_pieces:]
+            start = self._meter_start + (len(self._meter.powers) - len(powers)) * self._meter.piece_samples
+            fade = plan_fade(powers, seconds, piece_time)
+            self.goes_on = goes_on(powers, piece_time)
+
+        if fade is not None:
+            self._fade = (start + fade.start * self._format.rate, fade.leaving, fade.entering)
+        elif powers:
+            # Only silence is left
+            self._fade = 0, seconds, 0
+        else:
+            self._fade = self._num_given - seconds * self._format.rate, seconds, seconds
 
     def run(self):
 
@@ -800,6 +843,7 @@ class _Song(SongFile, threading.Thread):
 
         except Exception as error:  # pylint: disable=broad-except
             log.add_debug("Player: the equalizer can't play %s: %s", (self.file_path, error))
+            self._add_note(f"the equalizer stopped ({type(error).__name__}: {error})")
             self.state = "failed"
 
         finally:
@@ -809,6 +853,9 @@ class _Song(SongFile, threading.Thread):
                 windows.mfplat.MFShutdown()
 
             windows.ole32.CoUninitialize()
+
+    def _add_note(self, text):
+        NOTES.append(f"{text}, at {self.position:.1f} s")
 
     # Opening #
 
@@ -843,7 +890,8 @@ class _Song(SongFile, threading.Thread):
                      ctypes.c_float(1), None, ctypes.byref(sends), None)
         self._voice = voice
         self._is_sounding = self._is_read = False
-        self._start_time = None
+        self._start_time = self._meter = self._fade = None
+        self._num_given = 0
         self._first_sample = 0
 
     def _close_voice(self):
@@ -852,6 +900,7 @@ class _Song(SongFile, threading.Thread):
             self.windows.call(self._voice, self.DESTROY, result=self.windows.ctypes.c_long)
 
         self._voice = None
+        self._waiting.clear()
         self._buffers.clear()
 
     def _close(self):
@@ -882,6 +931,7 @@ class _Song(SongFile, threading.Thread):
 
         num_queued, num_played = self._get_voice_state()
         self._num_played = num_played
+        self._look_for_gaps(num_queued)
 
         while len(self._buffers) > num_queued:
             self._buffers.popleft()
@@ -889,20 +939,24 @@ class _Song(SongFile, threading.Thread):
         if self._next_start is not None and num_played >= self._next_start:
             self._move_to_next()
 
-        # Before another one comes in over its end, it must be known where that is
-        next_song = self.next_song
-        ahead = self.AHEAD + (next_song.fade_seconds if next_song is not None else 0)
-
-        while not self._is_read and not self._must_end and self._get_time_ahead(num_played) < ahead:
+        while not self._is_read and not self._must_end and self._get_time_ahead(num_played) < self.AHEAD:
             self._read()
 
+        self._read_end()
         self._give_way()
         self._apply()
+
+        if self.is_leaving and self._num_played >= self._fade_start + self.fade_seconds * self._format.rate:
+            # What is left of it isn't heard
+            self._must_end = True
+
         self._prepare_next()
 
         while (self._is_read and self._next_file is not None and not self._next_file.is_read and not self._must_end
                and self._get_time_ahead(num_played) < self.AHEAD):
             self._read_next()
+
+        self._send()
 
         if self.is_wanted != self._is_sounding:
             self._is_sounding = self.is_wanted
@@ -917,25 +971,67 @@ class _Song(SongFile, threading.Thread):
         else:
             self.state = "playing" if self.is_wanted else "paused"
 
-    def _apply(self):
+    def _look_for_gaps(self, num_queued):
+        """Whether something that isn't in the song was heard. Only to write it down."""
 
-        values = self.gains, self.volume * self._get_fade()
+        is_starved = (self._is_sounding and self._start_time is not None and not self._is_read and not num_queued)
 
-        if values == self._applied:
+        if is_starved and not self._is_starved:
+            self._add_note("the sound ran out, the computer was late")
+
+        self._is_starved = is_starved
+
+        # A lot of room: other versions of XAudio2 could say more things
+        data = self.windows.ctypes.create_string_buffer(256)
+        self.windows.call(self._engine, self.GET_PERFORMANCE, self.windows.ctypes.byref(data),
+                          result=self.windows.ctypes.c_long)
+        num_glitches = int.from_bytes(data.raw[self.GLITCHES_PLACE:self.GLITCHES_PLACE + 4], "little")
+
+        if num_glitches > self._num_glitches and self._is_sounding:
+            self._add_note(f"Windows left {num_glitches - self._num_glitches} gaps in the sound")
+
+        self._num_glitches = num_glitches
+
+    def _read_end(self):
+        """Before another one comes in over the end of this one, it must be known where that is."""
+
+        next_song = self.next_song
+
+        if self.is_leaving:
             return
 
-        windows, ctypes = self.windows, self.windows.ctypes
+        if next_song is None:
+            self._fade = None
+            return
 
-        # With everything at 0 it doesn't touch the sound
-        windows.call(self._submix, self.TURN_EFFECT_ON if any(self.gains) else self.TURN_EFFECT_OFF,
-                     ctypes.c_uint32(0), ctypes.c_uint32(0))
-        parameters = windows.Gains(*(value for frequency, gain in zip(BANDS, self.gains)
-                                     for value in (frequency, get_level(gain), BANDWIDTH)))
-        windows.call(self._submix, self.SET_EFFECT, ctypes.c_uint32(0), ctypes.byref(parameters),
-                     ctypes.c_uint32(ctypes.sizeof(parameters)), ctypes.c_uint32(0))
-        windows.call(self._submix, self.SET_VOLUME, ctypes.c_float(values[1] * get_headroom(self.gains)),
-                     ctypes.c_uint32(0))
-        self._applied = values
+        for _index in range(self.MAX_PIECES):
+            if self._is_read or self._must_end or self._get_time_ahead(self._num_played) >= self.END_AHEAD:
+                break
+
+            self._read()
+
+        if self._is_read and self._fade is None:
+            self._plan_fade(next_song.fade_seconds)
+
+    def _apply(self):
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        gains, level = self.gains, self.volume * self._get_fade() * get_headroom(self.gains)
+
+        # In a fade the volume changes all the time: the effect isn't touched if its bands are the same
+        if gains != self._applied_gains:
+            # With everything at 0 it doesn't touch the sound
+            windows.call(self._submix, self.TURN_EFFECT_ON if any(gains) else self.TURN_EFFECT_OFF,
+                         ctypes.c_uint32(0), ctypes.c_uint32(0))
+            parameters = windows.Gains(*(value for frequency, gain in zip(BANDS, gains)
+                                         for value in (frequency, get_level(gain), BANDWIDTH)))
+            windows.call(self._submix, self.SET_EFFECT, ctypes.c_uint32(0), ctypes.byref(parameters),
+                         ctypes.c_uint32(ctypes.sizeof(parameters)), ctypes.c_uint32(0))
+            self._applied_gains = gains
+
+        if level != self._applied_level:
+            windows.call(self._submix, self.SET_VOLUME, ctypes.c_float(level), ctypes.c_uint32(0))
+            self._applied_level = level
 
     def _get_voice_state(self):
 
@@ -959,6 +1055,7 @@ class _Song(SongFile, threading.Thread):
         self._open_voice()
         self._num_played = self._fade_start = 0
         self.fade_seconds = 0
+        self._leaves_silence_out = False
         self._asked_time = seconds
 
     # The next one, without a silence #
@@ -1012,7 +1109,7 @@ class _Song(SongFile, threading.Thread):
 
         if data:
             self._num_given += len(data) // self._format.block
-            self._submit(self.windows.ctypes.create_string_buffer(data, len(data)))
+            self._waiting.append(data)
 
     def _move_to_next(self):
 
@@ -1021,6 +1118,8 @@ class _Song(SongFile, threading.Thread):
         self.take(next_file)
         self._first_sample, self._next_start = self._next_start, None
         self._start_time, self._asked_time = 0, None
+        self._meter = self._fade = None
+        self.goes_on = False
         self._refused_path = None
         # In this order, so that nobody leaves it this same song as the next one
         self.moved_to = self.file_path
@@ -1029,17 +1128,48 @@ class _Song(SongFile, threading.Thread):
     def _read(self):
         """Decodes one more piece of the file and leaves it in the queue of the voice."""
 
-        seconds, data = self.read_data()
+        _seconds, data = self.read_data()
 
         if not data:
             return
 
+        if self._leaves_silence_out:
+            num_silent = get_silence(data, self._format.rate, self._format.channels)
+            data = data[num_silent * self._format.block:]
+            self._num_left_out += num_silent
+            self._leaves_silence_out = not data and self._num_left_out < self.MAX_SILENCE * self._format.rate
+
+            if not data:
+                return
+
         if self._start_time is None:
-            self._start_time = seconds if self._asked_time is None else self._asked_time
+            self._start_time = (self._num_left_out / self._format.rate if self._asked_time is None
+                                else self._asked_time)
             self._num_given = 0
 
+        if self._meter is None:
+            self._meter = PowerMeter(self._format.rate, self._format.channels)
+            self._meter_start = self._num_given
+
+        self._meter.add(data)
+
         self._num_given += len(data) // self._format.block
-        self._submit(self.windows.ctypes.create_string_buffer(data, len(data)))
+        self._waiting.append(data)
+
+    def _send(self):
+        """What is decoded goes to the voice, which only takes so many pieces: a format can cut a second of sound in
+        fifty, so they're joined. What doesn't fit waits for the next time."""
+
+        size = round(self.SENT_TIME * self._format.rate) * self._format.block
+
+        while self._waiting and len(self._buffers) < self.MAX_QUEUED:
+            pieces, num_bytes = [], 0
+
+            while self._waiting and num_bytes < size:
+                pieces.append(self._waiting.popleft())
+                num_bytes += len(pieces[-1])
+
+            self._submit(self.windows.ctypes.create_string_buffer(b"".join(pieces), num_bytes))
 
     def _submit(self, piece):
 
@@ -1077,12 +1207,15 @@ class EqualizedPlayer:
         self._song.start()
         return True
 
-    def set_next(self, file_path, fade=0):
+    def set_next(self, file_path, fade=0, is_same_album=False):
         """The song to go on with when this one ends, without a silence, or None. fade: seconds in which it comes in
-        while this one leaves."""
+        while this one leaves. is_same_album: if the sound goes on from one to the other, nothing comes in or leaves."""
 
         self._follow()
         song = self._song
+
+        if song is not None and song.goes_on and is_same_album:
+            fade = 0
 
         if song is None or self._moved_to is not None or song.moved_to is not None:
             return

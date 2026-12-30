@@ -23623,7 +23623,7 @@ msgstr "Sin cortes"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Crossfade"
-msgstr "Fundido encadenado"
+msgstr "Fundido entre canciones"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "gapless, crossfade, silence, album, mix, DJ"
@@ -23908,7 +23908,7 @@ msgstr "En su ventana, con una luna que para la música cuando te vas a dormir."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › Player."
-msgstr "Elige una pausa corta, sin cortes o un fundido encadenado en Configuración › Reproductor."
+msgstr "Elige una pausa corta, sin cortes o un fundido entre canciones en Configuración › Reproductor."
 
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move"

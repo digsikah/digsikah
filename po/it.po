@@ -24107,7 +24107,7 @@ msgstr "Senza pause"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Crossfade"
-msgstr "Dissolvenza incrociata"
+msgstr "Dissolvenza tra i brani"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "gapless, crossfade, silence, album, mix, DJ"
@@ -24392,7 +24392,7 @@ msgstr "Nella sua finestra, con una luna che ferma la musica quando vai a dormir
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › Player."
-msgstr "Scegli una breve pausa, senza pause o una dissolvenza incrociata in Impostazioni › Lettore."
+msgstr "Scegli una breve pausa, senza pause o una dissolvenza tra i brani in Impostazioni › Lettore."
 
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move"

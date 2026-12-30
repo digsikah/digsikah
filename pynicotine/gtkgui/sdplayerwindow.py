@@ -59,6 +59,7 @@ from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
 from pynicotine.gtkgui.widgets.sdcoverflight import Panel
 from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
+from pynicotine.gtkgui.widgets.sdglide import GlidingThumb
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
@@ -662,6 +663,7 @@ class PlayerWindow(Window):
         self._follow(player.position_scale, self.position_scale, "sensitive")
 
         self.waveform = WaveformScale(self.position_scale)
+        self.position_thumb = GlidingThumb(self.position_scale, player.song_clock, self.waveform.shape.set_line)
         position_label = Gtk.Label(xalign=0)
         duration_label = Gtk.Label(xalign=1)
 
@@ -1482,7 +1484,7 @@ class PlayerWindow(Window):
         self._stop_flight()
         self._hide_note()
         self.waveforms.stop()
-        self.waveform.destroy()
+        self.position_thumb.destroy()
 
         if self.update in self.player.file_callbacks:
             self.player.file_callbacks.remove(self.update)

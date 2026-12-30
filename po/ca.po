@@ -23303,7 +23303,7 @@ msgstr "Sense talls"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Crossfade"
-msgstr "Fosa encadenada"
+msgstr "Fosa entre cançons"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "gapless, crossfade, silence, album, mix, DJ"
@@ -23588,7 +23588,7 @@ msgstr "A la seva finestra, amb una lluna que atura la música quan te'n vas a d
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › Player."
-msgstr "Tria una pausa curta, sense talls o una fosa encadenada a Configuració › Reproductor."
+msgstr "Tria una pausa curta, sense talls o una fosa entre cançons a Configuració › Reproductor."
 
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move"
