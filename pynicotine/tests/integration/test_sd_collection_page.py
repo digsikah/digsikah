@@ -228,7 +228,8 @@ class CollectionPageTest(TestCase):
                      "Put together the songs you want to hear one after the other, wherever they "
                      "are. No\xa0file is\xa0moved.",
                      "New list"],
-            "counts": ["Lists", "1", False, False, True], "dragged": True, "removed": [1, True], "added": True,
+            "counts": ["Lists", "1", False, False, False],
+            "box": ["ListCell", 64, True, True], "dragged": True, "removed": [1, True], "added": True,
             "deleted": ["collection", "songs", 0]})
 
         self.assertEqual(results["played"], {

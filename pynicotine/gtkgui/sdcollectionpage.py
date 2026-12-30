@@ -178,6 +178,11 @@ ARTIST_SIZES = {"large": 148, "small": 108}
 SMALL_WIDTH = 288                           # about: the small rows of artists
 SMALL_ARTIST_HEIGHT = 48
 LARGE_SONGS = "large-songs"
+LIST_COVER_SIZE = 48                        # your lists: low, and with their name beside, unlike the piles under them
+LIST_GAP = 8
+LIST_TEXT_MARGIN = 12                       # at both sides of their texts
+MAX_LIST_TEXT_WIDTH = 160
+LIST_HEART_WIDTH = 14 + 4                   # before the name of your favorites
 TRACKS = "tracks"                           # songs under the header of their album
 SONG_HEIGHT = 52
 TRACK_HEIGHT = 32
@@ -195,6 +200,7 @@ LARGE_COVER_SIZE = 112                      # of them: a title of two lines, who
 LARGE_SONG_HEIGHT = 16 + LARGE_COVER_SIZE + 16
 SONG_DURATION_WIDTH = 36                    # of one of more than ten minutes: the hearts are one under the other
 LIST_MARGIN = 4                             # over the first song, and under the last one
+AVERAGE_SONG_TIME = 240                     # seconds
 MAX_TIMED_SONGS = 3000                      # how long they are is read from the disk
 GAP = 16
 MARGIN = 16
@@ -527,6 +533,43 @@ class CollectionCell(Gtk.Button):
 
     def _on_menu(self, pos_x, pos_y):
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
+
+
+class ListCell(CollectionCell):
+    """One of your lists: its cover and, at its side, its name, in a box as wide as those of the others."""
+
+    __gtype_name__ = "DigsikahListCell"
+
+    def __init__(self, page):
+
+        super().__init__(LIST_COVER_SIZE, page)
+        add_css_class(self, "sd-list-cell")
+        self.cell.set_orientation(Gtk.Orientation.HORIZONTAL)
+        self.cover_box.set_margin_bottom(0)
+        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True,
+                             margin_start=LIST_TEXT_MARGIN, margin_end=LIST_TEXT_MARGIN)
+        add_css_class(self.texts, "sd-list-texts")
+
+        for widget in self.text_widgets:
+            self.cell.remove(widget)
+            self.texts.append(widget)
+
+        self.cell.append(self.texts)
+
+    def set_size(self, size):
+        """Always the same one."""
+
+    def paint_texts(self, snapshot):
+
+        # Its box doesn't go away while the covers under it change their size
+        start = self.cover_box.get_width()
+        snapshot.append_color(
+            self.texts.get_color(),
+            Graphene.Rect().init(start, 0, self.cell.get_width() - start, self.cell.get_height()))
+        self.cell.snapshot_child(self.texts, snapshot)
+
+    def _fit_second_line(self, text):
+        """It has no year that has to be whole."""
 
 
 def get_list_id(item):
@@ -923,6 +966,9 @@ class CollectionRow(Gtk.Box):
             self._set_beside(num_columns, cover_size)
             return
 
+        # The boxes of your lists are closer to each other than the covers
+        self.grid.set_column_spacing(LIST_GAP if kind == LISTS else GAP)
+
         for column in range(len(self.cells), num_columns):
             cell = self.page.create_cell(kind, cover_size)
             self.cells.append(cell)
@@ -964,6 +1010,15 @@ class CollectionRow(Gtk.Box):
         cover_size = self.page.cover_size
         self.cells[0].set_size_request(cover_size, -1)
         self.cells[0].set_margin_end(max(0, self.page.get_beside_start() - MARGIN - cover_size))
+
+    def _fit_lists(self):
+        """As wide as the longest text; in more than one row, they get to the edge of the box."""
+
+        width = self.page.get_list_width() if self.shape[0] == LISTS else -1
+        self.grid.set_halign(Gtk.Align.FILL if width == -1 else Gtk.Align.START)
+
+        for cell in self.cells if self.shape[0] == LISTS else ():
+            cell.set_size_request(width, -1)
 
     def _drop_cells(self, num_left):
 
@@ -1128,6 +1183,8 @@ class CollectionRow(Gtk.Box):
 
         if is_beside:
             self._fit_beside()
+        else:
+            self._fit_lists()
 
         self.grid.set_margin_top(self.page.get_row_margin(self.index))
 
@@ -1195,6 +1252,10 @@ class CollectionPage:
         self.families = []         # the order of the sections by genres, when each one is of a few alike
         self.num_columns = 6
         self.num_small_columns = 4
+        self.num_list_columns = 1
+        self.list_width = LIST_COVER_SIZE + 2 * LIST_TEXT_MARGIN + MAX_LIST_TEXT_WIDTH
+        self.num_shown_lists = 0
+        self._list_labels = None     # to know how wide the texts of the lists are
         self.num_song_columns = 1
         self.num_beside_columns = 0     # of songs next to the only artist found, if they fit
         self.track_paths = frozenset()  # of the songs that are under the header of their album
@@ -1605,7 +1666,7 @@ class CollectionPage:
         size = sizes["small" if self.kind == ALL else self.covers_name]
         num_columns = max(2, round((width + GAP) / (size + GAP)))
         self.num_small_columns = max(1, int((width + GAP) / (SMALL_WIDTH + GAP)))
-        old_song_columns = self.num_song_columns, self.num_beside_columns
+        old_columns = self.num_song_columns, self.num_beside_columns, self.num_list_columns
         self.cell_width = (width - GAP * (num_columns - 1)) / num_columns
         fitted = (num_columns, int(self.cell_width))
         is_changed = fitted != (self.num_columns, self.cover_size)
@@ -1615,7 +1676,41 @@ class CollectionPage:
         self.num_song_columns = max(1, min(MAX_SONG_COLUMNS, int(list_width // MIN_SONG_WIDTH)))
         self.num_beside_columns = min(
             MAX_SONG_COLUMNS, int((list_width - self.get_beside_start()) // MIN_BESIDE_WIDTH))
-        return is_changed or old_song_columns != (self.num_song_columns, self.num_beside_columns)
+        self._fit_list_columns()
+        return is_changed or old_columns != (self.num_song_columns, self.num_beside_columns, self.num_list_columns)
+
+    def _fit_list_columns(self):
+        width = (self.cell_width + GAP) * self.num_columns - GAP
+        self.num_list_columns = max(1, int((width + LIST_GAP) / (self.list_width + LIST_GAP)))
+
+    def _fit_lists(self, lists):
+        """All of them as wide as the longest of their names, or of what is said under them."""
+
+        if self._list_labels is None:
+            self._list_labels = [new_label(css_classes=("sd-body",), ellipsize=False),
+                                 new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)]
+
+        def get_width(label, text):
+            label.set_label(text)
+            return label.measure(Gtk.Orientation.HORIZONTAL, -1)[1] / get_ui_scale()
+
+        name_label, text_label = self._list_labels
+        text_width = 0
+
+        for item in lists:
+            heart_width = LIST_HEART_WIDTH if item.name == FAVORITES else 0
+            text_width = max(text_width, get_width(name_label, item.title) + heart_width,
+                             get_width(text_label, self.get_item_text(item, has_room=True)))
+
+        # In steps of 8: a list with one minute more doesn't move the others
+        text_width = min(MAX_LIST_TEXT_WIDTH, math.ceil((text_width + 1) / 8) * 8)
+        self.list_width = LIST_COVER_SIZE + 2 * LIST_TEXT_MARGIN + text_width
+        self.num_shown_lists = len(lists)
+        self._fit_list_columns()
+
+    def get_list_width(self):
+        """-1 if they share all the width there is."""
+        return -1 if self.num_shown_lists > self.num_list_columns else self.list_width
 
     def get_beside_start(self):
         """Where the songs next to the only artist start: under the left of a cover."""
@@ -1898,9 +1993,10 @@ class CollectionPage:
         """{path: seconds}, of the ones that have been read."""
         return self._durations
 
-    def get_item_text(self, item, beside_artist=None):
+    def get_item_text(self, item, beside_artist=None, has_room=False):
         """What is said under its title: whose it is or, of a pile, how much music there is. beside_artist: the sort
-        name of the artist that is next to it, whose songs only say their album."""
+        name of the artist that is next to it, whose songs only say their album. has_room: with about how long a pile
+        is, until it's known, to measure the text."""
 
         if not isinstance(item, PileItem):
             if beside_artist and item.album_title and item.sort_name == beside_artist:
@@ -1912,6 +2008,9 @@ class CollectionPage:
             return f"{artist} · {item.album_title}" if has_album else artist
 
         duration = self.get_duration(item.songs)
+
+        if duration is None and has_room:
+            duration = len(item.songs) * AVERAGE_SONG_TIME
 
         if duration and duration >= 10 * 60 * 60:
             # Without the minutes, that don't fit under a small cover. The page of the pile says them
@@ -1972,6 +2071,19 @@ class CollectionPage:
                 # Their names didn't say their order, and now it's known
                 self.keep_place()
                 self._shown = None
+                self.fill()
+
+                if self._left_place is not None and self._shown is not None:
+                    self._put_in_place(*self._left_place)
+
+                return
+
+        if self.num_shown_lists and self.kind in {ALL, SONGS} and self._shown is not None:
+            old_shape = self.num_list_columns, self.get_list_width()
+            self._fit_lists([item for index, row in enumerate(self.rows) if self.is_list_row(index) for item in row])
+
+            if old_shape != (self.num_list_columns, self.get_list_width()):
+                self.keep_place()
                 self.fill()
 
                 if self._left_place is not None and self._shown is not None:
@@ -2260,7 +2372,7 @@ class CollectionPage:
 
         self.is_song_list = self.kind == SONGS and (bool(self.query) or not self.get_piles())
         only_item = self._get_only_found(found) if self.query and found.get(self.kind) else None
-        self.has_covers = self.kind not in {ALL, LISTENED} and (not self.is_song_list or bool(found[LISTS]))
+        self.has_covers = self.kind not in {ALL, LISTENED} and not self.is_song_list
         self.size_box.set_visible(self.has_covers and only_item is None)
         # That of the songs is in their title. When found, they go by albums, those of an artist in the order of their
         # career: there's nothing to choose
@@ -2285,12 +2397,16 @@ class CollectionPage:
                 "%(num)s picture added automatically", "%(num)s pictures added automatically", len(unseen)) % {
                     "num": humanize(len(unseen))})
 
+        if self.kind in {ALL, SONGS}:
+            self._fit_lists(found[LISTS])
+
         shown = (id(self.items[ALBUMS]), self.kind, self.grouping, self.query, self.num_columns, self.cover_size,
                  self.num_small_columns, self.num_song_columns, self.num_beside_columns,
                  len(unseen) if self.is_reviewing else None, is_various,
                  date.today() if self.grouping in {RECENT, PLAYED} else None,
                  self.played_songs.state if self.grouping == PLAYED else None,
-                 tuple((item.title, item.key) for item in self.items[LISTS]) if self.kind in {ALL, SONGS} else None)
+                 (self.num_list_columns, self.get_list_width(),
+                  *((item.title, item.key) for item in self.items[LISTS])) if self.kind in {ALL, SONGS} else None)
 
         if has_music and (found[self.kind] or self.kind == SONGS and found[LISTS]):
             if shown != self._shown:
@@ -2610,7 +2726,8 @@ class CollectionPage:
             if kind == ARTISTS and self._add_beside(found):
                 break
 
-            num_columns = self.num_song_columns if kind == SONGS else self.num_columns
+            num_columns = (self.num_song_columns if kind == SONGS else self.num_list_columns if kind == LISTS
+                           else self.num_columns)
             num_rows = MAX_FOUND_ROWS[kind]
 
             if kind == SONGS:
@@ -2668,8 +2785,8 @@ class CollectionPage:
             _("Lists"), humanize(len(lists)) if lists else _(
                 "Put together the songs you want to hear one after the other, wherever they are. No file is moved."),
             tools="" if is_found else LISTS)])
-        self.rows += split(lists, self.num_columns)
-        self.row_kinds += [None] + [ALBUMS] * (len(self.rows) - 1)
+        self.rows += split(lists, self.num_list_columns)
+        self.row_kinds += [None] + [LISTS] * (len(self.rows) - 1)
 
         if songs:
             self.rows.append([Divider(_("Songs") if is_found else _("Other songs"), humanize(len(songs)),
@@ -2902,6 +3019,9 @@ class CollectionPage:
         return (self.found_columns is not None and len(self.rows) <= MAX_LARGE_SONGS
                 and not isinstance(self.rows[0][0], Divider) and sum(map(len, self.rows)) <= MAX_LARGE_SONGS)
 
+    def is_list_row(self, index):
+        return self.row_kinds is not None and index < len(self.row_kinds) and self.row_kinds[index] == LISTS
+
     def is_beside_row(self, index):
         """The only artist found, with their songs."""
         return self.row_kinds is not None and index < len(self.row_kinds) and self.row_kinds[index] == BESIDE
@@ -2937,6 +3057,9 @@ class CollectionPage:
         if self.is_song_row(index):
             return SONGS, self.found_columns or self.num_song_columns, 0
 
+        if self.is_list_row(index):
+            return LISTS, self.num_list_columns, LIST_COVER_SIZE
+
         if self.row_kinds is not None and self.row_kinds[index] == ARTISTS:
             return "found-artists", self.num_columns, self.cover_size
 
@@ -2949,6 +3072,9 @@ class CollectionPage:
 
         if kind == LARGE_SONGS:
             return LargeSongCell(self)
+
+        if kind == LISTS:
+            return ListCell(self)
 
         if kind in {SONGS, TRACKS}:
             return SongCell(self, is_track=kind == TRACKS)
@@ -2977,7 +3103,7 @@ class CollectionPage:
     def get_row_margin(self, index):
 
         if index and self.row_kinds is not None and index < len(self.row_kinds) and (
-                self.row_kinds[index] in {ALBUMS, ARTISTS}):
+                self.row_kinds[index] in {ALBUMS, ARTISTS, LISTS}):
             title = self.rows[index - 1][0]
             return FOUND_ALBUM_MARGIN if isinstance(title, Divider) and not title.tools else 0
 
@@ -3062,6 +3188,10 @@ class CollectionPage:
         if self.is_song_row(index):
             height = TRACK_HEIGHT if self.is_track_row(index) else SONG_HEIGHT
             return height + (LIST_MARGIN if index == len(self.rows) - 1 else 0)
+
+        if self.is_list_row(index):
+            # As much room under the last ones as between them and the title
+            return LIST_COVER_SIZE + (LIST_GAP if self.is_list_row(index + 1) else MARGIN)
 
         return self.cover_size + TEXTS_HEIGHT + GAP
 

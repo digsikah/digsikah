@@ -1487,6 +1487,10 @@ def main():
         yield 300
         in_lists["counts"] = [page.rows[0][0].title, page.rows[0][0].count, page.sort_box.get_visible(),
                               page.header.get_visible(), page.size_box.get_visible()]
+        # In low boxes, only as wide as their text while they fit in a row
+        list_row = next(row for row in page._get_rows() if row.index == 1)  # pylint: disable=protected-access
+        in_lists["box"] = [type(list_row.cells[0]).__name__, page.get_row_height(1), page.num_list_columns > 1,
+                           list_row.cells[0].get_width() == round(page.list_width * sdcollectionpage.get_ui_scale())]
         page.open_item(page.items["lists"][0])
         yield 500
         song_list = page.album_page.song_list
