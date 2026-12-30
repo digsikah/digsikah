@@ -1252,6 +1252,20 @@ def main():
         yield 300
         piles["after_search"] = [page.kind, page.kind_buttons["all"].get_visible()]
 
+        # A few songs and nothing else fill the box: large, and with as many columns as songs
+        page.search_entry.set_text("5")
+        yield 500
+        cell = page._get_rows().__next__().cells[0]  # pylint: disable=protected-access
+        played.clear()
+        cell.play_button.emit("clicked")
+        piles["few"] = [page.kind, page.get_row_shape(0), page.get_row_height(0), cell.duration_label.get_visible(),
+                        len(played), cell.has_css_class("sd-in-columns")]
+        num_columns, page.num_song_columns = page.num_song_columns, 3
+        piles["few_columns"] = [page._fit_found_columns(num) for num in range(1, 8)]  # pylint: disable=protected-access
+        page.num_song_columns = num_columns
+        page.search_entry.set_text("")
+        yield 300
+
         # A search of everything, from any tab: a few of each, also the songs that are inside of the albums
         def get_found():
             return [page.kind, page.header.get_visible(), page.sort_box.get_visible(), page.size_box.get_visible(),

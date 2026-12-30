@@ -4399,10 +4399,18 @@ button.sd-song-tile { min-height: 52px; padding: 0 16px; border: none; border-ra
     font-weight: normal; }
 button.sd-song-tile.sd-lined { box-shadow: inset 0 1px var(--sd-l1); }
 button.sd-song-tile.sd-song-track { min-height: 32px; }
+/* What is between two covers separates them enough: a line would end in the middle of the box */
+button.sd-song-tile.sd-song-large.sd-lined { box-shadow: none; }
+/* Next to others, what lights up ends in the middle of the box */
+button.sd-song-tile.sd-in-columns:hover, button.sd-song-tile.sd-in-columns.sd-current,
+button.sd-song-tile.sd-in-columns:focus-visible { border-radius: 4px; }
 button.sd-song-tile:focus-visible { outline-offset: -2px; }
 button.sd-song-tile.sd-current label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
+/* So large, the tint of a chosen row would be the only thing you see: the pill says it, over the grey of the pointer */
+button.sd-song-tile.sd-song-large.sd-current, button.sd-song-tile.sd-song-large.sd-current:hover,
+button.sd-song-tile.sd-song-large.sd-current:focus-visible { background-color: var(--sd-hover); }
 /* What a click on the row does, only when you're about to */
 .sd-row-hint { opacity: 0; transition: opacity 83ms linear; }
 button.sd-song-tile:hover .sd-row-hint, button.sd-song-tile:focus-visible .sd-row-hint { opacity: 1; }

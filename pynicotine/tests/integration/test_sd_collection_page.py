@@ -207,6 +207,7 @@ class CollectionPageTest(TestCase):
             "click": [[0, True], [1, True], False], "by_date": [7, True],
             "years": [False, True],
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
+            "few": ["all", ["large-songs", 1, 0], 144, True, 1, False], "few_columns": [1, 2, 3, 2, 3, 3, 3],
             "beside": {
                 "title": ["Songs", "9", "songs"], "albums": [False, True, True, True], "names_artist": [False] * 5,
                 "short_steps": [6, None, 2],
