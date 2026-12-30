@@ -417,7 +417,8 @@ def _compare_controls(rule, control, other, root):
         size, side = f"{abs(difference):.0f} px", "taller" if difference > 0 else "shorter"
         return f"{size} {side}: {names}" if abs(difference) > 0.5 else None
 
-    if not has_whole_pixels() or not text or not other_text or _get_letter(text)[0] != _get_letter(other_text)[0]:
+    if (not has_windows_letters(root) or not has_whole_pixels() or not text or not other_text
+            or _get_letter(text)[0] != _get_letter(other_text)[0]):
         return None
 
     offset = _get_text(text, root)[3] - _get_text(other_text, root)[3]
