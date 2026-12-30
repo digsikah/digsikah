@@ -357,7 +357,9 @@ class ArtistPage:
         place = get_places().get(fold_text(self.artist))
 
         if place is not None:
-            facts.append(("sd-fl-location-symbolic", PlaceTag(self.artist, place, self._update_facts).widget))
+            line_width = None if self.is_stacked else int((PICTURE_SIZE - 2 * MARGIN) * get_ui_scale())
+            facts.append(("sd-fl-location-symbolic", PlaceTag(
+                self.artist, place, self._update_facts, line_width).widget))
 
         file_paths = self._get_own_paths()
         counts = []

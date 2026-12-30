@@ -18,6 +18,7 @@ from pynicotine.logfacility import log
 from pynicotine.sdcovers import NoConnectionError
 from pynicotine.sdcovers import RELEASE_ID_PATTERN
 from pynicotine.sddb import try_to_save
+from pynicotine.sdplacenames import get_short_name
 from pynicotine.sdterritories import find_chosen
 from pynicotine.sdterritories import get_chosen
 from pynicotine.sdterritories import is_territory
@@ -321,7 +322,7 @@ def get_places():
             own_territory = None
 
         places[artist] = ArtistPlace(
-            country, names.get(language, ""), regions, own_territory,
+            country, get_short_name(names, language, country), regions, own_territory,
             own_territory or find_chosen(regions or (), chosen))
 
     return places

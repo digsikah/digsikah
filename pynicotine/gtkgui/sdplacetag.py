@@ -17,6 +17,7 @@ from pynicotine.gtkgui.widgets.sdterritorypicker import get_other_territories
 from pynicotine.gtkgui.widgets.sdterritorypicker import sort_names
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
+from pynicotine.sdplacenames import start_with_capital
 from pynicotine.sdterritories import add_choice
 from pynicotine.sdterritories import find_chosen
 from pynicotine.sdterritories import get_chosen
@@ -36,19 +37,28 @@ def get_place_name(place):
     return get_territory_name(place.territory) if place.territory is not None else get_country_name(place.country)
 
 
+def get_place_text(place):
+    """"Barcelona, Catalan Countries". Only once when both are called the same: "Luxembourg"."""
+    return start_with_capital(", ".join(dict.fromkeys(filter(None, (place.city, get_place_name(place))))))
+
+
 class PlaceTag:
 
-    def __init__(self, artist, place, on_changed):
-        """place: ArtistPlace. on_changed(), when it says something else, for this one or for others."""
+    def __init__(self, artist, place, on_changed, line_width=None):
+        """place: ArtistPlace. on_changed(), when it says something else, for this one or for others. line_width: what
+        the line has, with its icon. When it's less than it needs, the city and the territory go in two lines."""
 
         self.artist = artist
         self.place = place
         self.on_changed = on_changed
+        self.line_width = line_width
 
         tooltip = _("Change where they're from")
-        text = ", ".join(filter(None, (place.city, get_place_name(place))))
+        text = get_place_text(place)
         content = Gtk.Box(spacing=6)
-        content.append(Gtk.Label(label=text, ellipsize=Pango.EllipsizeMode.END, xalign=0))
+        self.label = Gtk.Label(label=text, ellipsize=Pango.EllipsizeMode.END, xalign=0)
+        self.label.connect("map", self._on_map)
+        content.append(self.label)
         arrow = Gtk.Image(icon_name="sd-chevron-down-symbolic")
         add_css_class(arrow, "sd-visibility-arrow")
         content.append(arrow)
@@ -68,6 +78,19 @@ class PlaceTag:
             self._add_menu()
         else:
             self.widget.set_popover(self.picker.popover)
+
+    def _on_map(self, *_args):
+        """Here its letter is known already. A Gtk.MenuButton has no height for its width, so a label that wraps would
+        be cut."""
+
+        text = self.label.get_label()
+        line = self.widget.get_parent()
+
+        if self.line_width is None or line is None or ", " not in text:
+            return
+
+        if line.measure(Gtk.Orientation.HORIZONTAL, -1)[1] > self.line_width:
+            self.label.set_label(text.replace(", ", ",\n", 1))
 
     # For all the artists of the region #
 
