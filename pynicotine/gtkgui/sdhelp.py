@@ -7,7 +7,6 @@ from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sdidle import idle_add
-from pynicotine.shares import LOCK_LIMIT
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
@@ -18,7 +17,6 @@ from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.utils import human_percent
 from pynicotine.utils import humanize
 from pynicotine.utils import open_uri
 
@@ -72,11 +70,9 @@ def _label(text, css_class=None, wrap=True, **kwargs):
 
 # An icon for each topic in the sidebar, like the sections of Settings
 TOPIC_ICONS = {
-    "soulseek": "sd-users-symbolic", "manners": "sd-person-symbolic", "locks": "sd-lock-symbolic",
-    "search": "sd-search-symbolic", "formats": "sd-music-note-symbolic", "bitrate": "sd-headphones-symbolic",
-    "fakeflac": "sd-checkmark-symbolic", "tags": "sd-edit-symbolic", "ports": "sd-config-connection-symbolic",
-    "privacy": "sd-config-privacy-symbolic", "artists": "sd-heart-symbolic", "shortcuts": "sd-fl-keyboard-symbolic",
-    "glossary": "sd-document-symbolic"
+    "soulseek": "sd-users-symbolic", "search": "sd-search-symbolic", "locks": "sd-lock-symbolic",
+    "quality": "sd-music-note-symbolic", "ports": "sd-config-connection-symbolic",
+    "privacy": "sd-config-privacy-symbolic", "shortcuts": "sd-fl-keyboard-symbolic"
 }
 
 
@@ -87,435 +83,146 @@ def _get_minimum():
 def get_topics():
     """(topic id, title, intro, [(heading or None, [(title, text)])])."""
 
+    # Short on purpose: what the program can't say where it happens. The rest goes in the place where it's used
     minimum = _get_minimum()
     minimum_text = (
-        _("By default, Digsikah asks people to share at least %s files before they can download from you, and you "
-          "can change this. It's Soulseek's original idea: everyone contributes something.") % humanize(minimum)
+        _("Users who share fewer than %s files can't download from you, unless they're in one of your groups. "
+          "You can change it in Settings.") % humanize(minimum)
         if minimum else
-        _("Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files in Settings. It's "
-          "Soulseek's original idea: everyone contributes something."))
-
-    privacy_sections = [
-        (_("To make Soulseek work"), [
-            (_("To the Soulseek server"),
-             _("Your username and password, your IP address, what you search for, private and room messages, whether "
-               "you're connected or away, and how many files you share. It's the same as any Soulseek program sends.")),
-            (_("To other users"),
-             _("Your IP address (the server gives it to whoever asks, so they can connect to you), the list of what "
-               "you share (except what's hidden) and your profile. Searches also go through other users: that's how "
-               "Soulseek shares the work.")),
-            (_("Soulseek is not encrypted"),
-             _("It's a system from 2001. Whoever controls the network you connect through (public Wi-Fi, for "
-               "example) could see what you send, including your password and messages. Use a password you don't use "
-               "anywhere else. If you want to hide your IP address, you can use a VPN (Settings › Connection).")),
-            # A common worry on r/Soulseek: fear of viruses, and private documents shared by mistake
-            (_("Nobody can put anything on your computer"),
-             _("Others can only download what you share; they can't change or delete your files. The danger is "
-               "what you open: don't run programs you've downloaded, and don't click links from strangers in "
-               "chats.")),
-            (_("Share only your music"),
-             _("Never your whole drive or your user folder: people have shared their tax returns by mistake. "
-               "Digsikah warns you if a folder you add has documents."))
-        ]),
-        (_("Only between Digsikah users"), [
-            (_("The mark"),
-             _("An invisible mark tells other Digsikah users that you use Digsikah, so a small icon shows up "
-               "next to your name. The mark never gives access to anything."))
-        ]),
-        # What goes out without you doing anything, said plainly
-        (_("Done on its own, so you know"), [
-            (_("Which program you use"),
-             _("If someone asks, they get “Digsikah” and its version. If your profile is empty, others read “I use "
-               "Digsikah, a client for the Soulseek network.” You can turn off both in Settings › Privacy.")),
-            (_("News from people you follow"),
-             _("Once a day, we look at the folders of each user you follow, to show you what's new. They may see "
-               "that you looked, as when you open their folders yourself.")),
-            (_("Your tastes, and “Users like you”"),
-             _("When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can "
-               "see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in "
-               "Social, also searches the other artists you share, a few each time, and those aren't added to your "
-               "“Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
-               "either. You have them all in your profile, under Edit profile.")),
-            (_("Albums you don't have"),
-             _("When you open an artist in “Your collection”, we search for them once, to show you the albums you "
-               "don't have. It's a search like yours: other users can see it. Click an album to search for it."))
-        ]),
-        (_("Other connections: few, and out in the open"), [
-            (_("New versions"),
-             _("Once a day, we ask GitHub for the latest version. GitHub sees your IP address and that you use "
-               "Digsikah. You can turn it off in Settings › General.")),
-            (_("Check the connection"),
-             _("The Soulseek website (slsknet.org) checks if your port is open: in the setup assistant and when you "
-               "click the button. UPnP only talks to your router.")),
-            (_("Album covers"),
-             _("Only if you turn it on (Settings › Downloads) or click “Search for the cover”. We send the artist and "
-               "the album to MusicBrainz, and the picture comes from the Internet Archive. Both see your IP address, "
-               "but not your username or your files. Embedding a cover in the songs sends nothing.")),
-            (_("Pictures of artists"),
-             _("Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send "
-               "their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it "
-               "is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your "
-               "username or your files. The answer also says where they are from, and Digsikah keeps it on this "
-               "computer, for their page and Statistics. If you turn it on, those that already had a picture are "
-               "also asked about, once.")),
-            (_("Covers of the albums you don't have"),
-             _("Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only "
-               "their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums "
-               "they are of. Both see your IP address, but not your username or your files.")),
-            (_("New music by your artists"),
-             _("Only for the artists whose bell you turn on. Once a day, we ask MusicBrainz what they have released. "
-               "The first time, we send their name and the titles of a few albums or songs you have by them, to know "
-               "who it is. It sees your IP address and which artists you ask about, but not your username or your "
-               "files.")),
-            (_("Links"),
-             _("GitHub and slsknet.org open in the browser: nothing is sent from the program. The page for "
-               "becoming privileged gets your username in its address."))
-        ]),
-        (_("What never leaves your computer"), [
-            (_("It stays on this computer"),
-             _("The database (groups, permissions, notes, bans, wishes and history), saved chats, logs "
-               "and backups. We get each user's country from a list that comes with the program "
-               "(IP2Location), without asking anyone. And an error is only sent if you send it, after "
-               "reading it.")),
-            (_("What's saved, and how"),
-             _("Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user "
-               "are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 "
-               "days, which of your artists each user shares. Your Soulseek password is saved "
-               "without encryption in the settings file: keep your Windows account safe.")),
-            (_("What you listen to"),
-             _("The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it "
-               "off or clear it in Settings › Player.")),
-            (_("To use another username"),
-             _("Click your initial, at the top right, and choose “Sign out”. The password is deleted from this "
-               "computer. Your chats, the people you follow and your pending downloads stay, and whoever signs in next "
-               "will see them. If there are two of you, use two Windows accounts.")),
-            (_("To move to another computer"),
-             _("Take your latest backup there (Settings › Tools › Backup) and choose “Digsikah backup” when Digsikah "
-               "opens for the first time. Your groups, locks, wishes, history and settings come back; your password "
-               "and pending downloads don't. Copy your music yourself.")),
-            (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
-        ])
-    ]
+        _("Anyone can download from you. You can ask for a minimum of shared files in Settings."))
 
     return [
-        ("soulseek", _("How Soulseek works"), None, [(None, [
-            (_("Soulseek is people, not a server"),
-             _("You download directly from other users' computers, and they from yours. If someone "
-               "disconnects, the download stops until they come back.")),
-            (_("To download, you have to share"), minimum_text),
-            (_("Queues are normal"),
-             _("Each person has their own upload queue. People with Soulseek privileges go first. In Digsikah, the "
-               "people in your groups go next, followed by everyone else. Within each level, it takes turns: one "
-               "file from each person (you can change this in Settings).")),
-            (_("Be kind"),
-             _("If someone lets you download a lot, thank them. Don't download someone's entire collection in one go "
-               "without saying anything.")),
-            # No trades, as r/Soulseek's moderators ask
-            (_("Locks"),
-             _("Locked items can be seen but not downloaded. Ask for access with a message and say who you "
-               "are.")),
-            (_("If a download doesn't start"),
-             _("Right-click it in Transfers and choose “Why isn't it downloading?”: it tells you the reason in plain "
-               "words. With “Find another source” you see the other users who have the same album, with the same "
-               "quality or better, and you switch with one click. It never changes on its own.")),
-            (_("Your users and your chats"),
-             _("Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're "
-               "writing to beside them. The ones you follow are in Social › Users: who's online, who has new albums "
-               "and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. "
-               "“Folders” opens everything they share. The banned ones are in ··· › Banned users.")),
-            (_("Chat rooms"),
-             _("While you're in a room you'll get all its messages, even if you're looking at something else. When "
-               "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "
-               "use the ✕ that appears when you hover over it. If a room is too busy, you can mute it: you stay in "
-               "it, but it only notifies you when someone mentions your name.")),
-            # People often don't know where to report it
-            (_("If you find illegal content"),
-             _("Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline "
-               "in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to "
-               "the police. You can also tell Soulseek's administrators with a private message: their names are in "
-               "the rules at slsknet.org."))
-        ])]),
-        ("manners", _("Soulseek etiquette"),
-         _("Soulseek has worked since 2001 thanks to some unwritten rules. These are the most common:"), [(None, [
-             (_("Share"), _("It's the foundation of everything. Tidy, well-tagged folders are best.")),
-             # r/Soulseek, moderators' etiquette post: people search by words, so the names carry the music
-             (_("Name your folders well"),
-              _("A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format "
-                "included. People search by words: if the name doesn't say it, nobody will find it.")),
-             (_("Don't take everything at once"),
-              _("Choose what you want instead of queueing someone's whole collection. If you do, tell them.")),
-             # A common complaint: asking for access and getting a link to a price list
-             (_("Never charge"),
-              _("On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do "
-                "there: most people will ban you.")),
-             (_("Patience with queues"),
-              _("If someone's slots are full, wait for your turn. Don't overwhelm them with messages.")),
-             (_("Read the rules in their profile"),
-              _("Many people explain what they ask for there: sharing a minimum, saying hello first, not "
-                "downloading from some folders…")),
-             (_("Say hello and thank you"),
-              _("A short message when you download a lot from someone is always appreciated.")),
-             # r/Soulseek "Sharing question": beginners think they must share 24/7
-             (_("Share while you're on"),
-              _("Nobody expects you to have it on all day: what matters is that you share while you download. "
-                "If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."))
-         ])]),
+        ("soulseek", _("How Soulseek works"), None, [
+            (None, [
+                (_("You download straight from other users"),
+                 _("If someone disconnects, the download stops until they come back.")),
+                (_("Everyone shares here"),
+                 minimum_text),
+                (_("Queues are normal"),
+                 _("In yours, the ones who have donated to Soulseek go first (they have “privileges”), then "
+                   "your groups, and then everyone else.")),
+                (_("If a download doesn't start"),
+                 _("Right-click it and choose “Why isn't it downloading?” or “Find another source”.")),
+                (_("Good manners"),
+                 _("Don't download someone's whole collection in one go without telling them, and say thank "
+                   "you.")),
+                (_("Never charge or pay"),
+                 _("On Soulseek you share, you don't sell. Those who sell access are often scammers.")),
+                # People often don't know where to report it
+                (_("If you find illegal content"),
+                 _("Don't download it, not even to check. If it's child sexual abuse material, report it to the "
+                   "hotline in your country (inhope.org); you can do it anonymously. For anything else, go to "
+                   "the police. You can also tell Soulseek's administrators: their names are in the rules at "
+                   "slsknet.org."))
+            ])
+        ]),
+        ("search", _("How to Search"), None, [
+            (None, [
+                ("stereolab dots",
+                 _("All the words, in any order.")),
+                ('"dots and loops"',
+                 _("The words together and in that order.")),
+                ("stereolab -live",
+                 _("Without the word that has the hyphen.")),
+                # Other programs only answer when there's a whole word too
+                ("*lab dots",
+                 _("Words that end like that, such as “Stereolab”. It needs a whole word beside it.")),
+                (_("If an artist gives no results"),
+                 _("The Soulseek server hides some names. Search for the title of a song or an album."))
+            ])
+        ]),
         ("locks", _("Locks"),
-         _("With locks, you can share everything and choose who can download each folder."), [(None, [
-             (_("What others see"),
-              _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "
-                "“Request access” button.")),
-             # The lock has three degrees, and access is given in Who has access...
-             (_("Three degrees of lock"),
-              _("“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. "
-                "“Hidden”: only people with access see it, and it doesn't show up in searches for anyone else. "
-                "Then, in “Who has access…”, add people or one of your groups: they download it without asking.")),
-             # Locking everything is widely disliked in the community
-             (_("How much you can lock"),
-              _("At most %(limit)s of what you share, by size, can have a lock. Most of what you share "
-                "stays open to everyone, as Soulseek has always been.")
-              % {"limit": human_percent(round(LOCK_LIMIT * 100))}),
-             (_("When someone asks you for access"),
-              _("They can leave you a message. With one click, you give them access for the same time as last time "
-                "(7 days by default). Use the small arrow to change it: once, 7 days, 30 days or forever.")),
-             (_("Following, giving access and banning"),
-              _("They are three different things. Following keeps you up to date and opens nothing, except the "
-                "parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or "
-                "a group. Banning means someone sees nothing of yours. If you both use Digsikah, whoever "
-                "you start following gets a notice, unless you click “Don't tell them” or turn it off in Settings › "
-                "Privacy. Nobody else knows who you follow.")),
-             (_("Who has access"),
-              _("In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you "
-                "for, everyone who has access and your groups. When someone is waiting for your answer, a number says "
-                "it there and in the tab. You can take access away whenever you want. The automatic rules are in "
-                "Settings › Shared folders.")),
-             (_("Your music as covers"),
-              _("“Your collection” shows your albums, your artists and your other songs. Its search finds all of them "
-                "at once, and also the songs inside the albums. It's a place to look and listen: the files are managed "
-                "in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, "
-                "with a click on its title.")),
-             (_("Your favorite songs"),
-              _("Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than "
-                "one album has them on their page too. Only you can see them.")),
-             (_("Your lists of songs"),
-              _("In your collection, right-click a song or an album and choose “Add to a list”. Or open the "
-                "list and click “Add songs”. Your lists are under Songs, above your other songs, and can be saved as "
-                "M3U files for other players. No file is moved, copied or shared because of them.")),
-             (_("If you say no"),
-              _("You can give access to only part of what they ask for. What you deny can't be asked for "
-                "again for 7 days.")),
-             # People selling access are often scams
-             (_("If someone asks you for money"),
-              _("Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access "
-                "or a “DJ pool” are often scams."))
-         ])]),
-        ("search", _("How to Search"),
-         _("A few tricks to find exactly what you're looking for:"), [(None, [
-             ("stereolab dots", _("Separate words: finds the files that have all the words, in any order.")),
-             ('"dots and loops"', _("Exact phrase: in quotes, finds the words together and in that order.")),
-             ("stereolab -live", _("Leave a word out: a hyphen in front of the word you don't want.")),
-             # Other programs only answer when there's a whole word too
-             ("*lab dots", _("The end of a word: an asterisk in front also finds longer words that end like that, "
-                             "such as “Stereolab”. It needs at least one whole word beside it.")),
-             (_("They can be combined"),
-              _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
-                "and the hyphen; Digsikah does the exact phrase by filtering the results.")),
-             (_("To download what you find"),
-              _("Double-click a song, or an album to get it whole. You can also right-click it, or drag it to "
-                "Transfers. It arrives in your downloads folder.")),
-             (_("The same album from several users"),
-              _("It shows up in a single row, with how many users have it and who will give it to you first. Open the "
-                "row to choose a user. When you download it, it picks the best-quality copy and then the one that "
-                "arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in "
-                "Settings › Search.")),
-             # The most common beginner question: how to actually find music
-             (_("If an artist gives no results"),
-              _("The Soulseek server hides some names. Search for the title of a song or an album and open the "
-                "folders of whoever has it. Digsikah tells you when this happens.")),
-             (_("If nobody has it, or only locked"),
-              _("Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when "
-                "someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The "
-                "people online change throughout the day.")),
-             (_("To know when an artist releases something"),
-              _("Click their name in “Your collection” and turn on the bell. When there's a new album or EP on "
-                "MusicBrainz, you'll see it in Activity: click it to search for it. Nothing downloads on its "
-                "own, and it can take some days, because people add them by hand."))
-         ])]),
-        ("formats", _("Audio formats"),
-         _("“Lossy” means the format throws away part of the sound to take less space; it can't be recovered. "
-           "“Lossless” means that, when played, the sound is identical to the original. Sizes are per minute of "
-           "stereo."), [
-             (None, [
-                 (_("MP3 · .mp3 · lossy · 2.4 MB/min at 320 kbps"),
-                  _("Plays on any device. At 320 kbps or V0, most people can't tell it from the original. Created at "
-                    "the Fraunhofer Institute (Germany); a standard since 1993. It made Napster and the first "
-                    "Soulseek possible.")),
-                 (_("AAC · .m4a, .aac · lossy · 1.9 MB/min at 256 kbps"),
-                  _("Sounds a bit better than MP3 at the same size. It's the format of Apple Music and YouTube. "
-                    "The successor of MP3, a standard since 1997.")),
-                 (_("Ogg Vorbis · .ogg · lossy · 1.4 MB/min at about 192 kbps"),
-                  _("A free alternative to MP3, without patents. Today Opus has overtaken it. Created by the "
-                    "Xiph.Org Foundation; version 1.0 in 2002.")),
-                 (_("Opus · .opus · lossy · 1 MB/min at 128 kbps"),
-                  _("The best sound at small sizes. Ideal for your phone or if you're short on space. An internet "
-                    "standard since 2012, widely used for voice and streaming.")),
-                 (_("FLAC · .flac · lossless · 5 to 7 MB/min (CD quality)"),
-                  _("To archive and collect: identical to the original and half the size of a WAV. It supports "
-                    "tags and covers. Created by Josh Coalson; version 1.0 in 2001. Free and open.")),
-                 (_("ALAC · .m4a · lossless · similar to FLAC"),
-                  _("Like FLAC, but for Apple's world. Careful: it uses the same extension as AAC. From Apple, "
-                    "2004; its code has been open since 2011.")),
-                 (_("WAV · .wav · lossless, uncompressed · about 10 MB/min (CD quality)"),
-                  _("For editing, or for DJ equipment that doesn't read FLAC. Tag support is poor. From Microsoft "
-                    "and IBM, 1991.")),
-                 (_("AIFF · .aif, .aiff · lossless, uncompressed · about 10 MB/min (CD quality)"),
-                  _("The WAV of Apple's world. Very common in DJ and production programs. From Apple, 1988."))
-             ]),
-             (_("When converting makes sense"), [
-                 (_("Lossless → lossless (FLAC ↔ WAV, AIFF or ALAC)"),
-                  _("Yes, when needed. Nothing is lost: the sound is identical. For example, if your DJ "
-                    "equipment doesn't read FLAC.")),
-                 (_("Lossless → lossy (FLAC → MP3, AAC or Opus)"),
-                  _("Yes, to save space, for example on your phone. Always keep the original.")),
-                 (_("Lossy → lossy (MP3 → AAC, MP3 → Opus…)"),
-                  _("Better not. Each conversion loses a bit more. Only if a device can't play the original.")),
-                 (_("Lossy → lossless (MP3 → FLAC or WAV)"),
-                  _("Never. The file takes more space, but it sounds the same as the MP3: what was lost doesn't "
-                    "come back. That's where the fake FLACs we warn you about come from.")),
-                 (_("Raising the kbps (MP3 128 → MP3 320)"),
-                  _("Never, for the same reason: more size and the same quality."))
-             ])
-         ]),
-        ("bitrate", _("Bitrate and quality"),
-         _("The bitrate is the amount of data per second of music, in kbps. In lossy formats, the more kbps, the "
-           "less sound is thrown away and the more space the file takes."), [(None, [
-             (_("128 kbps"),
-              _("The typical quality of the early years of MP3. With good headphones you can hear flaws, especially "
-                "in cymbals and high notes.")),
-             (_("192 kbps"), _("Fine for listening on the go or on a small speaker.")),
-             (_("320 kbps (CBR)"),
-              _("The maximum MP3 allows. CBR means the bitrate is the same all the time.")),
-             (_("V0 (VBR)"),
-              _("Variable bitrate: the encoder uses more in complicated passages and less in simple ones. On "
-                "average it's around 220–260 kbps, and it's usually considered as good as 320 while taking "
-                "less space.")),
-             (_("16-bit / 44.1 kHz"), _("The quality of a CD. It's what most FLACs have.")),
-             (_("24-bit / 96 kHz"),
-              _("High resolution. It takes much more space. Whether you can hear the difference is an open "
-                "debate.")),
-             (_("In lossless formats"),
-              _("The bitrate only says how much space it takes: it doesn't mean more or less quality."))
-         ])]),
-        ("fakeflac", _("How to spot a fake FLAC"),
-         _("A fake FLAC is an MP3 (or another lossy format) converted to FLAC. It takes the space of a FLAC, "
-           "but it sounds like the MP3 it comes from."), [
-             (None, [
-                 (_("How to tell"),
-                  _("With a spectrogram, which draws the frequencies of the sound over the course of the song. MP3 "
-                    "encoders usually cut the high frequencies: a 128 kbps MP3 is usually cut at about 16 kHz, and a "
-                    "320 one at about 20 kHz. A FLAC taken from a CD usually reaches about 22 kHz.")),
-                 (_("A cut doesn't always mean fake"),
-                  _("Many old recordings, from tape or vinyl, and some masterings, don't really have high "
-                    "frequencies. That's why Digsikah says “suspicious” and not “fake”, and the decision is yours.")),
-                 (_("Look at the whole album"),
-                  _("If all the tracks are cut at exactly the same frequency, like a wall, it's more suspicious "
-                    "than if it changes from song to song."))
-             ]),
-             (_("Programs to check it yourself"), [
-                 (_("Spek"),
-                  _("Free and open source, for Windows, Mac and Linux. Drag a file onto it and it shows the "
-                    "spectrogram.")),
-                 (_("Audacity"), _("The free audio editor also has a spectrogram view.")),
-                 (_("Fakin' The Funk?"), _("Paid. It analyzes whole folders and marks the suspicious files.")),
-                 (_("Digsikah"),
-                  _("With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically "
-                    "when each download finishes, if “Check the files when they finish” is on in Settings › "
-                    "Downloads. Without the add-on, it only checks that no file is cut off. "
-                    "It also checks the FLACs you already have: right-click them in Downloads or in Shared "
-                    "folders."))
-             ])
-         ]),
-        ("tags", _("Tags and covers"),
-         _("Tags are data saved inside the file: artist, album, year, track number, genre and, often, the "
-           "cover."), [
-             (None, [
-                 (_("Why they matter"),
-                  _("They're what players use to sort everything. If you share well-tagged folders, whoever "
-                    "downloads from you will thank you.")),
-                 (_("Each format has its own system"),
-                  _("MP3 uses ID3; FLAC and Ogg, “Vorbis comments”; AAC and ALAC, MP4 tags. Good programs handle "
-                    "them all the same way for you.")),
-                 (_("Covers"),
-                  _("They can go inside each file or as an image in the folder (often cover.jpg or folder.jpg). If "
-                    "you share them, a good resolution is best.")),
-                 (_("If an album has no cover"),
-                  _("Open it in “Your collection” and click “Search for the cover”. Digsikah looks for it on "
-                    "MusicBrainz, asks you if it's the right one and can put it inside the songs too, so that phones "
-                    "and cars show it. The sound stays the same.")),
-                 (_("If the tags have junk"),
-                  _("Some songs come with ads in the comments, web addresses in the titles or the name of whoever "
-                    "encoded them. Right-click them in Downloads or in Shared folders and choose “Clean the tags…”: "
-                    "you'll see what goes before anything changes, and you can put it back."))
-             ]),
-             (_("Programs to fix them"), [
-                 (_("MusicBrainz Picard"),
-                  _("Free and open source. It recognizes albums and fills in the tags with the MusicBrainz "
-                    "database.")),
-                 (_("Mp3tag"), _("Free, for Windows. Very handy for editing many tags at once.")),
-                 (_("foobar2000"), _("A free player for Windows that also edits tags."))
-             ])
-         ]),
+         _("Everything you share is open to everyone, except what you lock in Shared folders. There are two "
+           "kinds of lock:"), [
+            (None, [
+                (_("On request"),
+                 _("Everyone can see it, but they have to ask you for access to download it.")),
+                (_("Hidden"),
+                 _("Only the ones with access can see it. For everyone else, it doesn't show up in searches "
+                   "either.")),
+                (_("Following someone doesn't open any lock"),
+                 _("It only shows them the parts of your profile that you've set to “Those you follow”. You "
+                   "give access in Shared folders."))
+            ])
+        ]),
+        ("quality", _("Sound quality"), None, [
+            (None, [
+                (_("Lossless: FLAC, ALAC, WAV, AIFF"),
+                 _("They sound identical to the original and take up more space.")),
+                (_("Lossy: MP3, AAC, Ogg, Opus"),
+                 _("They throw away part of the sound to take up less space. In an MP3 at 320 kbps or V0, most "
+                   "people don't notice.")),
+                (_("Converting an MP3 to FLAC doesn't improve it"),
+                 _("It takes up more space and sounds the same. It's what is known as a fake FLAC.")),
+                (_("What “suspicious” means"),
+                 _("The file is missing its high notes, as in an MP3. It isn't always fake: many old recordings "
+                   "are missing them too."))
+            ])
+        ]),
         ("ports", _("Ports and connection"),
-         _("For others to be able to download from you, your computer has to accept incoming connections "
-           "through a port, a kind of numbered door."), [(None, [
-             (_("If the port is open"),
-              _("Everything works: you can download from everyone and everyone can download from you.")),
-             (_("If it's closed"),
-              _("You can still download from people who have it open, but you can't connect with people who also "
-                "have it closed. It's better for the network if it's open.")),
-             (_("UPnP: automatic"),
-              _("Digsikah asks the router to open the port automatically. It works with most home routers "
-                "and it's on by default.")),
-             (_("If it doesn't work"),
-              _("You have to open the port manually in the router settings (“port forwarding”). The number is in "
-                "Settings › Connection. There you can also check if it's open.")),
-             # Many people are behind CGNAT and don't know why the port stays closed
-             (_("If it's still closed"),
-              _("Your internet provider may share one IP address among several customers (it's called CGNAT, and "
-                "it's common on mobile and some fiber connections). Then no router setting will open the port. You "
-                "can ask your provider for your own public IP address, or use a VPN that lets you open ports.")),
-             # The port the VPN gives isn't read automatically yet, so it has to be typed in by hand
-             (_("With a VPN that opens ports"),
-              _("The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, "
-                "type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. "
-                "The number usually changes when you reconnect to the VPN: then you have to type in the new one. If "
-                "you stop using the VPN, turn UPnP back on.")),
-             (_("If another program is using the port"),
-              _("If another Soulseek program is open with the same port, Digsikah tells you in the strip at the "
-                "top and connects through the next free port."))
-         ])]),  # noqa: E122
+         _("The port is how others connect to you."), [
+            (None, [
+                (_("If it's closed"),
+                 _("You can't connect with those who also have it closed. With everyone else, you can.")),
+                (_("How to open it"),
+                 _("Digsikah asks your router automatically (UPnP). If that doesn't work, open it in the router "
+                   "yourself: the number is in Settings › Connection.")),
+                # Many people are behind CGNAT and don't know why the port stays closed
+                (_("If it's still closed"),
+                 _("Your provider may share one IP address among several customers (CGNAT). Ask them for a "
+                   "public IP address of your own, or use a VPN that opens ports.")),
+                # The port the VPN gives isn't read automatically yet, so it has to be typed in by hand
+                (_("With a VPN that opens ports"),
+                 _("Copy the number the VPN gives you to “Port”, in Settings › Connection, and turn off “Open "
+                   "the port automatically (UPnP)”. If the number changes, do it again."))
+            ])
+        ]),
         ("privacy", _("Privacy and data"),
-         _("Digsikah doesn't collect anything about you: no usage statistics, no ads, no account with us. "
-           "What leaves your computer is what Soulseek needs to work, or what you ask for."), privacy_sections),
-        ("artists", _("Support the artists"),
-         _("Sharing files is the heart of Soulseek, and we celebrate it. But artists make a living from music, and "
-           "what you download took someone a lot of work. If you really like a record, here are ways to give "
-           "something back:"), [(None, [
-             (_("Bandcamp"),
-              _("You buy directly from the artist or the label, digital (often in FLAC) or physical. Most of "
-                "what you pay reaches them.")),
-             (_("Discogs"),
-              _("The big second-hand marketplace for records, vinyl and CDs from all over the world. Ideal for "
-                "finding that edition you've been looking for for years.")),
-             (_("Your local record shops"),
-              _("You'll get advice no algorithm will give you, and you help them stay open.")),
-             (_("Concerts"), _("Going to see them live is often what helps them most.")),
-             (_("T-shirts and merchandise"),
-              _("A T-shirt or a poster bought at the concert or in their shop also helps them a lot.")),
-             (_("An honest note"),
-              _("What you buy second-hand doesn't reach the artist, but it keeps physical records and shops alive. A "
-                "mix of all of these is best."))
-         ])]),
+         _("Digsikah doesn't collect anything about you: no usage statistics, no ads, no account with us."), [
+            (_("What leaves your computer"), [
+                (_("To the Soulseek server"),
+                 _("Your username and password, your IP address, what you search for, your messages, whether "
+                   "you're connected and how many files you share. As with any Soulseek program.")),
+                (_("To other users"),
+                 _("Your IP address, what you share (except what's hidden), your profile, the searches that "
+                   "reach them and which program you use.")),
+                (_("Your “Likes”"),
+                 _("The 10 artists you share most are added automatically, and everyone can see them. You can "
+                   "remove them in “Edit profile”.")),
+                (_("What others may notice"),
+                 _("Once a day, we look at the folders of those you follow. “Users like you” and the artists of "
+                   "“Your collection” also search on their own. And if you both use Digsikah, whoever you "
+                   "start following gets a notice (you can turn it off in Settings › Privacy).")),
+                (_("Covers, pictures and new music"),
+                 _("Only if you turn it on or ask for it. MusicBrainz, the Internet Archive, Wikimedia and "
+                   "TheAudioDB get your IP address and names of artists, albums or songs, but never your "
+                   "username or your files.")),
+                (_("New versions, port and donations"),
+                 _("Once a day, GitHub gets your IP address and sees that you use Digsikah (you can turn it off "
+                   "in Settings › General). slsknet.org gets your IP address when the port is checked, and "
+                   "your username if you open its donations page."))
+            ]),
+            # Common worries on r/Soulseek: viruses, and private documents shared by mistake
+            (_("To stay safe"), [
+                (_("Soulseek is not encrypted"),
+                 _("Use a password you don't use anywhere else. Whoever controls the network you connect "
+                   "through could see it, and your messages too.")),
+                (_("Share only your music"),
+                 _("Never your whole drive or your user folder. Others can download what you share, but they "
+                   "can't change or delete it.")),
+                (_("Don't open programs you've downloaded"),
+                 _("Nor links from strangers in chats."))
+            ]),
+            (_("What stays here"), [
+                (_("Chats, history and what you listen to"),
+                 _("They're saved only on this computer. You can delete it all in Settings › Tools.")),
+                (_("Your password"),
+                 _("It's saved without encryption in the settings file: keep your Windows account safe.")),
+                (_("To move to another computer"),
+                 _("Take your latest backup there and choose “Digsikah backup” when the program opens for the "
+                   "first time. Your password, your music and your pending downloads aren't in it."))
+            ])
+        ]),
         ("shortcuts", _("Keyboard Shortcuts"), None, [(None, [
             ("F1", _("This help")),
             ("Ctrl+,", _("Settings")),
@@ -543,36 +250,6 @@ def get_topics():
             ("Ctrl+Shift+A", _("Switch between away and online")),
             ("Ctrl+Shift+R", _("Rescan your shares now (it usually happens automatically)")),
             ("Ctrl+Q", _("Quit Digsikah"))
-        ])]),
-        ("glossary", _("Glossary"), None, [(None, [
-            (_("Bitrate"), _("Data per second of an audio file, in kbps.")),
-            (_("Lock"), _("A mark you put on a folder or file: everyone can see it, but only people with access can "
-                          "download it.")),
-            (_("Shared folders"), _("The folders you let others download.")),
-            (_("Queue"), _("The waiting list to download from someone.")),
-            (_("Wishes"), _("An album, a song, a book or anything else you can't download yet: nobody has it, or "
-                           "only locked. Digsikah keeps searching for it on its own and tells you when someone has it "
-                           "as you asked.")),
-            (_("Spectrogram"), _("A drawing of the frequencies of a sound. It helps spot fake FLACs.")),
-            (_("Tags"), _("Data inside the file: artist, album, year…")),
-            (_("Fake FLAC"), _("A lossy file converted to FLAC.")),
-            (_("Leecher"), _("Someone who downloads but doesn't share. Here, anyone who shares less than the minimum "
-                             "you set.")),
-            (_("Slots"), _("How many files each person can download from you at once.")),
-            (_("Privileges"), _("A perk Soulseek gives to people who donate: they go first in queues. You can give "
-                                "some of your days to someone.")),
-            (_("Room"), _("A public chat about a topic.")),
-            (_("Lossless"), _("A format that keeps the sound exactly the same as the original.")),
-            (_("UPnP"), _("A system that lets the program open the router's port automatically.")),
-            (_("Ban"), _("A restriction on a user: you don't see their messages, they can't download anything from "
-                         "you, or both. It can have an end date.")),
-            (_("Follow"), _("Keeping a user in your list to find them easily and see their new albums (and, if you "
-                            "want, when they connect). It gives them access to nothing, and nobody knows who you "
-                            "follow.")),
-            (_("Group"), _("A list of users you give access to together. The people in your groups also go ahead "
-                           "in your upload queue.")),
-            (_("Add-on"), _("An extra part of Digsikah that you install with one click from Settings › Tools, "
-                            "like FLAC Detective."))
         ])])
     ]
 
@@ -790,7 +467,9 @@ class HelpDialog:
         footer = Gtk.Box(spacing=8, margin_top=24)
         add_css_class(footer, "sd-help-footer")
         # The question wraps in a narrow window instead of making it wider
-        footer.append(_label(_("Something missing or wrong in this page?"), "sd-t2", wrap=True))
+        question = _label(_("Something missing or wrong in this page?"), "sd-t2", wrap=True)
+        add_css_class(question, "sd-small")  # as big as its links
+        footer.append(question)
 
         for label, callback in ((_("Suggest a change"), self.on_suggest),
                                 (_("Report an error"), self.on_report_error)):

@@ -475,7 +475,7 @@ class I18nTest(TestCase):
         "Settings", "Help", "Discover", "Statistics", "Activity", "Debug", "Audioscrobbler", "Jan", "Feb", "Mar",
         "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
         "Sun", "January", "February", "March", "April", "June", "July", "August", "September", "October",
-        "November", "December", "Vorbis", "Picard", "Opus"
+        "November", "December", "Vorbis", "Picard", "Opus", "Ogg"
     }
 
     # Texts that name a section, or a program, on purpose: "In Shared folders", "open Access requests"

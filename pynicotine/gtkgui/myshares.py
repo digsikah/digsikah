@@ -5849,6 +5849,7 @@ class MyShares:
         self._update_give_button()
 
         deny_button = Gtk.Button(child=self._icon_and_label("sd-dismiss-symbolic", _("Deny")))
+        deny_button.set_tooltip_text(_("They can't ask you for it again for 7 days"))
         deny_button.connect("clicked", self.on_deny, request_id)
 
         # The buttons stay at the bottom of the card, below a line

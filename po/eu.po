@@ -22646,3 +22646,248 @@ msgstr "Ataka itxita dago"
 #: pynicotine/gtkgui/sdwizard.py
 msgid "You can download, but fewer people will be able to download from you"
 msgstr "Deskarga dezakezu, baina jende gutxiagok deskargatu ahal izango dizu"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "You download straight from other users"
+msgstr "Zuzenean beste erabiltzaileengandik deskargatzen duzu"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If someone disconnects, the download stops until they come back."
+msgstr "Norbait deskonektatzen bada, deskarga gelditu egiten da itzuli arte."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Everyone shares here"
+msgstr "Hemen denek partekatzen dute"
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "Users who share fewer than %s files can't download from you, unless they're in one of your groups. You can change it in Settings."
+msgstr "%s fitxategi baino gutxiago partekatzen dituenak ezin dizu ezer deskargatu, zure talderen batean ez badago. Ezarpenetan alda dezakezu."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Anyone can download from you. You can ask for a minimum of shared files in Settings."
+msgstr "Edonork deskarga diezazuke. Ezarpenetan partekatutako fitxategien gutxieneko bat eska dezakezu."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In yours, the ones who have donated to Soulseek go first (they have “privileges”), then your groups, and then everyone else."
+msgstr "Zurean, lehenik Soulseek-i dohaintza egin diotenak doaz («pribilegioak» dituzte), gero zure taldeak eta, azkenik, gainerakoak."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Right-click it and choose “Why isn't it downloading?” or “Find another source”."
+msgstr "Egin klik eskuineko botoiarekin eta aukeratu «Zergatik ez da deskargatzen?» edo «Bilatu beste iturri bat»."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Good manners"
+msgstr "Ohitura onak"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't download someone's whole collection in one go without telling them, and say thank you."
+msgstr "Ez hustu inoren bilduma kolpean ezer esan gabe, eta eman eskerrak."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never charge or pay"
+msgstr "Ez kobratu eta ez ordaindu inoiz"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "On Soulseek you share, you don't sell. Those who sell access are often scammers."
+msgstr "Soulseek-en partekatu egiten da, ez saldu. Sarbidea saltzen duena iruzurgilea izan ohi da."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline in your country (inhope.org); you can do it anonymously. For anything else, go to the police. You can also tell Soulseek's administrators: their names are in the rules at slsknet.org."
+msgstr "Ez deskargatu, ezta egiaztatzeko ere. Haurren aurkako sexu-abusuko materiala bada, salatu zure herrialdeko salaketa-lerroan (inhope.org); modu anonimoan egin dezakezu. Gainerakorako, jo poliziarengana. Soulseek-en administratzaileei ere abisa diezaiekezu: haien izenak slsknet.org-eko arauetan daude."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "All the words, in any order."
+msgstr "Hitz guztiak, edozein ordenatan."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The words together and in that order."
+msgstr "Hitzak elkarrekin eta ordena horretan."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Without the word that has the hyphen."
+msgstr "Marratxoa duen hitza gabe."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Words that end like that, such as “Stereolab”. It needs a whole word beside it."
+msgstr "Horrela amaitzen diren hitzak, «Stereolab» adibidez. Ondoan hitz oso bat behar du."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The Soulseek server hides some names. Search for the title of a song or an album."
+msgstr "Soulseek-en zerbitzariak izen batzuk ezkutatzen ditu. Bilatu abesti edo album baten izenburua."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Everything you share is open to everyone, except what you lock in Shared folders. There are two kinds of lock:"
+msgstr "Partekatzen duzun guztia denentzat irekita dago, Partekatutako karpetak atalean giltzarrapoz ixten duzuna izan ezik. Bi mota daude:"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Everyone can see it, but they have to ask you for access to download it."
+msgstr "Denek ikusten dute, baina deskargatzeko sarbidea eskatu behar dizute."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only the ones with access can see it. For everyone else, it doesn't show up in searches either."
+msgstr "Sarbidea duenak bakarrik ikusten du. Besteei ez zaie bilaketetan ere agertzen."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Following someone doesn't open any lock"
+msgstr "Norbaiti jarraitzeak ez dio giltzarraporik irekitzen"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "It only shows them the parts of your profile that you've set to “Those you follow”. You give access in Shared folders."
+msgstr "«Jarraitzen dituzunak» aukerarako jarri dituzun profilaren zatiak bakarrik erakusten dizkio. Sarbidea Partekatutako karpetak atalean ematen da."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Sound quality"
+msgstr "Soinuaren kalitatea"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Lossless: FLAC, ALAC, WAV, AIFF"
+msgstr "Galerarik gabe: FLAC, ALAC, WAV, AIFF"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "They sound identical to the original and take up more space."
+msgstr "Jatorrizkoaren berdin-berdin entzuten da, eta leku gehiago hartzen du."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Lossy: MP3, AAC, Ogg, Opus"
+msgstr "Galerarekin: MP3, AAC, Ogg, Opus"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "They throw away part of the sound to take up less space. In an MP3 at 320 kbps or V0, most people don't notice."
+msgstr "Soinuaren zati bat baztertzen du leku gutxiago hartzeko. 320 kbps-ko edo V0ko MP3 batean, jende gehienak ez du nabaritzen."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Converting an MP3 to FLAC doesn't improve it"
+msgstr "MP3 bat FLACera bihurtzeak ez du hobetzen"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "It takes up more space and sounds the same. It's what is known as a fake FLAC."
+msgstr "Leku gehiago hartzen du eta berdin entzuten da. FLAC faltsua deitzen zaio horri."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "What “suspicious” means"
+msgstr "Zer esan nahi duen «susmagarria» hitzak"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The file is missing its high notes, as in an MP3. It isn't always fake: many old recordings are missing them too."
+msgstr "Fitxategiari maiztasun altuak falta zaizkiola, MP3 bati bezala. Ez da beti faltsua: grabazio zahar askori ere falta zaizkie."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The port is how others connect to you."
+msgstr "Ataka da besteak zurekin konektatzeko bidea."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "You can't connect with those who also have it closed. With everyone else, you can."
+msgstr "Ezin zara konektatu hura itxita duten beste batzuekin. Gainerakoekin, bai."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "How to open it"
+msgstr "Nola irekitzen den"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Digsikah asks your router automatically (UPnP). If that doesn't work, open it in the router yourself: the number is in Settings › Connection."
+msgstr "Digsikah-ek automatikoki eskatzen dio bideratzaileari (UPnP). Ez badabil, ireki eskuz bideratzailean: zenbakia Ezarpenak › Konexioa atalean dago."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your provider may share one IP address among several customers (CGNAT). Ask them for a public IP address of your own, or use a VPN that opens ports."
+msgstr "Agian zure hornitzaileak IP helbide bera partekatzen du hainbat bezeroren artean (CGNAT). Eskatu zure IP helbide publiko propioa, edo erabili atakak irekitzen dituen VPN bat."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Copy the number the VPN gives you to “Port”, in Settings › Connection, and turn off “Open the port automatically (UPnP)”. If the number changes, do it again."
+msgstr "Kopiatu VPNak ematen dizun zenbakia «Ataka» eremuan, Ezarpenak › Konexioa atalean, eta desaktibatu «Ireki ataka automatikoki (UPnP)». Zenbakia aldatzen bada, egin berriro."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Digsikah doesn't collect anything about you: no usage statistics, no ads, no account with us."
+msgstr "Digsikah-ek ez du zuri buruzko ezer biltzen: ez erabilera-estatistikarik, ez iragarkirik, ez gurekin konturik."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "What leaves your computer"
+msgstr "Zure ordenagailutik ateratzen dena"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your username and password, your IP address, what you search for, your messages, whether you're connected and how many files you share. As with any Soulseek program."
+msgstr "Zure erabiltzaile-izena eta pasahitza, zure IP helbidea, zer bilatzen duzun, mezuak, konektatuta zauden eta zenbat fitxategi partekatzen dituzun. Edozein Soulseek programarekin bezala."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your IP address, what you share (except what's hidden), your profile, the searches that reach them and which program you use."
+msgstr "Zure IP helbidea, partekatzen duzuna (ezkutuan dagoena izan ezik), zure profila, iristen zaizkien bilaketak eta zer programa erabiltzen duzun."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your “Likes”"
+msgstr "Zure «Gustukoak»"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The 10 artists you share most are added automatically, and everyone can see them. You can remove them in “Edit profile”."
+msgstr "Gehien partekatzen dituzun 10 artistak automatikoki gehitzen dira, eta denek ikus ditzakete. «Editatu profila» atalean ken ditzakezu."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "What others may notice"
+msgstr "Besteek nabari dezaketena"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Once a day, we look at the folders of those you follow. “Users like you” and the artists of “Your collection” also search on their own. And if you both use Digsikah, whoever you start following gets a notice (you can turn it off in Settings › Privacy)."
+msgstr "Egunean behin, jarraitzen dituzunen karpetak begiratzen ditugu. «Zure moduko erabiltzaileak» atalak eta «Zure bilduma» ataleko artistek ere bilaketak egiten dituzte automatikoki. Eta biek Digsikah erabiltzen baduzue, jarraitzen hasten zarenak abisua jasotzen du (Ezarpenak › Pribatutasuna atalean desaktiba dezakezu)."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Covers, pictures and new music"
+msgstr "Azalak, argazkiak eta musika berria"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only if you turn it on or ask for it. MusicBrainz, the Internet Archive, Wikimedia and TheAudioDB get your IP address and names of artists, albums or songs, but never your username or your files."
+msgstr "Aktibatzen edo eskatzen baduzu bakarrik. MusicBrainz-ek, Internet Archive-k, Wikimedia-k eta TheAudioDB-k zure IP helbidea eta artisten, albumen edo abestien izenak jasotzen dituzte, baina inoiz ez zure erabiltzaile-izena edo zure fitxategiak."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "New versions, port and donations"
+msgstr "Bertsio berriak, ataka eta dohaintzak"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Once a day, GitHub gets your IP address and sees that you use Digsikah (you can turn it off in Settings › General). slsknet.org gets your IP address when the port is checked, and your username if you open its donations page."
+msgstr "Egunean behin, GitHub-ek zure IP helbidea jasotzen du eta Digsikah erabiltzen duzula ikusten du (Ezarpenak › Orokorra atalean desaktiba dezakezu). slsknet.org-ek zure IP helbidea jasotzen du ataka egiaztatzean, eta zure erabiltzaile-izena dohaintzen orria irekitzen baduzu."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "To stay safe"
+msgstr "Seguru ibiltzeko"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Use a password you don't use anywhere else. Whoever controls the network you connect through could see it, and your messages too."
+msgstr "Erabili beste inon erabiltzen ez duzun pasahitz bat. Konektatzen zaren sarea kontrolatzen duenak ikus lezake, eta mezuak ere bai."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never your whole drive or your user folder. Others can download what you share, but they can't change or delete it."
+msgstr "Inoiz ez disko osoa edo zure erabiltzaile-karpeta. Besteek partekatzen duzuna deskarga dezakete, baina ez aldatu edo ezabatu."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't open programs you've downloaded"
+msgstr "Ez ireki deskargatu dituzun programak"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nor links from strangers in chats."
+msgstr "Ezta ezezagunen estekak ere txatetan."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "What stays here"
+msgstr "Hemen geratzen dena"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Chats, history and what you listen to"
+msgstr "Txatak, historia eta entzuten duzuna"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "They're saved only on this computer. You can delete it all in Settings › Tools."
+msgstr "Ordenagailu honetan bakarrik gordetzen dira. Dena ezaba dezakezu Ezarpenak › Tresnak atalean."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your password"
+msgstr "Zure pasahitza"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "It's saved without encryption in the settings file: keep your Windows account safe."
+msgstr "Zifratu gabe gordetzen da konfigurazio-fitxategian: babestu zure Windows kontua."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Take your latest backup there and choose “Digsikah backup” when the program opens for the first time. Your password, your music and your pending downloads aren't in it."
+msgstr "Eraman hara azken babeskopia eta aukeratu «Digsikah-en babeskopia» programa lehen aldiz irekitzen denean. Pasahitza, musika eta zain dauden deskargak ez daude barruan."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They can't ask you for it again for 7 days"
+msgstr "Ezingo dizu berriro eskatu 7 egunez"

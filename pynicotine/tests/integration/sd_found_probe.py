@@ -138,7 +138,7 @@ def main():
             original_open = help_page.on_open_found
             help_page.on_open_found = lambda *args: (opened.append(args), original_open(*args))
 
-            for entry, *_words in help_page.find_page.index.entries[::12]:
+            for entry, *_words in help_page.find_page.index.entries[::6]:
                 search(help_page, query)
                 open_result(entry)
                 topic_id, *item = opened[-1]
