@@ -517,9 +517,6 @@ class SouldiggerWizard(Dialog):
 
         page = self._page()
         page.append(_label(_("Your folders"), "sd-wizard-title"))
-        self.sharing_label = _note_text()
-        self.sharing_label.set_margin_bottom(4)
-        page.append(card_text(self.sharing_label))
 
         cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.shares_card = self._card()
@@ -535,8 +532,7 @@ class SouldiggerWizard(Dialog):
         control, self.share_downloads_switch = self._switch()
         self.share_downloads_switch.connect("notify::active", self.on_share_downloads_switched)
         card = self._card()
-        card.append(self._card_row("sd-fl-share-symbolic", _("Also share what you download"),
-                                   _("This way there's more music for everyone"), control)[0])
+        card.append(self._card_row("sd-fl-share-symbolic", _("Also share what you download"), "", control)[0])
         cards.append(card)
 
         choose_button = Gtk.Button(label=_("Change…"))
@@ -592,7 +588,6 @@ class SouldiggerWizard(Dialog):
                                suggest_button)
 
         self.shares_note.set_label(self._get_shares_note())
-        self.update_sharing_text()
 
     def _append_share(self, folder_path, note, button):
         """A folder under the card of what you share, with its texts under those of the card."""
@@ -693,18 +688,6 @@ class SouldiggerWizard(Dialog):
                 self.update_summary_text()
 
         return False
-
-    def update_sharing_text(self):
-
-        minimum = self._get_minimum()
-
-        text = _("Each album is on the computer of someone who chose to share it.")
-
-        if minimum:
-            text += "\n" + ngettext("That's why we ask everyone for at least %s file.",
-                                    "That's why we ask everyone for at least %s files.", minimum) % humanize(minimum)
-
-        self.sharing_label.set_label(text)
 
     def _start_music_suggestion(self):
 

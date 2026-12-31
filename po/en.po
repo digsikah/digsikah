@@ -8868,7 +8868,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:159
 msgid "You can change everything later in Settings"
-msgstr ""
+msgstr "You can change all this in Settings"
 
 #: pynicotine/gtkgui/sdwizard.py:197
 msgid "Hi!"
@@ -19754,7 +19754,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "And don't reuse one from another site: it's sent without encryption."
-msgstr ""
+msgstr "Don't reuse one from another site: it's sent without encryption."
 
 #: pynicotine/gtkgui/sdwizard.py:1
 msgid "SoulseekQt or Nicotine+…"
@@ -19812,7 +19812,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "A tab with your music by artists and albums"
-msgstr ""
+msgstr "Your music, by artist and album"
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "You can start now"
@@ -19820,7 +19820,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "It takes 2 minutes, and it's also in Help (F1)"
-msgstr ""
+msgstr "Takes 2 minutes. It's also in Help (F1)"
 
 #: pynicotine/gtkgui/sdwizard.py
 #, python-format
@@ -20205,3 +20205,21 @@ msgstr "It counts as a junk file. Try again to download it anyway."
 
 msgid "It's their rule, and it applies from the first day. Share a folder and try again, or look for another source."
 msgstr "Share a folder and try again, or look for another source."
+
+msgid "Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” and Digsikah will keep searching for it."
+msgstr "Double-click a result to download it. If you can't find something, save it in “Wishes”: Digsikah will keep looking for it."
+
+msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
+msgstr "If one doesn't start, right-click it and choose “Why isn't it downloading?”. “Uploads” has what others take from you."
+
+msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
+msgstr "By album, artist and song. What you share is chosen in Shared folders."
+
+msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
+msgstr "Others can download what's in these folders. With a lock, only the people you choose get in."
+
+msgid "In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in their folders."
+msgstr "“Chat” has your conversations and the rooms. “Users” has the people you follow."
+
+msgid "Your notices, Settings, and your profile in your picture. To take the tour again, open Help with F1."
+msgstr "Your notices, Settings, and your profile in your picture. The tour is also in Help (F1)."

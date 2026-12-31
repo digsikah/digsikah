@@ -2678,7 +2678,8 @@ class DiscoverPage(PeopleRecords):
                 self._show_no_lossless(len(comparison["records"][self.view]))
             elif self.view == "only":
                 self.folders_state.show_empty(
-                    _("Nothing new"), _("You already have all their records."), "sd-sparkle-symbolic")
+                    _("Nothing new"), _("You already have all their records."),
+                    "sd-fl-checkmark-circle-symbolic")
             else:
                 self.folders_state.show_empty(_("No albums in common"), "", "sd-heart-symbolic")
 

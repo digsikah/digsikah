@@ -9291,7 +9291,7 @@ msgstr "Lucchetti (facoltativo)"
 
 #: pynicotine/gtkgui/sdwizard.py:159
 msgid "You can change everything later in Settings"
-msgstr "Poi puoi cambiare tutto in Impostazioni"
+msgstr "Tutto questo si può cambiare in Impostazioni"
 
 #: pynicotine/gtkgui/sdwizard.py:197
 msgid "Hi!"
@@ -24529,7 +24529,7 @@ msgstr "Cerca quello che vuoi"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” and Digsikah will keep searching for it."
-msgstr "Scrivi il nome e fai doppio clic su un risultato per scaricarlo. Se non lo trovi, salvalo in «Desideri» e Digsikah continuerà a cercarlo."
+msgstr "Fai doppio clic su un risultato per scaricarlo. Se non lo trovi, salvalo in «Desideri»: Digsikah continuerà a cercarlo."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Follow your downloads"
@@ -24537,7 +24537,7 @@ msgstr "Segui i tuoi download"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
-msgstr "Se uno non parte, fai clic destro e scegli «Perché non si scarica?». In «Upload» vedi cosa scaricano da te."
+msgstr "Se uno non parte, clic destro e «Perché non si scarica?». In «Upload», quello che gli altri scaricano da te."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Listen to your music"
@@ -24545,7 +24545,7 @@ msgstr "Ascolta la tua musica"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
-msgstr "Tutto quello che hai, per album, artisti e brani. Qui lo ascolti: quello che condividi si sceglie in Cartelle condivise."
+msgstr "Per album, artisti e brani. Quello che condividi si sceglie in Cartelle condivise."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Choose what you share"
@@ -24553,7 +24553,7 @@ msgstr "Scegli cosa condividere"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
-msgstr "Gli altri possono scaricare quello che c'è in queste cartelle. Se ne chiudi una con un lucchetto, entra solo chi vuoi tu."
+msgstr "Gli altri possono scaricare quello che c'è in queste cartelle. Con un lucchetto, entra solo chi vuoi tu."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Meet the others"
@@ -24561,7 +24561,7 @@ msgstr "Conosci gli altri"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in their folders."
-msgstr "In «Chat», le conversazioni e i canali. In «Utenti», le persone che segui e le loro novità."
+msgstr "In «Chat», le conversazioni e i canali. In «Utenti», le persone che segui."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "And up here, what's yours"
@@ -24569,7 +24569,7 @@ msgstr "Le tue cose, qui in alto"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Your notices, Settings, and your profile in your picture. To take the tour again, open Help with F1."
-msgstr "Gli avvisi, le Impostazioni e, nella tua foto, il tuo profilo. Per rifare il tour, apri la Guida con F1."
+msgstr "Gli avvisi, le Impostazioni e, nella tua foto, il tuo profilo. Il tour è anche nella Guida (F1)."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A short tour shows you what you can do, section by section."
@@ -24882,7 +24882,7 @@ msgstr "Annotala: Soulseek non può recuperarla."
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "And don't reuse one from another site: it's sent without encryption."
-msgstr "E non usarne una di un altro sito: viene inviata senza cifratura."
+msgstr "Non riusarne una di un altro sito: viene inviata senza cifratura."
 
 #: pynicotine/gtkgui/sdwizard.py:1
 msgid "SoulseekQt or Nicotine+…"
@@ -24940,7 +24940,7 @@ msgstr "Come vuoi vedere Digsikah?"
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "A tab with your music by artists and albums"
-msgstr "Una scheda con la tua musica per artisti e album"
+msgstr "La tua musica, per artisti e album"
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "You can start now"
@@ -24952,7 +24952,7 @@ msgstr "Tour guidato"
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "It takes 2 minutes, and it's also in Help (F1)"
-msgstr "Dura 2 minuti ed è anche nella Guida (F1)"
+msgstr "Dura 2 minuti. È anche nella Guida (F1)"
 
 #: pynicotine/gtkgui/sdwizard.py
 #, python-format

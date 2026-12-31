@@ -9340,7 +9340,7 @@ msgstr "Giltzarrapoak (aukerakoa)"
 
 #: pynicotine/gtkgui/sdwizard.py:159
 msgid "You can change everything later in Settings"
-msgstr "Dena alda dezakezu gero Ezarpenetan"
+msgstr "Hau guztia Ezarpenetan alda daiteke"
 
 #: pynicotine/gtkgui/sdwizard.py:197
 msgid "Hi!"
@@ -22107,7 +22107,7 @@ msgstr "Bilatu nahi duzuna"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Type its name and double-click a result to download it. If you can't find it, save it in “Wishes” and Digsikah will keep searching for it."
-msgstr "Idatzi izena eta egin klik bikoitza emaitza batean deskargatzeko. Aurkitzen ez baduzu, gorde «Nahiak» atalean, eta Digsikahk bilatzen jarraituko du."
+msgstr "Egin klik bikoitza emaitza batean deskargatzeko. Aurkitzen ez baduzu, gorde «Nahiak» atalean: Digsikahk bilatzen jarraituko du."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Follow your downloads"
@@ -22115,7 +22115,7 @@ msgstr "Jarraitu zure deskargak"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "If one doesn't start, right-click it and choose “Why isn't it downloading?”. In “Uploads”, what others take from you."
-msgstr "Bat hasten ez bada, egin klik eskuineko botoiarekin eta aukeratu «Zergatik ez da deskargatzen?». «Igoerak» atalean, besteek zuretik deskargatzen dutena."
+msgstr "Bat hasten ez bada, eskuineko klika eta «Zergatik ez da deskargatzen?». «Igoerak» atalean, besteek zuretik deskargatzen dutena."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Listen to your music"
@@ -22123,7 +22123,7 @@ msgstr "Entzun zure musika"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
-msgstr "Duzun guztia, albumka, artistaka eta abestika. Hemen entzuten duzu: partekatzen duzuna Partekatutako karpetak atalean aukeratzen da."
+msgstr "Albumka, artistaka eta abestika. Partekatzen duzuna Partekatutako karpetak atalean aukeratzen da."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Choose what you share"
@@ -22131,7 +22131,7 @@ msgstr "Aukeratu zer partekatu"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
-msgstr "Besteek karpeta hauetan dagoena deskarga dezakete. Bat giltzarrapoarekin ixten baduzu, zuk nahi duzuna bakarrik sartzen da."
+msgstr "Besteek karpeta hauetan dagoena deskarga dezakete. Giltzarrapoarekin, zuk nahi duzuna bakarrik sartzen da."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Meet the others"
@@ -22139,7 +22139,7 @@ msgstr "Ezagutu besteak"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "In “Chat”, your conversations and the rooms. In “Users”, the people you follow and what's new in their folders."
-msgstr "«Txata» atalean, elkarrizketak eta gelak. «Erabiltzaileak» atalean, jarraitzen duzun jendea eta zer berri duten."
+msgstr "«Txata» atalean, elkarrizketak eta gelak. «Erabiltzaileak» atalean, jarraitzen duzun jendea."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "And up here, what's yours"
@@ -22147,7 +22147,7 @@ msgstr "Zure gauzak, hemen goian"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Your notices, Settings, and your profile in your picture. To take the tour again, open Help with F1."
-msgstr "Abisuak, Ezarpenak eta, zure argazkian, zure profila. Bisita errepikatzeko, ireki Laguntza F1 sakatuta."
+msgstr "Abisuak, Ezarpenak eta, zure argazkian, zure profila. Bisita Laguntzan ere badago (F1)."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A short tour shows you what you can do, section by section."
@@ -22460,7 +22460,7 @@ msgstr "Idatzi nonbait: Soulseek-ek ezin du berreskuratu."
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "And don't reuse one from another site: it's sent without encryption."
-msgstr "Eta ez erabili beste leku bateko bat: zifratu gabe bidaltzen da."
+msgstr "Ez erabili beste leku bateko bat: zifratu gabe bidaltzen da."
 
 #: pynicotine/gtkgui/sdwizard.py:1
 msgid "SoulseekQt or Nicotine+…"
@@ -22518,7 +22518,7 @@ msgstr "Nola ikusi nahi duzu Digsikah?"
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "A tab with your music by artists and albums"
-msgstr "Fitxa bat zure musikarekin, artista eta albumka"
+msgstr "Zure musika, artistaka eta albumka"
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "You can start now"
@@ -22530,7 +22530,7 @@ msgstr "Bisita gidatua"
 
 #: pynicotine/gtkgui/sdwizard.py
 msgid "It takes 2 minutes, and it's also in Help (F1)"
-msgstr "2 minutu irauten du, eta Laguntzan ere badago (F1)"
+msgstr "2 minutu irauten du. Laguntzan ere badago (F1)"
 
 #: pynicotine/gtkgui/sdwizard.py
 #, python-format

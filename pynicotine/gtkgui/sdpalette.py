@@ -121,7 +121,7 @@ class CommandPalette:
             (_("Settings"), "sd-settings-symbolic", "Ctrl+,", "", application.on_preferences),
             (_("Help and shortcuts"), "sd-fl-book-question-mark-symbolic", "F1", "",
              lambda: application.lookup_action("keyboard-shortcuts").activate()),
-            (_("See what's new"), "sd-sparkle-symbolic", None, "", self._show_whats_new),
+            (_("See what's new"), "sd-fl-news-symbolic", None, "", self._show_whats_new),
             (_("About Digsikah"), "sd-info-symbolic", None, "", application.on_about)
         ]
         return commands
