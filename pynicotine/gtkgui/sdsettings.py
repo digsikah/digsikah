@@ -158,8 +158,6 @@ OPTION_ICONS = {
     'Grace period to get started': "sd-fl-hourglass-half-symbolic",
     'Automatically accept people in your groups': "sd-fl-people-checkmark-symbolic",
     'Accept users who already downloaded a file from you': "sd-folder-arrow-up-symbolic",
-    'Ignore repeated requests from the same user for 24 h': "sd-fl-gavel-symbolic",
-    'Rescan shares every day': "sd-fl-folder-sync-symbolic",
     'Remember how I leave the folder tree': "sd-fl-text-bullet-list-tree-symbolic",
     'Slow down anyone who downloads a lot without sharing anything': "sd-fl-animal-turtle-symbolic",
     'How many files they can download first': "sd-fl-number-symbol-symbolic",
@@ -170,9 +168,7 @@ OPTION_ICONS = {
     'Download folder': "sd-folder-symbolic",
     'Also share what you download': "sd-fl-share-symbolic",
     'Where single songs go': "sd-fl-document-arrow-right-symbolic",
-    'Search field in the list': "sd-fl-search-square-symbolic",
     'One row for single songs': "sd-fl-group-list-symbolic",
-    'Number on the Transfers tab': "sd-fl-badge-symbolic",
     'Folder for files being downloaded': "sd-fl-folder-arrow-right-symbolic",
     "Folder for files you're sent": "sd-fl-mail-inbox-arrow-down-symbolic",
     'People in your groups can send you folders': "sd-fl-person-arrow-left-symbolic",
@@ -186,23 +182,18 @@ OPTION_ICONS = {
     'Clean up the names of what you download': "sd-fl-rename-symbolic",
     'Name of the folder': "sd-fl-folder-list-symbolic",
     'Name of the file': "sd-fl-document-text-symbolic",
-    'If it has no tags, clean up the original name': "sd-fl-tag-off-symbolic",
     'Look for missing album covers': "sd-fl-image-symbolic",
     'Add pictures to the artists of your collection': "sd-fl-library-symbolic",
     'Embed the cover in the songs': "sd-fl-image-multiple-symbolic",
     'Upload limit': "sd-fl-gauge-symbolic",
     'Your groups go first in the queue': "sd-fl-arrow-sort-symbolic",
-    'How the queue is shared out': "sd-fl-text-number-list-ltr-symbolic",
     'On a schedule': "sd-fl-calendar-clock-symbolic",
     'In full screen': "sd-full-screen-symbolic",
     'Hours': "sd-fl-clock-symbolic",
-    'Limit during those hours': "sd-fl-arrow-trending-down-symbolic",
+    "Limit while they're slowed down": "sd-fl-arrow-trending-down-symbolic",
     'On battery': "sd-battery-symbolic",
-    'Limit in full screen': "sd-fl-desktop-arrow-down-symbolic",
-    'Limit on battery': "sd-fl-plug-disconnected-symbolic",
     'Upload slots per user': "sd-fl-grid-symbolic",
     'Maximum in queue per user': "sd-fl-people-queue-symbolic",
-    'Small files skip the queue': "sd-fl-fast-forward-symbolic",
     'Your groups have no queue limit': "sd-fl-people-team-symbolic",
     'Save the search history': "sd-history-symbolic",
     'Clear the search history': "sd-fl-history-dismiss-symbolic",
@@ -221,14 +212,13 @@ OPTION_ICONS = {
     'Hide messages with filtered words': "sd-fl-text-strikethrough-symbolic",
     'Filtered words': "sd-fl-text-quote-symbolic",
     'Hide junk in rooms': "sd-fl-shield-dismiss-symbolic",
-    'Send pasted text line by line': "sd-fl-clipboard-paste-symbolic",
     'Accept invitations to private rooms': "sd-fl-chat-add-symbolic",
     'Soulseek is not encrypted': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
     'Tell people when I start following them': "sd-person-check-symbolic",
     'Someone starts following you': "sd-person-add-symbolic",
-    'Say that I use Digsikah when my profile is empty': "sd-fl-person-tag-symbolic",
+    'Say that I use Digsikah': "sd-fl-person-tag-symbolic",
     'Do not disturb': "sd-alert-off-symbolic",
     'Sounds': "sd-speaker-symbolic",
     'Flash the icon on the taskbar': "sd-fl-flash-symbolic",
@@ -252,11 +242,9 @@ OPTION_ICONS = {
     'Last backup': "sd-fl-archive-symbolic",
     'Make a backup every week': "sd-fl-calendar-repeat-symbolic",
     'Backup folder': "sd-fl-folder-zip-symbolic",
-    'How many backups are kept': "sd-fl-document-copy-symbolic",
     'Restore a backup': "sd-fl-arrow-undo-symbolic",
     'Save private chats': "sd-fl-chat-history-symbolic",
     'Save chat rooms': "sd-fl-people-chat-symbolic",
-    'Save a transfer log': "sd-fl-book-clock-symbolic",
     'Logs folder': "sd-folder-open-symbolic",
     'Save an error log': "sd-fl-document-error-symbolic",
     'Import data from another program': "sd-fl-arrow-import-symbolic",
@@ -267,7 +255,6 @@ OPTION_ICONS = {
     'Linux and Mac': "sd-fl-desktop-symbolic",
     'Free software · GPL 3.0 or later': "sd-fl-certificate-symbolic",
     'Third-party licenses': "sd-document-symbolic",
-    'Tell others which program I use': "sd-fl-megaphone-symbolic",
     'Source code': "sd-fl-code-symbolic",
     'Original project: Nicotine+': "sd-heart-symbolic",
     'Privilege days you have left': "sd-fl-calendar-star-symbolic",
@@ -575,6 +562,14 @@ def _set_groups_can_send(is_allowed):
     section["uploadallowed"] = 3
 
 
+def _says_program():
+    return bool(config.sections["ctcp"]["enable"])
+
+
+def _set_says_program(value):
+    config.sections["ctcp"]["enable"] = config.sections["souldigger"]["profile_default_line"] = bool(value)
+
+
 def _get_notification_kind(kind):
 
     if kind == "pm":
@@ -873,10 +868,6 @@ class SouldiggerSettings:
             Row("territories", _("Where artists are from"),
                 _("The regions you choose are shown instead of the state. Without any, it's the state"),
                 "souldigger", "artist_territories"),
-            # It's about how the tabs look, not about downloads
-            Row("switch", _("Number on the Transfers tab"),
-                _("How many files are downloading right now"), "souldigger", "transfers_tab_count",
-                apply=self._update_counts),
         ]
 
         shares = [
@@ -902,14 +893,7 @@ class SouldiggerSettings:
                   "access"), "souldigger", "requests_accept_groups"),
             Row("switch", _("Accept users who already downloaded a file from you"), "", "souldigger",
                 "requests_accept_downloaded"),
-            Row("switch", _("Ignore repeated requests from the same user for 24 h"),
-                _("If someone asks for the same thing more than once a day, you only see the first request"),
-                "souldigger", "requests_ignore_repeats"),
             ADVANCED,
-            Row("switch", _("Rescan shares every day"),
-                _("It runs at midnight. While the program is open, changes already show up right "
-                  "away"), "transfers", "rescan_shares_daily",
-                apply=core.shares.start_rescan_daily_timer),
             Row("switch", _("Remember how I leave the folder tree"),
                 _("In the Shared folders section. Otherwise, it always opens collapsed"),
                 "souldigger", "myshares_tree", off_on=("folded", "remember")),
@@ -967,11 +951,7 @@ class SouldiggerSettings:
                 _("They disappear from the list when they finish. The files stay on your disk"), "transfers",
                 "autoclear_downloads"),
             ADVANCED,
-            # The search field of the list is off by default
             group(_("Download list")),
-            Row("switch", _("Search field in the list"),
-                _("To find a download quickly when you have a lot of them. Ctrl+F takes you to it"), "souldigger",
-                "transfers_search_field", apply=self._update_transfers_search),
             # Off by default, as in Soulseek and Nicotine+
             Row("switch", _("One row for single songs"),
                 _("If only one song of a folder is in the list, the folder isn't shown above it. Also in "
@@ -1016,9 +996,6 @@ class SouldiggerSettings:
             Row("name_format", _("Name of the folder"), "", "souldigger", "rename_folder_pattern",
                 sensitive=_renaming),
             Row("name_format", _("Name of the file"), "", "souldigger", "rename_file_pattern", sensitive=_renaming),
-            Row("switch", _("If it has no tags, clean up the original name"),
-                _("Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"),
-                "souldigger", "rename_clean_untagged", sensitive=_renaming),
             # Asks MusicBrainz, so it's off until you turn it on
             Row("switch", _("Look for missing album covers"),
                 _("On MusicBrainz, by artist and album. Saved in the folder of the album"),
@@ -1047,11 +1024,9 @@ class SouldiggerSettings:
                 _("Privileged users (those who donated to Soulseek) always go before everyone"),
                 "souldigger", "queue_order", off_on=("privileged", "levels")),
             ADVANCED,
-            Row("choice", _("How the queue is shared out"),
-                _("Round robin: one file per user each time, so whoever asks for 300 doesn't make everyone "
-                  "wait"), "transfers", "fifoqueue",
-                options=[(False, _("Round robin")), (True, _("First come, first served"))]),
             group(_("Throttle Uploads")),
+            Row("choice", _("Limit while they're slowed down"), _("The same in all three cases"), "souldigger",
+                "slowdown_speed", options=slow_speeds),
             Row("switch", _("On a schedule"), "", "souldigger", "slowdown_schedule", warning=_get_schedule_warning),
             Row("time", _("From"), "", "souldigger", "slowdown_schedule_from", place="line", line_title=_("Hours"),
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
@@ -1060,20 +1035,11 @@ class SouldiggerSettings:
             # The hours of the schedule on a bar of the whole day
             Row("custom", "", callback=lambda: self.schedule_timeline.widget, place="below",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
-            Row("choice", _("Limit during those hours"), "",
-                "souldigger", "slowdown_schedule_speed",
-                options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("switch", _("In full screen"),
                 _("While you play or watch a video in full screen. Afterwards, they go back to normal speed"),
                 "souldigger", "slowdown_fullscreen"),
-            Row("choice", _("Limit in full screen"), "",
-                "souldigger", "slowdown_fullscreen_speed",
-                options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_fullscreen"]),
             Row("switch", _("On battery"), "",
                 "souldigger", "slowdown_battery"),
-            Row("choice", _("Limit on battery"), "",
-                "souldigger", "slowdown_battery_speed",
-                options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_battery"]),
             group(_("Slots and queue")),
             Row("choice", _("Upload slots per user"), _("How many files the same person can download at once"),
                 "souldigger", "upload_slots_per_user", options=[(value, str(value)) for value in (1, 2, 3, 4, 5)]),
@@ -1083,8 +1049,6 @@ class SouldiggerSettings:
                     # The value you have, even if it isn't one of ours, with its unit
                     (value, human_size_limit(value))
                     for value in sorted({256, 512, 1024, 2048, 5120, config.sections["transfers"]["queuelimit"]})]),
-            Row("switch", _("Small files skip the queue"),
-                _("Those under 100 kB (covers, .cue, .log) don't queue"), "souldigger", "small_files_now"),
             Row("switch", _("Your groups have no queue limit"), "",
                 "souldigger", "groups_no_limits")
         ]
@@ -1157,10 +1121,7 @@ class SouldiggerSettings:
             # What Nicotine+'s Spamfilter and Multi Paste plugins did
             Row("switch", _("Hide junk in rooms"),
                 _("ASCII art and endless walls of text. Only on your screen"), "souldigger",
-                "room_spam_filter"),
-            Row("switch", _("Send pasted text line by line"),
-                _("A text with several lines goes out as separate messages: up to 4 in a room and 8 in "
-                  "private"), "souldigger", "split_lines")
+                "room_spam_filter")
         ]
 
         privacy = [
@@ -1183,12 +1144,10 @@ class SouldiggerSettings:
             Row("switch", _("Tell people when I start following them"),
                 _("Only if they use Digsikah too. When you follow someone, you can choose that they don't know"),
                 "souldigger", "follow_notices"),
-            Row("switch", _("Say that I use Digsikah when my profile is empty"),
-                _("Others read “I use Digsikah, a client for the Soulseek network.”"),
-                "souldigger", "profile_default_line"),
-            # Nicotine+ answers the CTCP "VERSION" question, with no way to turn it off
-            Row("switch", _("Tell others which program I use"),
-                _("When someone asks, they get “Digsikah” and its version"), "ctcp", "enable"),
+            # When someone's program asks (CTCP "VERSION"), and in your profile while it's empty
+            Row("switch", _("Say that I use Digsikah"),
+                _("To anyone who asks, with the version, and in your profile when it's empty"),
+                get=_says_program, set=_set_says_program, default=lambda: True),
             ADVANCED,
             Row("switch", _("People in your groups can send you folders"),
                 _("Even if you didn't ask for them. Nobody else can, nor can people you've banned"),
@@ -1294,16 +1253,12 @@ class SouldiggerSettings:
                 _("Tip: if you choose your Google Drive, OneDrive or Dropbox folder, it goes to the cloud "
                   "too"), get=core.souldigger.get_backup_folder, section="souldigger",
                 key="backup_folder"),
-            Row("choice", _("How many backups are kept"), _("When there are more, the oldest one is deleted"),
-                "souldigger", "backup_keep", options=[(value, str(value)) for value in (2, 4, 8, 12)]),
             self.backup_row,
             Row("button", _("Restore a backup"), _("On this computer or on a new one. Digsikah restarts with it"),
                 button=_("Choose file…"), callback=self.on_restore_backup),
             group(_("Logs")),
             Row("switch", _("Save private chats"), "", "logging", "privatechat"),
             Row("switch", _("Save chat rooms"), "", "logging", "chatrooms"),
-            Row("switch", _("Save a transfer log"), _("All downloads and uploads in text files, with date and user"),
-                "logging", "transfers"),
             Row("button", _("Logs folder"), _get_logs_folder(), button=_("Open"), callback=self.on_open_logs,
                 link="web"),
             Row("switch", _("Save an error log"),
@@ -2801,13 +2756,6 @@ class SouldiggerSettings:
         else:
             self.application.tray_icon.unload(is_shutdown=False)
 
-    def _update_transfers_search(self):
-
-        downloads = getattr(self.application.window, "downloads", None)
-
-        if downloads is not None and getattr(downloads, "sd_toolbar_actions", None) is not None:
-            downloads.update_album_bar()
-
     def _update_transfers_single_row(self):
 
         for page_name in ("downloads", "uploads"):
@@ -2817,13 +2765,6 @@ class SouldiggerSettings:
                 page.tree_view.flatten_single_child_groups = config.sections["souldigger"]["transfers_single_file_row"]
                 page.clear_model()
                 page.update_model()
-
-    def _update_counts(self):
-
-        chrome = getattr(self.application.window, "sd_chrome", None)
-
-        if chrome is not None:
-            chrome.update_counts()
 
     def _update_collection_tab(self):
 

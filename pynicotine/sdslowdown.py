@@ -72,20 +72,20 @@ class UploadSlowdown:
     def check(self):
 
         options = config.sections["souldigger"]
-        limits = {}
+        reasons = []
 
         if options["slowdown_schedule"] and self.is_in_schedule(
                 options["slowdown_schedule_from"], options["slowdown_schedule_to"]):
-            limits["schedule"] = options["slowdown_schedule_speed"]
+            reasons.append("schedule")
 
         if options["slowdown_fullscreen"] and self.is_fullscreen_app_running():
-            limits["fullscreen"] = options["slowdown_fullscreen_speed"]
+            reasons.append("fullscreen")
 
         if options["slowdown_battery"] and self.is_on_battery():
-            limits["battery"] = options["slowdown_battery_speed"]
+            reasons.append("battery")
 
-        active_reasons = tuple(limits)
-        limit = max(min(int(speed or 0) for speed in limits.values()), 0) if limits else None
+        active_reasons = tuple(reasons)
+        limit = max(int(options["slowdown_speed"] or 0), 0) if reasons else None
 
         if active_reasons == self._active_reasons and limit == self._limit:
             return

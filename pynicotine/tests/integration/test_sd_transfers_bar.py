@@ -30,33 +30,33 @@ class TransfersBarTest(TestCase):
         page.transfer_page = Mock(id="downloads")
         page.sd_toolbar_actions = Gtk.Box()
         page.sd_history_separator = Gtk.Separator()
-        page.sd_search_overlay = Gtk.Overlay()
+        page.sd_search_entry = Gtk.SearchEntry()
+        page.sd_search_overlay = Gtk.Overlay(child=page.sd_search_entry)
+        page.sd_is_searching = False
+        page.tree_view = Mock()
         page.paths = {}
         page.sd_clear_button = None
         page.sd_pending_clear = None
         self.page = page
-        self.module = transfers
 
-    def update(self, search_field):
+    def update(self):
 
-        config = Mock(sections={"souldigger": {"transfers_search_field": search_field}})
-
-        with patch.object(self.module, "config", config):
-            self.page.update_album_bar()
+        self.page.update_album_bar()
 
         return self.page.sd_search_overlay.get_visible(), self.page.sd_toolbar_actions.get_visible()
 
     def test_empty_list_has_no_bar(self):
-        self.assertEqual(self.update(search_field=False), (False, False))
-        self.assertEqual(self.update(search_field=True), (False, False))
+        self.assertEqual(self.update(), (False, False))
+        self.assertFalse(self.page.on_show_search_accelerator())
+        self.assertEqual(self.update(), (False, False))
 
     def test_line_before_history_only_beside_the_actions(self):
 
-        self.update(search_field=False)
+        self.update()
         self.assertFalse(self.page.sd_history_separator.get_visible())
 
         self.page.paths = {"user/folder": (None, [])}
-        self.update(search_field=False)
+        self.update()
         self.assertTrue(self.page.sd_history_separator.get_visible())
 
     def test_history_keeps_only_its_icon_in_a_narrow_window(self):
@@ -72,12 +72,28 @@ class TransfersBarTest(TestCase):
             # Its name in the tooltip only while it isn't in sight
             self.assertEqual(bool(page.sd_history_button.get_tooltip_text()), is_compact)
 
-    def test_search_field_only_if_turned_on(self):
+    def test_search_field_only_while_searching(self):
+        """Ctrl+F brings the field. The first Esc empties it, the next one puts it away."""
 
         self.page.paths = {"user/folder": (None, [])}
+        self.assertEqual(self.update(), (False, True))
 
-        self.assertEqual(self.update(search_field=False), (False, True))
-        self.assertEqual(self.update(search_field=True), (True, True))
+        self.assertTrue(self.page.on_show_search_accelerator())
+        self.assertEqual(self.update(), (True, True))
+
+        self.page.sd_search_entry.set_text("air")
+        self.page.on_show_search_escape()
+        self.assertEqual(self.page.sd_search_entry.get_text(), "")
+        self.assertEqual(self.update(), (True, True))
+
+        self.page.on_show_search_escape()
+        self.assertEqual(self.update(), (False, True))
+
+        # Something written stays in sight, even if you go somewhere else
+        self.page.on_show_search_accelerator()
+        self.page.sd_search_entry.set_text("air")
+        self.page._close_show_search()  # pylint: disable=protected-access
+        self.assertEqual(self.update(), (True, True))
 
     def test_speed_stands_out_while_moving(self):
 

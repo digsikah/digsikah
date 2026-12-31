@@ -263,7 +263,7 @@ NICOTINE_OPTIONS = {
     "server": ("portrange", "upnp", "autoaway", "autoreply", "interface"),
     "transfers": ("usernamesubfolders", "share_filters", "uploadbandwidth", "use_upload_speed_limit",
                   "uploadlimit", "uploadlimitalt", "use_download_speed_limit", "downloadlimit",
-                  "downloadlimitalt", "useupslots", "uploadslots", "fifoqueue", "limitby", "queuelimit",
+                  "downloadlimitalt", "useupslots", "uploadslots", "limitby", "queuelimit",
                   "filelimit", "usecustomban", "customban", "geoblock", "geoblockcc", "usecustomgeoblock",
                   "customgeoblock", "enablefilters", "downloadfilters", "autoclear_downloads",
                   "autoclear_uploads", "rescanonstartup"),
@@ -271,7 +271,7 @@ NICOTINE_OPTIONS = {
     "searches": ("maxresults", "enable_history", "history", "filterin", "filterout", "filtersize", "filterbr",
                  "filtertype", "filtercc", "filterlength"),
     "privatechat": ("store",),
-    "logging": ("privatechat", "chatrooms", "transfers")
+    "logging": ("privatechat", "chatrooms")
 }
 UNFINISHED_STATUSES_SKIPPED = {"Finished", "Filtered"}
 

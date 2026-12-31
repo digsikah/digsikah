@@ -16,8 +16,7 @@ class RenameNamesTest(TestCase):
         self.old_section = config.sections.get("souldigger")
         config.sections["souldigger"] = {
             "rename_folder_pattern": sdrename.DEFAULT_FOLDER_PATTERN,
-            "rename_file_pattern": sdrename.DEFAULT_FILE_PATTERN,
-            "rename_clean_untagged": True
+            "rename_file_pattern": sdrename.DEFAULT_FILE_PATTERN
         }
 
     def tearDown(self):

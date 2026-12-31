@@ -5,8 +5,7 @@
 
 When it's on, a finished download gets a tidy name from its tags: the album folder follows the folder pattern
 ({artist}\\{year} - {album}) and each file the file pattern ({track} - {title}). Files without the tags a pattern
-needs keep their name, or, with If it has no tags, clean up the original name, lose the junk sharers leave in it
-([FLAC], [320], (www...), underscores...). Tags are never written.
+needs only lose from their name the junk sharers leave in it ([FLAC], [320], (www...), underscores...). Tags are never written.
 
 Patterns are kept with English tokens; Settings shows them in the language of the program."""
 
@@ -180,11 +179,10 @@ def get_file_name(file_path, values, username=None, pattern=None):
     if parts:
         return " - ".join(parts) + extension
 
-    if config.sections["souldigger"]["rename_clean_untagged"]:
-        name = clean_name(os.path.splitext(os.path.basename(file_path))[0], username)
+    name = clean_name(os.path.splitext(os.path.basename(file_path))[0], username)
 
-        if name:
-            return _safe_part(clean_file(name)) + extension
+    if name:
+        return _safe_part(clean_file(name)) + extension
 
     return None
 
@@ -198,11 +196,10 @@ def get_folder_parts(folder_name, values, username=None, pattern=None):
     if parts:
         return parts
 
-    if config.sections["souldigger"]["rename_clean_untagged"]:
-        name = clean_name(folder_name, username)
+    name = clean_name(folder_name, username)
 
-        if name:
-            return [_safe_part(clean_file(name))]
+    if name:
+        return [_safe_part(clean_file(name))]
 
     return None
 

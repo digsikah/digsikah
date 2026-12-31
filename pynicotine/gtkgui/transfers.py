@@ -1293,7 +1293,10 @@ class Transfers:
             placeholder_text=_("Search downloads"), width_chars=22, valign=Gtk.Align.CENTER)
         add_css_class(self.sd_search_entry, "sd-show-search")
         self.sd_search_entry.connect("search-changed", self.on_show_search_changed)
-        sdkeyboard.clear_on_escape(self.sd_search_entry)
+        self.sd_search_entry.connect("stop-search", self.on_show_search_escape)
+        focus_controller = Gtk.EventControllerFocus()
+        focus_controller.connect("leave", self.on_show_search_left)
+        self.sd_search_entry.add_controller(focus_controller)
 
         search_overlay = Gtk.Overlay(child=self.sd_search_entry, valign=Gtk.Align.CENTER, margin_end=8)
         # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
@@ -1301,7 +1304,8 @@ class Transfers:
         Accelerator("<Primary>f", self.container, self.on_show_search_accelerator)
 
         self.sd_show_bar = show_bar
-        # The field is always open
+        # Only while you search: Ctrl+F brings it
+        self.sd_is_searching = False
         self.sd_search_overlay = search_overlay
         self._create_no_match_state()
         self.toolbar_start_content.append(show_bar)  # pylint: disable=no-member
@@ -1482,12 +1486,33 @@ class Transfers:
     def on_show_search_accelerator(self, *_args):
         """Ctrl+F: search the downloads."""
 
-        if not self.sd_search_overlay.get_visible():
-            # The field is off (Settings › Transfers) or there's nothing to search
+        if not self.paths:
+            # There's nothing to search
             return False
 
+        self.sd_is_searching = True
+        self.update_toolbar_visibility()
         self.sd_search_entry.grab_focus()
         return True
+
+    def on_show_search_escape(self, *_args):
+        """Esc empties the field and, once it's empty, puts it away."""
+
+        if not sdkeyboard.clear_text(self.sd_search_entry):
+            self.tree_view.grab_focus()
+            self._close_show_search()
+
+    def on_show_search_left(self, *_args):
+        """An empty field goes away on its own; with something written it stays, as it says why the list is shorter."""
+
+        if self.sd_is_searching and not self.sd_search_entry.get_text():
+            GLib.idle_add(self._close_show_search)
+
+    def _close_show_search(self):
+
+        if not self.sd_search_entry.get_text():
+            self.sd_is_searching = False
+            self.update_toolbar_visibility()
 
     def get_find_missing_button(self, _view, row):
         """Album rows with missing files: "Find Missing". Only downloads (in Uploads the column stays empty)."""
@@ -1645,9 +1670,7 @@ class Transfers:
             self.sd_history_separator.set_visible(has_albums)
 
         if self.sd_search_overlay is not None:
-            # Off by default; useful with hundreds of downloads, so it can be turned on in Settings › Transfers
-            self.sd_search_overlay.set_visible(
-                has_albums and config.sections["souldigger"]["transfers_search_field"])
+            self.sd_search_overlay.set_visible(has_albums and self.sd_is_searching)
 
     def update_album_bar(self):
 

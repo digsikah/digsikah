@@ -22801,3 +22801,19 @@ msgstr "Eraman hara azken babeskopia eta aukeratu «Digsikah-en babeskopia» pro
 #: pynicotine/gtkgui/myshares.py
 msgid "They can't ask you for it again for 7 days"
 msgstr "Ezingo dizu berriro eskatu 7 egunez"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Limit while they're slowed down"
+msgstr "Muga moteldu bitartean"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The same in all three cases"
+msgstr "Bera hiru kasuetan"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Say that I use Digsikah"
+msgstr "Esan Digsikah erabiltzen dudala"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "To anyone who asks, with the version, and in your profile when it's empty"
+msgstr "Galdetzen duenari, bertsioarekin, eta profilean hutsik dagoenean"

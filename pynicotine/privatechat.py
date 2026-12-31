@@ -218,10 +218,7 @@ class PrivateChat:
             message = replace_text(message, config.sections["words"]["autoreplaced"])
 
         # A pasted text with line breaks goes out line by line (at most 8 messages in private)
-        if config.sections["souldigger"].get("split_lines", True) and not is_ctcp_query:
-            messages = split_message_lines(message, max_lines=8)
-        else:
-            messages = [message]
+        messages = [message] if is_ctcp_query else split_message_lines(message, max_lines=8)
 
         for line in messages:
             # Server rejects messages containing newlines, filter them

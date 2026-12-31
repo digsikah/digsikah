@@ -293,12 +293,7 @@ class ChatRooms:
             message = replace_text(message, config.sections["words"]["autoreplaced"])
 
         # A pasted text with line breaks goes out line by line (at most 4 messages in a room)
-        if config.sections["souldigger"].get("split_lines", True):
-            messages = split_message_lines(message, max_lines=4)
-        else:
-            messages = [message]
-
-        for line in messages:
+        for line in split_message_lines(message, max_lines=4):
             # Server rejects messages containing newlines, filter them
             line = line.replace("\r", "").replace("\n", " ")
 

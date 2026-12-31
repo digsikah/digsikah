@@ -115,3 +115,51 @@ class ConfigTest(TestCase):
         self.assertEqual(options["stats_downloads_hidden"], ["new_artists", "genres", "map"])
 
         options["stats_downloads_hidden"] = ["new_artists"]
+
+    def load_with(self, text):
+        """The config as it's left after opening the program with these lines saved from before."""
+
+        with open(encode_path(config.config_file_path), "a", encoding="utf-8") as file_handle:
+            file_handle.write(text)
+
+        config.config_loaded = False
+        config.load_config()
+
+        return config.sections["souldigger"]
+
+    def test_one_speed_for_all_slowdowns(self):
+        """There was a limit for each case: the lowest one in use stays."""
+
+        options = self.load_with(
+            "\n[souldigger]\nslowdown_schedule = True\nslowdown_schedule_speed = 100\nslowdown_fullscreen = True\n"
+            "slowdown_fullscreen_speed = 20\nslowdown_battery = False\nslowdown_battery_speed = 0\n")
+
+        self.assertEqual(options["slowdown_speed"], 20)
+        self.assertNotIn("slowdown_fullscreen_speed", options)
+
+        # Next time, the one chosen by the person
+        options["slowdown_speed"] = 200
+        config.write_configuration()
+        self.assertEqual(self.load_with("")["slowdown_speed"], 200)
+
+        with open(encode_path(config.config_file_path), encoding="utf-8") as file_handle:
+            self.assertNotIn("slowdown_schedule_speed", file_handle.read())
+
+    def test_settings_that_are_gone(self):
+        """What they did is always so, and nobody loses backups or gives away more than before."""
+
+        options = self.load_with(
+            "\n[souldigger]\nbackup_keep = 12\nprofile_default_line = False\nsplit_lines = False\n"
+            "\n[transfers]\nfifoqueue = True\nrescan_shares_daily = False\n")
+
+        self.assertEqual(options["backup_keep"], 12)
+        self.assertFalse(options["profile_default_line"])
+        self.assertFalse(config.sections["ctcp"]["enable"])
+        self.assertNotIn("split_lines", options)
+        self.assertFalse(config.sections["transfers"]["fifoqueue"])
+        self.assertTrue(config.sections["transfers"]["rescan_shares_daily"])
+        self.assertFalse(config.sections["logging"]["transfers"])
+
+        options["backup_keep"] = 2
+        config._migrate_config()  # pylint: disable=protected-access
+        self.assertEqual(options["backup_keep"], 4)

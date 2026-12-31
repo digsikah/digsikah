@@ -333,8 +333,6 @@ class Config:
                 "profile_city": "",
                 "profile_city_visible": "everyone",
                 "profile_default_line": True,
-                "transfers_tab_count": True,
-                "transfers_search_field": False,  # Off by default
                 "transfers_single_file_row": False,  # A song alone gets its own row; off, as in Soulseek
                 "taskbar_flash": "mentions",
                 "muted_rooms": [],
@@ -348,7 +346,6 @@ class Config:
                 "seen_tips": [],  # Teaching tips already closed
                 "separate_strangers": True,
                 "room_spam_filter": True,
-                "split_lines": True,
                 "chat_requests": [],
                 "unread_chats": {},  # username: how many messages you haven't seen, for the next time the program opens
                 "no_reply_chats": {},  # username: when they wrote what you said needs no answer
@@ -364,7 +361,6 @@ class Config:
                 "database_made": False,  # There is a database: if one day it isn't there, it was lost
                 "requests_accept_groups": True,
                 "requests_accept_downloaded": False,
-                "requests_ignore_repeats": True,
                 "last_grant_duration": "week",
                 "watch_interval": 120,
                 "public_interest": False,  # No longer offered; only read to take the interest away at login
@@ -395,7 +391,6 @@ class Config:
                 "rename_enabled": False,  # Clean up the names of what you download
                 "rename_folder_pattern": "{artist}\\{year} - {album}",
                 "rename_file_pattern": "{track} - {title}",
-                "rename_clean_untagged": True,
                 "tags_clean": False,
                 "covers_enabled": False,
                 "covers_embed": False,
@@ -451,15 +446,12 @@ class Config:
                 "queue_order": "levels",
                 "groups_no_limits": False,
                 "upload_slots_per_user": 2,
-                "small_files_now": True,
                 "slowdown_schedule": False,
                 "slowdown_schedule_from": "09:00",
                 "slowdown_schedule_to": "18:00",
-                "slowdown_schedule_speed": 50,
                 "slowdown_fullscreen": False,
-                "slowdown_fullscreen_speed": 50,
                 "slowdown_battery": False,
-                "slowdown_battery_speed": 20
+                "slowdown_speed": 50  # The same for the three
             },
             "words": {
                 "censored": [],
@@ -684,6 +676,17 @@ class Config:
         }
 
         self.removed_options = {
+            "souldigger": (
+                "requests_ignore_repeats",
+                "rename_clean_untagged",
+                "slowdown_battery_speed",
+                "slowdown_fullscreen_speed",
+                "slowdown_schedule_speed",
+                "small_files_now",
+                "split_lines",
+                "transfers_search_field",
+                "transfers_tab_count"
+            ),
             "transfers": (
                 "pmqueueddir",
                 "autoretry_downloads",
@@ -1019,6 +1022,36 @@ class Config:
         # Migrate accidentally inverted CTCP option (3.4.0)
         if self.sections["server"].get("ctcpmsgs", False):
             self.sections["ctcp"]["enable"] = False
+
+        self._migrate_fewer_settings()
+
+    def _migrate_fewer_settings(self) -> None:
+        """Settings that are gone from the screen: what they did is now always so, or shares one setting."""
+
+        options = self.sections["souldigger"]
+
+        # Uploads were slowed down to a limit for each case. The lowest one of those in use stays
+        cases = ("schedule", "fullscreen", "battery")
+        old_speeds = {case: options.pop(f"slowdown_{case}_speed", None) for case in cases}
+        old_speeds = {case: speed for case, speed in old_speeds.items() if isinstance(speed, int)}
+
+        if old_speeds:
+            speeds_in_use = [speed for case, speed in old_speeds.items() if options[f"slowdown_{case}"]]
+            options["slowdown_speed"] = (
+                min(speeds_in_use) if speeds_in_use
+                else old_speeds.get("schedule", self.defaults["souldigger"]["slowdown_speed"]))
+
+        # Who had chosen to keep more backups doesn't lose any
+        options["backup_keep"] = max(options["backup_keep"], self.defaults["souldigger"]["backup_keep"])
+
+        # One setting says that you use Digsikah, in both places. Who had one of them off keeps it quiet
+        says_program = bool(options["profile_default_line"] and self.sections["ctcp"]["enable"])
+        options["profile_default_line"] = self.sections["ctcp"]["enable"] = says_program
+
+        # These come from Nicotine+, whose code still reads them
+        self.sections["transfers"]["fifoqueue"] = False
+        self.sections["transfers"]["rescan_shares_daily"] = True
+        self.sections["logging"]["transfers"] = False
 
     def _set_config(self) -> None:
         """Set config values parsed from file earlier."""

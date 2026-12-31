@@ -24397,3 +24397,19 @@ msgstr "Porta-hi l'última còpia de seguretat i tria «Còpia de Digsikah» qua
 #: pynicotine/gtkgui/myshares.py
 msgid "They can't ask you for it again for 7 days"
 msgstr "No t'ho podrà tornar a demanar durant 7 dies"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Limit while they're slowed down"
+msgstr "Límit mentre es frenen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The same in all three cases"
+msgstr "El mateix per als tres casos"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Say that I use Digsikah"
+msgstr "Digues que faig servir Digsikah"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "To anyone who asks, with the version, and in your profile when it's empty"
+msgstr "A qui ho pregunti, amb la versió, i al perfil quan és buit"

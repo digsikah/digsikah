@@ -41,7 +41,7 @@ MAX_TITLE_SONGS = 12
 # Don't send the "request received" message to the same person more than once a day
 MESSAGE_INTERVAL = DAY
 
-# "Ignore repeated requests from the same user for 24 h"
+# The same person asking for the same thing again: only the first request is seen
 REPEAT_INTERVAL = DAY
 
 
@@ -130,8 +130,7 @@ class AccessRequests:
             log.add_debug("Access request of %s for %s ignored: denied less than 7 days ago", (username, real_path))
             return
 
-        if (options["requests_ignore_repeats"]
-                and database.was_requested_since(username, rule_path, now - REPEAT_INTERVAL)):
+        if database.was_requested_since(username, rule_path, now - REPEAT_INTERVAL):
             return
 
         if self._is_address_limit_reached(username, ip_address):

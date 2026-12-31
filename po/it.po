@@ -25223,3 +25223,19 @@ msgstr "Porta lì l'ultimo backup e scegli «Backup di Digsikah» quando il prog
 #: pynicotine/gtkgui/myshares.py
 msgid "They can't ask you for it again for 7 days"
 msgstr "Non potrà chiedertelo di nuovo per 7 giorni"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Limit while they're slowed down"
+msgstr "Limite mentre sono frenati"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The same in all three cases"
+msgstr "Lo stesso in tutti e tre i casi"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Say that I use Digsikah"
+msgstr "Dire che uso Digsikah"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "To anyone who asks, with the version, and in your profile when it's empty"
+msgstr "A chi lo chiede, con la versione, e nel profilo quando è vuoto"

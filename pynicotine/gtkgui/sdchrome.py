@@ -2838,11 +2838,8 @@ class SouldiggerChrome:
         # In Social, its own rows and lists say it, and the tab doesn't repeat it
         says_chats, says_mention = self.chat_sidebar.update_counts()
 
-        num_downloading = 0
-
-        if config.sections["souldigger"]["transfers_tab_count"]:
-            num_downloading = sum(
-                1 for transfer in core.downloads.transfers.values() if transfer.status == TransferStatus.TRANSFERRING)
+        num_downloading = sum(
+            1 for transfer in core.downloads.transfers.values() if transfer.status == TransferStatus.TRANSFERRING)
 
         num_requests = getattr(window.myshares, "num_pending_requests", 0)
 

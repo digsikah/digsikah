@@ -105,9 +105,6 @@ class UploadRulesTest(TestCase):
         self.assertTrue(core.uploads.is_small_file(50 * 1024))
         self.assertFalse(core.uploads.is_small_file(100 * 1024))
 
-        config.sections["souldigger"]["small_files_now"] = False
-        self.assertFalse(core.uploads.is_small_file(50 * 1024))
-
     # Stuck uploads #
 
     def test_stuck_uploads_are_tried_again_at_the_end(self):
@@ -196,7 +193,7 @@ class UploadRulesTest(TestCase):
         options["slowdown_schedule"] = True
         options["slowdown_schedule_from"] = "0:00"
         options["slowdown_schedule_to"] = "23:59"
-        options["slowdown_schedule_speed"] = 50
+        options["slowdown_speed"] = 50
         core.slowdown.check()
 
         self.assertEqual(core.slowdown.get_active_reasons(), ("schedule",))
@@ -211,7 +208,7 @@ class UploadRulesTest(TestCase):
         self.assertEqual(self.last_upload_limit().speed_limit, 30)
 
         # Pause uploads
-        options["slowdown_schedule_speed"] = 0
+        options["slowdown_speed"] = 0
         core.slowdown.check()
 
         self.assertTrue(core.slowdown.is_paused())

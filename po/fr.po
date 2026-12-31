@@ -25239,3 +25239,19 @@ msgstr "Apportez-y votre dernière sauvegarde et choisissez « Sauvegarde de D
 #: pynicotine/gtkgui/myshares.py
 msgid "They can't ask you for it again for 7 days"
 msgstr "Il ne pourra plus vous le demander pendant 7 jours"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Limit while they're slowed down"
+msgstr "Limite pendant qu'ils sont freinés"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The same in all three cases"
+msgstr "La même dans les trois cas"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Say that I use Digsikah"
+msgstr "Indiquer que j'utilise Digsikah"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "To anyone who asks, with the version, and in your profile when it's empty"
+msgstr "À qui le demande, avec la version, et dans le profil quand il est vide"

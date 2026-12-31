@@ -37,7 +37,6 @@ def get_option_keywords():
         _("Shared folders"): _("share, lock, music, library, add"),
         _("Minimum shared files to download"): _("leechers, ratio, rules, require"),
         _("Grace period to get started"): _("days, minimum, beginner"),
-        _("Rescan shares every day"): _("refresh, update, index"),
         _("Slow down anyone who downloads a lot without sharing anything"): _("leechers, throttle, limit, speed"),
         _("Download folder"): _("save, location, path, destination, disk"),
         _("Clear finished ones automatically"): _("remove, delete, list, completed"),

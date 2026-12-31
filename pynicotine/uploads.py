@@ -432,7 +432,7 @@ class Uploads(Transfers):
     @staticmethod
     def is_small_file(size: int) -> bool:
         """Files under 100 kB (covers, .cue, .log) don't wait in the queue."""
-        return config.sections["souldigger"]["small_files_now"] and 0 <= size < 100 * 1024
+        return 0 <= size < 100 * 1024
 
     def _update_transfer(self, transfer: Transfer, update_parent: bool = True) -> None:
 
