@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2021-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import ast
 import os
 import re
 import subprocess
@@ -428,6 +427,8 @@ class I18nTest(TestCase):
     def test_settings_explain_little(self):
         """An option only has a text under it if its title doesn't say it all, and it's short, as in Windows 11 and
         PowerToys: in Settings almost everything had one, with a second sentence to convince or reassure."""
+
+        import ast
 
         def get_texts(node):
             return [call.args[0].value for call in ast.walk(node)

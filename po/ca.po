@@ -23719,7 +23719,7 @@ msgstr "Escolta la teva música"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "All you have, by album, artist and song. This is where you listen to it: what you share is chosen in Shared folders."
-msgstr "Per àlbums, artistes i cançons. El que comparteixes es tria a Carpetes compartides."
+msgstr "Per àlbums, artistes i cançons. Per compartir-ne, ves a Carpetes compartides."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Choose what you share"
