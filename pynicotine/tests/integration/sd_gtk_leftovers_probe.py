@@ -108,26 +108,29 @@ def find_leftovers(widget):
             kinds[value] = "icon"
 
     cells = {}
+    places = {}  # a pixel of each cell: its center may be next to a round piece, and not on it
 
     if kinds:
         for i, value in enumerate(pixels):
             if value in kinds:
                 key = (i % row_length // CELL, i // row_length // CELL, kinds[value])
                 cells[key] = cells.get(key, 0) + 1
+                places[key] = (i % row_length, i // row_length)
 
     leftovers = set()
 
-    for (column, row, kind), count in cells.items():
+    for key, count in cells.items():
         if count < 4:
             # The edge of a letter over the accent
             continue
 
-        piece = widget.pick((column + 0.5) * CELL + bounds.get_x(), (row + 0.5) * CELL + bounds.get_y(),
+        x, y = places[key]
+        piece = widget.pick(x + 0.5 + bounds.get_x(), y + 0.5 + bounds.get_y(),
                             Gtk.PickFlags.INSENSITIVE | Gtk.PickFlags.NON_TARGETABLE)
         description = get_description(piece if piece is not None else widget)
 
         if not OWN_COLOURS.search(description):
-            leftovers.add(f"{kind}: {description}")
+            leftovers.add(f"{key[2]}: {description}")
 
     return sorted(leftovers)
 

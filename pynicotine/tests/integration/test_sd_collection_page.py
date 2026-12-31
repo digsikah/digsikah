@@ -233,8 +233,7 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["lists"], {
             "none": ["You don't have any lists",
-                     "Put together the songs you want to hear one after the other, wherever they "
-                     "are. No\xa0file is\xa0moved.",
+                     "Songs from different folders, in the order you want. No\xa0files are\xa0moved.",
                      "New list"],
             "counts": ["Lists", "1", False, False, False],
             "box": ["ListCell", 64, True, True], "dragged": True, "removed": [1, True], "added": True,

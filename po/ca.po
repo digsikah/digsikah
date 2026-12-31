@@ -601,9 +601,7 @@ msgstr "Digsikah s'ha de tancar"
 msgid ""
 "Something went wrong and Digsikah needs to close. If you tell us about it, "
 "we can fix it: “Report the Error” shows you exactly what would be sent."
-msgstr ""
-"Alguna cosa ha fallat i Digsikah s'ha de tancar. Si ens ho dius, ho podrem "
-"arreglar: «Informa de l'error» et mostra exactament què s'enviaria."
+msgstr "Digsikah ha fallat i s'ha de tancar. A «Informa de l'error» veuràs què s'envia abans d'enviar-ho."
 
 #: pynicotine/gtkgui/application.py:1189
 msgid "_Close Digsikah"
@@ -950,9 +948,7 @@ msgstr "A la sala"
 msgid ""
 "While you're in this room you'll get all its messages, even if you're looking"
 " at something else. When you leave it, you'll stop getting them."
-msgstr ""
-"Mentre siguis en aquesta sala en rebràs tots els missatges, encara que miris "
-"una altra cosa. Quan en surtis, deixaràs de rebre'n."
+msgstr "Mentre siguis en aquesta sala en rebràs els missatges, encara que miris una altra cosa."
 
 #: pynicotine/gtkgui/chatrooms.py:1237 pynicotine/gtkgui/sdnews.py:120
 msgid "Got it"
@@ -1138,7 +1134,7 @@ msgstr "No em pot baixar res"
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr "Tampoc no veurà les teves carpetes: ni als resultats de cerca ni quan les vulgui obrir."
+msgstr "Tampoc no veurà les teves carpetes."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 msgid "Also ban their IP address"
@@ -1148,9 +1144,7 @@ msgstr "Veta també la seva adreça IP"
 msgid ""
 "So they can't get around it by creating a new account. Careful: it can also "
 "affect anyone who shares their connection."
-msgstr ""
-"Perquè no s'ho pugui saltar fent-se un compte nou. Compte: pot afectar algú "
-"que comparteixi la seva connexió."
+msgstr "Encara que es faci un compte nou. Pot afectar algú que comparteixi la seva connexió."
 
 #: pynicotine/gtkgui/dialogs/ban.py:89
 msgid "For how long"
@@ -1537,7 +1531,7 @@ msgstr "Vols netejar totes les pujades?"
 
 #: pynicotine/gtkgui
 msgid "What hasn't finished stops, and no songs are deleted. You can undo it right after."
-msgstr "El que no ha acabat s'atura i no s'esborra cap cançó. Just després ho pots desfer."
+msgstr "S'atura el que no ha acabat. No s'esborra cap cançó."
 
 #: pynicotine/gtkgui
 msgid "The uploads in progress stop. You can undo it right after."
@@ -3231,11 +3225,7 @@ msgid ""
 "You share %(num)s now and your grace period is over. You ask others for "
 "%(minimum)s files, so you have to meet that minimum too. You can change it in"
 " Settings › Shared folders (0 = as Soulseek has always worked)."
-msgstr ""
-"Ara en comparteixes %(num)s i el mes de marge s'ha acabat. Als altres els "
-"demanes %(minimum)s fitxers, i tu també has de complir aquest mínim. Ho pots "
-"canviar a Configuració › Carpetes compartides (0 = com el Soulseek de "
-"sempre)."
+msgstr "Ara en comparteixes %(num)s, i el mínim que demanes als altres (%(minimum)s) també val per a tu. El pots canviar a Configuració › Carpetes compartides."
 
 #: pynicotine/gtkgui/downloads.py:403
 #, python-format
@@ -3829,9 +3819,7 @@ msgstr "Nota pública de «%(item)s»"
 msgid ""
 "Shown next to the name to people who browse your folders. Only people who use"
 " Digsikah see it. Up to 80 characters."
-msgstr ""
-"Surt al costat del nom per a qui navega per les teves carpetes. Només ho veu "
-"qui fa servir Digsikah. Fins a 80 caràcters."
+msgstr "Surt al costat del nom. Només ho veu qui fa servir Digsikah. Fins a 80 caràcters."
 
 #: pynicotine/gtkgui/myshares.py:1451
 msgid "Remove note"
@@ -3872,9 +3860,7 @@ msgid ""
 "If you remove someone's access, they aren't told. What they already "
 "downloaded can't be removed from their computer, but they won't be able to "
 "download anything else."
-msgstr ""
-"Si treus l'accés a algú, no se li diu. El que ja ha baixat no es pot treure "
-"del seu ordinador, però no podrà baixar res més."
+msgstr "No se li diu. El que ja ha baixat es queda al seu ordinador."
 
 #: pynicotine/gtkgui/myshares.py:1739 pynicotine/gtkgui/sdusers.py:712
 msgid "Person"
@@ -3951,7 +3937,7 @@ msgstr "Accepta automàticament els usuaris dels teus grups"
 
 #: pynicotine/gtkgui/myshares.py:2054
 msgid "They can download what's open to their group. Following someone doesn't give them access"
-msgstr "Poden baixar el que has obert al seu grup sense demanar-ho. Seguir algú no li dona accés"
+msgstr "Baixen el que has obert al seu grup sense demanar-ho"
 
 #: pynicotine/gtkgui/myshares.py:2056
 msgid "Accept users who already downloaded a file from you"
@@ -3969,9 +3955,7 @@ msgstr "Ignora les peticions repetides del mateix usuari durant 24 h"
 msgid ""
 "If someone asks for the same thing more than once a day, you only see the "
 "first request"
-msgstr ""
-"Si algú et demana el mateix més d'un cop al dia, només veus la primera "
-"petició"
+msgstr "Només veus la primera"
 
 #: pynicotine/gtkgui/myshares.py:2077
 msgid ""
@@ -4648,19 +4632,14 @@ msgstr "Aquí no hi ha res"
 msgid ""
 "Your music is never touched. Finished downloads and the folders you share "
 "stay where they are."
-msgstr ""
-"La teva música no es toca mai. Les baixades acabades i les carpetes que "
-"comparteixes es queden on són."
+msgstr "La música, les baixades acabades i les carpetes que comparteixes no es toquen."
 
 #: pynicotine/gtkgui/sddata.py:75
 msgid ""
 "Your Soulseek account isn't deleted: it belongs to the Soulseek server and "
 "Digsikah can't remove it. Afterwards, Digsikah closes. If you open it "
 "again, it starts from scratch, with the setup assistant."
-msgstr ""
-"El teu compte de Soulseek no s'esborra: és del servidor de Soulseek i "
-"Digsikah no el pot treure. Després, Digsikah es tanca. Si el tornes a "
-"obrir, comença de zero, amb l'assistent."
+msgstr "El teu compte de Soulseek no s'esborra. Digsikah es tancarà i, quan el tornis a obrir, començarà de zero."
 
 #: pynicotine/gtkgui/sddata.py:79
 msgid "Delete and close"
@@ -4693,21 +4672,14 @@ msgid ""
 "[room-1]… and removed IP addresses, folder and file names, and your Windows "
 "username. Read it before sending: a name we don't know may remain, and you "
 "can still edit it on GitHub."
-msgstr ""
-"Hem canviat els noms d'usuari i de sales que coneixem per [tu], [usuari-1], "
-"[sala-1]… i hem tret les adreces IP, els noms de carpetes i fitxers i el teu "
-"nom de Windows. Llegeix-ho abans d'enviar-ho: hi pot quedar algun nom que no "
-"coneixem, i encara ho pots editar a GitHub."
+msgstr "Hem canviat els noms d'usuari i de sales per [tu], [usuari-1], [sala-1]… i hem tret les adreces IP, els noms de carpetes i fitxers i el teu nom de Windows. Llegeix-ho abans d'enviar-ho: en pot quedar algun."
 
 #: pynicotine/gtkgui/sddata.py:158
 msgid ""
 "Nothing is sent automatically. We copy the report and open GitHub in your "
 "browser so you can post it (you need a GitHub account). If you don't have "
 "one, copy it and send it however you like."
-msgstr ""
-"No s'envia res automàticament. Copiem l'informe i GitHub s'obre al navegador "
-"perquè el publiquis tu (cal un compte de GitHub). Si no en tens, copia'l i "
-"envia'l com vulguis."
+msgstr "S'obrirà GitHub al navegador, amb l'informe copiat, perquè el publiquis tu (cal un compte). Si no en tens, copia'l i envia'l com vulguis."
 
 #: pynicotine/gtkgui/sddata.py:162
 msgid "Copy and open GitHub"
@@ -4790,9 +4762,7 @@ msgstr "S'estan cercant usuaris…"
 msgid ""
 "Searching for people who share your artists, one artist at a time. The first "
 "ones show up in a few seconds."
-msgstr ""
-"Cerquem usuaris que comparteixin els teus artistes, un artista cada vegada. "
-"Els primers surten en pocs segons."
+msgstr "Un artista cada vegada. Els primers usuaris surten en pocs segons."
 
 #: pynicotine/gtkgui/sddiscover.py:706
 #, python-format
@@ -4911,9 +4881,7 @@ msgstr "Deixa-la anar per compartir-la"
 msgid ""
 "It will be added as one more shared folder. Then you can put locks on it, "
 "like the others."
-msgstr ""
-"S'afegirà com una carpeta compartida més. Després hi podràs posar candaus, "
-"com a les altres."
+msgstr "S'afegirà com una carpeta compartida més."
 
 #: pynicotine/gtkgui/sddropzone.py:104
 msgid "Only folders can be shared"
@@ -6266,9 +6234,7 @@ msgstr "Importa les teves dades"
 msgid ""
 "We copy your data to Digsikah. The other program isn't touched: you can "
 "keep using it."
-msgstr ""
-"Copiem les teves dades a Digsikah. L'altre programa no es toca: el pots "
-"continuar fent servir."
+msgstr "Es copien les teves dades a Digsikah. L'altre programa no es toca."
 
 #: pynicotine/gtkgui/sdimportdialog.py:122 pynicotine/gtkgui/sdtour.py:98
 #: pynicotine/gtkgui/sdtour.py:170 pynicotine/gtkgui/sdwizard.py:163
@@ -6497,9 +6463,7 @@ msgstr "Què importes de %s"
 msgid ""
 "You already have data in Digsikah. We only add what's missing: nothing is "
 "deleted and what you have doesn't change."
-msgstr ""
-"Ja tens dades a Digsikah. Només afegim el que falta: no s'esborra res i el "
-"que ja tens no canvia."
+msgstr "Només s'afegeix el que falta. El que ja tens a Digsikah no canvia."
 
 #: pynicotine/gtkgui/sdimportdialog.py:321
 msgid "We can import all this. Uncheck what you don't want."
@@ -6514,10 +6478,7 @@ msgid ""
 "Nicotine+ is open. Close it before you continue: this way it saves its latest"
 " data and you won't disconnect each other (Soulseek only lets you in once "
 "with the same username)."
-msgstr ""
-"Nicotine+ està obert. Tanca'l abans de continuar: així desa les últimes dades"
-" i no us desconnecteu l'un a l'altre (Soulseek només deixa entrar una vegada "
-"amb el mateix usuari)."
+msgstr "Nicotine+ està obert. Tanca'l abans de continuar perquè desi les últimes dades."
 
 #: pynicotine/gtkgui/sdimportdialog.py:327
 msgid "Check again"
@@ -6536,10 +6497,7 @@ msgstr "%(total)s · %(new)s nous"
 msgid ""
 "SoulseekQt doesn't put your folders, account or options in this file: you "
 "choose them in Settings. Chats and user groups can't be read yet."
-msgstr ""
-"SoulseekQt no posa en aquest fitxer les carpetes, el compte ni les opcions: "
-"els tries a Configuració. Les converses i els grups d'usuaris encara no els "
-"sabem llegir."
+msgstr "El fitxer de SoulseekQt no porta les carpetes, el compte ni les opcions. Les converses i els grups encara no es poden importar."
 
 #: pynicotine/gtkgui/sdimportdialog.py:379
 #, python-format
@@ -6648,9 +6606,7 @@ msgstr ""
 msgid ""
 "Nicotine+ stays as it was. Remember: don't use it at the same time with the "
 "same username, because Soulseek would keep disconnecting one or the other."
-msgstr ""
-"Nicotine+ es queda tal com estava. Recorda: no el facis servir alhora amb el "
-"mateix usuari, perquè Soulseek us aniria desconnectant l'un a l'altre."
+msgstr "Nicotine+ no ha canviat. No el facis servir alhora amb el mateix usuari: Soulseek us aniria desconnectant l'un a l'altre."
 
 #: pynicotine/gtkgui/sdimportdialog.py:474
 msgid "Where from"
@@ -7703,7 +7659,7 @@ msgstr "Quan tanquis la finestra, queda't a la safata"
 
 #: pynicotine/gtkgui/sdsettings.py:546
 msgid "Keeps sharing and downloading with the window closed"
-msgstr "Continua compartint i baixant amb la finestra tancada"
+msgstr "Continua compartint i baixant"
 
 #: pynicotine/gtkgui/sdsettings.py:548
 msgid "Open hidden in the tray"
@@ -7713,9 +7669,7 @@ msgstr "Obre amagat a la safata"
 msgid ""
 "Connects and shares without opening the window. If you open it yourself, it "
 "shows as usual"
-msgstr ""
-"Es connecta i comparteix sense obrir la finestra. Si l'obres tu, surt com "
-"sempre"
+msgstr "Es connecta i comparteix sense obrir la finestra"
 
 #: pynicotine/gtkgui/sdsettings.py:551 pynicotine/gtkgui/sdsettings.py:552
 #: pynicotine/gtkgui/sdwizard.py:205
@@ -7732,7 +7686,7 @@ msgstr "Continua amb la cançó següent"
 
 #: pynicotine/gtkgui/sdsettings.py:560
 msgid "When one ends, the small player goes on with the folder"
-msgstr "En acabar-se una, el reproductor petit continua amb la carpeta"
+msgstr "De la mateixa carpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:566 pynicotine/gtkgui/sdsettings.py:2289
 msgid "Updates"
@@ -7748,7 +7702,7 @@ msgstr "Cerca versions noves"
 
 #: pynicotine/gtkgui/sdsettings.py:569
 msgid "Once a day, on GitHub. It only lets you know: nothing is installed unless you say so"
-msgstr "Un cop al dia, a GitHub. Només t'ho diu: no baixa ni instal·la res si no ho dius tu"
+msgstr "Un cop al dia, a GitHub. No s'instal·la res automàticament"
 
 #: pynicotine/gtkgui/sdsettings.py:572
 msgid "Once, the first time Digsikah opens after an update"
@@ -7782,7 +7736,7 @@ msgstr "Avisa'm també de les versions de prova"
 
 #: pynicotine/gtkgui/sdsettings.py:584
 msgid "Test versions, before anyone else. They may have bugs. They're never installed on their own"
-msgstr "Versions de prova, abans que ningú. Poden tenir errors. No s'instal·len mai automàticament"
+msgstr "Poden tenir errors"
 
 #: pynicotine/gtkgui/sdsettings.py:589 pynicotine/gtkgui/sdwizard.py:550
 msgid "Theme"
@@ -7810,7 +7764,7 @@ msgstr "Color d'èmfasi"
 
 #: pynicotine/gtkgui/sdsettings.py:593
 msgid "We make it lighter or darker so text is always readable"
-msgstr "L'aclarim o l'enfosquim perquè el text sempre es llegeixi bé"
+msgstr "S'ajusta al tema"
 
 #: pynicotine/gtkgui/sdsettings.py:596
 msgid "Font size"
@@ -7866,7 +7820,7 @@ msgstr "Mínim de fitxers compartits per baixar"
 
 #: pynicotine/gtkgui/sdsettings.py:610
 msgid "Those who share fewer can't download from you. Same for you after the grace period. 0: none"
-msgstr "Qui en comparteixi menys no et pot baixar res. A tu t'afecta passat el marge. 0: sense mínim"
+msgstr "Qui en comparteix menys no et pot baixar res. Tu també l'has de complir. 0: sense mínim"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -7874,7 +7828,7 @@ msgstr "Marge per començar"
 
 #: pynicotine/gtkgui/sdsettings.py:614
 msgid "The first few days, you can download even if you share less. It only affects you"
-msgstr "Els primers dies pots baixar encara que comparteixis menys del mínim. Només t'afecta a tu"
+msgstr "Dies que pots baixar sense arribar al mínim"
 
 #: pynicotine/gtkgui/sdsettings.py:616 pynicotine/gtkgui/sdsettings.py:884
 msgid "None"
@@ -7895,7 +7849,7 @@ msgstr "Reescaneja les carpetes compartides cada dia"
 
 #: pynicotine/gtkgui/sdsettings.py:624
 msgid "It runs at midnight. While the program is open, changes already show up right away"
-msgstr "Es fa a mitjanit. Amb el programa obert, els canvis ja es veuen al moment"
+msgstr "A mitjanit"
 
 #: pynicotine/gtkgui/sdsettings.py:626
 msgid "Remember how I leave the folder tree"
@@ -7903,7 +7857,7 @@ msgstr "Recorda com deixo l'arbre de carpetes"
 
 #: pynicotine/gtkgui/sdsettings.py:626
 msgid "In the Shared folders section. Otherwise, it always opens collapsed"
-msgstr "A la secció Carpetes compartides. Si no, sempre s'obre plegat"
+msgstr "Si no, sempre s'obre plegat"
 
 #: pynicotine/gtkgui/sdsettings.py:628
 msgid "People who don't share"
@@ -7916,7 +7870,7 @@ msgstr "Frena qui baixa molt sense compartir res"
 #: pynicotine/gtkgui/sdsettings.py:630
 msgid ""
 "It only affects users who share no files. It's separate from the minimum"
-msgstr "Només afecta qui no comparteix cap fitxer. Va a part del mínim"
+msgstr "Només afecta qui no comparteix cap fitxer"
 
 #: pynicotine/gtkgui/sdsettings.py:632
 msgid "How many files they can download first"
@@ -7956,8 +7910,7 @@ msgstr "Missatge per a qui no arriba al mínim"
 msgid ""
 "In English, so everyone can understand it. It's sent only once. %files% is "
 "the minimum"
-msgstr ""
-"En anglès, perquè l'entengui tothom. S'envia un sol cop. %files% és el mínim"
+msgstr "En anglès. S'envia un sol cop. %files% és el mínim"
 
 #: pynicotine/gtkgui/sdsettings.py:645
 msgid "Automatic lock messages"
@@ -7969,8 +7922,7 @@ msgstr "Missatge quan algú vol baixar un fitxer amb candau"
 
 #: pynicotine/gtkgui/sdsettings.py:647
 msgid "In English, so everyone can understand it. Once a day per user at most"
-msgstr ""
-"En anglès, perquè l'entengui tothom. Com a molt, un cop al dia a cada usuari"
+msgstr "En anglès. Un cop al dia a cada usuari, com a molt"
 
 #: pynicotine/gtkgui/sdsettings.py:649
 msgid "Message when you give access"
@@ -7979,7 +7931,7 @@ msgstr "Missatge quan dones accés"
 #: pynicotine/gtkgui/sdsettings.py:651
 #, no-python-format
 msgid "In English, so everyone can understand it. %item% is what you unlocked"
-msgstr "En anglès, perquè l'entengui tothom. %item% és el que li has obert"
+msgstr "En anglès. %item% és el que li has obert"
 
 #: pynicotine/gtkgui/sdsettings.py:653
 msgid "Digsikah Users"
@@ -8003,7 +7955,7 @@ msgstr "Comptador a la pestanya Transferències"
 
 #: pynicotine/gtkgui/sdsettings.py:676
 msgid "How many files are downloading right now"
-msgstr "Quants fitxers s'estan baixant ara mateix"
+msgstr "Fitxers que s'estan baixant"
 
 #: pynicotine/gtkgui/sdsettings.py:680
 msgid "Folder for files being downloaded"
@@ -8027,7 +7979,7 @@ msgstr "Els usuaris dels teus grups et poden enviar carpetes"
 
 #: pynicotine/gtkgui/sdsettings.py:686
 msgid "Even if you didn't ask for them. Nobody else can, nor can people you've banned"
-msgstr "Encara que no les hagis demanat. Ningú més no pot, ni els usuaris que has vetat"
+msgstr "Sense que les demanis. Ningú més no pot"
 
 #: pynicotine/gtkgui/sdsettings.py:688 pynicotine/gtkgui/sdsettings.py:833
 msgid "Nobody"
@@ -8057,9 +8009,7 @@ msgstr "Pregunta abans de baixar una carpeta gran"
 msgid ""
 "If it has more files than this, it asks you before starting and tells you its"
 " size"
-msgstr ""
-"Si té més fitxers que això, et pregunta abans de començar i et diu quant "
-"ocupa"
+msgstr "Segons el nombre de fitxers"
 
 #: pynicotine/gtkgui/sdsettings.py:698 pynicotine/gtkgui/sdsettings.py:702
 #: pynicotine/gtkgui/sdsettings.py:817 pynicotine/gtkgui/sdsettings.py:889
@@ -8073,7 +8023,7 @@ msgstr "Avisa'm si una baixada es queda massa a la cua"
 #: pynicotine/gtkgui/sdsettings.py:700
 msgid ""
 "It offers to look for it from another user. It never changes it on its own"
-msgstr "T'ofereix cercar-la a un altre usuari. Mai no la canvia pel seu compte"
+msgstr "I proposa cercar-la a un altre usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:702
 #, python-format
@@ -8086,7 +8036,7 @@ msgstr "Salta els fitxers brossa quan baixis una carpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:704
 msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
-msgstr "Fitxers ocults de Windows o del Mac, no caràtules. Programes i dreceres se salten sempre"
+msgstr "Fitxers ocults de Windows i del Mac. Els programes i les dreceres se salten sempre"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -8099,7 +8049,7 @@ msgstr "Neteja les acabades automàticament"
 #: pynicotine/gtkgui/sdsettings.py:709
 msgid ""
 "They disappear from the list when they finish. The files stay on your disk"
-msgstr "Desapareixen de la llista quan acaben. Els fitxers es queden al disc"
+msgstr "Els fitxers es queden al disc"
 
 #: pynicotine/gtkgui/sdsettings.py:711
 msgid "Check the files when they finish"
@@ -8107,7 +8057,7 @@ msgstr "Comprova els fitxers quan s'acaben"
 
 #: pynicotine/gtkgui/sdsettings.py:712
 msgid "Tells you if a file is cut short or can't be opened. It never deletes anything on its own"
-msgstr "T'avisa si un fitxer està tallat o no es pot obrir. Mai no esborra res pel seu compte"
+msgstr "Avisa si un fitxer està tallat o no es pot obrir"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Name of the folder"
@@ -8144,7 +8094,7 @@ msgstr "Neteja els noms del que baixes"
 
 #: pynicotine/gtkgui/sdsettings.py:716
 msgid "Tidy names from the tags, without the junk others add. When it's off, the originals are kept"
-msgstr "Noms endreçats a partir de les etiquetes, sense brossa. Desactivat, es queden els originals"
+msgstr "A partir de les etiquetes"
 
 #: pynicotine/gtkgui/sdsettings.py:719
 msgid "If it has no tags, clean up the original name"
@@ -8152,7 +8102,7 @@ msgstr "Si no té etiquetes, neteja el nom original"
 
 #: pynicotine/gtkgui/sdsettings.py:720
 msgid "Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"
-msgstr "Treu [FLAC], [320], (www…), noms d'usuari, guions baixos i espais de més"
+msgstr "Treu [FLAC], [320], (www…), noms d'usuari i guions baixos"
 
 #: pynicotine/gtkgui/sdsettings.py:732
 msgid "Speed and order"
@@ -8164,7 +8114,7 @@ msgstr "Límit de pujada"
 
 #: pynicotine/gtkgui/sdsettings.py:734
 msgid "The maximum for all uploads together. For certain times only, see “Throttle uploads” below"
-msgstr "El màxim per a totes les pujades juntes. Per a certs moments, mira «Frena les pujades»"
+msgstr "Per a totes les pujades juntes"
 
 #: pynicotine/gtkgui/sdsettings.py:737
 msgid "Your groups go first in the queue"
@@ -8172,7 +8122,7 @@ msgstr "Els teus grups passen primer a la cua"
 
 #: pynicotine/gtkgui/sdsettings.py:738
 msgid "Privileged users (those who donated to Soulseek) always go before everyone"
-msgstr "Els privilegiats (els que han donat a Soulseek) sempre passen davant de tothom"
+msgstr "Els privilegiats (donants de Soulseek) sempre passen davant"
 
 #: pynicotine/gtkgui/sdsettings.py:743
 msgid "How the queue is shared out"
@@ -8180,7 +8130,7 @@ msgstr "Com es reparteix la cua"
 
 #: pynicotine/gtkgui/sdsettings.py:744
 msgid "Round robin: one file per user each time, so whoever asks for 300 doesn't make everyone wait"
-msgstr "Per torns: un fitxer per usuari. Qui en demana 300 no fa esperar tothom"
+msgstr "Per torns: un fitxer per usuari cada vegada"
 
 #: pynicotine/gtkgui/sdsettings.py:746
 msgid "Round robin"
@@ -8228,7 +8178,7 @@ msgstr "Amb pantalla completa"
 
 #: pynicotine/gtkgui/sdsettings.py:763
 msgid "While you play or watch a video in full screen. Afterwards, they go back to normal speed"
-msgstr "Mentre jugues o mires un vídeo a pantalla completa. Després, tornen a la velocitat normal"
+msgstr "Mentre jugues o mires un vídeo"
 
 #: pynicotine/gtkgui/sdsettings.py:766
 msgid "Limit in full screen"
@@ -8256,7 +8206,7 @@ msgstr "Places de pujada per usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:776
 msgid "How many files the same person can download at once"
-msgstr "Quants fitxers pot baixar alhora el mateix usuari"
+msgstr "Fitxers que pot baixar alhora"
 
 #: pynicotine/gtkgui/sdsettings.py:778
 msgid "Maximum in queue per user"
@@ -8264,9 +8214,7 @@ msgstr "Màxim a la cua per usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:779
 msgid "How much space one user's waiting files can take up, all added together"
-msgstr ""
-"Quant pot ocupar el que té esperant un mateix usuari, sumant tots els seus "
-"fitxers"
+msgstr "La mida de tot el que té esperant"
 
 #: pynicotine/gtkgui/sdsettings.py:784
 msgid "Small files skip the queue"
@@ -8274,7 +8222,7 @@ msgstr "Els fitxers petits passen sense esperar"
 
 #: pynicotine/gtkgui/sdsettings.py:785
 msgid "Those under 100 kB (covers, .cue, .log) don't queue"
-msgstr "Els de menys de 100 kB (caràtules, .cue, .log) no fan cua"
+msgstr "Menys de 100 kB: caràtules, .cue, .log"
 
 #: pynicotine/gtkgui/sdsettings.py:786
 msgid "Your groups have no queue limit"
@@ -8298,7 +8246,7 @@ msgstr "Desa l'historial de cerques"
 
 #: pynicotine/gtkgui/sdsettings.py:794
 msgid "They show up under the search field when you click it, and while you type"
-msgstr "Surten sota el camp de cerca quan el cliques i mentre escrius"
+msgstr "Surten sota el camp de cerca"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -8315,7 +8263,7 @@ msgstr "Marca el que ja tens"
 
 #: pynicotine/gtkgui/sdsettings.py:800
 msgid "Puts “you have it” on what you have, and “better quality” if the other user's copy is better"
-msgstr "Posa «ja el tens» al que ja tens, i «més qualitat» si la còpia de l'altre usuari és millor"
+msgstr "Amb «ja el tens», o «més qualitat» si l'altra còpia és millor"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -8323,7 +8271,7 @@ msgstr "Filtres ràpids"
 
 #: pynicotine/gtkgui/sdsettings.py:804
 msgid "The ones you saved show up under the search bar. To remove one, right-click it"
-msgstr "Els que has desat surten sota la barra de cerca. Per treure'n un, fes-hi clic dret"
+msgstr "Per treure'n només un, fes-hi clic dret a Cerca"
 
 #: pynicotine/gtkgui/sdsettings.py:805
 msgid "Delete all"
@@ -8337,8 +8285,7 @@ msgstr "Màxim de resultats que envies per cerca"
 msgid ""
 "How many of your files someone can see, at most, when they search for "
 "something you have"
-msgstr ""
-"Quants dels teus fitxers pot veure, com a molt, algú que cerca una cosa que tens"
+msgstr "Fitxers teus que pot veure qui cerca"
 
 #: pynicotine/gtkgui/sdsettings.py:815
 msgid "Set me as away automatically"
@@ -8375,7 +8322,7 @@ msgstr "Paraules vigilades"
 
 #: pynicotine/gtkgui/sdsettings.py:823
 msgid "Separated by commas. Messages with one of them stand out and notify you, as with @"
-msgstr "Separades per comes. Si un missatge en porta una, es destaca i t'avisa, com amb @"
+msgstr "Separades per comes. T'avisa si surten en un missatge"
 
 #: pynicotine/gtkgui/sdsettings.py:827
 msgid "Separate messages from strangers"
@@ -8383,7 +8330,7 @@ msgstr "Separa els missatges de desconeguts"
 
 #: pynicotine/gtkgui/sdsettings.py:828
 msgid "From people you don't follow or have in a group: they wait in “Message requests”, silently"
-msgstr "Els de qui no segueixes ni tens en cap grup van a «Peticions de missatge», sense avisos"
+msgstr "Van a «Peticions de missatge», sense avisos"
 
 #: pynicotine/gtkgui/sdsettings.py:831
 msgid "Show who joins and leaves rooms"
@@ -8403,7 +8350,7 @@ msgstr "Amaga els missatges amb paraules filtrades"
 
 #: pynicotine/gtkgui/sdsettings.py:836
 msgid "They're only hidden on your screen; nobody else knows"
-msgstr "Només s'amaguen a la teva pantalla; ningú més no ho sap"
+msgstr "Només a la teva pantalla"
 
 #: pynicotine/gtkgui/sdsettings.py:837
 msgid "Filtered words"
@@ -8419,8 +8366,7 @@ msgstr "Amaga la brossa a les sales"
 
 #: pynicotine/gtkgui/sdsettings.py:841
 msgid "ASCII art and endless walls of text. Only on your screen"
-msgstr ""
-"Dibuixos fets amb lletres i textos inacabables. Només a la teva pantalla"
+msgstr "Dibuixos fets amb lletres i textos molt llargs"
 
 #: pynicotine/gtkgui/sdsettings.py:843
 msgid "Send pasted text line by line"
@@ -8428,7 +8374,7 @@ msgstr "Envia el text enganxat línia per línia"
 
 #: pynicotine/gtkgui/sdsettings.py:844
 msgid "A text with several lines goes out as separate messages: up to 4 in a room and 8 in private"
-msgstr "Un text de diverses línies surt en missatges separats: fins a 4 en una sala i 8 en privat"
+msgstr "Fins a 4 missatges en una sala i 8 en privat"
 
 #: pynicotine/gtkgui/sdsettings.py:846
 msgid "Accept invitations to private rooms"
@@ -8448,7 +8394,7 @@ msgstr "Sobre mi, les meves normes i qui les veu"
 
 #: pynicotine/gtkgui/sdsettings.py:865
 msgid "In your profile, where you also see your statistics"
-msgstr "Al teu perfil, on també hi ha les estadístiques"
+msgstr "Al teu perfil"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Show my picture"
@@ -8456,7 +8402,7 @@ msgstr "Mostra la meva foto"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Soulseek shows it to everyone, in any program"
-msgstr "Soulseek la mostra a tothom, en qualsevol programa"
+msgstr "La veu tothom, en qualsevol programa de Soulseek"
 
 #: pynicotine/gtkgui/sdsettings.py:870
 msgid "Say that I use Digsikah when my profile is empty"
@@ -8499,7 +8445,7 @@ msgstr "Fes parpellejar la icona de la barra de tasques"
 #: pynicotine/gtkgui/sdsettings.py:886
 msgid ""
 "“Everything” adds people you follow and watched words: in a busy room, it flashes very often"
-msgstr "«Tot» hi afegeix els usuaris que segueixes i les paraules vigilades: a les sales animades, no para"
+msgstr "«Tot» hi afegeix els usuaris que segueixes i les paraules vigilades"
 
 #: pynicotine/gtkgui/sdsettings.py:888
 msgid "Private messages and mentions"
@@ -8540,7 +8486,7 @@ msgstr "Mencions a les sales"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "When someone writes your name in a room, also in a muted one"
-msgstr "Quan algú escriu el teu nom en una sala, també si està silenciada"
+msgstr "També a les sales silenciades"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Someone downloads from you"
@@ -8614,8 +8560,7 @@ msgstr "Obre el port automàticament (UPnP)"
 
 #: pynicotine/gtkgui/sdsettings.py:933
 msgid "Digsikah asks the router to open the port. It works in most homes"
-msgstr ""
-"Digsikah demana al router que obri el port. Funciona a la majoria de cases"
+msgstr "Funciona amb la majoria de routers"
 
 #: pynicotine/gtkgui/sdsettings.py:936
 msgid "Connect only through"
@@ -8623,7 +8568,7 @@ msgstr "Connecta't només a través de"
 
 #: pynicotine/gtkgui/sdsettings.py:937
 msgid "A network or VPN, by name. If it goes down, Digsikah disconnects. Empty: any"
-msgstr "Una xarxa o una VPN, pel nom. Si cau, Digsikah es desconnecta. Buit: qualsevol"
+msgstr "Nom de la xarxa o de la VPN. Si cau, Digsikah es desconnecta. Buit: qualsevol"
 
 #: pynicotine/gtkgui/sdsettings.py:939
 msgid "Port"
@@ -8651,7 +8596,7 @@ msgstr "Carpeta de les còpies"
 
 #: pynicotine/gtkgui/sdsettings.py:952
 msgid "Tip: if you choose your Google Drive, OneDrive or Dropbox folder, it goes to the cloud too"
-msgstr "Truc: amb la carpeta de Google Drive, OneDrive o Dropbox, la còpia també puja al núvol"
+msgstr "Si és a Google Drive, OneDrive o Dropbox, també puja al núvol"
 
 #: pynicotine/gtkgui/sdsettings.py:955
 msgid "How many backups are kept"
@@ -8659,7 +8604,7 @@ msgstr "Quantes còpies es guarden"
 
 #: pynicotine/gtkgui/sdsettings.py:955
 msgid "When there are more, the oldest one is deleted"
-msgstr "Quan n'hi ha més, s'esborra la més antiga"
+msgstr "S'esborra la més antiga"
 
 #: pynicotine/gtkgui/sdsettings.py:958
 msgid "Logs"
@@ -8683,7 +8628,7 @@ msgstr "Desa un registre de transferències"
 
 #: pynicotine/gtkgui/sdsettings.py:961
 msgid "All downloads and uploads in text files, with date and user"
-msgstr "Totes les baixades i pujades en fitxers de text, amb data i usuari"
+msgstr "Fitxers de text amb data i usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:963
 msgid "Logs folder"
@@ -8699,7 +8644,7 @@ msgstr "Desa un registre d'errors"
 
 #: pynicotine/gtkgui/sdsettings.py:966
 msgid "Only what the program does, never chats. It's kept 7 days, and only on this computer"
-msgstr "Només el que fa el programa, mai xats. Es guarda 7 dies, i només en aquest ordinador"
+msgstr "Sense xats. Es guarda 7 dies en aquest ordinador"
 
 #: pynicotine/gtkgui/sdsettings.py:968
 msgid "Your data"
@@ -8711,7 +8656,7 @@ msgstr "Importa dades d'un altre programa"
 
 #: pynicotine/gtkgui/sdsettings.py:971
 msgid "From Nicotine+ or SoulseekQt: users, bans, folders and wishes. Only what's missing is added"
-msgstr "De Nicotine+ o SoulseekQt: usuaris, vets, carpetes i desitjos. Només s'afegeix el que falta"
+msgstr "De Nicotine+ o SoulseekQt. Només s'afegeix el que falta"
 
 #: pynicotine/gtkgui/sdsettings.py:973 pynicotine/gtkgui/sdwizard.py:235
 msgid "Import…"
@@ -8719,7 +8664,7 @@ msgstr "Importa…"
 
 #: pynicotine/gtkgui/sdsettings.py:975
 msgid "Settings, data, backups and logs on this computer. Your music is never touched"
-msgstr "Configuració, dades, còpies i registres d'aquest ordinador. La música no es toca mai"
+msgstr "Configuració, dades, còpies i registres. La música no es toca"
 
 #: pynicotine/gtkgui/sdsettings.py:976
 msgid "Delete…"
@@ -8740,7 +8685,7 @@ msgstr "Versió"
 
 #: pynicotine/gtkgui/sdsettings.py:985
 msgid "A client for the Soulseek network, to discover music"
-msgstr "Un client per a la xarxa Soulseek, per descobrir música"
+msgstr "Un client per a la xarxa Soulseek"
 
 #: pynicotine/gtkgui/sdsettings.py:988
 msgid "Linux and Mac"
@@ -8751,10 +8696,7 @@ msgid ""
 "For now, Digsikah is only for Windows. We'd like to make it for Linux and "
 "Mac too, but we don't know when yet. If you want to help, with code, testing "
 "or ideas, you're very welcome"
-msgstr ""
-"De moment Digsikah és per a Windows. Volem fer-lo també per a Linux i Mac, "
-"però encara no sabem quan. Si vols donar-hi un cop de mà, amb codi, proves o "
-"idees, ets benvingut"
+msgstr "De moment, només per a Windows. Qualsevol ajuda per portar-lo a Linux o al Mac és benvinguda"
 
 #: pynicotine/gtkgui/sdsettings.py:991
 msgid "Help on GitHub"
@@ -8817,7 +8759,7 @@ msgstr "Dies de privilegi que et queden"
 
 #: pynicotine/gtkgui/sdsettings.py:1008
 msgid "You can gift some to someone from their menu: Gift Privilege Days"
-msgstr "En pots regalar a algú des del seu menú: Regala-li dies de privilegi"
+msgstr "En pots regalar des del menú d'un usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:1009
 msgid "Become privileged"
@@ -8828,10 +8770,7 @@ msgid ""
 "The Soulseek network runs on donations. If you donate, you get “privileges” "
 "for a while: you go first in everyone's queues. It's done on the official "
 "Soulseek website, and Digsikah gets nothing from it"
-msgstr ""
-"La xarxa Soulseek viu de les donacions. Si en fas una, tens «privilegis» "
-"durant un temps: passes primer a les cues de tothom. Es fa al web oficial de "
-"Soulseek i Digsikah no en rep res"
+msgstr "Amb una donació a Soulseek, durant un temps passes primer a les cues de tothom. Digsikah no en rep res"
 
 #: pynicotine/gtkgui/sdsettings.py:1016
 msgid "Make a donation"
@@ -8841,9 +8780,7 @@ msgstr "Fes una donació"
 msgid ""
 "Digsikah is free and open source. A donation doesn't put you ahead in any "
 "queue: it's just a way of saying thank you"
-msgstr ""
-"Digsikah és lliure i de codi obert. Una donació no et fa passar davant a "
-"cap cua: només és una manera de donar les gràcies"
+msgstr "Digsikah és lliure i de codi obert. Una donació no et fa passar davant a cap cua"
 
 #: pynicotine/gtkgui/sdsettings.py:1020
 msgid "Help and suggestions"
@@ -8869,7 +8806,7 @@ msgstr "Alguna cosa no funciona?"
 msgid ""
 "We prepare a report you can read before sending it. Nothing is sent "
 "automatically"
-msgstr "Preparem un informe que pots llegir abans d'enviar-lo. No s'envia res automàticament"
+msgstr "Prepara un informe que pots llegir abans d'enviar-lo"
 
 #: pynicotine/gtkgui/sdsettings.py:1025
 msgid "Report an error…"
@@ -9027,9 +8964,7 @@ msgstr "Cap opció no coincideix amb «%s»"
 msgid ""
 "We'll restore the defaults in “%s”. Your data (groups, permissions, wishes "
 "and notes) won't be touched."
-msgstr ""
-"Tornarem a posar els valors de fàbrica a «%s». Les teves dades (grups, "
-"permisos, desitjos i notes) no es toquen."
+msgstr "«%s» tornarà als valors inicials. Els grups, els permisos, els desitjos i les notes no es toquen."
 
 #: pynicotine/gtkgui/sdsettings.py:2217
 msgid "Enter a new password for your Soulseek account:"
@@ -9045,9 +8980,7 @@ msgstr "Última còpia"
 
 #: pynicotine/gtkgui/sdsettings.py:2282
 msgid "We couldn't ask GitHub. Check your connection and try again later."
-msgstr ""
-"No hem pogut preguntar a GitHub. Comprova la connexió i torna-ho a provar més"
-" tard."
+msgstr "No s'ha pogut connectar amb GitHub. Comprova la connexió i torna-ho a provar més tard."
 
 #: pynicotine/gtkgui/sdsettings.py:2284
 #, python-format
@@ -9603,9 +9536,7 @@ msgstr "Desig"
 msgid ""
 "Locked: this person only lets in the people they choose. Ask for access and "
 "they decide; if they say yes, it downloads."
-msgstr ""
-"Amb candau: aquest usuari només hi deixa entrar qui tria. Demana-li accés i "
-"ho decideix; si et diu que sí, es baixa."
+msgstr "Amb candau. Demana-li accés: si diu que sí, es baixa."
 
 #: pynicotine/gtkgui/search.py:1084 pynicotine/gtkgui/widgets/theme.py:618
 msgid "Private"
@@ -9720,10 +9651,7 @@ msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
 "disguise: when the download finishes, Digsikah can check it and mark it "
 "with a ✓ or as “Suspicious FLAC”."
-msgstr ""
-"El que diu el programa de l'altre usuari sobre el fitxer. Un FLAC pot ser un "
-"MP3 disfressat: quan acaba la baixada, Digsikah el pot comprovar i marcar-"
-"lo amb una ✓ o com a «FLAC sospitós»."
+msgstr "La que diu el programa de l'altre usuari. Un FLAC podria venir d'un MP3."
 
 #: pynicotine/gtkgui/search.py:1550
 msgid "Queue · Speed"
@@ -10148,7 +10076,7 @@ msgstr "%(num)s sense poder comprovar"
 
 #: pynicotine/gtkgui/transfers.py
 msgid "Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it doesn't always show."
-msgstr "Comprovat: no hi ha cap senyal que vingui d'un MP3. Si l'MP3 era bo (256 o 320 kbps), no sempre es nota."
+msgstr "Cap senyal que vingui d'un MP3. Si l'MP3 era bo (256 o 320 kbps), no sempre es nota."
 
 #: pynicotine/gtkgui/transfers.py
 msgid "Checked"
@@ -11279,8 +11207,7 @@ msgstr[1] "%s ja són a la teva llista."
 #: pynicotine/gtkgui/wishes.py:803
 msgid ""
 "We don't connect to Discogs: we only read the CSV file you exported from it."
-msgstr ""
-"No ens connectem a Discogs: només llegim el fitxer CSV que n'has exportat."
+msgstr "Només es llegeix el fitxer CSV. No es connecta a Discogs."
 
 #: pynicotine/gtkgui/wishes.py:805
 msgid "“Download automatically” for all imported wishes"
@@ -15043,7 +14970,7 @@ msgstr "_Actualitza el perfil"
 #: pynicotine/gtkgui/sdchrome.py:251
 #, python-format
 msgid "Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Digsikah connected through port %(new_port)s."
-msgstr "Un altre programa (com SoulseekQt o Nicotine+) fa servir el port %(port)s, i per això Digsikah s'ha connectat pel port %(new_port)s."
+msgstr "Un altre programa (com SoulseekQt o Nicotine+) ja fa servir el port %(port)s. Ara Digsikah fa servir el %(new_port)s."
 
 #: pynicotine/gtkgui/sdchrome.py:251
 #, python-format
@@ -15052,7 +14979,7 @@ msgstr "Un altre programa (com SoulseekQt o Nicotine+) fa servir el port %s. Tan
 
 #: pynicotine/gtkgui/sdsettings.py:872
 msgid "If you don't use the computer for this long, or as soon as you lock it"
-msgstr "Si no toques l'ordinador durant aquest temps, o tan bon punt el bloquegis"
+msgstr "També quan bloqueges l'ordinador"
 
 #: pynicotine/gtkgui/sdwizard.py:372
 #, python-format
@@ -17224,7 +17151,7 @@ msgstr "Llicències de tercers"
 
 #: pynicotine/gtkgui/sdsettings.py:872
 msgid "Icons, flags, country data and libraries in Digsikah, each with its license"
-msgstr "Icones, banderes, dades de països i biblioteques de Digsikah, cadascuna amb la seva llicència"
+msgstr "Icones, banderes, dades de països i biblioteques"
 
 #: pynicotine/gtkgui/sdsettings.py:872
 msgid "Show"
@@ -17236,7 +17163,7 @@ msgstr "Digues als altres quin programa faig servir"
 
 #: pynicotine/gtkgui/sdsettings.py:872
 msgid "When someone asks, they get “Digsikah” and its version"
-msgstr "Si algú ho pregunta, rep «Digsikah» i la seva versió"
+msgstr "Només si algú ho pregunta"
 
 #: pynicotine/sdprivacy.py
 msgid "[room-%s]"
@@ -17310,9 +17237,7 @@ msgstr "Obre al navegador"
 msgid ""
 "Digsikah carries work made by other people, each under its own free "
 "license. Thank you to all of them."
-msgstr ""
-"Digsikah porta feina feta per altres persones, cadascuna amb la seva "
-"llicència lliure. Gràcies a totes."
+msgstr "Feina d'altres persones que Digsikah fa servir, amb la seva llicència."
 
 #: pynicotine/gtkgui/sdlegaldialog.py
 msgid "Libraries of the Windows version"
@@ -17535,7 +17460,7 @@ msgid "You're in %s's queue"
 msgstr "Ets a la cua de %s"
 
 msgid "You're number %s. It starts when your turn comes; the order is decided by who shares, not by us."
-msgstr "Ets el número %s. Començarà quan et toqui; l'ordre el decideix qui comparteix, no nosaltres."
+msgstr "Ets el número %s. Començarà quan et toqui."
 
 msgid "They haven't told us your place yet. It starts when your turn comes."
 msgstr "Encara no t'ha dit quin lloc ocupes. Començarà quan et toqui."
@@ -17547,13 +17472,13 @@ msgid "Asking %s"
 msgstr "Preguntant a %s"
 
 msgid "We're asking them for the file. If they don't answer, we'll tell you why here."
-msgstr "Li estem demanant el fitxer. Si no respon, aquí et direm per què."
+msgstr "Li estem demanant el fitxer."
 
 msgid "It carries on by itself when they connect again. If you'd rather not wait, look for the same album from someone else."
-msgstr "Continuarà automàticament quan es torni a connectar. Si no vols esperar, cerca el mateix àlbum d'un altre usuari."
+msgstr "Continuarà quan es torni a connectar. També pots cercar el mateix àlbum d'un altre usuari."
 
 msgid "Their port may be closed, or they may have just left. We try again on our own every few minutes."
-msgstr "Potser té el port tancat, o acaba de marxar. Ho tornem a provar automàticament cada pocs minuts."
+msgstr "Potser té el port tancat o acaba de marxar. Ho tornem a provar cada pocs minuts."
 
 msgid "%s is closing their program"
 msgstr "%s està tancant el programa"
@@ -17565,9 +17490,7 @@ msgid "%s doesn't let you download"
 msgstr "%s no et deixa baixar"
 
 msgid "They have banned you, or they don't share with you. Waiting won't change it: look for another source."
-msgstr ""
-"T'ha vetat, o no comparteix amb tu. Esperar no ho canviarà: cerca una altra "
-"font."
+msgstr "T'ha vetat, o no comparteix amb tu. Cerca una altra font."
 
 msgid "%s doesn't share this file any more"
 msgstr "%s ja no comparteix aquest fitxer"
@@ -17584,13 +17507,11 @@ msgstr "%s té aquest fitxer amb candau"
 
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Their program got your request and said no. We can't tell if they've seen it."
-msgstr "El seu programa ha rebut la petició i ha dit que no. No podem saber si l'usuari l'ha vista."
+msgstr "El seu programa ha dit que no. No sabem si l'usuari ha vist la petició."
 
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has it unlocked."
-msgstr ""
-"Envia-li un missatge per demanar-li accés. O desa el fitxer com a desig i "
-"t'avisarem quan algú el tingui sense candau."
+msgstr "Demana-li accés amb un missatge, o desa el fitxer com a desig."
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format
@@ -17627,13 +17548,13 @@ msgid "The file can't be saved on your computer"
 msgstr "El fitxer no es pot desar al teu ordinador"
 
 msgid "The disk may be full, or the downloads folder may be missing or read-only. Check it in Settings › Downloads. We try again on our own in a while."
-msgstr "Potser el disc és ple, o la carpeta de baixades no hi és o no s'hi pot escriure. Mira-ho a Configuració › Baixades. Ho tornem a provar automàticament d'aquí a una estona."
+msgstr "Potser el disc és ple, o no es pot escriure a la carpeta de baixades. Mira-ho a Configuració › Baixades."
 
 msgid "You share fewer files than your own minimum"
 msgstr "Comparteixes menys fitxers que el teu propi mínim"
 
 msgid "Your rule for sharing applies to you too. Share a folder, or lower the minimum in Settings › Shared folders, and try again."
-msgstr "La teva norma per compartir també t'afecta a tu. Comparteix una carpeta o abaixa el mínim a Configuració › Carpetes compartides, i torna-ho a provar."
+msgstr "El mínim també val per a tu. Comparteix més fitxers o abaixa'l a Configuració › Carpetes compartides."
 
 msgid "You paused it"
 msgstr "L'has posat en pausa"
@@ -17645,7 +17566,7 @@ msgid "Skipped as a junk file"
 msgstr "Saltat per ser un fitxer brossa"
 
 msgid "It's one of the useless files that are skipped when you download a folder. Try again to download it anyway."
-msgstr "És un dels fitxers inútils que se salten quan baixes una carpeta. Torna a provar per baixar-lo igualment."
+msgstr "Es considera un fitxer brossa. Torna a provar per baixar-lo igualment."
 
 msgid "%s said no"
 msgstr "%s ha dit que no"
@@ -17720,13 +17641,13 @@ msgid "Put the same album together"
 msgstr "Ajunta el mateix àlbum"
 
 msgid "The same album from several users shows up in one row. It downloads the best copy"
-msgstr "El mateix àlbum de diversos usuaris surt en una sola fila. Es baixa la millor còpia"
+msgstr "Una sola fila per àlbum. Es baixa la millor còpia"
 
 msgid "Show country flags"
 msgstr "Mostra les banderes dels països"
 
 msgid "Before each user's name. With a VPN, it may not be their real country"
-msgstr "Davant del nom de cada usuari. Amb una VPN, pot no ser el seu país real"
+msgstr "Amb una VPN, pot no ser el seu país"
 
 msgid "Edit profile"
 msgstr "Edita el perfil"
@@ -17790,7 +17711,7 @@ msgstr "Instal·la un complement des d'un fitxer"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "To try it before it's published: the .zip, also as GitHub Actions gives it to you"
-msgstr "Per provar-lo abans que es publiqui: el .zip, també tal com te'l dona GitHub Actions"
+msgstr "Un fitxer .zip"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Choose file…"
@@ -17831,7 +17752,7 @@ msgstr "Desinstal·la %s"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "The FLACs you download won't be checked any more. You can install it again whenever you want."
-msgstr "Els FLAC que baixis ja no es comprovaran. El pots tornar a instal·lar quan vulguis."
+msgstr "Els FLAC que baixis ja no es comprovaran."
 
 #: Digsikah add-ons (D-367, D-399)
 #, python-format
@@ -17939,7 +17860,7 @@ msgstr "Digsikah no obre programes"
 
 #, python-format
 msgid "“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can carry viruses, so Digsikah doesn't run them. If you trust it, open it from its folder."
-msgstr "«%(file)s» és un programa (.%(extension)s), no música. Els programes compartits a Soulseek poden portar virus, i per això Digsikah no els obre. Si te'n fies, obre'l des de la seva carpeta."
+msgstr "«%(file)s» és un programa (.%(extension)s), no música, i podria portar un virus. Si te'n fies, obre'l des de la seva carpeta."
 
 msgid "This add-on wasn't made with this version of Digsikah, or it was changed on the way. Install it from Settings › Tools › Add-ons"
 msgstr "Aquest complement no s'ha fet amb aquesta versió de Digsikah, o s'ha modificat pel camí. Instal·la'l des de Configuració › Eines › Complements"
@@ -17947,7 +17868,7 @@ msgstr "Aquest complement no s'ha fet amb aquesta versió de Digsikah, o s'ha mo
 #: Digsikah profile picture (D-621)
 #, python-format
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
-msgstr "La teva foto del perfil ara fa %(width)s × %(height)s píxels, la mida que veuen els altres. La pots tornar a encaixar a El teu perfil."
+msgstr "La teva foto del perfil ara fa %(width)s × %(height)s píxels. La pots tornar a encaixar a El teu perfil."
 
 msgid "From your folders: it's one of the artists you share most"
 msgstr "De les teves carpetes: és un dels artistes que més comparteixes"
@@ -18005,7 +17926,7 @@ msgstr "Camp de cerca a la llista"
 
 #: souldigger D-635-639
 msgid "To find a download quickly when you have a lot of them. Ctrl+F takes you to it"
-msgstr "Per trobar ràpidament una baixada quan en tens moltes. Ctrl+F t'hi porta"
+msgstr "Drecera: Ctrl+F"
 
 #: souldigger D-635-639
 msgid "How do you want to open this song?"
@@ -18013,7 +17934,7 @@ msgstr "Com vols obrir aquesta cançó?"
 
 #: souldigger D-635-639
 msgid "In the small player of Digsikah or in the program Windows uses for music. You can change it later in Settings › Player."
-msgstr "Al reproductor petit de Digsikah o al programa que fa servir Windows per a la música. Ho pots canviar més endavant a Configuració › Reproductor."
+msgstr "Ho pots canviar a Configuració › Reproductor."
 
 #: souldigger D-635-639
 msgid "Remember my choice"
@@ -18039,9 +17960,7 @@ msgstr "On van les cançons soltes"
 msgid ""
 "The ones you download one by one. Whole folders are always saved with their "
 "own name"
-msgstr ""
-"Les que baixes d'una en una. Les carpetes senceres sempre es desen amb el seu"
-" nom"
+msgstr "Les carpetes senceres es desen amb el seu nom"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "In their original folder"
@@ -18100,7 +18019,7 @@ msgstr "Una sola fila per a les cançons soltes"
 
 #: souldigger D-650
 msgid "If only one song of a folder is in the list, the folder isn't shown above it. Also in Uploads"
-msgstr "Si d'una carpeta només hi ha una cançó, surt sense la carpeta a sobre. També a Pujades"
+msgstr "Sense la carpeta a sobre. També a Pujades"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "After %s days"
@@ -18152,7 +18071,7 @@ msgstr "Deixa de fixar"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Conversations with only your automatic message. They come back if the person writes to you"
-msgstr "Les converses on només hi ha el teu missatge automàtic. Tornen si t'escriuen"
+msgstr "Tornen si t'escriuen"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "New room"
@@ -18218,7 +18137,7 @@ msgstr "Animacions"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Turn them off if your computer is slow. If they're off in Windows, they stay off"
-msgstr "Desactiva-les si l'ordinador va lent. Si a Windows estan desactivades, continuen així"
+msgstr "Si a Windows estan desactivades, aquí també"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "motion, movement, effects, slow, performance"
@@ -18230,7 +18149,7 @@ msgstr "Rebot al final"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Pages and lists give way a little when you keep scrolling and there's nothing more"
-msgstr "Les pàgines i les llistes cedeixen una mica si continues desplaçant-te i no hi ha res més"
+msgstr "A les pàgines i les llistes"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "overscroll, elastic, spring, wheel, scroll"
@@ -18242,7 +18161,7 @@ msgstr "Fons Mica"
 
 #: pynicotine/sdexperimental.py
 msgid "The window takes a faint tint from your desktop wallpaper"
-msgstr "La finestra agafa un to suau del fons de l'escriptori"
+msgstr "Un to suau del fons de l'escriptori"
 
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
@@ -18458,7 +18377,7 @@ msgstr "Nom d'usuari o grup"
 
 #: pynicotine/gtkgui/sdsettings.py:1035
 msgid "When someone asks you for access to locked files, or unlocks something you asked for"
-msgstr "Quan algú et demana accés a fitxers amb candau, o t'obre una cosa que li has demanat"
+msgstr "També quan te'n donen"
 
 #: pynicotine/gtkgui/myshares.py:642 pynicotine/gtkgui/myshares.py:909
 msgid "Who has access…"
@@ -18872,7 +18791,7 @@ msgstr "Entra en una des de «Sales», a l'esquerra, o crea'n una amb «Sala nov
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Once a day, we check the lists of those who are online. What's new is in Social › Users"
-msgstr "Un cop al dia, mirem la llista dels que estan connectats. Les novetats surten a Social › Usuaris"
+msgstr "Un cop al dia. Surten a Social › Usuaris"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
@@ -18896,7 +18815,7 @@ msgstr "Si una columna és massa estreta o la finestra no hi cap, tot torna a la
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the window and all columns are back to their original size"
-msgstr "Fet: la finestra i totes les columnes han tornat a la mida inicial"
+msgstr "Mides restaurades"
 
 #: pynicotine/gtkgui/transfers.py
 msgid "Soulseek privileges"
@@ -18932,7 +18851,7 @@ msgstr "Comença amb «Només música» activat"
 
 #: pynicotine/gtkgui/search.py
 msgid "Hides what isn't audio, like pictures and videos. A click on the chip shows it again"
-msgstr "Amaga el que no és àudio, com imatges i vídeos. Un clic al xip ho torna a mostrar"
+msgstr "Amaga imatges, vídeos i altres fitxers"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."
@@ -19243,9 +19162,7 @@ msgstr "Comparteix també documents"
 #: pynicotine/gtkgui
 msgid ""
 "PDF, Word, Excel… like album booklets. Make sure none of them are personal"
-msgstr ""
-"PDF, Word, Excel… com els llibrets dels àlbums. Vigila que no n'hi hagi de "
-"personals"
+msgstr "PDF, Word, Excel… Comprova que no n'hi hagi de personals"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -19261,10 +19178,7 @@ msgstr "Soulseek amaga aquest nom"
 #: pynicotine/gtkgui
 #, python-format
 msgid "The Soulseek server doesn't return results with “%(phrase)s”. Search for the title of a song or an album instead, and open the folders of whoever has it to find the rest."
-msgstr ""
-"El servidor de Soulseek no torna resultats amb «%(phrase)s». Cerca el títol "
-"d'una cançó o d'un àlbum, i obre les carpetes de qui el tingui per trobar la "
-"resta."
+msgstr "Soulseek no dona resultats amb «%(phrase)s». Cerca el títol d'una cançó o d'un àlbum."
 
 #: pynicotine/gtkgui
 msgid "If an artist gives no results"
@@ -20740,7 +20654,7 @@ msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "No s'ha obert: només s'obren enllaços web, de correu i slsk://"
 
 msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
-msgstr "No salta cap avís fins que ho desactivis. Els missatges són a Social, i la resta a la campana"
+msgstr "Els missatges t'esperen a Social, i la resta, a la campana"
 
 msgid "Only some: port %s is closed. Open it on your router, or try the option below"
 msgstr "Només alguns: el port %s és tancat. Obre'l al router o prova l'opció d'aquí sota"
@@ -20806,7 +20720,7 @@ msgid "You're not connected. Connect and try again."
 msgstr "No estàs connectat. Connecta't i torna-ho a provar."
 
 msgid "Your account was opened somewhere else, and Soulseek only allows one at a time. If it wasn't you, connect and change your password."
-msgstr "El teu compte s'ha obert en un altre lloc, i Soulseek només en permet un alhora. Si no has estat tu, connecta't i canvia la contrasenya."
+msgstr "El teu compte s'ha obert en un altre lloc. Si no has estat tu, connecta't i canvia la contrasenya."
 
 msgid "Your downloads can't be saved"
 msgstr "Les teves baixades no es poden desar"
@@ -20815,7 +20729,7 @@ msgid "Your downloads don't fit. Free up some space and Digsikah will try again 
 msgstr "Les baixades no hi caben. Allibera espai i Digsikah ho tornarà a provar automàticament."
 
 msgid "Your password is kept by Soulseek, so you can only change it while you're connected. Connect and try again."
-msgstr "La contrasenya la guarda Soulseek, i per això només la pots canviar mentre estàs connectat. Connecta't i torna-ho a provar."
+msgstr "Per canviar la contrasenya has d'estar connectat."
 
 msgid "Your password is missing. Connect again and type it."
 msgstr "Falta la contrasenya. Torna a connectar-te i escriu-la."
@@ -20885,7 +20799,7 @@ msgid "Import from SoulseekQt or Nicotine+…"
 msgstr "Importa les dades de SoulseekQt o Nicotine+…"
 
 msgid "It's their rule, and it applies from the first day. Share a folder and try again, or look for another source."
-msgstr "És la seva norma, i val des del primer dia. Comparteix una carpeta i torna-ho a provar, o cerca una altra font."
+msgstr "Comparteix una carpeta i torna-ho a provar, o cerca una altra font."
 
 msgid "Sign in"
 msgstr "Inicia la sessió"
@@ -21041,7 +20955,7 @@ msgstr "Els primers %(num)s de %(total)s"
 #: pynicotine/gtkgui/downloads.py
 #, python-format
 msgid "You share %(num)s now. Until %(date)s, Digsikah lets you download anyway, but some people already ask for a minimum of their own. After that, you need the same minimum you ask of others."
-msgstr "Ara en comparteixes %(num)s. Fins al %(date)s, Digsikah et deixa baixar igualment, però alguns usuaris ja demanen un mínim propi. Després, et caldrà el mateix mínim que tu demanes als altres."
+msgstr "Ara en comparteixes %(num)s. A partir del %(date)s, per baixar et caldrà el mateix mínim que demanes als altres. Alguns usuaris ja demanen el seu."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "For example: “It's open for you this week, enjoy it!” · it's sent as a private message, whether you accept or not"
@@ -21074,7 +20988,7 @@ msgstr "Accés demanat, però potser %s no se n'assabenta"
 
 #: pynicotine/gtkgui/sdstatus.py
 msgid "They use Digsikah, so your request is waiting for them there. If they give you access, we'll tell you."
-msgstr "Fa servir Digsikah: la teva petició l'espera allà. Si et dona accés, t'avisarem."
+msgstr "T'avisarem si et dona accés."
 
 #: pynicotine/gtkgui/mainwindow.py
 msgid "Digsikah is still open"
@@ -21390,7 +21304,7 @@ msgstr "A dalt, Xat i Usuaris. A Xat hi tens les teves converses i les sales. A 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(num)s of your %(total)s music folders don't count for finding users like you or in your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
-msgstr "%(num)s de les teves %(total)s carpetes de música no compten per trobar usuaris com tu ni al teu perfil: no sabem de quin artista són. S'arregla posant-hi etiquetes o anomenant-les «Artista - Àlbum»."
+msgstr "%(num)s de les teves %(total)s carpetes de música no diuen l'artista. No compten al teu perfil ni per trobar usuaris com tu. Posa-hi etiquetes o anomena-les «Artista - Àlbum»."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 days, which of your artists each user shares. Your Soulseek password is saved without encryption in the settings file: keep your Windows account safe."
@@ -21437,7 +21351,7 @@ msgstr "Saltat perquè és un programa"
 
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
-msgstr "Els programes i les dreceres se salten sempre quan baixes una carpeta, perquè poden fer mal. Si te'n refies, torna a provar per baixar-lo igualment."
+msgstr "Els programes i les dreceres se salten perquè poden fer mal. Si te'n refies, torna a provar."
 
 #: pynicotine/sdactivity.py
 msgid "Some of your data was damaged"
@@ -21712,7 +21626,7 @@ msgstr[0] "La curiositat d'avui"
 msgstr[1] "Les curiositats d'avui"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
-msgstr "Els altres poden veure la teva IP i el que comparteixes. No recollim res sobre tu"
+msgstr "Els altres poden veure la teva IP i el que comparteixes"
 
 msgid "Open the player in a window"
 msgstr "Obre el reproductor en una finestra"
@@ -21778,7 +21692,7 @@ msgid "5 seconds forward, in the window of the player"
 msgstr "5 segons endavant, a la finestra del reproductor"
 
 msgid "A bar at the bottom to listen to what you already have. Its cover opens it in a window"
-msgstr "Una barra a sota per escoltar el que ja tens. La caràtula l'obre en una finestra"
+msgstr "Una barra a sota per escoltar el que ja tens"
 
 msgid "The player, in a window"
 msgstr "El reproductor, en una finestra"
@@ -21792,7 +21706,7 @@ msgstr "Cerca les caràtules que falten als àlbums"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "On MusicBrainz, by artist and album. Saved in the folder of the album"
-msgstr "A MusicBrainz, amb l'artista i l'àlbum. Es desa a la carpeta de l'àlbum"
+msgstr "A MusicBrainz, per artista i àlbum"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Embed the cover in the songs"
@@ -21800,7 +21714,7 @@ msgstr "Incrusta la caràtula a les cançons"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Phones and cars show it. Only in songs without one, and the sound doesn't change"
-msgstr "Així es veu al mòbil o al cotxe. Només a les que no en tenen, i el so no canvia"
+msgstr "Per veure-la al mòbil o al cotxe"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "artwork, picture, image, tags, metadata"
@@ -22050,7 +21964,7 @@ msgstr "Neteja les etiquetes del que baixes"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Removes ads, web addresses and who encoded it. The sound doesn't change"
-msgstr "Treu publicitat, webs i qui ho va codificar. El so no canvia"
+msgstr "Treu publicitat, webs i qui ho va codificar"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "metadata, junk, spam, comment, ID3"
@@ -22190,7 +22104,7 @@ msgstr "Google Imatges"
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Look for one in the browser and copy it: it comes here by itself."
-msgstr "Cerca'n una al navegador i copia-la: ja vindrà aquí tota sola."
+msgstr "Copia'n una al navegador i sortirà aquí."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
@@ -22434,7 +22348,7 @@ msgstr "Tria-les tu"
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "One by one. Stop whenever you like and go on another day."
-msgstr "Una per una. Para quan vulguis i continua un altre dia."
+msgstr "Una per una. Pots continuar un altre dia."
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "Also for the artists that come"
@@ -22442,7 +22356,7 @@ msgstr "També als artistes que arribin"
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz."
-msgstr "I caràtules als àlbums que no tens. Envia el seu nom i alguns títols a MusicBrainz."
+msgstr "I caràtules als àlbums que no tens. Envia noms i títols a MusicBrainz."
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Remove the picture"
@@ -22467,7 +22381,7 @@ msgstr "Posa fotos als artistes de la teva col·lecció"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz"
-msgstr "I caràtules als àlbums que no tens. Envia el seu nom i alguns títols a MusicBrainz"
+msgstr "I caràtules als àlbums que no tens. Envia noms i títols a MusicBrainz"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "photo, image, cover, automatic, MusicBrainz"
@@ -22679,11 +22593,11 @@ msgstr "«%s» ja hi és"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the search history is empty"
-msgstr "Fet: l'historial de cerques és buit"
+msgstr "Historial de cerques esborrat"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: there are no saved filters left"
-msgstr "Fet: ja no queda cap filtre desat"
+msgstr "No queda cap filtre desat"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -22785,7 +22699,7 @@ msgid "It's moved…"
 msgstr "És en un altre lloc…"
 
 msgid "Groups, locks, wishes, history and settings. Neither your music nor your password"
-msgstr "Grups, candaus, desitjos, historial i configuració. Ni la música ni la contrasenya"
+msgstr "Sense la música ni la contrasenya"
 
 msgid "It couldn't be made. Check that the folder's disk is connected and has space"
 msgstr "No s'ha pogut fer. Comprova que el disc de la carpeta estigui connectat i tingui espai"
@@ -23047,7 +22961,7 @@ msgstr "Música nova dels teus artistes"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "From those whose bell you turned on, in “Your collection”"
-msgstr "Dels que tenen la campana activada, a «La teva col·lecció»"
+msgstr "Dels que tenen la campana activada"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Only for the artists whose bell you turn on. Once a day, we ask MusicBrainz what they have released. The first time, we send their name and the titles of a few albums or songs you have by them, to know who it is. It sees your IP address and which artists you ask about, but not your username or your files."
@@ -23075,7 +22989,7 @@ msgstr "Continua amb música semblant"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "When an album or a list ends, songs of yours of the same genre follow"
-msgstr "En acabar-se un àlbum o una llista, sonen cançons teves del mateix gènere"
+msgstr "Del mateix gènere, quan s'acaba un àlbum o una llista"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "autoplay, radio, genre, album, playlist, keep playing"
@@ -23148,7 +23062,7 @@ msgid "Waveform of the song"
 msgstr "Forma d'ona de la cançó"
 
 msgid "The bar in the player's window shows how loud each part of the song is"
-msgstr "La barra de la finestra del reproductor ensenya com de fort sona cada part"
+msgstr "A la finestra del reproductor"
 
 msgid "sound, loudness, SoundCloud, position, bar"
 msgstr "so, volum, SoundCloud, posició, barra, waveform"
@@ -23206,7 +23120,7 @@ msgid "You don't have any lists"
 msgstr "No tens cap llista"
 
 msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
-msgstr "Ajunta les cançons que vols escoltar una darrere l'altra, siguin on siguin. No es mou cap fitxer."
+msgstr "Cançons de carpetes diferents, en l'ordre que vulguis. No es mou cap fitxer."
 
 msgid "This list is empty"
 msgstr "Aquesta llista és buida"
@@ -23280,13 +23194,13 @@ msgid "Remember what you listen to"
 msgstr "Apunta què escoltes"
 
 msgid "Only on this computer: nobody else sees it"
-msgstr "Només en aquest ordinador: ningú més ho veu"
+msgstr "Només es desa en aquest ordinador"
 
 msgid "Clear what you've listened to"
 msgstr "Esborra el que has escoltat"
 
 msgid "Done: there's nothing written down"
-msgstr "Fet: no hi ha res apuntat"
+msgstr "No hi ha res apuntat"
 
 msgid "What you've listened to, deleted"
 msgstr "El que has escoltat, esborrat"
@@ -23394,7 +23308,7 @@ msgstr "Pestanya La teva col·lecció"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "If you hide it, you can still open it from your profile"
-msgstr "Si l'amagues, la continues trobant al teu perfil"
+msgstr "Si l'amagues, la tens al teu perfil"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your collection has its own tab"
@@ -23495,7 +23409,7 @@ msgstr "On sona la teva música, què ve després i què s'apunta"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "“Listened to”, in “Your collection”, starts again from zero"
-msgstr "«Escoltat», a «La teva col·lecció», torna a començar de zero"
+msgstr "Buida «Escoltat», a «La teva col·lecció»"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "The searches that show up under the search field"
@@ -23622,7 +23536,7 @@ msgstr "D'on són els artistes"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "The regions you choose are shown instead of the state. Without any, it's the state"
-msgstr "Els territoris que triïs surten en lloc de l'estat. Sense triar-ne cap, surt l'estat"
+msgstr "Els territoris que triïs surten en lloc de l'estat"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "country, region, nation, stateless, Catalonia, Scotland, Quebec, map"
@@ -23650,7 +23564,7 @@ msgstr "A «La teva col·lecció», la pestanya Cançons té totes dues coses. E
 #: pynicotine/gtkgui/sdchrome.py:251
 #, python-format
 msgid "Another computer on your network is using port %(port)s, so Digsikah now uses port %(new_port)s. You don't need to do anything."
-msgstr "Un altre ordinador de la teva xarxa fa servir el port %(port)s, i per això Digsikah ara fa servir el %(new_port)s. No cal que facis res."
+msgstr "Un altre ordinador de la teva xarxa ja fa servir el port %(port)s. Ara Digsikah fa servir el %(new_port)s."
 
 #: pynicotine/gtkgui/sdartistreview.py
 msgid "To be changed"
@@ -24032,7 +23946,7 @@ msgstr "Avisa qui començo a seguir"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Only if they use Digsikah too. When you follow someone, you can choose that they don't know"
-msgstr "Només si també fa servir Digsikah. En seguir algú, pots triar que no ho sàpiga"
+msgstr "Només si també fa servir Digsikah"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Someone starts following you"
@@ -24086,7 +24000,7 @@ msgid "Sign in to Soulseek"
 msgstr "Inicia la sessió a Soulseek"
 
 msgid "Your name on Soulseek. It can't be changed"
-msgstr "El teu nom a Soulseek. No es pot canviar"
+msgstr "No es pot canviar"
 
 msgid "To leave this account or sign in with another one"
 msgstr "Per sortir d'aquest compte o entrar amb un altre"
@@ -24122,7 +24036,7 @@ msgstr "Amb els candaus, pots compartir-ho tot i triar qui pot baixar cada carpe
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares, so the rest stays open to everyone."
-msgstr "Com a molt el %(limit)s del que comparteixes pot tenir candau. Soulseek funciona perquè tothom comparteix, i per això la resta queda oberta a tothom."
+msgstr "Pots posar candau al %(limit)s del que comparteixes, com a molt. La resta queda oberta a tothom."
 
 #: pynicotine/gtkgui/sdhelp.py
 #, python-format

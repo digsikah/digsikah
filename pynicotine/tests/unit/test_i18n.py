@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2021-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import ast
 import os
 import re
 import subprocess
@@ -423,6 +424,35 @@ class I18nTest(TestCase):
                     offending += [(language, text, f"use: {name}") for old, name in rules if re.search(old, text)]
 
         self.assertFalse(offending, offending)
+
+    def test_settings_explain_little(self):
+        """An option only has a text under it if its title doesn't say it all, and it's short, as in Windows 11 and
+        PowerToys: in Settings almost everything had one, with a second sentence to convince or reassure."""
+
+        def get_texts(node):
+            return [call.args[0].value for call in ast.walk(node)
+                    if isinstance(call, ast.Call) and getattr(call.func, "id", "") == "_"
+                    and isinstance(call.args[0], ast.Constant)]
+
+        with open(os.path.join(BASE_PATH, "pynicotine", "gtkgui", "sdsettings.py"), encoding="utf-8") as file_handle:
+            rows = [node for node in ast.walk(ast.parse(file_handle.read()))
+                    if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "Row"]
+
+        catalan = {entry["msgid"]: entry.get("msgstr", "")
+                   for entry in self._read_po_texts(os.path.join(BASE_PATH, "po", "ca.po"))}
+        described = [texts[0] for texts in (get_texts(row.args[2]) for row in rows if len(row.args) > 2) if texts]
+        self.assertGreater(len(rows), 100)
+        self.assertLess(len(described) / len(rows), 0.7, "too many options with a text under their title")
+
+        # The license has to say what it says
+        too_long = [text for text in (catalan.get(msgid, msgid) for msgid in described)
+                    if len(text) > 105 and "Nicotine+" not in text]
+        self.assertFalse(too_long, too_long)
+
+        # What it doesn't do, to reassure
+        reassuring = [text for text in (catalan.get(msgid, msgid) for msgid in described)
+                      if re.search(r"pel seu compte|ningú més no? ho|perquè l'entengui tothom|El so no canvia", text)]
+        self.assertFalse(reassuring, reassuring)
 
     def test_english_sentence_case(self):
         """English is written as Windows 11 writes it, with sentence-style capitalization: Add folder, not Add

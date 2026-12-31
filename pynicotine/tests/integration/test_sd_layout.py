@@ -204,7 +204,5 @@ class LayoutTest(TestCase):
                     # A row a pixel taller than its title leaves half of it on each side
                     self.assertAlmostEqual(result["title"][1] - result["page"][1], gap, delta=1, msg="over the title")
 
-                    # The sentence that explains a title, as in Settings, goes close to it
-                    under = round(4 * scale) if name == "settings-player" else gap
-                    self.assertAlmostEqual(result["under_title"][1] - result["title"][3], under, delta=1,
+                    self.assertAlmostEqual(result["under_title"][1] - result["title"][3], gap, delta=1,
                                            msg="under the title")
