@@ -1157,7 +1157,8 @@ class ArtistPage:
         if self.favorites_box is None:
             return
 
-        is_below = self.is_stacked and self.loose_list is not None and self.loose_list.get_state_flags() & Gtk.StateFlags.PRELIGHT
+        is_below = self.is_stacked and self.loose_list is not None and (
+            self.loose_list.get_state_flags() & Gtk.StateFlags.PRELIGHT)
         height = self._get_favorites_height()
         self._fill_favorites()
         self._update_hearts()
