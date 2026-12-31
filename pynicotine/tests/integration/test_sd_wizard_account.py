@@ -79,8 +79,26 @@ class WizardAccountTest(TestCase):
 
     def test_with_an_account_the_assistant_does_not_come_back(self):
 
-        self.assertEqual(self.results["sign in"], [1, False])
-        self.assertEqual(self.results["sign in again"], [1, False])
+        self.check_sign_in("sign in", shown=True)
+
+    def test_page_to_sign_in(self):
+
+        self.check_sign_in("sign in connecting", shown=True, name="another", connecting=True)
+        self.assertEqual(self.results["sign in account"], ["another", "secret"])
+        self.check_sign_in("sign in failed", shown=True, name="another", error=True)
+        self.check_sign_in("sign in refused", shown=True, name="another", error=True)
+        self.check_sign_in("sign in accepted", shown=False, name="another")
+        self.check_sign_in("sign in skipped", shown=False)
+
+    def test_page_to_sign_in_keeps_the_shortcuts_out(self):
+        self.assertEqual(self.results["sign in keys"], [True, True, True, False, False, False])
+
+    def check_sign_in(self, step, shown, **expected):
+        """The program is only in sight without the page, and the assistant never comes back."""
+
+        self.assertEqual(self.results[step], {
+            "shown": shown, "program": not shown, "wizard": False, "name": "", "error": False, "connecting": False,
+            **expected})
 
     def test_another_download_folder(self):
         """The first one doesn't stay shared if it's empty, and the new one is shared and counted, out of the list."""

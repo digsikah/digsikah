@@ -3770,8 +3770,8 @@ msgstr "Vols deixar de compartir aquesta carpeta?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
-msgstr "Els usuaris ja no veuran «%s». No s'esborra res de l'ordinador, i si la tornes a compartir, els candaus i els accessos hi seguiran."
+msgid "People won't see “%s” anymore. Its files stay on your computer."
+msgstr "Els usuaris ja no veuran «%s». Els fitxers es queden al teu ordinador."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -4972,14 +4972,10 @@ msgstr "Vols esborrar el grup?"
 
 #: pynicotine/gtkgui/sdgroups.py:233
 #, python-format
-msgid ""
-"“%(group)s” will be deleted, and its %(num)s member loses what the group "
-"opened to them. Nothing else changes."
-msgid_plural ""
-"“%(group)s” will be deleted, and its %(num)s members lose what the group "
-"opened to them. Nothing else changes."
-msgstr[0] "«%(group)s» desapareix, i el %(num)s usuari que hi ha perd el que el grup li obria. No canvia res més."
-msgstr[1] "«%(group)s» desapareix, i els %(num)s usuaris que hi ha perden el que el grup els obria. No canvia res més."
+msgid "“%(group)s” will be deleted, and its %(num)s member loses what the group opened to them."
+msgid_plural "“%(group)s” will be deleted, and its %(num)s members lose what the group opened to them."
+msgstr[0] "«%(group)s» desapareix, i el %(num)s usuari que hi ha perd el que el grup li obria."
+msgstr[1] "«%(group)s» desapareix, i els %(num)s usuaris que hi ha perden el que el grup els obria."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -19229,8 +19225,8 @@ msgid "This folder has documents"
 msgstr "Aquesta carpeta té documents"
 
 #: pynicotine/gtkgui
-msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
-msgstr "Si n'hi ha de personals, com un DNI escanejat o factures, qualsevol persona de Soulseek els podria veure. Ho pots canviar després a Configuració › Carpetes compartides."
+msgid "If any are personal, anyone on Soulseek could see them."
+msgstr "Si n'hi ha de personals, qualsevol persona de Soulseek els podria veure."
 
 #: pynicotine/gtkgui
 msgid "Share them too"
@@ -24074,14 +24070,17 @@ msgstr "Si tots dos feu servir Digsikah, reps un avís. Per seguir sense avisar,
 msgid "Sign out of %s?"
 msgstr "Vols tancar la sessió de %s?"
 
-msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
-msgstr "Per tornar a entrar et caldrà la contrasenya, i Soulseek no la pot recuperar: apunta-te-la abans."
+msgid "Write down your password: Soulseek can't recover it. Whoever signs in next will see your chats."
+msgstr "Apunta't la contrasenya: Soulseek no la pot recuperar. Qui hi entri després veurà les teves converses."
 
-msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
-msgstr "Les transferències s'aturen. Les converses i la gent que segueixes es queden aquí, i les veurà qui hi entri després."
+msgid "If the username doesn't exist, a new account is created."
+msgstr "Si el nom no existeix, es crea un compte nou."
 
-msgid "If the username doesn't exist, it's created with this password."
-msgstr "Si el nom d'usuari no existeix, es crea amb aquesta contrasenya."
+msgid "Continue offline"
+msgstr "Continua sense connexió"
+
+msgid "We couldn't connect. Try again."
+msgstr "No s'ha pogut connectar. Torna-ho a provar."
 
 msgid "Sign in to Soulseek"
 msgstr "Inicia la sessió a Soulseek"
@@ -24095,8 +24094,8 @@ msgstr "Per sortir d'aquest compte o entrar amb un altre"
 msgid "You're signed out. To search and download, sign in."
 msgstr "Has tancat la sessió. Per cercar i baixar, inicia-la."
 
-msgid "This username already exists and the password is wrong."
-msgstr "Aquest usuari ja existeix i la contrasenya no és correcta."
+msgid "This username exists, but the password is wrong."
+msgstr "Aquest nom ja existeix i la contrasenya no és bona."
 
 msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
 msgstr "Aquest nom d'usuari no és vàlid: només lletres (A-Z), números i espais."

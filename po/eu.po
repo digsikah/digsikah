@@ -3783,8 +3783,8 @@ msgstr "Karpeta hau partekatzeari utzi?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
-msgstr "Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Ez da ezer ezabatzen zure ordenagailutik, eta berriro partekatzen baduzu, haren giltzarrapoek eta sarbide-baimenek bertan jarraituko dute."
+msgid "People won't see “%s” anymore. Its files stay on your computer."
+msgstr "Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Fitxategiak zure ordenagailuan geratzen dira."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -4991,14 +4991,10 @@ msgstr "Taldea ezabatu?"
 
 #: pynicotine/gtkgui/sdgroups.py:233
 #, python-format
-msgid ""
-"“%(group)s” will be deleted, and its %(num)s member loses what the group "
-"opened to them. Nothing else changes."
-msgid_plural ""
-"“%(group)s” will be deleted, and its %(num)s members lose what the group "
-"opened to them. Nothing else changes."
-msgstr[0] "«%(group)s» ezabatu egingo da, eta bertan dagoen erabiltzaile %(num)s-ek taldeak irekitzen ziona galduko du. Ez da beste ezer aldatzen."
-msgstr[1] "«%(group)s» ezabatu egingo da, eta bertan dauden %(num)s erabiltzailek taldeak irekitzen ziena galduko dute. Ez da beste ezer aldatzen."
+msgid "“%(group)s” will be deleted, and its %(num)s member loses what the group opened to them."
+msgid_plural "“%(group)s” will be deleted, and its %(num)s members lose what the group opened to them."
+msgstr[0] "«%(group)s» ezabatu egingo da, eta bertan dagoen erabiltzaile %(num)s-ek taldeak irekitzen ziona galduko du."
+msgstr[1] "«%(group)s» ezabatu egingo da, eta bertan dauden %(num)s erabiltzailek taldeak irekitzen ziena galduko dute."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -17649,8 +17645,8 @@ msgid "This folder has documents"
 msgstr "Karpeta honek dokumentuak ditu"
 
 #: pynicotine/gtkgui
-msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
-msgstr "Pertsonalen bat badago, NAN eskaneatu bat edo fakturak adibidez, Soulseek-eko edonork ikus litzake. Gero alda dezakezu Ezarpenak › Partekatutako karpetak atalean."
+msgid "If any are personal, anyone on Soulseek could see them."
+msgstr "Pertsonalen bat badago, Soulseek-eko edonork ikus lezake."
 
 #: pynicotine/gtkgui
 msgid "Share them too"
@@ -22481,14 +22477,17 @@ msgstr "Biek Digsikah erabiltzen baduzue, abisua jasoko duzu. Abisatu gabe jarra
 msgid "Sign out of %s?"
 msgstr "%s erabiltzailearen saioa amaitu nahi duzu?"
 
-msgid "You'll need the password to come back, and Soulseek can't recover it: write it down first."
-msgstr "Berriro sartzeko pasahitza beharko duzu, eta Soulseek-ek ezin du berreskuratu: idatzi lehenago."
+msgid "Write down your password: Soulseek can't recover it. Whoever signs in next will see your chats."
+msgstr "Idatzi pasahitza: Soulseek-ek ezin du berreskuratu. Gero sartzen denak zure elkarrizketak ikusiko ditu."
 
-msgid "Transfers stop. Your chats and the people you follow stay here, and whoever signs in next will see them."
-msgstr "Transferentziak gelditu egiten dira. Elkarrizketak eta jarraitzen dituzun erabiltzaileak hemen geratzen dira, eta gero sartzen denak ikusiko ditu."
+msgid "If the username doesn't exist, a new account is created."
+msgstr "Izena ez bada existitzen, kontu berri bat sortzen da."
 
-msgid "If the username doesn't exist, it's created with this password."
-msgstr "Erabiltzaile-izena ez bada existitzen, pasahitz honekin sortzen da."
+msgid "Continue offline"
+msgstr "Jarraitu konexiorik gabe"
+
+msgid "We couldn't connect. Try again."
+msgstr "Ezin izan da konektatu. Saiatu berriro."
 
 msgid "Sign in to Soulseek"
 msgstr "Hasi saioa Soulseek-en"
@@ -22502,8 +22501,8 @@ msgstr "Kontu honetatik irteteko edo beste batekin sartzeko"
 msgid "You're signed out. To search and download, sign in."
 msgstr "Saioa amaitu duzu. Bilatzeko eta deskargatzeko, hasi saioa."
 
-msgid "This username already exists and the password is wrong."
-msgstr "Erabiltzaile hau badago lehendik, eta pasahitza ez da zuzena."
+msgid "This username exists, but the password is wrong."
+msgstr "Izen hau badago lehendik, eta pasahitza ez da zuzena."
 
 msgid "This username isn't valid: only letters (A-Z), numbers and spaces."
 msgstr "Erabiltzaile-izen honek ez du balio: letrak (A-Z), zenbakiak eta zuriuneak bakarrik."

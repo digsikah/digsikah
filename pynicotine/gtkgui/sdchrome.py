@@ -100,6 +100,11 @@ class SouldiggerChrome:
     # Nicotine+'s Interests and old Users pages are covered by Social
     HIDDEN_PAGES = ("interests", "userinfo", "userlist")
 
+    # With Ctrl, in the page to sign in: writing in its fields, and quitting
+    SIGN_IN_KEYS = {Gdk.KEY_a, Gdk.KEY_c, Gdk.KEY_v, Gdk.KEY_x, Gdk.KEY_z, Gdk.KEY_y, Gdk.KEY_q, Gdk.KEY_Left,
+                    Gdk.KEY_Right, Gdk.KEY_BackSpace, Gdk.KEY_Delete, Gdk.KEY_Insert, Gdk.KEY_Home, Gdk.KEY_End,
+                    Gdk.KEY_Tab, Gdk.KEY_Control_L, Gdk.KEY_Control_R, Gdk.KEY_Shift_L, Gdk.KEY_Shift_R}
+
     def __init__(self, window):
 
         self.window = window
@@ -389,6 +394,9 @@ class SouldiggerChrome:
         if getattr(self.window, "sd_player", None) is not None:
             self.window.sd_player.destroy()
 
+        if self.sign_in_page is not None:
+            self.sign_in_page.destroy()
+
         if getattr(self, "copied_toast", None) is not None:
             self.copied_toast.destroy()
 
@@ -627,7 +635,84 @@ class SouldiggerChrome:
         self.window.widget.set_child(None)
         self.page_turn = PageTurn()
         self.page_turn.set_content(content)
-        self.window.widget.set_child(self.page_turn)
+
+        # The program, or the page to sign in, which hides all of it
+        self.window_stack = Gtk.Stack()
+        self.window_stack.add_child(self.page_turn)
+        self.window.widget.set_child(self.window_stack)
+        self.sign_in_page = None
+
+    # The page to sign in #
+
+    def is_sign_in_shown(self):
+        return self.sign_in_page is not None and self.window_stack.get_visible_child() is self.sign_in_page
+
+    def show_sign_in(self, invalid_password=False, invalid_username=False):
+
+        if self.sign_in_page is None:
+            from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdsignin import SignInPage  # pylint: disable=import-outside-toplevel
+            self.sign_in_page = SignInPage(self.window.application, self.on_continue_offline)
+            self.window_stack.add_child(self.sign_in_page)
+            events.connect("server-login", self.on_sign_in_login)
+
+            # The shortcuts of the program would move what isn't in sight
+            controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+            controller.connect("key-pressed", self.on_sign_in_key)
+            self.window.widget.add_controller(controller)
+
+        if not self.is_sign_in_shown():
+            player = self.window.sd_player
+
+            if player.is_playing:
+                # Its controls go away too
+                player.toggle()
+
+            self._take_focus_out_of_popover()
+            self.back_button.set_visible(False)
+            self.window_stack.set_visible_child(self.sign_in_page)
+
+        self.sign_in_page.start(invalid_password, invalid_username)
+
+    def hide_sign_in(self):
+
+        if not self.is_sign_in_shown():
+            return
+
+        self.sign_in_page.stop()
+        self.back_button.set_visible(True)
+        self.window_stack.set_visible_child(self.page_turn)
+
+    def on_sign_in_login(self, msg):
+        if msg.success:
+            self.hide_sign_in()
+
+    def on_continue_offline(self):
+
+        if self.sign_in_page.is_connecting:
+            core.disconnect()
+
+        self.offline_connecting = False
+        self.hide_sign_in()
+        self.update_offline_banner()
+
+    def on_sign_in_key(self, _controller, keyval, _keycode, state):
+
+        if not self.is_sign_in_shown():
+            return False
+
+        is_control = bool(state & Gdk.ModifierType.CONTROL_MASK)
+        is_alt = bool(state & Gdk.ModifierType.ALT_MASK)
+
+        if is_control and is_alt:
+            # AltGr writes @, # or €
+            return False
+
+        if is_control:
+            return Gdk.keyval_to_lower(keyval) not in self.SIGN_IN_KEYS
+
+        return keyval == Gdk.KEY_F1 or (is_alt and (
+            keyval in {Gdk.KEY_Left, Gdk.KEY_Right} or Gdk.KEY_1 <= keyval <= Gdk.KEY_9))
 
     def turn_page(self):
         """Before going to another section, or to or from Settings, Help or a page of yours."""

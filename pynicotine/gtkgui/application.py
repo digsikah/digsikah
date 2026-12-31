@@ -79,7 +79,6 @@ class Application:
 
         self.window = None
         self.fast_configure = None
-        self.sign_in_dialog = None
         self.chat_history = None
         self.room_list = None
         self.file_properties = None
@@ -664,14 +663,7 @@ class Application:
 
         if config.sections["server"]["login"] and not is_first_run:
             # You've already been through the assistant: only the account is missing
-            from pynicotine.gtkgui.sdsignin import SignInDialog
-
-            if self.sign_in_dialog is not None:
-                self.sign_in_dialog.close()
-
-            self.sign_in_dialog = SignInDialog(
-                self, invalid_password=invalid_password, invalid_username=invalid_username)
-            self.sign_in_dialog.present()
+            self.window.sd_chrome.show_sign_in(invalid_password, invalid_username)
             return
 
         if self.fast_configure is None:
@@ -811,6 +803,7 @@ class Application:
     def on_sd_notification_activated(self, _action, target_variant):
 
         self.activate()
+        self.window.sd_chrome.hide_sign_in()
         self._open_notification_target(target_variant.get_string())
 
     def _open_notification_target(self, target):
@@ -1218,6 +1211,10 @@ class Application:
 
         if config.sections["server"]["auto_connect_startup"]:
             core.connect()
+
+        elif config.sections["server"]["login"] and config.need_config():
+            # Closed after signing out: it opens where it was
+            self.on_fast_configure()
 
         # The menu of the taskbar button, once there's nothing else to do
         GLib.timeout_add(1500, self._add_taskbar_menu, priority=GLib.PRIORITY_LOW)

@@ -3848,7 +3848,7 @@ msgstr "Stop sharing this folder?"
 
 #: pynicotine/gtkgui/myshares.py:983
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
+msgid "People won't see “%s” anymore. Its files stay on your computer."
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:985 pynicotine/gtkgui/sdwizard.py:366
@@ -5082,12 +5082,8 @@ msgstr "Delete the group?"
 
 #: pynicotine/gtkgui/sdgroups.py:230
 #, python-format
-msgid ""
-"“%(group)s” will be deleted, and its %(num)s member loses what the group "
-"opened to them. Nothing else changes."
-msgid_plural ""
-"“%(group)s” will be deleted, and its %(num)s members lose what the group "
-"opened to them. Nothing else changes."
+msgid "“%(group)s” will be deleted, and its %(num)s member loses what the group opened to them."
+msgid_plural "“%(group)s” will be deleted, and its %(num)s members lose what the group opened to them."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -15556,7 +15552,7 @@ msgid "This folder has documents"
 msgstr ""
 
 #: pynicotine/gtkgui
-msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
+msgid "If any are personal, anyone on Soulseek could see them."
 msgstr ""
 
 #: pynicotine/gtkgui

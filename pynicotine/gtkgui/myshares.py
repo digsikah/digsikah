@@ -318,8 +318,7 @@ def check_personal_documents(application, folder_paths, callback):
                           "It has %(num)s documents (PDF, Word, Excel…).", num_documents) % {
                               "num": humanize(num_documents)}
                  + " "
-                 + _("If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can "
-                     "change this later in Settings › Shared Folders.")),
+                 + _("If any are personal, anyone on Soulseek could see them.")),
         buttons=[
             ("cancel", _("_Cancel")),
             ("ok", _("Don't share documents")),
@@ -2220,8 +2219,7 @@ class MyShares:
         OptionDialog(
             application=self.window.application,
             title=_("Stop Sharing This Folder?"),
-            message=_("People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it "
-                      "again, its locks and access permissions will still be there.") % folder_path,
+            message=_("People won't see “%s” anymore. Its files stay on your computer.") % folder_path,
             buttons=[("cancel", _("_Cancel")), ("ok", _("Stop sharing"))],
             callback=on_response
         ).present()

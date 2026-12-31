@@ -258,10 +258,9 @@ class GroupsList:
             application=self.window.application,
             title=_("Delete the Group?"),
             message=ngettext(
-                "“%(group)s” will be deleted, and its %(num)s member loses what the group opened to them. Nothing "
-                "else changes.",
-                "“%(group)s” will be deleted, and its %(num)s members lose what the group opened to them. Nothing "
-                "else changes.", num_members) % {"group": name, "num": num_members},
+                "“%(group)s” will be deleted, and its %(num)s member loses what the group opened to them.",
+                "“%(group)s” will be deleted, and its %(num)s members lose what the group opened to them.",
+                num_members) % {"group": name, "num": num_members},
             buttons=[("cancel", _("_Cancel")), ("ok", _("Delete"))],
             destructive_response_id="ok",
             callback=on_response

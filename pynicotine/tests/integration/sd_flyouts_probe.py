@@ -558,10 +558,10 @@ def main():
         # A menu with a submenu, opened by right click
         submenu = PopupMenu(window.application)
         submenu.add_items(("#" + "One", None), ("#" + "Two", None))
-        menu = PopupMenu(window.application, window.widget.get_child(), connect_events=False)
+        menu = PopupMenu(window.application, window.sd_chrome.page_turn, connect_events=False)
         menu.add_items(("#" + "First", None), (">" + "More", submenu))
         menu.update_model()
-        popover = menu.create_context_menu(window.widget.get_child())
+        popover = menu.create_context_menu(window.sd_chrome.page_turn)
         rectangle = Gdk.Rectangle()
         rectangle.x = rectangle.y = 200
         popover.set_pointing_to(rectangle)
