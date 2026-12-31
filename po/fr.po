@@ -24569,7 +24569,7 @@ msgstr "Choisissez ce que vous partagez"
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "These are the folders others can download from. Put a lock on one, and only the people you choose will get in."
-msgstr "Les autres peuvent télécharger le contenu de ces dossiers. Avec un cadenas, seules les personnes de votre choix y entrent."
+msgstr "Les autres peuvent télécharger le contenu de ces dossiers. Avec un verrou, seules les personnes de votre choix y entrent."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "Meet the others"
